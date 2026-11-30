@@ -38,6 +38,18 @@ namespace CurtainCall.WaitingRoom.EditorTools
             Assert.AreEqual(RoomNotice.Guide, cue.role, id);
         }
 
+        // 2026-11-30: 대기실 안내 3종(공연 난이도·부상 치료 위치·예약 후 승강기). 문구는 사용자가 작업노트에서 고친다.
+        [TestCase(WaitingRoomServiceGuides.Kind.Difficulty)]
+        [TestCase(WaitingRoomServiceGuides.Kind.InjuryTreatment)]
+        [TestCase(WaitingRoomServiceGuides.Kind.BookedLift)]
+        public void ServiceGuides_HaveTitleAndBody(WaitingRoomServiceGuides.Kind kind)
+        {
+            var (title, body) = WaitingRoomServiceGuides.Text(kind);
+            Assert.That(title, Is.Not.Empty);
+            Assert.That(body, Is.Not.Empty);
+            Assert.That(body, Does.Not.Contain("{"), "채워지지 않는 이름표가 없다");
+        }
+
         [Test]
         public void NoRole_HasNoGuide()
         {
