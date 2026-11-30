@@ -27,6 +27,8 @@ namespace CurtainCall.WaitingRoom.EditorTools
         {
             var e = New();
             Type(e, Date);
+            Assert.IsFalse(e.IsSolved(0), "칸을 다 채워도 입력을 누르기 전에는 확인하지 않는다");
+            Assert.AreEqual(TerminalCheck.Correct, e.Check());
             Assert.IsTrue(e.IsSolved(0));
             Assert.AreEqual(1, e.Active);
             e.Select(0);
@@ -39,7 +41,9 @@ namespace CurtainCall.WaitingRoom.EditorTools
             var e = New();
             e.Select(1); Type(e, "AB");
             e.Select(0);
-            Assert.AreEqual(TerminalCheck.Wrong, TypeAll(e, "12345678"));
+            Assert.AreEqual(TerminalCheck.Incomplete, TypeAll(e, "12345678"), "다 채워도 오류로 넘어가지 않는다");
+            Assert.AreEqual("12345678", e.Value(0));
+            Assert.AreEqual(TerminalCheck.Wrong, e.Check(), "입력을 눌러야 오류");
             Assert.AreEqual("", e.Value(0));
             Assert.AreEqual("AB", e.Value(1), "다른 칸 입력은 남는다");
         }
@@ -71,10 +75,10 @@ namespace CurtainCall.WaitingRoom.EditorTools
         public void WordFirstThenDate_SolvesBothAndCombinesInOldFormat()
         {
             var e = New();
-            e.Select(1); Type(e, "abc");
+            e.Select(1); Type(e, "abc"); e.Check();
             Assert.IsTrue(e.IsSolved(1), "소문자도 받는다");
             Assert.AreEqual(0, e.Active);
-            Type(e, Date);
+            Type(e, Date); e.Check();
             Assert.IsTrue(e.AllSolved);
             Assert.AreEqual(Date + "\nABC", e.Combined);
         }
@@ -123,6 +127,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
                 string sent = null;
                 panel.OpenTerminal("관리실", e, v => sent = v, () => { });
                 foreach (char c in Date) panel.PressKey(c.ToString());
+                panel.SubmitCode(); // 입력 버튼
                 panel.PressKey("A");
                 panel.Hide();
                 // 닫고 다시 여는 것: 단말기가 보관한 같은 입력 상태로 새 화면을 연다.
@@ -134,6 +139,8 @@ namespace CurtainCall.WaitingRoom.EditorTools
                 Assert.IsTrue(System.Array.Exists(rows, t => t.name == "Code" && t.text.Contains("<s>" + Date + "</s>")), "맞힌 날짜는 줄이 그어진다");
                 Assert.IsTrue(System.Array.Exists(rows, t => t.name == "Word" && t.text.Contains("[A__]")), "암구호 칸은 정답 글자 수만큼");
                 panel.PressKey("B"); panel.PressKey("C");
+                Assert.IsNull(sent, "입력을 누르기 전에는 판정 요청 없음");
+                panel.SubmitCode();
                 Assert.AreEqual(Date + "\nABC", sent, "둘 다 맞으면 판정을 요청한다");
             }
             finally { Object.DestroyImmediate(root); Object.DestroyImmediate(again); }
