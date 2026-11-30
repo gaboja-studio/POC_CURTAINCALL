@@ -65,7 +65,8 @@ namespace CurtainCall.WaitingRoom
             if (Camera.main != null) cam.Lens = LensSettings.FromCamera(Camera.main);
             cam.Priority = 240;
             go.transform.SetPositionAndRotation(cameraPosition, Quaternion.LookRotation(cameraLook - cameraPosition, Vector3.up));
-            WaitingRoomGuidePanel.ShowAs(WaitingRoomText.Get(textKey + ".title", title), WaitingRoomText.Get(textKey + ".body", message), seconds + 2f, RoomNotice.Notice);
+            string body = Localization.GameLanguage.BindLegacyControls(WaitingRoomText.Get(textKey + ".body", message));
+            WaitingRoomGuidePanel.ShowAs(WaitingRoomText.Get(textKey + ".title", title), body, seconds + 2f, RoomNotice.Notice);
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) { PursuitDirector.HoldForCutscene(.5f); yield return null; }
             if (brain != null) brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, returnSeconds);
             Destroy(go);

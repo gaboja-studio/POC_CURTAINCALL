@@ -13,6 +13,13 @@ namespace CurtainCall.StartLobby
         /// <summary>안내 문구. <paramref name="usable"/>가 false면 회색으로 이유만 보인다.</summary>
         public abstract string Prompt(out bool usable);
 
+        // HUDs draw the interaction key in a separate badge. Look up the complete authored sentence first.
+        public string PromptWithoutKey(out bool usable)
+        {
+            string prompt = CurtainCall.Localization.GameLanguage.Display(Prompt(out usable));
+            return prompt.StartsWith("[F] ", System.StringComparison.Ordinal) ? prompt.Substring(4) : prompt;
+        }
+
         /// <summary>F를 눌렀다(쓸 수 있을 때만 불린다).</summary>
         public abstract void Use();
 

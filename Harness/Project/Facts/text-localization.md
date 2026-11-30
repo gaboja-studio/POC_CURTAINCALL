@@ -1,8 +1,8 @@
 ---
 summary: 게임 문구의 기준 CSV와 시트 변경분을 가져오는 방법
 status: active
-updated: 2026-11-27
-source: Task-20261127-207
+updated: 2026-11-30
+source: Task-20261127-207, Task-20261130-208
 ---
 
 # 게임 문구를 수정할 때
@@ -19,8 +19,10 @@ source: Task-20261127-207
 - 로컬에서만 고친 행은 보존한다. 같은 행을 양쪽에서 다르게 고치면 해당 코드를 표시하고 저장을 중단한다. 두 번역을 대조해 최종 값을 일치시킨 뒤 다시 불러온다. `Scripts/Localization/sheet-baseline.tsv`는 각 행을 마지막으로 동기화한 상태를 기록하므로 번역을 반영할 때 로컬 CSV와 함께 버전 관리한다.
 - 새 고정 문구는 TMP 또는 Text 컴포넌트에 `@loc:문구코드`를 지정한다. 기존 화면은 원문을 표의 코드에 연결한다. 같은 원문이 여러 코드에 있으면 원문 연결은 첫 번째 행을 사용하므로, 문맥별 번역이 필요한 새 화면에는 코드를 직접 지정한다. 자료 수집 시 `catalog_key`로 현재 연결을 확인한다.
 - 분할할 때 원문이 같은 행은 한 파일에 기존 순서대로 모았다. 이미 값이 채워진 안내가 여러 치환 문장에 들어맞는 경우에는 `LocalizationTemplateOrder.txt`의 기존 순서를 사용한다.
+- 상호작용 키트가 줄바꿈을 없애거나 안내 카드가 단어마다 서식을 붙이면 원래 문장과 치환 값의 연결이 사라진다. 도구 이름과 조작 키는 문장을 복사하기 전에 번역하고, 색상·줄바꿈은 번역한 뒤 적용한다. 검사는 안내를 띄운 채 언어를 전환해 화면에 그려지는 글자로 한다.
 - 플레이어는 **설정 → 기타 → 언어**에서 기기 언어·한국어·영어 중 선택하고 적용한다. 각 PC에 저장한다. 첫 실행은 한국어 기기면 `ko`, 나머지는 `en`이다. 플레이 중에는 시트에 접속하지 않는다.
 - 씬 전환 때 비활성 글자를 포함해 연결한다. 실행 중 생성하는 TMP는 첫 텍스트 갱신 때 연결된다. 코드로 UGUI Text나 월드 TextMesh를 생성할 때는 `LocalizedDisplays.BindLegacy(label)`를 호출한다. 입력란의 실제 입력값은 그대로 표시한다.
+- 공연·탈출 결과창처럼 실행 중에 만드는 화면은 `Awake`에서 `LocalizedDisplays.BindHierarchy`에 루트를 넘긴다. 화면이 열린 뒤 주기적으로 번역을 연결하면 첫 프레임에 원문이 보일 수 있다. 첫 제목을 확인할 때는 TMP의 `GetParsedText()`로 화면에 그려진 값을 읽는다.
 - 수집을 다시 실행하려면 저장소 루트에서 `python Scripts/Localization/collect.py <결과.csv>`를 사용한다. PowerShell 7과 ripgrep이 필요하다. 별도 CSV에 씬·프리팹 및 덮어쓰기, 안내 데이터, 코드 후보의 파일과 위치를 기록한다. 코드 후보에는 시험 화면과 개발용 문구도 포함된다.
 
 [글로벌 대응 작업 기록](https://hrjoo122770.atlassian.net/wiki/spaces/bYmkRlnpusng/pages/52625410) · [번역 시트 분류 안내](https://docs.google.com/spreadsheets/d/1Qs0xnPnU4R-gWUDGhLk56h2RYMBIbh6IxJ-Qi0OFgKo/edit#gid=278991085)

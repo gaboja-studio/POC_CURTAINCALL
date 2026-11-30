@@ -1,4 +1,5 @@
 using System;
+using CurtainCall.Localization;
 using CurtainCall.Network.PlayerSync;
 using CurtainCall.Player;
 using UnityEngine;
@@ -282,20 +283,27 @@ namespace CurtainCall.WaitingRoom
 
         string Message()
         {
-            string text = Sentences(Description);
+            string text = Sentences(GameLanguage.Display(Description));
             var book = Pages;
             int total = PageCount;
             if (total > 0)
             {
                 page = Mathf.Clamp(page, 0, total - 1);
-                string body = page < book.Length ? book[page] + "\n" : "";
+                string body = page < book.Length ? GameLanguage.Display(book[page]) + "\n" : "";
                 text = (string.IsNullOrEmpty(text) ? "" : text + "\n") + body + "<color=#B8B29C>"
-                    + WaitingRoomText.Format("clue.page-help", "← →: 쪽 넘기기 ({n}/{total})", ("n", page + 1), ("total", total)) + "</color>";
+                    + GameLanguage.Display(WaitingRoomText.Format("clue.page-help", "← →: 쪽 넘기기 ({n}/{total})", ("n", page + 1), ("total", total))) + "</color>";
             }
-            if (SecretSeen && !string.IsNullOrEmpty(SecretText)) text = (string.IsNullOrEmpty(text) ? "" : text + "\n") + "<color=#FFD45A>" + SecretText + "</color>";
+            if (SecretSeen && !string.IsNullOrEmpty(SecretText)) text = (string.IsNullOrEmpty(text) ? "" : text + "\n") + "<color=#FFD45A>" + GameLanguage.Display(SecretText) + "</color>";
             // 조작법은 설명 아래 한 줄 띄우고 적는다(2026-11-13 사용자).
-            return (string.IsNullOrEmpty(text) ? "" : text + "\n\n") + "<color=#B8B29C>" + WaitingRoomText.Get("clue.inspect-help", "왼쪽 끌기: 회전   휠: 확대/축소   ESC·F·오른쪽 클릭: 내려놓기") + "</color>";
+            return (string.IsNullOrEmpty(text) ? "" : text + "\n\n") + "<color=#B8B29C>" + InspectHelp() + "</color>";
         }
+
+        static string InspectHelp()
+        {
+            string source = WaitingRoomText.Get("clue.inspect-help", "마우스 좌클릭: 회전   휠: 확대/축소   ESC·F·마우스 우클릭: 내려놓기");
+            return GameLanguage.Display(GameLanguage.BindLegacyControls(source));
+        }
+        void RefreshMessage() { if (IsOpen && panelView != null) panelView.SetMessage(Message()); }
 
         // 설명은 문장마다 줄을 바꿔 보여 준다(2026-11-13 사용자). 문구 파일에서 \n으로 직접 나눈 설명은 그대로 둔다.
         static string Sentences(string text)
@@ -327,12 +335,16 @@ namespace CurtainCall.WaitingRoom
                 ShowPageImage();
                 // 글귀가 있는 노트만 아래 판을 키운다. 그림 쪽만 있는 노트는 그림이 가려지지 않게 작은 판을 쓴다.
                 panelView.Open(Title, Message(), false, null, () => SetOpen(false, "PANEL_BUTTON"), true, null, Pages.Length > 0, HasSecret ? 1 : 0);
+                GameLanguage.Changed += RefreshMessage;
+                InputBindingPreferences.Changed += RefreshMessage;
                 openedAt = Time.realtimeSinceStartupAsDouble;
                 InspectionObserved?.Invoke(this, "OPENED", "OVERVIEW", null);
             }
             else
             {
                 if (Current == this) Current = null;
+                GameLanguage.Changed -= RefreshMessage;
+                InputBindingPreferences.Changed -= RefreshMessage;
                 openedBy = null; openedByNetworkPlayer = false;
                 InspectionObserved?.Invoke(this, "CLOSED", reason, InspectionMs);
                 if (panelView != null) panelView.Hide();
@@ -564,13 +576,13 @@ namespace CurtainCall.WaitingRoom
                 float flash = 1f - (Time.unscaledTime - secretFoundAt) / .8f;
                 if (flash > 0f) DrawFlash(flash);
                 if (panelView != null) return;
-                GUI.Label(new Rect(0, Screen.height * .08f, Screen.width, 36), Title, titleStyle);
-                if (!string.IsNullOrEmpty(Description)) GUI.Label(new Rect(Screen.width * .2f, Screen.height * .78f, Screen.width * .6f, 80), Description, textStyle);
-                GUI.Label(new Rect(0, Screen.height - 40, Screen.width, 28), "왼쪽 끌기: 돌려 보기   휠: 확대/축소   ESC·F·오른쪽 클릭: 내려놓기", textStyle);
+                GUI.Label(new Rect(0, Screen.height * .08f, Screen.width, 36), GameLanguage.Display(Title), titleStyle);
+                if (!string.IsNullOrEmpty(Description)) GUI.Label(new Rect(Screen.width * .2f, Screen.height * .78f, Screen.width * .6f, 80), GameLanguage.Display(Description), textStyle);
+                GUI.Label(new Rect(0, Screen.height - 40, Screen.width, 28), InspectHelp(), textStyle);
                 return;
             }
             if (inReach && !ShopReach.HasExternalPresentation && !InputGate.IsBlocked)
-                GUI.Box(new Rect((Screen.width - 260) / 2f, Screen.height * .62f, 260, 28), "[F] " + ActionLabel);
+                GUI.Box(new Rect((Screen.width - 260) / 2f, Screen.height * .62f, 260, 28), "[F] " + GameLanguage.Display(ActionLabel));
         }
     }
 }

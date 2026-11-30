@@ -5,10 +5,10 @@ REHEARSAL_VALUE_ABANDON-VOTES,{COMMON_VALUE_CURRENT},{COMMON_VALUE_CURRENT},{COM
 REHEARSAL_TEXT_INTRO-TITLE,외줄 타기 리허설,외줄 타기 리허설,tightrope walking rehearsal
 REHEARSAL_PROMPT_INTRO,"안내에 따라 리허설을 진행합니다.
 (추락 시 출발점에서 다시 시작)","안내에 따라 리허설을 진행합니다.
-(추락 시 출발점에서 다시 시작)","Proceed with the rehearsal according to the instructions.
-(Restart from the starting point in case of a crash)"
-REHEARSAL_TEXT_FALL-TITLE,추락,추락,crash
-REHEARSAL_TEXT_FALL,추락하여 구간 출발점에서 다시 시작합니다.,추락하여 구간 출발점에서 다시 시작합니다.,You crash and restart from the section's starting point.
+(추락 시 출발점에서 다시 시작)","Follow the rehearsal instructions.
+If you fall, you restart at the start of this section."
+REHEARSAL_TEXT_FALL-TITLE,추락,추락,Fall
+REHEARSAL_TEXT_FALL,추락하여 구간 출발점에서 다시 시작합니다.,추락하여 구간 출발점에서 다시 시작합니다.,You fell. Restart at the start of this section.
 REHEARSAL_TEXT_COMPLETE-TITLE,리허설 완료,리허설 완료,Rehearsal complete
 REHEARSAL_PROMPT_COMPLETE,"바닥의 길안내를 따라 무대 입구로 이동합니다.
 모든 단원이 모이면 첫 공연이 시작됩니다.","바닥의 길안내를 따라 무대 입구로 이동합니다.
@@ -76,8 +76,8 @@ REHEARSAL_TEXT_STAGE-INTRO_4,"단원 근처에서 [{SETTINGS_INPUT_INTERACT}]를
 그네에 탑승한 단원 근처에서는 [{SETTINGS_INPUT_INTERACT}]를 눌러 다리에 매달릴 수 있습니다.","Press [{SETTINGS_INPUT_INTERACT}] near a teammate to climb onto their shoulders and reach the high trapeze.
 Once they grab the bar, press [{SETTINGS_INPUT_INTERACT}] near them to hang from their legs."
 REHEARSAL_TEXT_STAGE-GUIDE-TITLE_4,높은 곳에 위치한 그네 타기,높은 곳에 위치한 그네 타기,Swinging on a swing located at a high place
-REHEARSAL_BUTTON_CLEAR-BUTTON,현재 구간 즉시 클리어 · 다음,현재 구간 즉시 클리어 · 다음,Clear current section immediately · Next
-REHEARSAL_BUTTON_CLEAR-BUTTON-HINT,호스트 전용 · Esc로 커서 해제,호스트 전용 · Esc로 커서 해제,Host Only · Press Esc to unlock cursor
+REHEARSAL_BUTTON_CLEAR-BUTTON,현재 구간 즉시 클리어 · 다음,현재 구간 즉시 클리어 · 다음,Skip to the next section
+REHEARSAL_BUTTON_CLEAR-BUTTON-HINT,호스트 전용 · Esc로 커서 해제,호스트 전용 · Esc로 커서 해제,Host only · Esc to unlock cursor
 REHEARSAL_TEXT_VOTE,다음 구간으로 ({COMMON_VALUE_VOTES}/{COMMON_VALUE_REQUIRED-COUNT}),다음 구간으로 ({COMMON_VALUE_VOTES}/{COMMON_VALUE_REQUIRED-COUNT}),Next section ( {COMMON_VALUE_VOTES} / {COMMON_VALUE_REQUIRED-COUNT} )
 REHEARSAL_OBJECTIVE_QUEST-ARRIVED-VOTE_1,다음 구간 준비하기,다음 구간 준비하기,Preparing for the next section
 REHEARSAL_OBJECTIVE_QUEST-ARRIVED-VOTE_0,"도착했습니다. 동료의 연습을 기다리거나 다음 구간 진행에 동의하세요. ({COMMON_VALUE_ARRIVED-COUNT}/{COMMON_VALUE_TOTAL}, 동의 {COMMON_VALUE_VOTES}/{COMMON_VALUE_REQUIRED-COUNT})","도착했습니다. 동료의 연습을 기다리거나 다음 구간 진행에 동의하세요. ({COMMON_VALUE_ARRIVED-COUNT}/{COMMON_VALUE_TOTAL}, 동의 {COMMON_VALUE_VOTES}/{COMMON_VALUE_REQUIRED-COUNT})","You have arrived. Please wait for your colleague's practice or agree to proceed to the next section. ( {COMMON_VALUE_ARRIVED-COUNT} / {COMMON_VALUE_TOTAL} , Agree {COMMON_VALUE_VOTES} / {COMMON_VALUE_REQUIRED-COUNT} )"
@@ -151,7 +151,7 @@ REHEARSAL_TEXT_CANNON-REHEARSAL_CATCH,동료의 낙하 지점으로 트램펄린
 REHEARSAL_TEXT_CANNON-REHEARSAL_AIR,WASD로 동료의 트램펄린 위에 내려오세요. 반동을 받은 뒤 WASD로 최종 도착대에 착지하세요.,WASD로 동료의 트램펄린 위에 내려오세요. 반동을 받은 뒤 WASD로 최종 도착대에 착지하세요.,"Use WASD to land on your teammate's trampoline. After receiving the rebound, use WASD to land on the final landing pad."
 REHEARSAL_TEXT_CANNON-REHEARSAL_BOUNCE,트램펄린의 반동을 받아 WASD로 최종 도착대에 착지하세요. 놓인 트램펄린에는 천 위로 점프해 스스로 반동을 받을 수 있습니다.,트램펄린의 반동을 받아 WASD로 최종 도착대에 착지하세요. 놓인 트램펄린에는 천 위로 점프해 스스로 반동을 받을 수 있습니다.,"Use WASD to land on the final landing platform while bouncing off the trampoline. On the placed trampoline, you can jump onto the cloth to generate your own bouncing."
 REHEARSAL_TEXT_CANNON-REHEARSAL_SELF,"동료가 모두 도착했습니다. 머리 위가 빈 곳에서 F를 길게 눌러 트램펄린을 놓고, 천 위로 점프해 반동을 받으세요. WASD로 최종 도착대에 착지하세요.","동료가 모두 도착했습니다. 머리 위가 빈 곳에서 F를 길게 눌러 트램펄린을 놓고, 천 위로 점프해 반동을 받으세요. WASD로 최종 도착대에 착지하세요.","All teammates have arrived. Press and hold F in an open area above your head to place the trampoline, then jump onto the cloth to catch the rebound. Use WASD to land on the final arrival platform."
-REHEARSAL_TEXT_CANNON-REHEARSAL_FALL-TITLE,사망,사망,dying
+REHEARSAL_TEXT_CANNON-REHEARSAL_FALL-TITLE,사망,사망,Dead
 REHEARSAL_TEXT_CANNON-REHEARSAL_FALL-RECOVER,잠시 뒤 인간대포 튜토리얼 출발지에서 다시 시작합니다.,잠시 뒤 인간대포 튜토리얼 출발지에서 다시 시작합니다.,"Shortly, you will restart at the Human Cannon tutorial starting point."
 REHEARSAL_TEXT_CANNON-REHEARSAL_FALL,"자동으로 부활하지 않습니다.
 넘기기·포기 투표에는 참여할 수 있습니다.","자동으로 부활하지 않습니다.
@@ -289,8 +289,8 @@ Jump to the next trapeze and grab it."
 REHEARSAL_TEXT_PRACTICE-TITLE,외줄 타기 연습,외줄 타기 연습,tightrope walking practice
 REHEARSAL_TEXT_PRACTICE-INTRO,"자유롭게 원하는 구간부터 외줄타기를 연습합니다.
 (추락 시 출발점에서 다시 시작)","자유롭게 원하는 구간부터 외줄타기를 연습합니다.
-(추락 시 출발점에서 다시 시작)","Practice tightrope walking freely from any section of your choice.
-(Restart from the starting point in case of a fall)"
+(추락 시 출발점에서 다시 시작)","Choose any section to practice tightrope walking.
+If you fall, you restart at the start of that section."
 REHEARSAL_TEXT_PRACTICE-INTRO-NO-RECOVERY,자유롭게 원하는 구간부터 외줄타기를 연습합니다.,자유롭게 원하는 구간부터 외줄타기를 연습합니다.,You can freely practice tightrope walking starting from any section you want.
 REHEARSAL_OBJECTIVE_QUEST-PRACTICE-FALLEN_1,연습 중 사망,연습 중 사망,Death during practice
 REHEARSAL_OBJECTIVE_QUEST-PRACTICE-FALLEN_0,호스트의 연습 종료 기다리기,호스트의 연습 종료 기다리기,Waiting for the host to finish the practice
@@ -309,7 +309,7 @@ REHEARSAL_TEXT_PRE-PERFORMANCE-REHEARSAL-BEGINS-PLEASE-FOLLOW,공연 전 리허�
 REHEARSAL_TEXT_CROSSING-SIDELINES,옆줄로 건너기,옆줄로 건너기,Crossing the sidelines
 REHEARSAL_TEXT_CROSS-SIDE-LINE-SIDE-STEP-TRY,[{SETTINGS_INPUT_SIDE-STEP}]로 옆줄로 건너세요. 동료가 서 있는 줄의 손잡기 범위에 착지해 보세요.,[{SETTINGS_INPUT_SIDE-STEP}]로 옆줄로 건너세요. 동료가 서 있는 줄의 손잡기 범위에 착지해 보세요.,Cross to the side line at [{SETTINGS_INPUT_SIDE-STEP}]. Try landing within the handgrip range of the line where your teammate is standing.
 REHEARSAL_TEXT_PLEASE-PROCEED-ARRIVAL-AREA,도착대까지 이동하세요.,도착대까지 이동하세요.,Please proceed to the arrival area.
-REHEARSAL_TEXT_CRASHED-START-AGAIN-STARTING-PLATFORM-MOMENT,추락했습니다. 잠시 뒤 출발대에서 다시 시작합니다.,추락했습니다. 잠시 뒤 출발대에서 다시 시작합니다.,It crashed. It will start again from the starting platform in a moment.
+REHEARSAL_TEXT_CRASHED-START-AGAIN-STARTING-PLATFORM-MOMENT,추락했습니다. 잠시 뒤 출발대에서 다시 시작합니다.,추락했습니다. 잠시 뒤 출발대에서 다시 시작합니다.,You fell. You’ll return to the starting platform shortly.
 REHEARSAL_TEXT_WE-ARRIVED-PLEASE-WAIT-UNTIL-ALL,도착했습니다. 동료가 모두 도착할 때까지 기다리세요.,도착했습니다. 동료가 모두 도착할 때까지 기다리세요.,We have arrived. Please wait until all colleagues arrive.
 REHEARSAL_PROMPT_PRESS-SPACE-RELEASE-SWING-USE-W,"Space를 누르면 그네를 놓습니다. W, S로 그네를 조작해 건너편 줄로 도착하세요.","Space를 누르면 그네를 놓습니다. W, S로 그네를 조작해 건너편 줄로 도착하세요.",Press Space to release the swing. Use W and S to control the swing and reach the rope on the other side.
 REHEARSAL_TEXT_CROSS-TIGHTROPE-WHILE-MOVING-W-S,W/S로 이동하고 A/D로 균형을 잡으며 외줄을 건너세요.,W/S로 이동하고 A/D로 균형을 잡으며 외줄을 건너세요.,Cross the tightrope while moving with W/S and balancing with A/D.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CurtainCall.Localization;
 using CurtainCall.StartLobby;
 using CurtainCall.Campaign;
 using CurtainCall.Player;
@@ -117,7 +118,7 @@ namespace CurtainCall.UI.SceneIntegration
             var guideReset = ActionRow("GuideReset", "본 대기실 안내를 모두 지우고 처음부터 다시 띄웁니다.", "안내 처음부터");
             guideReset.requiresConfirmation = false;
             game.rows.Add(guideReset);
-            game.rows.Add(Paragraph("GuideSeen", "본 안내 다시 보기\n\n" + CurtainCall.WaitingRoom.WaitingRoomTutorial.SeenSummary()));
+            game.rows.Add(Paragraph("GuideSeen", GameLanguage.Display("본 안내 다시 보기\n\n") + GameLanguage.Display(CurtainCall.WaitingRoom.WaitingRoomTutorial.SeenSummary())));
             var graphics = catalog.pages[1];
             graphics.rows.Add(Choice("ScreenMode", "화면 모드", ((int)ClientSettings.ScreenMode).ToString(), ScreenModes.Select((m, i) => new SettingsChoice(((int)m).ToString(), ScreenLabels[i]))));
             string resolution = ClientSettings.ResolutionWidth + "x" + ClientSettings.ResolutionHeight;
@@ -179,6 +180,11 @@ namespace CurtainCall.UI.SceneIntegration
                 var reset = ActionRow("Reset_" + page.id, resettable ? page.label + " 설정을 기본값으로 되돌립니다.\n적용을 눌러야 저장됩니다." : "초기화할 설정이 없습니다.", "초기화");
                 reset.requiresConfirmation = false; reset.actionStyle = "tab"; reset.enabled = resettable;
                 page.rows.Add(reset);
+                // The view measures these strings before it creates the scrolling content.
+                page.notice = GameLanguage.Display(page.notice);
+                foreach (var row in page.rows)
+                    if (row.kind == SettingsRowKind.Paragraph || row.kind == SettingsRowKind.Heading || row.kind == SettingsRowKind.Action)
+                        row.label = GameLanguage.Display(row.label);
             }
             return catalog;
         }
@@ -191,6 +197,7 @@ namespace CurtainCall.UI.SceneIntegration
         {
             if (name == "UseSlotOne") return "기물 사용 · 1번 슬롯";
             if (name == "UseSlotTwo") return "기물 사용 · 2번 슬롯";
+            if (name == "UvLight") return "UV 등";
             if (name == InputBindingPreferences.DeviceUseAction) return "운반 장치 사용 / 톱날 한 발 발사";
             if (name == "Move") return part == "negative" ? "뒤로 이동" : "앞으로 이동";
             if (name == "Posture") return part == "negative" ? "왼쪽 이동 / 균형" : "오른쪽 이동 / 균형";

@@ -71,10 +71,10 @@ WAITING-ROOM_TITLE_GUIDE_PURSUER,추격자,추격자,The Chaser
 WAITING-ROOM_DESCRIPTION_GUIDE_PURSUER,시간이 지나면 추격자가 나타납니다. 추격자를 피해 공연장까지 가야 합니다.,시간이 지나면 추격자가 나타납니다. 추격자를 피해 공연장까지 가야 합니다.,A pursuer will appear as time passes. You must reach the concert hall while avoiding the pursuer.
 WAITING-ROOM_TITLE_CUTSCENE_ESCAPE-OPEN,나가는 길,나가는 길,Way out
 WAITING-ROOM_DESCRIPTION_CUTSCENE_ESCAPE-OPEN,나가는 길이 개방되었습니다. 서커스장에서 탈출하세요.,나가는 길이 개방되었습니다. 서커스장에서 탈출하세요.,The exit is open. Escape the circus.
-WAITING-ROOM_TITLE_CUTSCENE_DORM-DOOR,숙소 문,숙소 문,Accommodation door
-WAITING-ROOM_DESCRIPTION_CUTSCENE_DORM-DOOR,절단기를 이용해 배선을 끊어 숙소 문을 여세요.,절단기를 이용해 배선을 끊어 숙소 문을 여세요.,Use wire cutters to cut the wiring and open the accommodation door.
+WAITING-ROOM_TITLE_CUTSCENE_DORM-DOOR,숙소 문,숙소 문,Dormitory door
+WAITING-ROOM_DESCRIPTION_CUTSCENE_DORM-DOOR,절단기를 이용해 배선을 끊어 숙소 문을 여세요.,절단기를 이용해 배선을 끊어 숙소 문을 여세요.,Use the wire cutters to cut the wires and open the dormitory door.
 WAITING-ROOM_TITLE_CUTSCENE_RUST-DOOR,상호작용 가능한 기물,상호작용 가능한 기물,Interactive objects
-WAITING-ROOM_DESCRIPTION_CUTSCENE_RUST-DOOR,"상호작용 가능한 기물이 존재합니다. 맨몸, 혹은 적합한 도구를 선택한 후 F를 눌러 대상에 상호작용하세요.","상호작용 가능한 기물이 존재합니다. 맨몸, 혹은 적합한 도구를 선택한 후 F를 눌러 대상에 상호작용하세요.","Interactive objects exist. Select your bare body or a suitable tool, then press F to interact with the object."
+WAITING-ROOM_DESCRIPTION_CUTSCENE_RUST-DOOR,"상호작용 가능한 기물이 존재합니다. 맨몸, 혹은 적합한 도구를 선택한 후 F를 눌러 대상에 상호작용하세요.","상호작용 가능한 기물이 존재합니다. 맨몸, 혹은 적합한 도구를 선택한 후 F를 눌러 대상에 상호작용하세요.","With empty hands or a suitable tool equipped, press F to interact."
 WAITING-ROOM_TUTORIAL-TITLE_BACKSTAGE,대기실,대기실,Backstage
 WAITING-ROOM_TUTORIAL-GUIDE_SPACE-PREPARING-PERFORMANCES-USING-SHOPS-SERVICES,"공연을 준비하고, 상점과 서비스를 이용하는 공간","공연을 준비하고, 상점과 서비스를 이용하는 공간",A space for preparing performances and using shops and services
 WAITING-ROOM_TUTORIAL-TITLE_PREPARATION-TIME,준비 시간,준비 시간,Preparation time
@@ -190,7 +190,7 @@ WAITING-ROOM_DESCRIPTION_CUT-OFF-POWER-BREAK-DOOR-OR,"전력을 끊어 문을 �
 WAITING-ROOM_NAME_ELECTRIC-DOOR,전기 문,전기 문,Electric door
 WAITING-ROOM_NAME_RUSTY-DOOR,녹슨 문,녹슨 문,rusty door
 WAITING-ROOM_TEXT_PIPING-AREA,배관 구역,배관 구역,Piping area
-WAITING-ROOM_TEXT_ACCOMMODATION-RESTROOM,숙소 · 화장실,숙소 · 화장실,Accommodation · Restroom
+WAITING-ROOM_TEXT_ACCOMMODATION-RESTROOM,숙소 · 화장실,숙소 · 화장실,Dorm · WC
 WAITING-ROOM_TEXT_WORKSHOP,작업실,작업실,Workshop
 WAITING-ROOM_TEXT_REHEARSAL-STAGE,연습 공연장,연습 공연장,Rehearsal Stage
 WAITING-ROOM_TEXT_STAGE-PASSAGE,무대 통로,무대 통로,Stage Passage
@@ -234,7 +234,7 @@ WAITING-ROOM_TEXT_STAGE-SET,11  무대 장치,11  무대 장치,11 Stage Set
 WAITING-ROOM_TEXT_CARGO-LOADING_0,12  화물 적재,12  화물 적재,12 Cargo Loading
 WAITING-ROOM_TEXT_CARGO-DISPATCH,12  CARGO / DISPATCH,12 화물/발송,12  CARGO / DISPATCH
 WAITING-ROOM_TEXT_GATHER,집결,집결,Gather
-WAITING-ROOM_TEXT_DAYS-UNTIL-CLOSING-CEREMONY,폐막까지 3일,폐막까지 3일,3 days until the closing ceremony
+WAITING-ROOM_TEXT_DAYS-UNTIL-CLOSING-CEREMONY,폐막까지 3일,폐막까지 3일,Finale: 3d
 WAITING-ROOM_TEXT_COME-DEEP-INTO-MACHINE-ROOM-I,"기계실 깊은 곳으로 와.
 거기서 기다리고 있을게.","기계실 깊은 곳으로 와.
 거기서 기다리고 있을게.","Come deep into the machine room.
@@ -364,7 +364,7 @@ WAITING-ROOM_TEXT_ANOTHER-UNIT-USING,다른 단원이 사용 중,다른 단원�
 WAITING-ROOM_TEXT_PATH-SEGMENT-FIRST-ARGUMENT-SECOND-ARGUMENT,경로 구간 {COMMON_VALUE_FIRST-ARGUMENT}: {COMMON_VALUE_SECOND-ARGUMENT} → {COMMON_VALUE_THIRD-ARGUMENT},경로 구간 {COMMON_VALUE_FIRST-ARGUMENT}: {COMMON_VALUE_SECOND-ARGUMENT} → {COMMON_VALUE_THIRD-ARGUMENT},Path segment {COMMON_VALUE_FIRST-ARGUMENT} : {COMMON_VALUE_SECOND-ARGUMENT} → {COMMON_VALUE_THIRD-ARGUMENT}
 WAITING-ROOM_TEXT_NO-BOTTOM-PATH-FIRST-ARGUMENT-SECOND,"바닥 경로 없음: {COMMON_VALUE_FIRST-ARGUMENT} → {COMMON_VALUE_SECOND-ARGUMENT}, {COMMON_VALUE_THIRD-ARGUMENT}","바닥 경로 없음: {COMMON_VALUE_FIRST-ARGUMENT} → {COMMON_VALUE_SECOND-ARGUMENT}, {COMMON_VALUE_THIRD-ARGUMENT}","No bottom path: {COMMON_VALUE_FIRST-ARGUMENT} → {COMMON_VALUE_SECOND-ARGUMENT} , {COMMON_VALUE_THIRD-ARGUMENT}"
 WAITING-ROOM_TEXT_NO-CANDIDATES,후보 없음,후보 없음,No candidates
-WAITING-ROOM_PROMPT_THERE-NO-MAIN-NOTICE-YET,아직 본 안내가 없습니다.,아직 본 안내가 없습니다.,There is no main notice yet.
+WAITING-ROOM_PROMPT_THERE-NO-MAIN-NOTICE-YET,아직 본 안내가 없습니다.,아직 본 안내가 없습니다.,No guides viewed yet.
 WAITING-ROOM_PROMPT_GUIDE_0, · 안내 켜짐=, · 안내 켜짐=,· Guide On=
 WAITING-ROOM_TEXT_LINKING, 연계중=, 연계중=,Linking
 WAITING-ROOM_TEXT_PANEL, 패널=, 패널=,Panel=
@@ -425,7 +425,7 @@ WAITING-ROOM_PROMPT_CANNOT-LIFTED-FURTHER-PLEASE-PUT-DOWN,더 들 수 없습니�
 WAITING-ROOM_TEXT_USED-TOOLS,다 쓴 도구,다 쓴 도구,Used tools
 WAITING-ROOM_TEXT_TOOL-WORN-OUT-BUY-NEW-ONE,도구가 닳아 없어졌습니다. 밤 정비에 상점에서 새로 살 수 있습니다.,도구가 닳아 없어졌습니다. 밤 정비에 상점에서 새로 살 수 있습니다.,The tool has worn out. You can buy a new one at the store during night maintenance.
 WAITING-ROOM_TEXT_CLOSING-DATE-TBD,폐막일 미정,폐막일 미정,Closing date TBD
-WAITING-ROOM_TEXT_FIRST-ARGUMENT-DAYS-UNTIL-CLOSING,폐막까지 {COMMON_VALUE_FIRST-ARGUMENT}일,폐막까지 {COMMON_VALUE_FIRST-ARGUMENT}일,{COMMON_VALUE_FIRST-ARGUMENT} days until closing
+WAITING-ROOM_TEXT_FIRST-ARGUMENT-DAYS-UNTIL-CLOSING,폐막까지 {COMMON_VALUE_FIRST-ARGUMENT}일,폐막까지 {COMMON_VALUE_FIRST-ARGUMENT}일,Finale: {COMMON_VALUE_FIRST-ARGUMENT}d
 WAITING-ROOM_TEXT_CLOSING-DAY,폐막 당일,폐막 당일,Closing day
 WAITING-ROOM_TEXT_BACKSTAGE-DOOR-LOCKED-NO-TIME-LIMIT,대기실 문이 잠겼습니다 · 제한 시간 없음,대기실 문이 잠겼습니다 · 제한 시간 없음,The backstage door is locked · No time limit
 WAITING-ROOM_TEXT_BACKSTAGE-DOOR-LOCKED-MAINTENANCE-TIME-BEGINS,대기실 문이 잠겼습니다 · 정비 시간 시작,대기실 문이 잠겼습니다 · 정비 시간 시작,The backstage door is locked · Maintenance time begins

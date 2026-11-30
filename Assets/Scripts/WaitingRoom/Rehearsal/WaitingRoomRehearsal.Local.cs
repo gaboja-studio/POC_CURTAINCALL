@@ -208,10 +208,10 @@ namespace CurtainCall.WaitingRoom
         {
             // 호스트 전용 즉시 클리어.
             if (!CanClearCurrentStage) return;
-            if (GUI.Button(DevClearRect, WaitingRoomText.Get("rehearsal.clear-button", "현재 구간 즉시 클리어 · 다음")))
+            if (GUI.Button(DevClearRect, Localization.GameLanguage.Display(WaitingRoomText.Get("rehearsal.clear-button", "현재 구간 즉시 클리어 · 다음"))))
                 TryClearCurrentStage();
             GUI.Label(new Rect(DevClearRect.x, DevClearRect.y - 22f, 280f, 22f),
-                WaitingRoomText.Get("rehearsal.clear-button-hint", "호스트 전용 · Esc로 커서 해제"));
+                Localization.GameLanguage.Display(WaitingRoomText.Get("rehearsal.clear-button-hint", "호스트 전용 · Esc로 커서 해제")));
         }
 
         Rect DevClearRect => new Rect(SkipButtonRect.x, SkipButtonRect.y - 78f, SkipButtonRect.width, 38f);

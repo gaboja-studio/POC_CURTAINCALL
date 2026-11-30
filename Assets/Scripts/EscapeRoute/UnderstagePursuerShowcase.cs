@@ -1,4 +1,5 @@
 using CurtainCall.Cameras;
+using CurtainCall.Localization;
 using CurtainCall.Network.PlayerSync;
 using CurtainCall.Player;
 using CurtainCall.Voice;
@@ -256,21 +257,21 @@ namespace CurtainCall.EscapeRoute
             Rect panel = Panel();
             if (!reviewing)
             {
-                if (GUI.Button(panel, "F6   추격자 모드", buttonStyle)) Open();
+                if (GUI.Button(panel, GameLanguage.Display("F6   추격자 모드"), buttonStyle)) Open();
                 return;
             }
             var oldMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(panel.position, Quaternion.identity, Vector3.one * (panel.width / PanelWidth));
             GUI.Box(new Rect(0, 0, PanelWidth, 114), GUIContent.none);
             string place = motion == Motion.Jump && previewCart ? "진입 보행면 정비 카트" : Places[(int)motion];
-            GUI.Label(new Rect(10, 2, 435, 28), $"추격자 모드  /  {place}     ·     R 다시 보기", headingStyle);
-            if (GUI.Button(new Rect(PanelWidth - 120f, 3, 112, 25), "F6   일반 추격", buttonStyle)) Close();
+            GUI.Label(new Rect(10, 2, PanelWidth - 144f, 28), GameLanguage.Display($"추격자 모드  /  {place}     ·     R 다시 보기"), headingStyle);
+            if (GUI.Button(new Rect(PanelWidth - 120f, 3, 112, 25), GameLanguage.Display("F6   일반 추격"), buttonStyle)) Close();
             var background = GUI.backgroundColor;
             float column = (PanelWidth - 16f) / 4;
             for (int i = 0; i < Labels.Length; i++)
             {
                 GUI.backgroundColor = i == (int)motion ? new Color(.45f, .85f, .82f) : background;
-                if (GUI.Button(new Rect(8 + i % 4 * column, 33 + i / 4 * 38, column - 4f, 34), $"{i + 1}   {Labels[i]}", buttonStyle) && reviewing) Select((Motion)i);
+                if (GUI.Button(new Rect(8 + i % 4 * column, 33 + i / 4 * 38, column - 4f, 34), $"{i + 1}   {GameLanguage.Display(Labels[i])}", buttonStyle) && reviewing) Select((Motion)i);
             }
             GUI.backgroundColor = background;
             GUI.matrix = oldMatrix;

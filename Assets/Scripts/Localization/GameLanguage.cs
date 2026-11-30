@@ -128,6 +128,9 @@ namespace CurtainCall.Localization
             return catalog?.Get(key, fallback, korean) ?? fallback;
         }
 
+        internal static string BindLegacyControls(string source) =>
+            UI.SceneIntegration.CommonInteractionUI.FormatControlLabels(source, ReadControl("interact"), ReadControl("jump"));
+
         public static string Display(string source)
         {
             if (string.IsNullOrEmpty(source)) return source;

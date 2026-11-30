@@ -12,8 +12,8 @@ SETTINGS_INPUT_UV-LIGHT,{COMMON_VALUE_CURRENT},{COMMON_VALUE_CURRENT},{COMMON_VA
 SETTINGS_INPUT_FIRST-SLOT,{COMMON_VALUE_CURRENT},{COMMON_VALUE_CURRENT},{COMMON_VALUE_CURRENT}
 SETTINGS_INPUT_SECOND-SLOT,{COMMON_VALUE_CURRENT},{COMMON_VALUE_CURRENT},{COMMON_VALUE_CURRENT}
 SETTINGS_INPUT_CURRENT-KEY,{COMMON_VALUE_CURRENT},{COMMON_VALUE_CURRENT},{COMMON_VALUE_CURRENT}
-SETTINGS_TEXT_TURN,켬,켬,Turn on
-SETTINGS_TEXT_FEAR,끔,끔,Fear
+SETTINGS_TEXT_TURN,켬,켬,On
+SETTINGS_TEXT_FEAR,끔,끔,Off
 SETTINGS_TEXT_SETTINGS,설정,설정,Settings
 SETTINGS_TEXT_GO-BACK,돌아가기,돌아가기,Go Back
 SETTINGS_TEXT_COMMON-SLIDER,공용 슬라이더,공용 슬라이더,Common slider
@@ -44,13 +44,13 @@ SETTINGS_TEXT_SURE-WANT-GIVE-UP-CURRENT-RUN,"정말 현재 런을 포기하고 �
 모든 단원이 다음 런 1일차부터 다시 시작합니다.","Are you sure you want to give up the current run and start over?
 All units will restart from Day 1 of the next run."
 SETTINGS_PROMPT_SHOW-BACKSTAGE-GUIDES,대기실 안내 표시,대기실 안내 표시,Show Backstage Guides
-SETTINGS_PROMPT_WE-DELETE-ALL-BACKSTAGE-GUIDE-DISPLAY,본 대기실 안내를 모두 지우고 처음부터 다시 띄웁니다.,본 대기실 안내를 모두 지우고 처음부터 다시 띄웁니다.,We will delete all of this backstage guide and display it again from the beginning.
+SETTINGS_PROMPT_WE-DELETE-ALL-BACKSTAGE-GUIDE-DISPLAY,본 대기실 안내를 모두 지우고 처음부터 다시 띄웁니다.,본 대기실 안내를 모두 지우고 처음부터 다시 띄웁니다.,Clear guide history and replay the guides.
 SETTINGS_PROMPT_REPLAY-GUIDES,안내 처음부터,안내 처음부터,Replay Guides
 SETTINGS_PROMPT_VIEW-NOTICE-AGAIN,"본 안내 다시 보기
 
 ","본 안내 다시 보기
 
-","View this notice again
+","Guide history
 
 "
 SETTINGS_TEXT_DISPLAY-MODE,화면 모드,화면 모드,Display Mode
@@ -58,7 +58,7 @@ SETTINGS_TEXT_RESOLUTION,해상도,해상도,Resolution
 SETTINGS_TEXT_USE-DESKTOP-RESOLUTION,데스크톱 해상도 사용,데스크톱 해상도 사용,Use desktop resolution
 SETTINGS_TEXT_FPS-LIMIT,FPS 제한,FPS 제한,FPS limit
 SETTINGS_TEXT_FPS-DEFAULT,60 FPS (기본),60 FPS (기본),60 FPS (Default)
-SETTINGS_TEXT_HIDE-MY-CHARACTER-WHEN-CAMERA-CLOSE,카메라가 가까울 때 내 캐릭터 숨기기,카메라가 가까울 때 내 캐릭터 숨기기,Hide my character when the camera is close
+SETTINGS_TEXT_HIDE-MY-CHARACTER-WHEN-CAMERA-CLOSE,카메라가 가까울 때 내 캐릭터 숨기기,카메라가 가까울 때 내 캐릭터 숨기기,Hide character up close
 SETTINGS_TEXT_BLOODSTAIN-EFFECT-DISPLAY,혈흔 연출 표시,혈흔 연출 표시,Bloodstain effect display
 SETTINGS_PROMPT_FULL-SCREEN-WINDOW-USES-DESKTOP-RESOLUTION,"전체 화면 창은 데스크톱 해상도를 사용합니다.
 변경한 설정은 적용을 누르면 이 PC에 저장됩니다.","전체 화면 창은 데스크톱 해상도를 사용합니다.
@@ -87,8 +87,8 @@ SETTINGS_TEXT_REFRESH-DEVICE-LIST-VOICE-SERVICE-CONNECTION,기기 목록 새로�
 SETTINGS_TEXT_LOAD-DEVICE-LIST,기기 목록 불러오기,기기 목록 불러오기,Load device list
 SETTINGS_TEXT_OUTPUT-DEVICE-SELECTION-APPLIES-VOICE-CHAT,"출력 기기 선택은 음성 채팅에 적용됩니다. 게임 소리 출력은 운영체제에서 변경하세요.
 마이크 접근 권한이 필요하며, 기기를 연결·해제하면 목록이 갱신됩니다.","출력 기기 선택은 음성 채팅에 적용됩니다. 게임 소리 출력은 운영체제에서 변경하세요.
-마이크 접근 권한이 필요하며, 기기를 연결·해제하면 목록이 갱신됩니다.","The output device selection applies to voice chat. Please change game sound output in the operating system.
-Microphone access permission is required, and the list refreshes when the device is connected or disconnected."
+마이크 접근 권한이 필요하며, 기기를 연결·해제하면 목록이 갱신됩니다.","Output device is for voice chat. For game audio, use your system settings.
+Allow microphone access. The device list updates when devices change."
 SETTINGS_PROMPT_THERE-CURRENTLY-NO-OTHER-UNITS-AUDIO,현재 음성 채널에 다른 단원이 없습니다.,현재 음성 채널에 다른 단원이 없습니다.,There are currently no other units on the audio channel.
 SETTINGS_TEXT_VOLUME, · 음량, · 음량,· Volume
 SETTINGS_TEXT_MUTE, · 음소거, · 음소거,· Mute
@@ -126,7 +126,7 @@ to save."
 SETTINGS_PROMPT_THERE-NO-SETTINGS-INITIALIZE,초기화할 설정이 없습니다.,초기화할 설정이 없습니다.,There are no settings to initialize.
 SETTINGS_TEXT_USE-PIECE-SLOT_0,기물 사용 · 1번 슬롯,기물 사용 · 1번 슬롯,Use Piece · Slot 1
 SETTINGS_TEXT_USE-PIECE-SLOT_1,기물 사용 · 2번 슬롯,기물 사용 · 2번 슬롯,Use Piece · Slot 2
-SETTINGS_TEXT_USE-CONVEYOR-SINGLE-SHOT-SAW-BLADE,운반 장치 사용 / 톱날 한 발 발사,운반 장치 사용 / 톱날 한 발 발사,Use of conveyor / Single-shot saw blade firing
+SETTINGS_TEXT_USE-CONVEYOR-SINGLE-SHOT-SAW-BLADE,운반 장치 사용 / 톱날 한 발 발사,운반 장치 사용 / 톱날 한 발 발사,Use device / fire sawblade
 SETTINGS_TEXT_MOVE-BACK,뒤로 이동,뒤로 이동,Move back
 SETTINGS_TEXT_MOVE-FORWARD,앞으로 이동,앞으로 이동,Move forward
 SETTINGS_TEXT_LEFT-SHIFT-BALANCE,왼쪽 이동 / 균형,왼쪽 이동 / 균형,Left Shift / Balance
@@ -134,7 +134,7 @@ SETTINGS_TEXT_MOVE-RIGHT-BALANCE,오른쪽 이동 / 균형,오른쪽 이동 / �
 SETTINGS_TEXT_JUMP-ACTION,점프 / 행동,점프 / 행동,Jump / Action
 SETTINGS_TEXT_SINGLE-LINE-LEFT-LINE-MOVEMENT,외줄 · 왼쪽 줄 이동,외줄 · 왼쪽 줄 이동,Single line · Left line movement
 SETTINGS_TEXT_SINGLE-LINE-RIGHT-LINE-MOVEMENT,외줄 · 오른쪽 줄 이동,외줄 · 오른쪽 줄 이동,Single line · Right line movement
-SETTINGS_TEXT_SINGLE-ROPE-POLE-FORWARD-BACKWARD-SWITCHING,외줄·봉 · 앞뒤 전환,외줄·봉 · 앞뒤 전환,"Single rope, pole, forward and backward switching"
+SETTINGS_TEXT_SINGLE-ROPE-POLE-FORWARD-BACKWARD-SWITCHING,외줄·봉 · 앞뒤 전환,외줄·봉 · 앞뒤 전환,Turn on rope or pole
 SETTINGS_TEXT_SITTING,앉기,앉기,Sitting
 SETTINGS_TEXT_VOTE-FIRST-CHOICE-ACCEPT,투표 · 첫 번째 선택 (수락),투표 · 첫 번째 선택 (수락),Vote · First Choice (Accept)
 SETTINGS_TEXT_VOTE-SECOND-CHOICE-REJECTION,투표 · 두 번째 선택 (거절),투표 · 두 번째 선택 (거절),Vote · Second choice (Rejection)
@@ -299,3 +299,7 @@ DOTween / DOTween Pro — Copyright (c) 2014–2026 Daniele Giardini - Demigiant
 https://dotween.demigiant.com/license.php"
 SETTINGS_BUTTON_MOUSE_BACK,마우스 뒤로 버튼,마우스 뒤로 버튼,Mouse Back
 SETTINGS_BUTTON_MOUSE_FORWARD,마우스 앞으로 버튼,마우스 앞으로 버튼,Mouse Forward
+SETTINGS_HINT_TAB_RESET,"{COMMON_VALUE_TITLE} 설정을 기본값으로 되돌립니다.
+적용을 눌러야 저장됩니다.","{COMMON_VALUE_TITLE} 설정을 기본값으로 되돌립니다.
+적용을 눌러야 저장됩니다.","Reset {COMMON_VALUE_TITLE} to defaults.
+Select Apply to save."

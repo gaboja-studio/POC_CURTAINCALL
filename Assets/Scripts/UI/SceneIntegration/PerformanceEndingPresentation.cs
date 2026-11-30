@@ -273,7 +273,11 @@ namespace CurtainCall.UI.SceneIntegration
                 bool local = NetworkPlayer.Local != null && NetworkPlayer.Local.OwnerClientId == person.ClientId;
                 // 결과 칸(이름 208px·거리 160px, 24pt)에서 말줄임 없이 들어가도록 핵심만 짧게 쓴다. 사망 규칙은 하단 안내에 둔다.
                 string status = person.Judgement == PerformanceRewards.ForfeitReason ? "포기" : person.Dead ? "사망" : !person.Connected ? "이탈" : person.Arrived ? "완주" : "생존";
-                members.Add(new ResultsMemberPresentation(id, $"단원 {person.Slot + 1}{(local ? "(나)" : "")} · {status}",
+                string memberLabel = CurtainCall.WaitingRoom.WaitingRoomText.Fill(
+                    "단원 {COMMON_VALUE_FIRST-ARGUMENT}{COMMON_VALUE_TITLE} · {COMMON_VALUE_CONDITION}",
+                    new (string, object)[] { ("COMMON_VALUE_FIRST-ARGUMENT", person.Slot + 1),
+                        ("COMMON_VALUE_TITLE", local ? " (나)" : ""), ("COMMON_VALUE_CONDITION", status) });
+                members.Add(new ResultsMemberPresentation(id, memberLabel,
                     progress, (distance.HasValue ? $"{distance:0}m" : "-") + $" · +{person.Settlement}",
                     Color.HSVToRGB((id - 1) * .23f, .5f, 1), local));
             }

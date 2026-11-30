@@ -1,4 +1,5 @@
 using CurtainCall.Dev;
+using CurtainCall.Localization;
 using UnityEngine;
 
 namespace CurtainCall.SpaceLink
@@ -20,11 +21,12 @@ namespace CurtainCall.SpaceLink
         {
             if (!DevMode.Enabled || director == null || director.Current != SpaceId.Hub) return;
             float height = collapsed ? 34f : 260f;
-            GUILayout.BeginArea(new Rect(Screen.width - Width - 10f, Screen.height * 0.2f, Width, height), GUI.skin.box);
-            if (GUILayout.Button(collapsed ? "장소 전환 로그 펼치기" : "장소 전환 로그 접기")) collapsed = !collapsed;
+            float width = Mathf.Min(Width, Screen.width - 20f);
+            GUILayout.BeginArea(new Rect(Screen.width - width - 10f, Screen.height - height - 10f, width, height), GUI.skin.box);
+            if (GUILayout.Button(GameLanguage.Display(collapsed ? "장소 전환 로그 펼치기" : "장소 전환 로그 접기"))) collapsed = !collapsed;
             if (!collapsed)
                 foreach (var line in director.Log)
-                    GUILayout.Label(line);
+                    GUILayout.Label(GameLanguage.Display(line));
             GUILayout.EndArea();
         }
     }
