@@ -1,4 +1,5 @@
 using System;
+using CurtainCall.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,6 +27,9 @@ namespace CurtainCall.UI.SceneIntegration
         }
         HudRoleCard fitted;
         float parentWidth;
+        void OnEnable() => GameLanguage.Changed += RefreshLanguage;
+        void OnDisable() => GameLanguage.Changed -= RefreshLanguage;
+        void RefreshLanguage() { if (fitted) Fit(fitted); }
         void LateUpdate()
         {
             if (fitted && fitted.Rect.parent is RectTransform parent && !Mathf.Approximately(parentWidth,parent.rect.width))
@@ -33,9 +37,11 @@ namespace CurtainCall.UI.SceneIntegration
         }
         public void Fit(HudRoleCard c)
         {
+            fitted=c;
             var theme=Kind==HudEventKind.Warning?warning:Kind==HudEventKind.Reward?reward:notice;
             symbol.sprite=theme.icon;symbol.color=theme.color;c.title.color=theme.color;
-            string head=c.title.gameObject.activeSelf?c.title.text:"", body=c.body.gameObject.activeSelf?c.body.text:"";
+            string head=c.title.gameObject.activeSelf?GameLanguage.Display(c.title.text):"";
+            string body=c.body.gameObject.activeSelf?GameLanguage.Display(c.body.text):"";
             line.font=c.body.font;line.color=c.body.color;line.fontSize=c.body.fontSize;
             string prefix=head.Length==0?"":"<color=#"+ColorUtility.ToHtmlStringRGBA(theme.color)+"><size="+c.title.fontSize.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)+"><b>"+HudText.FormatLiteral(head)+"</b></size></color>";
             line.text=prefix+(head.Length>0 && body.Length>0?"\n":"")+HudText.FormatLiteral(body);
@@ -53,7 +59,6 @@ namespace CurtainCall.UI.SceneIntegration
                 c.Rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,Mathf.Clamp(Mathf.Ceil(widest)+chrome,Mathf.Min(c.minWidth,limit),limit));
             }
             float width=Mathf.Max(1,c.Rect.rect.width-chrome);
-            fitted=c;
             parentWidth=c.Rect.parent is RectTransform viewport ? viewport.rect.width : 0;
             var le=line.GetComponent<LayoutElement>();
             le.preferredHeight=Mathf.Ceil(HudText.Measure(line,width).y)+2;

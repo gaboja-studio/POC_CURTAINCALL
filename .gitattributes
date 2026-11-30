@@ -24,7 +24,7 @@
 *.shader                text
 
 # Quoted localization cells contain literal line breaks used for in-game source lookups.
-Assets/Resources/Localization/*.csv -text
+Assets/Resources/Localization/*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
 
 # Unity JSON files
 *.asmdef                unity-json

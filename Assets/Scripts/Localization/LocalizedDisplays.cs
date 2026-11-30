@@ -43,12 +43,16 @@ namespace CurtainCall.Localization
 
         static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            foreach (var root in scene.GetRootGameObjects())
-            {
-                foreach (var label in root.GetComponentsInChildren<TMP_Text>(true)) Bind(label);
-                foreach (var label in root.GetComponentsInChildren<Text>(true)) BindLegacy(label);
-                foreach (var label in root.GetComponentsInChildren<TextMesh>(true)) BindLegacy(label);
-            }
+            foreach (var root in scene.GetRootGameObjects()) BindHierarchy(root);
+        }
+
+        // Bind newly instantiated panels before their first visible text layout.
+        public static void BindHierarchy(GameObject root)
+        {
+            if (!Application.isPlaying) return;
+            foreach (var label in root.GetComponentsInChildren<TMP_Text>(true)) Bind(label);
+            foreach (var label in root.GetComponentsInChildren<Text>(true)) BindLegacy(label);
+            foreach (var label in root.GetComponentsInChildren<TextMesh>(true)) BindLegacy(label);
         }
 
         static void TextChanged(Object sender)

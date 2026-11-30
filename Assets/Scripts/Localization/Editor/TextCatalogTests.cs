@@ -20,6 +20,76 @@ namespace CurtainCall.Localization.Editor
         }
 
         [Test]
+        public void LobbyAndSettingsUseTheSelectedLanguageForDynamicLabels()
+        {
+            var table = GameLanguage.LoadCatalog();
+            const string host = "방장 단원 3";
+            const string reset = "그래픽 설정을 기본값으로 되돌립니다.\n적용을 눌러야 저장됩니다.";
+            Assert.That(table.Display(host, false), Is.EqualTo("Host: Player 3"));
+            Assert.That(table.Display(host, true), Is.EqualTo(host));
+            Assert.That(table.Display(reset, false), Is.EqualTo("Reset Graphics to defaults.\nSelect Apply to save."));
+            Assert.That(table.Display(reset, true), Is.EqualTo(reset));
+            Assert.That(table.Display("UV 등", false), Is.EqualTo("UV light"));
+        }
+
+        [Test]
+        public void PerformanceAndEscapeResultsTranslateTheirValues()
+        {
+            var table = GameLanguage.LoadCatalog();
+            foreach (var (source, english) in new[] {
+                ("2일차 · 외줄타기", "Day 2 · Tightrope"), ("3일차 · 인간대포", "Day 3 · Human Cannon"),
+                ("2일차 · 탈출 성공", "Day 2 · Escape: Success"), ("2일차 · 탈출 실패", "Day 2 · Escape: Failure"),
+                ("탈출 완료", "Safe"), ("미탈출", "Failed"),
+                ("1단계", "Lv. 1"), ("2단계", "Lv. 2"), ("3단계", "Lv. 3"),
+                ("2단계 미해금", "Lv. 2 locked"), ("폐막까지 1일", "Finale: 1d"),
+                ("추격자 모드  /  복도 끝     ·     R 다시 보기", "Pursuer / End of hall · R: replay")
+            }) {
+                Assert.That(table.Display(source, false), Is.EqualTo(english), source);
+                Assert.That(table.Display(source, true), Is.EqualTo(source), source);
+            }
+            foreach (var (suffix, state, expected) in new[] {
+                (" (나)", "완주", "P2 (me) · Finished"), ("", "포기", "P2 · Forfeit")
+            }) {
+                string member = WaitingRoom.WaitingRoomText.Fill("단원 {COMMON_VALUE_FIRST-ARGUMENT}{COMMON_VALUE_TITLE} · {COMMON_VALUE_CONDITION}",
+                    new (string, object)[] { ("COMMON_VALUE_FIRST-ARGUMENT", 2), ("COMMON_VALUE_TITLE", suffix), ("COMMON_VALUE_CONDITION", state) });
+                Assert.That(table.Display(member, false), Is.EqualTo(expected));
+                Assert.That(table.Display(member, true), Is.EqualTo("단원 2" + suffix + " · " + state));
+            }
+            string cannon = UI.SceneIntegration.CommonInteractionUI.FormatControlLabels("Space 또는 F로 발사 · F를 길게 눌러 내리기", "G", "J");
+            Assert.That(table.Display(cannon, false), Is.EqualTo("J or G: fire · Hold G to exit"));
+        }
+
+        [Test]
+        public void ExplorationPromptsKeepProgressAndTranslateToolNamesAndBindings()
+        {
+            var table = GameLanguage.LoadCatalog();
+            const string gauge = " ■■■□□□□□□□";
+            foreach (var (source, english) in new[] {
+                ("배관함", "pipe box"), ("녹슨 벽", "rusty wall"), ("회로를 망가뜨리는 중...", "Destroying the circuit...")
+            })
+            {
+                Assert.That(table.Display(source + gauge, false), Is.EqualTo(english + gauge));
+                Assert.That(table.Display(source + gauge, true), Is.EqualTo(source + gauge));
+            }
+            var tool = new (string, object)[] { ("tool", "녹슨 휴대 절단기") };
+            Assert.That(table.Display(WaitingRoom.WaitingRoomText.Fill("{tool} 내려놓기", tool), false), Is.EqualTo("Put down Rusty portable cutter"));
+            Assert.That(table.Display(WaitingRoom.WaitingRoomText.Fill("{tool} 잡기", tool), false), Is.EqualTo("Pick up Rusty portable cutter"));
+            foreach (var (key, english) in new[] { ("좌클릭", "Left click"), ("F10", "F10") })
+            {
+                string hint = WaitingRoom.WaitingRoomText.Fill("색 전선을 조준하고 {key}로 발사", new (string, object)[] { ("key", key) });
+                Assert.That(table.Display(hint, false), Is.EqualTo("Aim at a colored wire and fire with " + english));
+                Assert.That(table.Display("색 전선을 조준하고 " + key + "로 발사", false), Is.EqualTo(table.Display(hint, false)));
+                Assert.That(table.Display(hint, true), Is.EqualTo("색 전선을 조준하고 " + key + "로 발사"));
+            }
+            string name = WaitingRoom.WaitingRoomText.Fill("{0} (나)", new (string, object)[] { ("0", "녹슨 벽") });
+            Assert.That(table.Display(name, false), Is.EqualTo("녹슨 벽 (me)"));
+            const string inspect = "마우스 좌클릭: 회전   휠: 확대/축소   ESC·F·마우스 우클릭: 내려놓기";
+            string rebound = UI.SceneIntegration.CommonInteractionUI.FormatControlLabels(inspect, "F10", "Space");
+            Assert.That(table.Display(rebound, false), Does.Contain("Esc, F10 or right click"));
+            Assert.That(table.Display(rebound, true), Does.Contain("ESC·F10·마우스 우클릭"));
+        }
+
+        [Test]
         public void CsvAcceptsQuotedNewlinesQuotesAndBom()
         {
             var t = TextCatalog.Read("\uFEFFkey,source,ko,en\r\nsample,표지,표지,\"Exit, \"\"left\"\"\nnow\"\r\n");

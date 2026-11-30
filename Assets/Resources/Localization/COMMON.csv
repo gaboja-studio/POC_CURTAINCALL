@@ -109,7 +109,7 @@ COMMON_DESCRIPTION_PRESS-INTERACT-NEAR-POLE-GRAB-EVEN,"봉 가까이에서 {SETT
 You can grab it even while jumping."
 COMMON_TITLE_CANNON-BOARDING,대포 탑승,대포 탑승,Cannon boarding
 COMMON_DESCRIPTION_PRESS-INTERACT-NEAR-CANNON,대포 가까이에서 {SETTINGS_INPUT_INTERACT}를 누릅니다.,대포 가까이에서 {SETTINGS_INPUT_INTERACT}를 누릅니다.,Press {SETTINGS_INPUT_INTERACT} near the cannon.
-COMMON_TITLE_LAUNCH-DROP,발사 / 내리기,발사 / 내리기,Launch / Drop
+COMMON_TITLE_LAUNCH-DROP,발사 / 내리기,발사 / 내리기,Fire / Exit
 COMMON_DESCRIPTION_PRESS-INTERACT-BRIEFLY-FIRE-PRESS-HOLD,"{SETTINGS_INPUT_INTERACT}를 짧게 눌러 발사하고, 길게 눌러 내립니다.","{SETTINGS_INPUT_INTERACT}를 짧게 눌러 발사하고, 길게 눌러 내립니다.","Press {SETTINGS_INPUT_INTERACT} briefly to fire, and press and hold to lower."
 COMMON_TITLE_TRAMPOLINE-TRANSPORT,트램펄린 운반,트램펄린 운반,Trampoline transport
 COMMON_DESCRIPTION_CARRY-TRAMPOLINE-LANDING-LOCATION-TEAMMATE-PRESS,"동료가 착지할 위치로 트램펄린을 운반합니다.
@@ -135,7 +135,7 @@ COMMON_NAME_SINGLE-ROPE-TRAPEZE-START,외줄 · 공중그네 시작,외줄 · �
 COMMON_NAME_SINGLE-ROPE-ONE-LINE-FINAL-COOPERATION,외줄 · 한 줄 최종 협동 시작,외줄 · 한 줄 최종 협동 시작,Single rope · One line final cooperation start
 COMMON_NAME_CANNON-BOARDING-LOCATION_3,대포 4 탑승 위치,대포 4 탑승 위치,Cannon 4 boarding location
 COMMON_TEXT_PRACTICE-ROOM,09 연습실,09 연습실,09 Practice Room
-COMMON_TEXT_ACCOMMODATION-RESTROOM,02 숙소 · 화장실,02 숙소 · 화장실,02 Accommodation · Restroom
+COMMON_TEXT_ACCOMMODATION-RESTROOM,02 숙소 · 화장실,02 숙소 · 화장실,02 Dorm · WC
 COMMON_TEXT_STAIRS-B,계단 · B1,계단 · B1,Stairs · B1
 COMMON_TEXT_SCHEDULE,스케줄표,스케줄표,Schedule
 COMMON_TEXT_STORE,③ 상점,③ 상점,③ Store
@@ -337,7 +337,7 @@ COMMON_TEXT_BLUE,파랑,파랑,blue
 COMMON_TEXT_YELLOW,노랑,노랑,yellow
 COMMON_TEXT_ABSTRACT,초록,초록,abstract
 COMMON_PROMPT_WE-SHORT-JOINT-FUNDS-OR-CANNOT,공동 자금이 모자라거나 지금은 쓸 수 없습니다.,공동 자금이 모자라거나 지금은 쓸 수 없습니다.,We are short on joint funds or cannot use them right now.
-COMMON_TEXT_RUNNING,달리기,달리기,running
+COMMON_TEXT_RUNNING,달리기,달리기,Run
 COMMON_TEXT_DURING-PERFORMANCE,공연 중,공연 중,During the performance
 COMMON_TEXT_SHORT-TEXT-PLEASE-CHECK-CHANNEL,"짧은 본문입니다.
 통로를 확인하세요.","짧은 본문입니다.
@@ -386,9 +386,9 @@ COMMON_TEXT_ONLY-USED-WHILE-PLAYING-ESCAPE-ROUTE,탈출로 플레이 중에만 �
 COMMON_TEXT_ATMOSPHERE,대기,대기,atmosphere
 COMMON_TEXT_FIRST-ARGUMENT-SECONDS,{COMMON_VALUE_FIRST-ARGUMENT}초,{COMMON_VALUE_FIRST-ARGUMENT}초,{COMMON_VALUE_FIRST-ARGUMENT} seconds
 COMMON_PROMPT_FAILED-STUNT,묘기 실패,묘기 실패,Failed stunt
-COMMON_TEXT_LEAVE_1,이탈,이탈,leave
-COMMON_TEXT_SUCCESSFUL-PERFORMANCE,공연 성공,공연 성공,Successful performance
-COMMON_PROMPT_PERFORMANCE-FAILURE,공연 실패,공연 실패,Performance failure
+COMMON_TEXT_LEAVE_1,이탈,이탈,Left
+COMMON_TEXT_SUCCESSFUL-PERFORMANCE,공연 성공,공연 성공,Act cleared
+COMMON_PROMPT_PERFORMANCE-FAILURE,공연 실패,공연 실패,Act failed
 COMMON_TEXT_FSPACEADFINISHM-LONG-LAUNCH-LOWERING-TRAMPOLINE-LAUNCHING,FSpaceADFINISHm길게발사내리기트램펄린놓기봉잡기대포타기현재구간출발쉼터최종0123456789[] ·+-→공연성공실패팀호응동자금수입단원망했습니다이의개인은으로고정됩니다생존연결료잠시후다음간이동화면전환을완하지못상태를확인해세요관전대상없음플레이어중일차외줄타기잔액초합류반동과회피기본보상이번명×환호야유손잡아줌−,FSpaceADFINISHm길게발사내리기트램펄린놓기봉잡기대포타기현재구간출발쉼터최종0123456789[] ·+-→공연성공실패팀호응동자금수입단원망했습니다이의개인은으로고정됩니다생존연결료잠시후다음간이동화면전환을완하지못상태를확인해세요관전대상없음플레이어중일차외줄타기잔액초합류반동과회피기본보상이번명×환호야유손잡아줌−,FSpaceADFINISHm Long Launch Lowering Trampoline Launching Pole Grabbing Cannon Riding Current Section Start Shelter Final 0123456789[] ·+-→ Performance Success Failure Team Response Funds Income Members Failed This individual is fixed as Survival Connection Fee Move to Next Shortly Unable to complete screen transition Please check status No Spectator Players First Tightrope Walking Balance Initial Joining Recoil and Evasion Basic Reward This Name × Cheers Booing Holding Hand−
 COMMON_TEXT_BODY-REPAIR,신체 복구,신체 복구,Body repair
 COMMON_TEXT_PREPARING-NEXT-SPACE,다음 공간 준비 중,다음 공간 준비 중,Preparing the next space
@@ -397,7 +397,7 @@ COMMON_TEXT_NO-SPECTATOR,관전 대상 없음,관전 대상 없음,No spectator
 COMMON_TEXT_I-FINISHED-RACE,완주했습니다,완주했습니다,I finished the race.
 COMMON_TEXT_HE-DIED,사망했습니다,사망했습니다,He died
 COMMON_TEXT_WATCHING_1,관전 중,관전 중,Watching
-COMMON_TEXT_WANJU,완주,완주,Wanju
+COMMON_TEXT_WANJU,완주,완주,Finished
 COMMON_PROMPT_CROSS-ARRIVAL-PLATFORM,도착 발판까지 건너기,도착 발판까지 건너기,Cross to the arrival platform
 COMMON_PROMPT_PASS-SINGLE-ROPE-OBSTACLE-REACH-ARRIVAL,외줄의 장애물을 지나 반대편 도착 발판에 도달하세요.,외줄의 장애물을 지나 반대편 도착 발판에 도달하세요.,Pass the single-rope obstacle and reach the arrival platform on the opposite side.
 COMMON_PROMPT_LANDING-DESTINATION,목적지에 착지하기,목적지에 착지하기,Landing at the destination
@@ -434,7 +434,7 @@ COMMON_PROMPT_WAITING-AUTOMATIC-DEPARTURE,자동 출발 기다리기,자동 출�
 COMMON_TEXT_HOLDING-HANDS,손 잡아줌,손 잡아줌,Holding hands
 COMMON_TEXT_DEATH, 사망, 사망,death
 COMMON_TEXT_RESPONSE-RATE-DECEASED-MEMBER-REDUCED-HALF,사망한 단원의 호응도가 절반으로 줄어듭니다,사망한 단원의 호응도가 절반으로 줄어듭니다,The response rate of the deceased member is reduced by half.
-COMMON_TEXT_JACKPOT,공동 자금,공동 자금,jackpot
+COMMON_TEXT_JACKPOT,공동 자금,공동 자금,Team funds
 COMMON_TEXT_GA-GA,"가
 가","가
 가","Ga
@@ -560,8 +560,8 @@ COMMON_PROMPT_UNLOCK-AFTER-ABOVE-UNIT-DOWN,위 단원이 내려온 뒤 해제할
 COMMON_PROMPT_GETTING-OFF-CANNON,대포에서 내리기,대포에서 내리기,Getting off the cannon
 COMMON_PROMPT_CANNON-STANDBY-OPERATION,대포 가동 대기,대포 가동 대기,Cannon on standby for operation
 COMMON_PROMPT_JUMPING-SWING,그네에서 도약,그네에서 도약,Jumping from the swing
-COMMON_PROMPT_LAUNCH-SPACE-OR-F-PRESS-HOLD,Space 또는 F로 발사 · F를 길게 눌러 내리기,Space 또는 F로 발사 · F를 길게 눌러 내리기,Launch with Space or F · Press and hold F to launch
-COMMON_PROMPT_WAIT-POWER-BARREL-ACTIVATION-PRESS-HOLD,전원·포신 가동을 기다리세요 · F를 길게 눌러 내리기,전원·포신 가동을 기다리세요 · F를 길게 눌러 내리기,Wait for power/barrel activation · Press and hold F to lower
+COMMON_PROMPT_LAUNCH-SPACE-OR-F-PRESS-HOLD,Space 또는 F로 발사 · F를 길게 눌러 내리기,Space 또는 F로 발사 · F를 길게 눌러 내리기,Space or F: fire · Hold F to exit
+COMMON_PROMPT_WAIT-POWER-BARREL-ACTIVATION-PRESS-HOLD,전원·포신 가동을 기다리세요 · F를 길게 눌러 내리기,전원·포신 가동을 기다리세요 · F를 길게 눌러 내리기,Wait for power · Hold F to exit
 COMMON_PROMPT_PRESS-W-S-RECOIL-PRESS-SPACE,W/S로 반동 · Space로 도약 · F를 길게 눌러 아래로 내려오기,W/S로 반동 · Space로 도약 · F를 길게 눌러 아래로 내려오기,Press W/S for recoil · Press Space to jump · Press and hold F to come down
 COMMON_PROMPT_LETTING-GO, 내려놓기, 내려놓기,Letting go
 COMMON_PROMPT_PRESS-HOLD-F-LOWER-DEVICE,F를 길게 눌러 장치를 내려놓습니다,F를 길게 눌러 장치를 내려놓습니다,Press and hold F to lower the device.

@@ -1,4 +1,5 @@
 using CurtainCall.Dev;
+using CurtainCall.Localization;
 using CurtainCall.Network.PlayerSync;
 using CurtainCall.Settings;
 using UnityEngine;
@@ -24,17 +25,20 @@ namespace CurtainCall.Voice
 
             var settings = GameSettings.Base.VoiceChat;
             GUILayout.BeginArea(new Rect(Screen.width - Width - 10f, PresentationTop, Width, Height), GUI.skin.box);
-            GUILayout.Label($"음성: {RoomText(voice.Room)}   로그인 {(voice.IsLoggedIn ? "O" : "X")}");
-            GUILayout.Label($"마이크: {(voice.IsMicMuted ? "꺼짐" : "켜짐")} ({settings.MuteKey})   생존 {settings.ConversationalDistance}~{settings.AudibleDistance}m");
+            string room = GameLanguage.Display(RoomText(voice.Room));
+            string mic = GameLanguage.Display(voice.IsMicMuted ? "꺼짐" : "켜짐");
+            GUILayout.Label(GameLanguage.Display($"음성: {room}   로그인 {(voice.IsLoggedIn ? "O" : "X")}"));
+            GUILayout.Label(GameLanguage.Display($"마이크: {mic} ({settings.MuteKey})   생존 {settings.ConversationalDistance}~{settings.AudibleDistance}m"));
             if (!string.IsNullOrEmpty(voice.LastError))
-                GUILayout.Label($"오류: {voice.LastError}");
+                GUILayout.Label(GameLanguage.Display($"오류: {GameLanguage.Display(voice.LastError)}"));
 
             var local = NetworkPlayer.Local;
             foreach (var p in voice.Participants)
             {
-                string name = p.IsSelf ? $"{p.DisplayName} (나)" : p.DisplayName;
+                string name = p.IsSelf ? GameLanguage.Display(WaitingRoom.WaitingRoomText.Fill("{0} (나)", new (string, object)[] { ("0", p.DisplayName) })) : p.DisplayName;
                 string distance = voice.Room == VoiceRoom.Alive && !p.IsSelf ? DistanceText(p.DisplayName, local) : "";
-                GUILayout.Label($"{(p.SpeechDetected ? "●" : "○")} {name}{(p.IsMuted ? " [음소거]" : "")}{distance}");
+                string muted = p.IsMuted ? " " + GameLanguage.Display(" [음소거]").TrimStart() : "";
+                GUILayout.Label($"{(p.SpeechDetected ? "●" : "○")} {name}{muted}{distance}");
             }
             GUILayout.EndArea();
         }

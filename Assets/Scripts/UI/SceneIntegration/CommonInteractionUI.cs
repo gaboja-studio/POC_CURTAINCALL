@@ -85,6 +85,7 @@ namespace CurtainCall.UI.SceneIntegration
         }
         void OnEnable()
         {
+            CurtainCall.Localization.GameLanguage.Changed += RefreshPromptLanguage;
             SceneManager.sceneLoaded += SceneLoaded;
             InputSystem.onActionChange += BindingChanged;
             InputSystem.onDeviceChange += DeviceChanged;
@@ -95,6 +96,7 @@ namespace CurtainCall.UI.SceneIntegration
         {
             if (change == InputActionChange.BoundControlsChanged) shownDevice = default;
         }
+        void RefreshPromptLanguage() => shownDevice = default;
         void DeviceChanged(InputDevice _, InputDeviceChange change)
         {
             if (change == InputDeviceChange.ConfigurationChanged) shownDevice = default;
@@ -142,8 +144,7 @@ namespace CurtainCall.UI.SceneIntegration
             foreach (var item in lobby)
             {
                 if (item == null || !item.isActiveAndEnabled) continue;
-                string action = item.Prompt(out bool usable);
-                if (action.StartsWith("[F] ")) action = action.Substring(4);
+                string action = item.PromptWithoutKey(out bool usable);
                 Add(item.transform, Center(item.transform), action, usable, lobbyRoom != null && lobbyRoom.FocusedInteraction == item, feet);
                 candidates[candidates.Count - 1].Lobby = true;
                 candidates[candidates.Count - 1].Reachable = PlayerInteraction.InRange(reader, item.transform.position, GameSettings.Base.Interaction.Distance, item.transform);
@@ -252,6 +253,10 @@ namespace CurtainCall.UI.SceneIntegration
                 actionLabel = PerformanceHudProfile.FormatKeys(actionLabel, reader);
                 helper = PerformanceHudProfile.FormatKeys(helper, reader);
             }
+            // The kit copies these strings to strip line breaks, which discards their formatting arguments.
+            actionLabel = CurtainCall.Localization.GameLanguage.Display(actionLabel);
+            key = CurtainCall.Localization.GameLanguage.Display(key);
+            helper = CurtainCall.Localization.GameLanguage.Display(helper);
             bool presented = HudUIManager.ShowInteraction(actionLabel, prompt, key, availability, focused.Hold, progress, helper);
             SetKeyBadgeVisible(!focused.NoKey);
             var layout = EnsurePromptLayout();
@@ -576,7 +581,7 @@ namespace CurtainCall.UI.SceneIntegration
             var carried = HumanCannonCarry.Held(player.OwnerClientId);
             if (carried != null)
             {
-                Add(carried.CarryRoot, carried.Handle.position, carried.CarryName + " 내려놓기", true, true, feet);
+                Add(carried.CarryRoot, carried.Handle.position, WaitingRoomText.Fill("{tool} 내려놓기", new (string, object)[] { ("tool", carried.CarryName) }), true, true, feet);
                 var carryHint = candidates[candidates.Count - 1];
                 carryHint.Pole = true; carryHint.Hold = true; carryHint.ScreenGuide = true;
                 carryHint.Helper = carried is CurtainCall.EscapeRoute.EscapeExitSaw saw ? saw.Guidance : "F를 길게 눌러 장치를 내려놓습니다";
@@ -599,7 +604,7 @@ namespace CurtainCall.UI.SceneIntegration
             }
             if (canCarry)
             {
-                Add(carryTarget.CarryRoot, carryTarget.Handle.position, carryTarget.CarryName + " 잡기", true, false, feet);
+                Add(carryTarget.CarryRoot, carryTarget.Handle.position, WaitingRoomText.Fill("{tool} 잡기", new (string, object)[] { ("tool", carryTarget.CarryName) }), true, false, feet);
                 candidates[candidates.Count - 1].Pole = true;
                 if (carryTarget is CurtainCall.EscapeRoute.EscapeExitSaw saw) candidates[candidates.Count - 1].Helper = saw.Guidance;
             }
@@ -751,6 +756,7 @@ namespace CurtainCall.UI.SceneIntegration
         }
         void OnDisable()
         {
+            CurtainCall.Localization.GameLanguage.Changed -= RefreshPromptLanguage;
             InputSystem.onActionChange -= BindingChanged;
             InputSystem.onDeviceChange -= DeviceChanged;
             shownDevice = default;

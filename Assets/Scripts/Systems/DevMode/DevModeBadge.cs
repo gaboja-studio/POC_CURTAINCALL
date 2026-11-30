@@ -1,3 +1,4 @@
+using CurtainCall.Localization;
 using UnityEngine;
 
 namespace CurtainCall.Dev
@@ -33,15 +34,15 @@ namespace CurtainCall.Dev
             // Reserve the center for the waiting-room sign and broadcasts.
             float width = Mathf.Min(300, Screen.width * .24f);
             float x = Mathf.Max(4, Screen.width * .27f - width * .5f);
-            if (GUI.Button(new Rect(x, 4, width, 24), $"시작 지점 [{DevStartLauncher.ShortcutLabel}]", _style))
+            if (GUI.Button(new Rect(x, 4, width, 24), GameLanguage.Display($"시작 지점 [{DevStartLauncher.ShortcutLabel}]"), _style))
                 DevStartLauncher.EnsureExists()?.Toggle();
-            if (GUI.Button(new Rect(x, 30, width, 24), $"치트 [{DevCheatPanel.ShortcutLabel}]", _style))
+            if (GUI.Button(new Rect(x, 30, width, 24), GameLanguage.Display($"치트 [{DevCheatPanel.ShortcutLabel}]"), _style))
                 DevCheatPanel.EnsureExists()?.Toggle();
             // A held wipe looks like a freeze ("no spectate target"), so say why and how to continue.
             if (Event.current.type == EventType.Repaint || Event.current.type == EventType.MouseDown)
             {
                 if (Time.unscaledTime >= nextHoldCheck) { nextHoldCheck = Time.unscaledTime + .25f; holding = DevCheats.IsHoldingWipe(); }
-                if (holding && GUI.Button(new Rect(x, 56, width, 44), "전원 사망 · 정산 보류 중\nF9: 부활 또는 보류 해제", _style))
+                if (holding && GUI.Button(new Rect(x, 56, width, 44), GameLanguage.Display("전원 사망 · 정산 보류 중\nF9: 부활 또는 보류 해제"), _style))
                     DevCheatPanel.EnsureExists()?.Toggle();
             }
         }

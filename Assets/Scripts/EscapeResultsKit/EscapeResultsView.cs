@@ -64,6 +64,7 @@ namespace CurtainCall.UI.EscapeResultsKit
 
         void Awake()
         {
+            Localization.LocalizedDisplays.BindHierarchy(gameObject);
             PlayersTab.onClick.AddListener(ShowPlayers);
             StatisticsTab.onClick.AddListener(ShowStatistics);
             ReturnButton.onClick.AddListener(RequestReturn);
@@ -151,7 +152,7 @@ namespace CurtainCall.UI.EscapeResultsKit
                 row.SlotColor.color = p.SlotColor;
                 row.Outcome.sprite = p.Escaped ? EscapedIcon : NotEscapedIcon;
                 row.Outcome.color = p.Escaped ? positive : negative;
-                row.OutcomeLabel.text = p.Escaped ? "탈출" : "미탈출";
+                row.OutcomeLabel.text = p.Escaped ? "탈출 완료" : "미탈출";
                 row.OutcomeLabel.color = row.Outcome.color;
                 for(int j=0;j<2;j++)
                 {

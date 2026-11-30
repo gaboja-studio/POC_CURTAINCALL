@@ -194,7 +194,7 @@ namespace CurtainCall.StartLobby
                 else
                 {
                     bool signed = ready.Contains(player.OwnerClientId);
-                    string me = player.OwnerClientId == local ? " (나)" : "";
+                    string me = player.OwnerClientId == local ? Localization.GameLanguage.Display(" (나)") : "";
                     text = signed
                         ? $"{i + 1}.  단원 {i + 1}{me}   <color=#C8102E><b>서명 완료</b></color>"
                         : $"{i + 1}.  단원 {i + 1}{me}   <color=#7A6A5C>서명 전</color>";

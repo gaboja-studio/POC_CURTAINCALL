@@ -18,6 +18,46 @@ namespace CurtainCall.Tests
         void Switch(string code) => language.GetMethod("SetPreference").Invoke(null, new object[] { code });
 
         [UnityTest]
+        public IEnumerator CutsceneCardAndInspectHelpRenderInBothLanguages()
+        {
+            const string pref = "CurtainCall.Language";
+            bool saved = PlayerPrefs.HasKey(pref);
+            string previous = PlayerPrefs.GetString(pref, "auto");
+            var root = new GameObject("Localization QA", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                Switch("en");
+                var notice = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Prefabs/UIs/Roles/SystemEvent"), root.transform, false);
+                var card = notice.GetComponent("HudRoleCard");
+                var appearance = notice.GetComponent("HudEventAppearance");
+                var line = (TMP_Text)appearance.GetType().GetField("line").GetValue(appearance);
+                var set = card.GetType().GetMethod("SetText");
+                const string dorm = "절단기를 이용해 배선을 끊어 숙소 문을 여세요.";
+                set.Invoke(card, new object[] { dorm, "숙소 문", "" });
+                yield return null;
+                string Visible() => System.Text.RegularExpressions.Regex.Replace(line.text, "<[^>]+>", "");
+                Assert.That(Visible(), Does.Contain("wire cutters").And.Not.Contain("숙소"));
+                Switch("ko");
+                Assert.That(Visible(), Does.Contain("숙소 문").And.Contain(dorm));
+                set.Invoke(card, new object[] { "상호작용 가능한 기물이 존재합니다. 맨몸, 혹은 적합한 도구를 선택한 후 F를 눌러 대상에 상호작용하세요.", "상호작용 가능한 기물", "" });
+                Switch("en");
+                Assert.That(Visible(), Does.Contain("Interactive objects").And.Contain("press F"));
+
+                var clue = root.AddComponent(Type.GetType("CurtainCall.WaitingRoom.ClueInspectable, Assembly-CSharp", true));
+                var message = clue.GetType().GetMethod("Message", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                Assert.That((string)message.Invoke(clue, null), Does.Contain("<color=#B8B29C>Left click to rotate").And.Contain("</color>"));
+                Switch("ko");
+                Assert.That((string)message.Invoke(clue, null), Does.Contain("<color=#B8B29C>마우스 좌클릭"));
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(root);
+                Switch(previous);
+                if (!saved) { PlayerPrefs.DeleteKey(pref); PlayerPrefs.Save(); }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator QualifiedWorldSignRefreshesAfterRebinding()
         {
             const string key = "CurtainCall.Input.CommonBindings.v1";

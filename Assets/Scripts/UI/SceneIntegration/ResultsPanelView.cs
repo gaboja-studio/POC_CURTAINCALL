@@ -56,7 +56,12 @@ namespace CurtainCall.UI.SceneIntegration
             acknowledge = confirm; rewardTransfer = transfer; ForceHidden();
             if (Application.isPlaying && isActiveAndEnabled) Bind();
         }
-        private void Awake() { if (Application.isPlaying) ForceHidden(); }
+        private void Awake()
+        {
+            if (!Application.isPlaying) return;
+            Localization.LocalizedDisplays.BindHierarchy(gameObject);
+            ForceHidden();
+        }
         private void OnEnable() { if (Application.isPlaying) Bind(); UpdateStageGeometry(); }
         private void OnDisable()
         {

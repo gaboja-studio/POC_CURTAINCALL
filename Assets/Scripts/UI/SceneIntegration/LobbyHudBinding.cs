@@ -90,7 +90,7 @@ namespace CurtainCall.UI.SceneIntegration
                 else if(ending || escaped) HudUIManager.Current.ShowSystemEvent(endingBody,transform,endingTitle,kind:HudEventKind.Reward);
             }
             string title=ending?"다음 공연 준비":readyTitle;
-            string sub=ending?(session.IsHost?"커튼 레버로 다시 준비하세요":"방장이 다시 준비할 때까지 기다려주세요"):lever.Prompt(out _).Replace("[F] ","");
+            string sub=ending?(session.IsHost?"커튼 레버로 다시 준비하세요":"방장이 다시 준비할 때까지 기다려주세요"):lever.PromptWithoutKey(out _);
             string count=ending?"":$"서명 {board.ReadyCount} / {session.PlayerCount}";
             var key=title+"|"+sub+"|"+count;
             if(blocked || intro){if(objective!=null) objective.Close(true); objective=null; previousBanner=null;}

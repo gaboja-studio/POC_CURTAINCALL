@@ -143,7 +143,7 @@ namespace CurtainCall.EscapeRoute
             : finaleBoss && finaleBoss.CombatStarted && !finaleBoss.EncounterDefeated
                 ? FinaleCombatGuidance()
             : ProjectileMode && RequiredCableCount == 0 ? $"{UseKey} · 톱날 한 발 발사 · 배선 절단용"
-            : ProjectileMode ? $"색 전선을 조준하고 {UseKey}로 발사" // 끊은 횟수는 보여 주지 않는다(2026-11-13 사용자)
+            : ProjectileMode ? WaitingRoom.WaitingRoomText.Fill("색 전선을 조준하고 {key}로 발사", new (string, object)[] { ("key", UseKey) })
             : IsCutting ? $"배선 절단 중 {Mathf.CeilToInt(CutProgress01 * 100)}% · 날을 계속 맞대세요"
             : $"출구 옆 노란 배선에 회전 날을 {cutSeconds:0.#}초 동안 맞대세요";
         string ReinforcementWaitGuidance => finaleBoss.HasIncomingLeap ? "추격자 착지 대기" : "추가 추격자 등장 대기";

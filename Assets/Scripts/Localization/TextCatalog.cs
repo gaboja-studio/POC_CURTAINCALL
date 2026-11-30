@@ -186,6 +186,14 @@ namespace CurtainCall.Localization
                 return Render(input, korean, null);
             // A time, room code or progress counter should never require a template search.
             if (!input.Any(char.IsLetter)) return input;
+            // Hold progress is drawn beside the label as square glyphs. Keep the gauge verbatim.
+            if (input.EndsWith("□", StringComparison.Ordinal) || input.EndsWith("■", StringComparison.Ordinal))
+            {
+                int start = input.Length - 1;
+                while (start > 0 && (input[start - 1] == '■' || input[start - 1] == '□')) start--;
+                if (start > 1 && input[start - 1] == ' ')
+                    return DisplayPart(input.Substring(0, start - 1), korean, depth) + input.Substring(start - 1);
+            }
             if (TryTemplate(input, korean, out string rendered)) return rendered;
             for (int i = depth; i < Separators.Length; i++)
             {
