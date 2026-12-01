@@ -109,10 +109,10 @@ namespace CurtainCall.EscapeRoute.EditorTools
             return report.ToString();
         }
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 확장 펌프동 보기")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 확장 펌프동 보기")]
         public static void ViewDepthPumpHall() => ViewAFusion(new Vector3(68, -20.3f, 2), new Vector3(86, -15, -47));
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 확장 북측 회랑 보기")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 확장 북측 회랑 보기")]
         public static void ViewDepthNorthHall() => ViewAFusion(new Vector3(122.5f, -6.3f, 52), new Vector3(124, -3, 107));
     }
 }

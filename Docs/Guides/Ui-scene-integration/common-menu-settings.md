@@ -3,7 +3,7 @@
 2026-10-21. 직전 C10/기본 자금 작업은5433637로 feat/ui-scene-integration push 완료. 이 문서의 후속 변경은 미커밋.
 
 ## 구성
-- `Assets/Scenes/UI/CommonMenuUI.unity`: UI 아래 C13_MenuCanvas, C14_SettingsCanvas, C14_TeammateSettingsCanvas, ModalBackdrop, VoiceStatusCanvas. 실제 Start/Lobby/WaitingRoomBase/Tightrope/HumanCannon에서 로컬 additive 로드. 공간 EventSystem을 우선 사용하고, 대기실처럼 없으면 공통 UI가 InputSystemUIInputModule과 함께 하나만 생성한다. 공간 EventSystem이 복귀하면 자체 것은 비활성화·제거한다.
+- `Assets/Scenes/InGame/UI/CommonMenuUI.unity`: UI 아래 C13_MenuCanvas, C14_SettingsCanvas, C14_TeammateSettingsCanvas, ModalBackdrop, VoiceStatusCanvas. 실제 Start/Lobby/WaitingRoomBase/Tightrope/HumanCannon에서 로컬 additive 로드. 공간 EventSystem을 우선 사용하고, 대기실처럼 없으면 공통 UI가 InputSystemUIInputModule과 함께 하나만 생성한다. 공간 EventSystem이 복귀하면 자체 것은 비활성화·제거한다.
 - Assets 완성 BasicPanels/SettingsUi/SettingsPanel/CommonButtons/Button_General 프리팹 인스턴스. 원본 프리팹·이미지·9-slice·importer 보존. 추가 한글은 기존 SettingsUi 폰트를 인스턴스에 지정한다.
 - Start의 설정 버튼은 공통 C14, 나머지 공간은 ESC로 C13. 계속하기/설정/나가기 확인. 방장은 방 종료 안내, 단원은 이탈 안내. 나가기 확정은 기존 StartLobbyFlow.LeaveToStart·네트워크 종료/공연 이탈 판정 사용.
 - Start/Lobby 씬에서 대체된 임시 SettingsPanel·로비 메뉴를 삭제. 구형 제작/테스트 씬·범용 클래스는 유지.
@@ -43,7 +43,7 @@
 2. Lobby/대기실/두 공연에서 ESC → 설정 → ESC → 메뉴 → ESC. 메뉴 중에도 불/공연은 진행되고 닫으면 이동·시점 복귀. 상점/스케줄 ESC는 해당 창만 닫힘.
 3. 두 기기로 같은 방에서 M 음소거와 HUD 사선 표시, 내 마이크 크기, 팀원 전체 음량/음소거 확인. 팀원 음성 탭의 단원별 버튼으로 특정 단원만 조절. 생존/사망 채널 이동 후 적용 유지 확인.
 4. 나가기 확인의 돌아가기는 게임 유지, 확정은 Start 복귀. 방장 종료 시 다른 단원도 복귀하는지 확인.
-5. 편집은 CommonMenuUI의 해당 패널을 선택하고 Tools/Curtain Call UI/Preview selected UI in Scene View. 마이크 위치는 VoiceStatusCanvas/MicrophoneStatus RectTransform. 설치 메뉴는 최초 조립용이며 이미 적용된 씬에 재실행하지 않는다.
+5. 편집은 CommonMenuUI의 해당 패널을 선택하고 Curtain Call/화면과 문구/미리보기/선택한 UI 보기. 마이크 위치는 VoiceStatusCanvas/MicrophoneStatus RectTransform. 설치 메뉴는 최초 조립용이며 이미 적용된 씬에 재실행하지 않는다.
 
 ## 후속 수정: 작은 마이크·대기실 클릭 (2026-10-21)
 - 대기실에는 기본 EventSystem이 없고 상점/스케줄은 열 때 생성했다. 공통 메뉴는 표시/API만 검사하여 실제 클릭 누락을 놓쳤다. CommonMenuUI가 공간 EventSystem 부재 시 생성하고 공간 EventSystem 복귀 시 자신의 것을 즉시 끈 뒤 제거하도록 수정.

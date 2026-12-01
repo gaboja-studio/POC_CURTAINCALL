@@ -14,7 +14,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class PerformanceDataInstaller
     {
-        [MenuItem("Tools/Curtain Call UI/Connect audience and solo progress")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Connect audience and solo progress")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

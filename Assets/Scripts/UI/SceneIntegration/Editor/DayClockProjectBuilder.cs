@@ -19,7 +19,7 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools
         const string Characters = "0123456789AM P:—-+ /분일차오전후수면확인중공연휴식일시정지제한없음";
         const string Schedule = Output + "/W1_DayClock_v2_2_Schedule.asset";
 
-        [MenuItem("Tools/Curtain Call/하루 시계/실게임 프리팹 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/하루 시계/실게임 프리팹 생성")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)

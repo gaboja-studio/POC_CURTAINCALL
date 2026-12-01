@@ -17,7 +17,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         static readonly List<Transform> allowed = new();
         public static string LastReport { get; private set; }
 
-        [MenuItem("Tools/CurtainCall/대기실/공간별 1단계·숙소 구조도 배치")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/공간별 1단계·숙소 구조도 배치")]
         public static void ApplyCurrent()
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();

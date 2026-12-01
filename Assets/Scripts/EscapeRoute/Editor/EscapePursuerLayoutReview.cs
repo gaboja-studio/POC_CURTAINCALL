@@ -14,7 +14,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     // Edit-only spatial proposal. No AI, damage, gameplay colliders or build-scene registration.
     public static class EscapePursuerLayoutReview
     {
-        public const string SourceScene = "Assets/Scenes/Levels/escape_route.unity";
+        public const string SourceScene = "Assets/Scenes/InGame/Escape/escape_route.unity";
         public const string ReviewScene = "Assets/Scenes/Tests/EscapeRoute/Pursuer/EscapePursuerLayout.unity";
         const string Folder = "Assets/Scenes/Tests/EscapeRoute/Pursuer";
         const string PlaytestScene = EscapeMppmReviewConfig.PursuerScene;
@@ -22,8 +22,8 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string ReportFolder = "Tasks/Active/Task-20261103-100-exit-route-pursuer/Review";
         static Transform frame;
         static Material grey, human, proposed, cut, route;
-        const string ShowcaseMenu = "Tools/CurtainCall/탈출로/추격자 모드 실행";
-        const string PlayerMenu = "Tools/CurtainCall/탈출로/추격자 테스트 인원/";
+        const string ShowcaseMenu = "Curtain Call/플레이 검증/탈출로/추격자 모드 실행";
+        const string PlayerMenu = "Curtain Call/플레이 검증/탈출로/테스트 인원/";
         const string PreviousStartScene = "CurtainCall.PursuerShowcase.PreviousStartScene";
         static readonly Vector3 ConveyorBaseline = new(51, -17, -32);
         static readonly Vector3 CoopBaseline = new(118.5f, 0, 25.5f);
@@ -78,14 +78,14 @@ namespace CurtainCall.EscapeRoute.EditorTools
                 UnityEngine.Object.FindFirstObjectByType<UnderstagePursuerShowcase>()?.RequestOpen();
         }
 
-        [MenuItem("Tools/CurtainCall/탈출로/추격자 첫 등장 테스트 씬 열기")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/추격자 첫 등장")]
         public static void OpenPlaytest()
         {
             RequireStoppedAndSaved();
             EditorSceneManager.OpenScene(PlaytestScene, OpenSceneMode.Single);
         }
 
-        [MenuItem("Tools/CurtainCall/탈출로/추격자 배치 검토 열기")]
+        [MenuItem("Curtain Call/레벨 디자인/탈출로/추격자 배치 검토")]
         public static void Open()
         {
             RequireStoppedAndSaved();
@@ -98,7 +98,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         }
 
         // Rebind module translations to the current source landmarks. Geometry must be surveyed again.
-        [MenuItem("Tools/CurtainCall/탈출로/추격자 검토 앵커 위치 갱신")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/추격자 검토 앵커 위치 갱신")]
         public static void RefreshAnchors()
         {
             RequireStoppedAndSaved(); OpenSource();

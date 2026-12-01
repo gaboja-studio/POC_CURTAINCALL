@@ -17,7 +17,7 @@
 - 새 Dev 런에서2일차 이상으로 바로 시작하면 이전 일정이 비어 있을 수 있다. 표시를 위해 가짜 과거 공연을 채우지 않는다.
 
 ## 변경 파일
-- 씬: Assets/Scenes/UI/CommonWaitingRoomUI.unity, Assets/Scenes/Tests/WaitingRoom/Base/WaitingRoomBase.unity.
+- 씬: Assets/Scenes/InGame/UI/CommonWaitingRoomUI.unity, Assets/Scenes/Tests/WaitingRoom/Base/WaitingRoomBase.unity.
 - 신규: Assets/Scripts/UI/SceneIntegration/WaitingRoomScheduleUI.cs, Editor/WaitingRoomScheduleInstaller.cs, Tests/PlayMode/WaitingRoomSchedulePlayTests.cs 및 meta.
 - 기존: UiRuntimeFontFallback.cs, NightSchedule/ScheduleBoardView.cs·ScheduleBoard.cs·Logic/ScheduleBook.cs·Tests/EditMode/ScheduleBookTests.cs.
 - 설치기는 최초 배치용이며 이미 설치된 씬에서 중복 실행을 거절한다. 이후 위치는 공통 UI 씬에서 수정한다.

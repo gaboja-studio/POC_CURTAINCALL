@@ -12,7 +12,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class WaitingRoomWorldLabelInstaller
     {
-        [MenuItem("Tools/Curtain Call UI/Install waiting room W4 W5")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Install waiting room W4 W5")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

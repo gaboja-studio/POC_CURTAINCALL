@@ -20,7 +20,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
             HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
 
-        [MenuItem("Tools/CurtainCall/탈출로/Mascot 추격자 에셋 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/Mascot 추격자 에셋 적용")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();
@@ -118,11 +118,11 @@ namespace CurtainCall.EscapeRoute.EditorTools
         static AnimationClip Clip(string file, string name = null) => AssetDatabase.LoadAllAssetsAtPath(Brute + "Brute@" + file + ".FBX")
             .OfType<AnimationClip>().First(c => !c.name.StartsWith("__preview__") && (name == null || c.name == name));
 
-        [MenuItem("Tools/CurtainCall/탈출로/기존 추격자 외형으로 복원")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/기존 추격자 외형으로 복원")]
         public static void RestoreGreybox()
         {
             var scene = SceneManager.GetActiveScene();
-            if (Application.isPlaying || scene.path != "Assets/Scenes/Levels/escape_route.unity")
+            if (Application.isPlaying || scene.path != "Assets/Scenes/InGame/Escape/escape_route.unity")
                 throw new InvalidOperationException("Play를 종료하고 탈출로 A 원본 씬에서 실행하세요.");
             var mascot = Object.FindFirstObjectByType<EscapePursuerMascot>(FindObjectsInactive.Include);
             if (!mascot) return;

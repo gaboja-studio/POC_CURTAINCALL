@@ -24,7 +24,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         const string MeshPath = MeshFolder + "/finale-ring.asset";
         const string MaterialPath = AssetFolder + "/Materials/finale-ring.mat";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/피날레 탄도 링 배치")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/피날레 탄도 링 배치")]
         public static void AddToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

@@ -22,7 +22,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
     {
         const string TargetScene = "Assets/Scenes/Tests/WaitingRoom/NightSchedule/WaitingRoomNightSchedule.unity";
         const string ShopScene = "Assets/Scenes/Tests/WaitingRoom/ShopStorage/WaitingRoomShopStorage.unity";
-        const string GreyboxMenu = "Tools/CurtainCall/대기실/그레이박스 다시 만들기";
+        const string GreyboxMenu = "Curtain Call/제작·유지보수/대기실/그레이박스 다시 만들기";
         const string FollowCameraPrefab = "Assets/Resources/Prefabs/Controllers/Camera/PlayerFollowCamera.prefab";
         const string GreyboxName = "WaitingRoomGreybox";
         const string PanelsName = "NightScheduleTestPanels";
@@ -46,7 +46,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         /// <summary>그레이박스 안 같은 경로에 3단계 컴포넌트만 복사해 붙이는 오브젝트.</summary>
         static readonly string[] ShopFixtures = { "S03_Shop/Phone", "S03_Shop/DeliverySlot", "S04_PropRoom/HandoverShelf_4Tier" };
 
-        [MenuItem("Tools/CurtainCall/대기실/4단계 밤 정비 테스트 씬 구성")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/4단계 밤 정비 테스트 씬 구성")]
         static void Build()
         {
             var scene = SceneManager.GetActiveScene();

@@ -16,7 +16,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
     {
         const string GreyboxName = "WaitingRoomGreybox";
 
-        [MenuItem("Tools/CurtainCall/대기실/방 배치 정리(동선·표지)")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/방 배치 정리(동선·표지)")]
         static void ApplyMenu()
         {
             var scene = SceneManager.GetActiveScene();

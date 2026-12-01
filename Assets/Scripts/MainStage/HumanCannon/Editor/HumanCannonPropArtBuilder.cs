@@ -16,7 +16,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         public const string GripName = "CC_GripArt";
         const string Waiting = "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/Blender 소품 프리팹 갱신")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/Blender 소품 프리팹 갱신")]
         public static void BuildPrefabs()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode first.");
@@ -91,7 +91,7 @@ namespace CurtainCall.HumanCannon.EditorTools
             }
         }
 
-        [MenuItem("Tools/CurtainCall/인간 대포/현재 씬에 Blender 소품 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/현재 씬에 Blender 소품 적용")]
         public static void ApplyOpenScene() => Apply(SceneManager.GetActiveScene());
 
         public static string Apply(Scene scene)
@@ -155,7 +155,7 @@ namespace CurtainCall.HumanCannon.EditorTools
             }
         }
 
-        [MenuItem("Tools/CurtainCall/트램펄린/현재 씬 공통 외형 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/트램펄린/현재 씬 공통 외형 적용")]
         static void ApplyCommonTrampolinesOpenScene() => Debug.Log(ApplyCommonTrampolines(SceneManager.GetActiveScene()));
 
         public static string ApplyCommonTrampolines(Scene scene)

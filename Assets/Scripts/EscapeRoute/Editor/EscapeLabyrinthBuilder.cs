@@ -13,14 +13,14 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static partial class EscapeBackgroundBuilder
     {
-        public const string LabyrinthScenePath = "Assets/Scenes/Levels/escape_route.unity";
+        public const string LabyrinthScenePath = "Assets/Scenes/InGame/Escape/escape_route.unity";
         internal const string LabyrinthCopyPath = "Assets/Scenes/Tests/EscapeRoute/Pursuer/EscapeRouteLabyrinthPrototype.unity";
         const string LabyrinthRoot = "70_LabyrinthRemake";
         static Transform labyrinthFrame, labyrinthRoot;
         static readonly List<BoxCollider> labyrinthRopes = new();
         static readonly List<EscapePursuerRoute.PlayerGuide> labyrinthGuides = new();
 
-        [MenuItem("Tools/CurtainCall/탈출로/미궁 리메이크 복사 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/미궁 리메이크 복사 씬 생성")]
         public static void BuildLabyrinthCopy()
         {
             var scene = SceneManager.GetActiveScene();

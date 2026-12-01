@@ -127,7 +127,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 if (obj != null) Object.Destroy(obj.gameObject);
             }
             yield return null;
-            foreach (string path in new[] { "Assets/Scenes/UI/CommonPerformanceUI.unity", "Assets/Scenes/UI/PerformanceTransitionUI.unity" })
+            foreach (string path in new[] { "Assets/Scenes/InGame/UI/CommonPerformanceUI.unity", "Assets/Scenes/InGame/UI/PerformanceTransitionUI.unity" })
             {
                 var scene = SceneManager.GetSceneByPath(path);
                 if (scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);

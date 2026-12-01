@@ -27,8 +27,8 @@ source: Task-20261019-061, PM 공연 HUD 조립 계획 승인
 - 신규 PNG만 importer를 보정한다. 받침·트랙 Sliced/빗금 Tiled+RectMask2D/체류 Filled Horizontal. balance_fill 16×16은 전체 불투명 규격이다.
 - 전용 Static TMP Medium/SemiBold/Bold: `Assets/Resources/Fonts/PerformanceHud/`. 기존 폰트는 글리프 부족으로 수정하지 않고 전용 자산을 생성했다.
 - 남은 거리24px 글꼴은 줄 높이가28px 영역보다 약간 커 Ellipsis로 통째로 숨겨졌다. 지정 크기·배치를 유지하고 해당 텍스트만 Overflow로 보정했다.
-- 조립: `Assets/Scripts/Systems/PerformanceHud/Editor/PerformanceHudProjectBuilder.cs`, 메뉴 `Tools/Curtain Call/공연 HUD/프리팹과 확인 씬 생성`. 기존 출력·dirty 씬·Play·Prefab Stage를 거부한다.
-- 기존3구간 보정 메뉴 `Tools/Curtain Call/공연 HUD/P1 경고 구간 보정`: 소유 확인 씬 하나만 clean 상태로 열고 실행. 기존 객체를 보존하고 경고 Image/경계4개만 증분 추가한다. 반복 적용은 중복 생성하지 않는다. 새 문구용 ‘위·험’은 HUD 전용 SemiBold에만 추가, Static 유지·공유 폰트 불변.
+- 조립: `Assets/Scripts/Systems/PerformanceHud/Editor/PerformanceHudProjectBuilder.cs`, 메뉴 `Curtain Call/제작·유지보수/공연 HUD/프리팹과 확인 씬 생성`. 기존 출력·dirty 씬·Play·Prefab Stage를 거부한다.
+- 기존3구간 보정 메뉴 `Curtain Call/제작·유지보수/공연 HUD/P1 경고 구간 보정`: 소유 확인 씬 하나만 clean 상태로 열고 실행. 기존 객체를 보존하고 경고 Image/경계4개만 증분 추가한다. 반복 적용은 중복 생성하지 않는다. 새 문구용 ‘위·험’은 HUD 전용 SemiBold에만 추가, Static 유지·공유 폰트 불변.
 - 원본74실파일(meta 제외)/PNG40 전체 보존: Source·Tools·Docs·시트·목업·폰트·라이선스는 재제작/확장용이다. 런타임 미참조라는 이유로 삭제하지 않는다.
 - 폰트 OFL을 전체 그림 라이선스로 확대하지 않는다. 누적 manifest77행은 이번 신규20종 수가 아니다.
 - 전수 경로·SHA256·GUID·실사용 정본·향후 후보: Task의 `performance-hud-inventory.csv`. 검사 상세: `performance-hud-verification.md`.

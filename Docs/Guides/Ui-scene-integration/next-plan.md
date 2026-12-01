@@ -37,7 +37,7 @@
 - C10 전용 완성 프리팹을 못 찾으면 조립·검증을 먼저 마치고 씬에서 인스턴스로 사용한다. 외부 인계 package의 재추출/원본 변경으로 대체하지 않는다. 새 설정 옵션·새 상품/경제 규칙·미제작 공간은 범위를 늘리지 않는다.
 
 ## 구성·수정 범위
-- 공통 패널/메뉴/설정/전환은 Assets/Scenes/UI 아래, 공간 전용 진입점과 표시 대상은 각 씬 UI 루트 아래. Start 전용 레이아웃은 Start 씬. Scene View에서 보며 조절하는 편집 방식 유지.
+- 공통 패널/메뉴/설정/전환은 Assets/Scenes/InGame/UI 아래, 공간 전용 진입점과 표시 대상은 각 씬 UI 루트 아래. Start 전용 레이아웃은 Start 씬. Scene View에서 보며 조절하는 편집 방식 유지.
 - UI 어댑터/설치/테스트는 SceneIntegration, 기존 ShopPhone/ScheduleBoardView/ExpertRoomView는 기능을 유지하고 표시 전환. 결과는 PerformanceEndingPresentation/PerformanceTransitionUI와 기존 정산·공간 전환 API 연결.
 - ScheduleBook/준비 조건, 결과 기록·공유, 전환 진입점에 필요한 정확한 공용 파일은 해당 단계 착수 때 setup에 명시한다. 계획만으로 무관한 공유 코드를 수정하지 않는다. Start/Lobby 빌더 재실행으로 수동 배치를 덮어쓰지 않는다.
 - 원본 prefab·PNG·폰트·파일명·GUID·9-slice 보존. 기능 검증 후 대체 임시 오브젝트만 제거. 백스테이지·탈출로 신규 씬은 만들지 않는다.

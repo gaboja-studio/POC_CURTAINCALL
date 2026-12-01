@@ -35,7 +35,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
         [TestCase(false)]
         public void DeviceReconciliationAudit_AuthoredEscapeSawOnlyUsesItsSceneFloor(bool sameScene)
         {
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Levels/escape_route.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/Escape/escape_route.unity");
             var support = new GameObject("Floor at the launcher's feet");
             try
             {
@@ -57,7 +57,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
         [TestCase(false, false)]
         public void OfficialPathAudit_MountedRunnerOutsideArrivalVolumeSharesOnlyALiveCarrierArrival(bool inside, bool expected)
         {
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Levels/escape_route.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/Escape/escape_route.unity");
             var stackRoot = new GameObject("Escape arrival stack");
             stackRoot.SetActive(false);
             var stack = stackRoot.AddComponent<PiggybackSystem>();
@@ -121,7 +121,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
             Assert.That(enabled.Any(path => path.EndsWith("/" + transition.HubScene + ".unity")), Is.True);
             Assert.That(enabled.Any(path => path.EndsWith("/" + transition.WaitingRoomScene + ".unity")), Is.True);
             Assert.That(SceneFor(CurtainCall.SpaceLink.SpaceId.EscapeRoute), Is.EqualTo("escape_route"));
-            Assert.That(enabled, Does.Contain("Assets/Scenes/Levels/escape_route.unity"));
+            Assert.That(enabled, Does.Contain("Assets/Scenes/InGame/Escape/escape_route.unity"));
             foreach (var trick in new[] { CampaignSnapshot.HumanCannonId, CampaignSnapshot.TightropeId })
                 Assert.That(enabled.Any(path => path.EndsWith("/" + SceneFor(CurtainCall.SpaceLink.SpaceId.Performance, trick) + ".unity")), Is.True);
         }
@@ -460,7 +460,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
         [Test]
         public void SavedMovingRailsClearBothBodiesAndReleaseOverSupportedLanding()
         {
-            const string path = "Assets/Scenes/Levels/escape_route.unity";
+            const string path = "Assets/Scenes/InGame/Escape/escape_route.unity";
             var scene = SceneManager.GetSceneByPath(path);
             bool opened = !scene.IsValid() || !scene.isLoaded;
             if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
@@ -527,7 +527,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
         [Test]
         public void SavedEndingReferencesSupportFourRowsAndLobbyReturn()
         {
-            const string path = "Assets/Scenes/Levels/escape_route.unity";
+            const string path = "Assets/Scenes/InGame/Escape/escape_route.unity";
             var scene = SceneManager.GetSceneByPath(path);
             bool opened = !scene.IsValid() || !scene.isLoaded;
             if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

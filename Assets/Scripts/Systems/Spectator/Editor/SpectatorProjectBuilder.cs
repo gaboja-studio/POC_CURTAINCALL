@@ -41,7 +41,7 @@ namespace CurtainCall.Spectator.Editor
         static Vector4 Border(Source s)=>new Vector4(s.border_lr_tb_px[0],s.border_lr_tb_px[3],s.border_lr_tb_px[1],s.border_lr_tb_px[2]);
 
         static bool finalizationQueued;
-        [MenuItem("Tools/Curtain Call/C11 Spectator/Build prefab and preview")]
+        [MenuItem("Curtain Call/제작·유지보수/C11 Spectator/Build prefab and preview")]
         public static void Build()
         {
             Builder.ValidateEnvironment();
@@ -59,7 +59,7 @@ namespace CurtainCall.Spectator.Editor
         }
 
         /// <summary>Explicit recovery only: reuses the validated dedicated font, never overwrites partial outputs.</summary>
-        [MenuItem("Tools/Curtain Call/C11 Spectator/Resume after dedicated font")]
+        [MenuItem("Curtain Call/제작·유지보수/C11 Spectator/Resume after dedicated font")]
         public static void ResumeAfterFont()
         {
             Builder.ValidateEnvironment();

@@ -53,7 +53,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         static Material sheet, steel, iron, rusty, concrete, bulb;
         static readonly List<Mesh> meshes = new();
 
-        [MenuItem("CurtainCall/Waiting Room/Build Dorm Vent Route")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Build Dorm Vent Route")]
         static void Menu() => Debug.Log(Build());
 
         public static string Build()

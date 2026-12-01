@@ -15,7 +15,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();
-            if (Application.isPlaying || scene.path != "Assets/Scenes/Levels/escape_route.unity")
+            if (Application.isPlaying || scene.path != "Assets/Scenes/InGame/Escape/escape_route.unity")
                 throw new InvalidOperationException("Open saved A in Edit Mode.");
             var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).ToArray();
             bool hasSteps = all.Any(t => t.name == StepName);

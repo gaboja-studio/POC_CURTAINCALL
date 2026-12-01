@@ -21,7 +21,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         static Vector3 V(float[] v) => new(v[0], v[1], v[2]);
         static Quaternion Q(float[] q) => new(q[0], q[1], q[2], q[3]);
 
-        [MenuItem("Tools/Curtain Call/Pursuit/Import Blender Climbing")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/Import Blender Climbing")]
         public static void Import()
         {
             var input = JsonConvert.DeserializeObject<Export>(File.ReadAllText(Folder + "/Source~/blender-clips.json"));

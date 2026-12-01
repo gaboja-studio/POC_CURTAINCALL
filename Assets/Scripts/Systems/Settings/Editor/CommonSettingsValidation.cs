@@ -170,7 +170,7 @@ namespace CurtainCall.Settings.EditorTools
             if (errors.Length > 0) throw new BuildFailedException(string.Join("\n", errors));
         }
 
-        [MenuItem("Tools/CurtainCall/공통 설정/연결과 폐기 설정 검사")]
+        [MenuItem("Curtain Call/플레이 검증/공통 설정 연결 검사")]
         public static void CheckMenu()
         {
             var errors = Validate();

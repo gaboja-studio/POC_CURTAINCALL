@@ -12,7 +12,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string RevealGroup = "14_CavernReveal";
 
         // A local composition pass. Keep the existing route, isolated platforms and Y levels.
-        [MenuItem("Tools/CurtainCall/탈출로/03 공동 진입 압도감 조정")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/03 공동 진입 압도감 조정")]
         public static void ApplyCavernReveal()
         {
             var scene = SceneManager.GetActiveScene();

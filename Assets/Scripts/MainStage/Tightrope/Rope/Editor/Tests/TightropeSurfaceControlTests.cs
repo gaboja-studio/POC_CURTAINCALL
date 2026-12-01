@@ -763,7 +763,7 @@ namespace CurtainCall.Tightrope.EditorTools.Tests
         [Test]
         public void EscapeACannonLandingGroupsAllowSideJumpsAlongTheirFullLengthInBothDirections()
         {
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Levels/escape_route.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/Escape/escape_route.unity");
             try
             {
                 var authored = scene.GetRootGameObjects()[0].GetComponentInChildren<TightropeCourse>(true);

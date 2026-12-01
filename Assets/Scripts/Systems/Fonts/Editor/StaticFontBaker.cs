@@ -21,7 +21,7 @@ namespace CurtainCall.Fonts.EditorTools
 
         const string Symbols = "→←↑↓·▶◀▲▼■□●○◆◇★☆✕✓※…~「」『』《》〈〉【】“”‘’";
 
-        [MenuItem("Tools/CurtainCall/Bake Static Fonts")]
+        [MenuItem("Curtain Call/제작·유지보수/기초 에셋/Bake Static Fonts")]
         public static void BakeAll()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("Play를 종료하세요.");

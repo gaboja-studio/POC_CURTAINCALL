@@ -3,9 +3,9 @@
 
 ## 씬과 편집
 - 공간: `Assets/Scenes/Tests/WaitingRoom/Base/WaitingRoomBase.unity` → `UI/WaitingRoomUiBinding`, `UI/ExplorationAnnouncements`.
-- 공통: `Assets/Scenes/UI/CommonWaitingRoomUI.unity` → `UI/BackstageHudCanvas`, `UI/BroadcastCaptionCanvas`, `UI/WaitingRoomNotificationsCanvas`.
+- 공통: `Assets/Scenes/InGame/UI/CommonWaitingRoomUI.unity` → `UI/BackstageHudCanvas`, `UI/BroadcastCaptionCanvas`, `UI/WaitingRoomNotificationsCanvas`.
 - `CommonUiSceneLoader`가 공간 등록에 따라 로컬 additive 로드/해제한다. NGO의 동기화 대상에서는 공통 UI 씬을 제외한다. UI에는 NetworkObject/새 EventSystem/입력 차단기가 없다.
-- 공통 씬을 Additive로 열어 해당 Canvas 또는 자식을 선택한 뒤 **Tools → Curtain Call UI → Preview selected UI in Scene View**로 보면서 위치를 편집한다. Layout 미리보기는 게임 값과 무관하며 저장/Play 진입 시 원래 숨김 상태로 복원된다.
+- 공통 씬을 Additive로 열어 해당 Canvas 또는 자식을 선택한 뒤 **Curtain Call → 화면과 문구 → 미리보기 → 선택한 UI 보기**로 보면서 위치를 편집한다. Layout 미리보기는 게임 값과 무관하며 저장/Play 진입 시 원래 숨김 상태로 복원된다.
 - 최초 설치용 `WaitingRoomUiInstaller.Apply`는 이미 설치된 씬을 재생성하지 않는다. 이후에는 씬 인스턴스를 직접 편집한다.
 
 ## 정본과 데이터 연결
@@ -33,7 +33,7 @@
 
 ## 실제 수정 파일
 - `Assets/Scenes/Tests/WaitingRoom/Base/WaitingRoomBase.unity`
-- `Assets/Scenes/UI/CommonWaitingRoomUI.unity` 및 meta (신규)
+- `Assets/Scenes/InGame/UI/CommonWaitingRoomUI.unity` 및 meta (신규)
 - `Assets/Scripts/UI/SceneIntegration/CommonWaitingRoomUI.cs`, `WaitingRoomUiBinding.cs` 및 meta (신규)
 - 같은 폴더 `CommonUiSceneLoader.cs`, `UiRuntimeFontFallback.cs`
 - 같은 폴더 `Editor/WaitingRoomUiInstaller.cs`, `Tests/PlayMode/WaitingRoomHudPlayTests.cs` 및 meta (신규)

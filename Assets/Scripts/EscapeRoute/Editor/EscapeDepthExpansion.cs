@@ -13,7 +13,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     {
         const string DepthGroup = "26_DeepServiceExtension_A";
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 중반 깊이 확장")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 중반 깊이 확장")]
         public static void BuildDepthExpansion()
         {
             var scene = SceneManager.GetActiveScene();

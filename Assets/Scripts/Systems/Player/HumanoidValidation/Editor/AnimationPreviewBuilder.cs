@@ -16,7 +16,7 @@ namespace CurtainCall.Player.Validation.Editor
         public const string PrefabPath = Folder + "/AnimationPreview.prefab";
         public const string ScenePath = "Assets/Scenes/Tests/Systems/HumanoidCharacters/MixamoAnimationPreview.unity";
 
-        [MenuItem("CurtainCall/Validation/Build Task062 animation preview")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/Build Task062 animation preview")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating || PrefabStageUtility.GetCurrentPrefabStage() != null)

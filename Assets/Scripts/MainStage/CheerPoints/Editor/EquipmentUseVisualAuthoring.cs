@@ -13,7 +13,7 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
     {
         public const string Folder = "Assets/_ThirdParty/curtaincall/EquipmentUseFx";
         static readonly string[] Ids = { "spring-shoes", "rescue-gloves", "sticky-gloves", "balloon-pants" };
-        [MenuItem("CurtainCall/Performance/Build Equipment Use Effects")]
+        [MenuItem("Curtain Call/제작·유지보수/공연/Build Equipment Use Effects")]
         public static void Build()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop playback before authoring.");

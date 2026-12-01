@@ -42,7 +42,7 @@ namespace CurtainCall.UI.ScheduleV1.Editor
             public string CopyPath => Kit + "/" + RelativePath;
             public string Path => New ? CopyPath : "Assets/_ThirdParty/" + CanonicalKit + "/" + RelativePath;
         }
-        [MenuItem("Tools/Curtain Call/W3 Schedule UI/Build prefab and preview")]
+        [MenuItem("Curtain Call/제작·유지보수/W3 Schedule UI/Build prefab and preview")]
         public static void Build()
         {
             ValidateEnvironment(); ValidateEmptyOutputs();

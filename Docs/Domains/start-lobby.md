@@ -7,7 +7,7 @@
 ## 담당 파일 (2026-10-16 확인, Task-20261016-052)
 
 - 씬: `Assets/Scenes/Start_Lobby/Start.unity`(빌드 0번), `Assets/Scenes/Start_Lobby/Lobby.unity`(빌드 1번), 재질 `Assets/Scenes/Start_Lobby/Display/`.
-- 씬은 **빌더가 통째로 짓는다**: `Assets/Scripts/Systems/StartLobby/Editor/StartLobbySceneBuilder.cs`(메뉴 `Tools/CurtainCall/Build Start·Lobby Scenes`), 부품 `StartLobbyKit.cs`. 씬을 손으로 고치면 다음 빌드 때 사라진다.
+- 씬은 **빌더가 통째로 짓는다**: `Assets/Scripts/Systems/StartLobby/Editor/StartLobbySceneBuilder.cs`(메뉴 `Curtain Call/제작·유지보수/기초 에셋/Build Start·Lobby Scenes`), 부품 `StartLobbyKit.cs`. 씬을 손으로 고치면 다음 빌드 때 사라진다.
 - 코드 `Assets/Scripts/Systems/StartLobby/`:
   - `StartLobbyFlow.cs` — 큰 흐름(씬이 바뀌어도 유지). 호스트가 방을 열면 로비로(NGO 씬 전환), 접속이 끊기면 어디서든 시작 씬으로. 로비 씬 이름 = 공통 세팅 장소 전환의 `HubScene`.
   - `StartMenu.cs` — 시작 씬 메뉴(방 만들기 · 방 코드 참가 · LAN · 설정 · 종료).

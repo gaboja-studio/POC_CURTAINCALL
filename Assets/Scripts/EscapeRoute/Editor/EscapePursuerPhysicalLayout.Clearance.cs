@@ -9,7 +9,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static partial class EscapePursuerPhysicalLayout
     {
-        [MenuItem("Tools/CurtainCall/탈출로/추격 발판 낙하 여유 복구")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/추격 발판 낙하 여유 복구")]
         public static void RestoreFallClearance()
         {
             var scene = SceneManager.GetActiveScene();
@@ -128,7 +128,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             Save(scene);
         }
 
-        [MenuItem("Tools/CurtainCall/탈출로/추격 경로 몸통 통과 공간 복구")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/추격 경로 몸통 통과 공간 복구")]
         public static void RepairTraversalClearance()
         {
             var scene = SceneManager.GetActiveScene();

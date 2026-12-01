@@ -18,7 +18,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         static readonly List<EscapePursuerWalls.Gate> gates = new();
         static bool physicalClearance;
 
-        [MenuItem("Tools/CurtainCall/탈출로/추격자 콘크리트 벽 뒤 경로 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/추격자 콘크리트 벽 뒤 경로 적용")]
         public static void Apply()
         {
             if (Application.isPlaying) throw new InvalidOperationException("편집 모드에서 실행하세요.");

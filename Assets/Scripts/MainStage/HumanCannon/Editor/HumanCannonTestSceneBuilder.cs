@@ -13,9 +13,9 @@ namespace CurtainCall.HumanCannon.EditorTools
     /// <summary>Task-040의 빈 전용 씬만 채운다. 기존 오브젝트가 있으면 덮어쓰지 않는다.</summary>
     public static class HumanCannonTestSceneBuilder
     {
-        public const string ScenePath = "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity";
+        public const string ScenePath = "Assets/Scenes/InGame/MainStage/HumanCannon.unity";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/빈 테스트 씬 구성")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/빈 테스트 씬 구성")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play를 종료한 뒤 구성하세요.");

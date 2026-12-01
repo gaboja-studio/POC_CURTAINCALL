@@ -179,7 +179,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         public static string FitSurfaceDressing()
         {
             var scene = SceneManager.GetActiveScene();
-            if (EditorApplication.isPlayingOrWillChangePlaymode || !scene.path.StartsWith("Assets/Scenes/Levels/escape_route"))
+            if (EditorApplication.isPlayingOrWillChangePlaymode || (scene.path != EscapeStaticSurfaceOptimization.ScenePath && !scene.path.StartsWith("Assets/Scenes/Levels/escape_route")))
                 throw new InvalidOperationException("탈출로 편집 씬이 필요합니다.");
             Physics.SyncTransforms(); int fitted = 0, hidden = 0;
             var background = GameObject.Find(RootName);

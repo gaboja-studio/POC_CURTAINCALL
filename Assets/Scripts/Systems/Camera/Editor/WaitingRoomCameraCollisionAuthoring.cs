@@ -130,10 +130,10 @@ namespace CurtainCall.Cameras.Editor
             return $"{scene.name}: physical ceilings added={count}";
         }
 
-        [MenuItem("Tools/CurtainCall/Camera/현재 대기실 벽·천장 충돌 보완")]
+        [MenuItem("Curtain Call/제작·유지보수/카메라/현재 대기실 벽·천장 충돌 보완")]
         static void ApplyCurrent() => Debug.Log(Apply(SceneManager.GetActiveScene()));
 
-        [MenuItem("Tools/CurtainCall/Camera/현재 대기실 벽·천장 충돌 보완", true)]
+        [MenuItem("Curtain Call/제작·유지보수/카메라/현재 대기실 벽·천장 충돌 보완", true)]
         static bool CanApply() => !EditorApplication.isPlayingOrWillChangePlaymode
             && WaitingRoomScenes.IsWaitingRoom(SceneManager.GetActiveScene());
     }

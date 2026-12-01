@@ -13,7 +13,7 @@ namespace CurtainCall.HumanCannon.EditorTools
     {
         const string MaterialFolder = "Assets/Scenes/Tests/MainStage/HumanCannon/Materials/";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/043 최종 대포 4대 추가")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/043 최종 대포 4대 추가")]
         public static void AddToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

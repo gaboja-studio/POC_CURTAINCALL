@@ -251,7 +251,7 @@ namespace CurtainCall.HumanCannon.EditorTools.Tests
             {
                 GameObject root;
                 var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(
-                    "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity");
+                    "Assets/Scenes/InGame/MainStage/HumanCannon.unity");
                 try
                 {
                     var saved = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<HumanCannonTrampoline>(true)).Single();
@@ -300,8 +300,8 @@ namespace CurtainCall.HumanCannon.EditorTools.Tests
                     if (source == "cannon" || source == "escape")
                     {
                         preview = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(source == "cannon"
-                            ? "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
-                            : "Assets/Scenes/Levels/escape_route.unity");
+                            ? "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
+                            : "Assets/Scenes/InGame/Escape/escape_route.unity");
                         original = preview.GetRootGameObjects()
                             .SelectMany(r => r.GetComponentsInChildren<HumanCannonTrampoline>(true)).Single();
                     }

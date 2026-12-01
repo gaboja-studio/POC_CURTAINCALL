@@ -19,7 +19,7 @@ namespace CurtainCall.Telemetry.Pipeline.Editor
         // layout and support spans as those meshes; an edit-mode camera would see an empty stage.
         public static void ExportTightrope()
         {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity", OpenSceneMode.Additive);
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/InGame/MainStage/Tightrope.unity", OpenSceneMode.Additive);
             try {
                 var course = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<CurtainCall.Tightrope.TightropeCourse>()).Single();
                 var layout = course.Layout;
@@ -43,7 +43,7 @@ namespace CurtainCall.Telemetry.Pipeline.Editor
 
         public static void ExportEscapeSections()
         {
-            var scene=EditorSceneManager.OpenScene("Assets/Scenes/Levels/escape_route.unity",OpenSceneMode.Single);
+            var scene=EditorSceneManager.OpenScene("Assets/Scenes/InGame/Escape/escape_route.unity",OpenSceneMode.Single);
             float frameY = scene.GetRootGameObjects().Single(root => root.name == "EscapeCampaignFrame").transform.position.y;
             // Section ceilings are heights relative to the campaign frame.
             var sources=new[] {
@@ -83,7 +83,7 @@ namespace CurtainCall.Telemetry.Pipeline.Editor
         }
         public static void AuditEscape()
         {
-            var scene=EditorSceneManager.OpenScene("Assets/Scenes/Levels/escape_route.unity",OpenSceneMode.Single);
+            var scene=EditorSceneManager.OpenScene("Assets/Scenes/InGame/Escape/escape_route.unity",OpenSceneMode.Single);
             var rows=new List<object>();
             foreach(var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {
                 if(t.gameObject.scene!=scene||t.childCount==0||!(t.name.StartsWith("Escape")||System.Text.RegularExpressions.Regex.IsMatch(t.name,@"^\d\d_")))continue;
@@ -93,7 +93,7 @@ namespace CurtainCall.Telemetry.Pipeline.Editor
             }
             File.WriteAllText(".harness/local/escape-map-audit.json",LogJson.Serialize(rows));
         }
-        [MenuItem("Tools/Curtain Call/Telemetry/Export dashboard floor maps")]
+        [MenuItem("Curtain Call/플레이 검증/로그와 설문/대시보드 층별 지도 내보내기")]
         public static void ExportAll()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop play mode before exporting maps.");
@@ -105,7 +105,7 @@ namespace CurtainCall.Telemetry.Pipeline.Editor
             try {
                 foreach (var path in new[] {
                     "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity",
-                    "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity" }) {
+                    "Assets/Scenes/InGame/MainStage/HumanCannon.unity" }) {
                     var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                     var rooms = UnityEngine.Object.FindObjectsByType<PursuitRoom>(FindObjectsSortMode.None)
                         .Where(r => r.Area != null && r.gameObject.scene == scene).ToArray();

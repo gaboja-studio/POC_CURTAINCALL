@@ -10,7 +10,7 @@ namespace CurtainCall.UI.SceneIntegration
     /// - 그림·범례 배치는 상점 프리팹(40_DetailTooltip/40_Content/07_LimbFigure)에서 고친다. 그림은 설명 칸 왼쪽 세로 한 줄을 쓰고,
     ///   보이는 동안 설명 글(스크롤 영역)을 그림 오른쪽·범례 아래로 옮긴다(<see cref="descriptionInset"/>).
     /// - 신체 그림(2026-11-26 사용자 제공 관절 마네킹): 같은 크기 캔버스의 흰색 레이어 6장. 색은 여기서 입힌다.
-    /// - 만들기·다시 연결: Tools/Curtain Call/상점/신체 복구 인체 그림 넣기.
+    /// - 만들기·다시 연결: Curtain Call/제작·유지보수/상점/신체 복구 인체 그림 넣기.
     /// </summary>
     public sealed class LimbBookingFigure : MonoBehaviour
     {

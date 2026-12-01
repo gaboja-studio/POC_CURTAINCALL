@@ -14,7 +14,7 @@ namespace CurtainCall.WaitingRoom.Editor
         const string Name = "DebugLobbyMoney";
         const string MaterialPath = "Assets/Resources/Models/Materials/PerformanceArtKit/GripYellow.mat";
 
-        [MenuItem("CurtainCall/Waiting Room/Install Debug Lobby Money")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Install Debug Lobby Money")]
         public static void Install()
         {
             var scene = SceneManager.GetActiveScene();

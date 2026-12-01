@@ -17,7 +17,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
 
         // Reference plan: X 0..192, Z 0..76; Y0 walking level, local landing Y+2.
         // The 60m foundation and 28m upper shell express the concept's scale, not stunt tuning.
-        [MenuItem("Tools/CurtainCall/탈출로/구조도 기준 배경 재배치")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/구조도 기준 배경 재배치")]
         public static void BuildReference()
         {
             PrepareReference();

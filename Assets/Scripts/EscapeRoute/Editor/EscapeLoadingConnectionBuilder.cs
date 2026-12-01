@@ -13,7 +13,7 @@ namespace CurtainCall.EscapeRoute.Editor
     /// <summary>Migrates only the authored connection. Waiting-room furniture/tutorials are untouched.</summary>
     public static class EscapeLoadingConnectionBuilder
     {
-        [MenuItem("Tools/CurtainCall/Escape/Use Loading Entrance")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/Use Loading Entrance")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Keep Play stopped.");

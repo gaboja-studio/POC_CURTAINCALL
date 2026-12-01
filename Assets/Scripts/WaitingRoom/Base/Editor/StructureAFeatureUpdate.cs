@@ -20,7 +20,7 @@ namespace CurtainCall.WaitingRoom.Editor
         const string MonitorMaterialPath = "Assets/Scenes/Tests/WaitingRoom/Base/LayoutA/LA_PracticeMonitor.mat";
         static readonly int[] DormitoryUvOffsets = { 41, 42, 43, 44 };
 
-        [MenuItem("CurtainCall/Waiting Room/Install Confirmed Features (UV·Timer·Mirror·Practice)")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Install Confirmed Features (UV·Timer·Mirror·Practice)")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();

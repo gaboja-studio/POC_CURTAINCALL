@@ -31,7 +31,7 @@ namespace CurtainCall.Tooltips.Editor
         static Vector2 Size(int index) => index < 4 ? new Vector2(256, 192) : index == 4 ? new Vector2(32, 8) : new Vector2(32, 24);
         static Vector4 Border(int index) => index < 4 ? Vector4.one * 24 : Vector4.zero;
 
-        [MenuItem("Tools/Curtain Call/C15 툴팁/프리팹과 확인 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/C15 툴팁/프리팹과 확인 씬 생성")]
         public static void Build()
         {
             if (EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed || EditorApplication.isUpdating ||

@@ -23,7 +23,7 @@ source: 프로젝트 dev와 외부 에셋 서브모듈 Git 트리 및 Packages �
 | 연기·증기·불티 | `Solodream/VFX_SmokeSteamPack/Prefabs`, `Synty/PolygonApocalypse/Prefabs/FX` | 카메라 가림과 파티클 수, URP 렌더 |
 | 엔딩·추격·표지 | `EscapeResultsKit`, `curtaincall/Pursuit`, `Task100`, `curtaincall_worldlabels_v2` | 애니메이션 리그, 기존 UI 연결, 사용 중인 버전 |
 
-실제 플레이용 씬은 `Assets/Scenes/Levels/escape_route.unity`와 B/C 변형이다. 개별 교체 시 씬 참조, 충돌·착지면, 기믹과 애니메이션 연결을 확인한다.
+실제 플레이용 씬은 `Assets/Scenes/InGame/Escape/escape_route.unity`와 B/C 변형이다. 개별 교체 시 씬 참조, 충돌·착지면, 기믹과 애니메이션 연결을 확인한다.
 
 ## 전체 목록
 

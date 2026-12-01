@@ -16,7 +16,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class PerformanceUpgradeInstaller
     {
-        [MenuItem("Tools/Curtain Call UI/Upgrade performance presentation")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Upgrade performance presentation")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

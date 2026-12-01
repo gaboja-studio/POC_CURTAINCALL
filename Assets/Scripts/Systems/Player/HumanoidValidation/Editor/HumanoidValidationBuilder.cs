@@ -14,7 +14,7 @@ namespace CurtainCall.Player.Validation.Editor
         const string Source = "Assets/_ThirdParty/mighty_handful/Hyper-Casual Characters (43 BodyTypes)/Models/Body Type 1.fbx";
         public const string ScenePath = "Assets/Scenes/Tests/Systems/HumanoidCharacters/HumanoidCharacters.unity";
 
-        [MenuItem("CurtainCall/Validation/Build Task062 single leg")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/Build Task062 single leg")]
         public static void Build()
         {
             if (EditorApplication.isPlaying || EditorApplication.isCompiling) throw new InvalidOperationException("Editor is busy");

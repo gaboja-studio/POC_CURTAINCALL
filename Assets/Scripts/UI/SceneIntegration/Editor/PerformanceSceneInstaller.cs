@@ -14,12 +14,12 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class PerformanceSceneInstaller
     {
-        public const string ScenePath = "Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity";
-        public const string CannonScenePath = "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity";
+        public const string ScenePath = "Assets/Scenes/InGame/MainStage/Tightrope.unity";
+        public const string CannonScenePath = "Assets/Scenes/InGame/MainStage/HumanCannon.unity";
         public const string HudPath = "Assets/Resources/Prefabs/UIs/Roles/Retained/PerformanceHud/PerformanceHud.prefab";
         public const string CheerPath = "Assets/Resources/Prefabs/UIs/Roles/Retained/CheerGauge/C1CheerGauge.prefab";
 
-        [MenuItem("Tools/Curtain Call UI/Install shared performance UI scenes")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Install shared performance UI scenes")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
@@ -31,7 +31,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
             var hudAsset = AssetDatabase.LoadAssetAtPath<GameObject>(HudPath);
             var cheerAsset = AssetDatabase.LoadAssetAtPath<GameObject>(CheerPath);
             if (hudAsset == null || cheerAsset == null) throw new InvalidOperationException("Tested source prefabs are required.");
-            if (!AssetDatabase.IsValidFolder("Assets/Scenes/UI")) AssetDatabase.CreateFolder("Assets/Scenes", "UI");
+            if (!AssetDatabase.IsValidFolder("Assets/Scenes/InGame/UI")) AssetDatabase.CreateFolder("Assets/Scenes/InGame", "UI");
             var common = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             var commonRoot = new GameObject("UI");
             SceneManager.MoveGameObjectToScene(commonRoot, common);

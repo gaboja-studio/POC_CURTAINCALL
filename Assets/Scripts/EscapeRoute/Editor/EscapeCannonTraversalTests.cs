@@ -15,7 +15,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
 {
     public sealed class EscapeCannonTraversalTests
     {
-        const string Path = "Assets/Scenes/Levels/escape_route.unity";
+        const string Path = "Assets/Scenes/InGame/Escape/escape_route.unity";
         const string Art = "Assets/Resources/Models/Objects/HumanCannonProps";
 
         [Test]

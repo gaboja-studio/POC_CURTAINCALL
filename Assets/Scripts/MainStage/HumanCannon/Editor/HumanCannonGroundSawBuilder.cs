@@ -15,7 +15,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         static readonly string[] Suffixes = { "C", "D", "AExtra", "A", "B", "BExtra" };
         static readonly float[] Positions = { 28f, 33.5f, 39f, 50f, 55.5f, 61f };
 
-        [MenuItem("Tools/CurtainCall/인간 대포/지상 톱 분산 및 청록 경로 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/지상 톱 분산 및 청록 경로 적용")]
         public static void ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

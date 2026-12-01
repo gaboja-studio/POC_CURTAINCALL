@@ -8,8 +8,8 @@
 2. `Fetch origin` → `feat/tightrope-enhancement` 선택 → `Pull origin`으로 최신 내용을 받는다.
 3. 처음 받는 PC는 저장소 폴더에서 `git submodule update --init --recursive`를 실행한다. 외부 에셋 저장소 접근 권한이 필요하다.
 4. Unity Hub에서 프로젝트를 **6000.3.25f1**로 열고 가져오기·컴파일 완료를 기다린다.
-5. `Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity`를 연다.
-6. 혼자 협동 연습을 하려면 Play를 끈 상태에서 **CurtainCall → Tightrope → Build Local Practice Bot** 메뉴를 한 번 실행한다.
+5. `Assets/Scenes/InGame/MainStage/Tightrope.unity`를 연다.
+6. 혼자 협동 연습을 하려면 Play를 끈 상태에서 **Curtain Call → 제작·유지보수 → 외줄 → Build Local Practice Bot** 메뉴를 한 번 실행한다.
 7. Play → **봇 추가 · 로컬 연습** → **외줄타기 시작**. 봇은 따라오기·봇이 위·봇이 아래를 선택한다.
 
 봇 실행파일은 PC마다 빌드하며 Git에는 포함하지 않는다. 봇 코드가 바뀐 뒤에는 같은 메뉴로 다시 빌드한다.

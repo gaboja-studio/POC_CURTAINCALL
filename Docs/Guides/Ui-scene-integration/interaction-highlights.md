@@ -9,7 +9,7 @@
 - 상점 품목창과 스케줄 작성창은 기존 기능을 유지한다. 이번 C6 교체는 사물 근접 안내다.
 
 ## 화면 구성과 편집
-- 공통 씬: `Assets/Scenes/UI/CommonInteractionUI.unity` → `UI/InteractionPromptCanvas/30_Prompts/C6_InteractionPrompt`.
+- 공통 씬: `Assets/Scenes/InGame/UI/CommonInteractionUI.unity` → `UI/InteractionPromptCanvas/30_Prompts/C6_InteractionPrompt`.
 - 원본: `Assets/Resources/Prefabs/UIs/Interaction/InteractionPrompt.prefab`. 프리팹 연결·계층·그래픽·파일명·9-slice 유지. 외부 인계 package는 사용하지 않는다.
 - Lobby/WaitingRoomBase/Tightrope/HumanCannon의 `UI`에 `InteractionSceneBinding`. `CommonUiSceneLoader`가 로컬 additive로 한 번 로드하고 마지막 대상 공간이 해제되면 닫는다. NGO 동기화에서는 제외한다.
 - 거리/외곽선 굵기/색: 공통 씬 `UI > CommonInteractionUI` Inspector. 기본 **4m/3px**, 최대 **2개**.
@@ -30,7 +30,7 @@
 - 상점/스케줄 창이 열려 입력이 막히면 외곽선과 C6를 숨긴다. 대체된 대기실 `[F]` IMGUI 안내만 숨기며 독립 테스트 씬에서는 기존 안내로 돌아간다.
 
 ## 실제 수정 파일 (이번 후속)
-- 신규: `Assets/Scenes/UI/CommonInteractionUI.unity`, `Assets/Scripts/UI/SceneIntegration/{CommonInteractionUI,InteractionOutline,InteractionSceneBinding}.cs`, `Editor/InteractionSceneInstaller.cs`, `Tests/PlayMode/InteractionPresentationPlayTests.cs` 및 각각 meta.
+- 신규: `Assets/Scenes/InGame/UI/CommonInteractionUI.unity`, `Assets/Scripts/UI/SceneIntegration/{CommonInteractionUI,InteractionOutline,InteractionSceneBinding}.cs`, `Editor/InteractionSceneInstaller.cs`, `Tests/PlayMode/InteractionPresentationPlayTests.cs` 및 각각 meta.
 - 기존: 위4개 공간 씬, `ProjectSettings/EditorBuildSettings.asset`, SceneIntegration의 `CommonUiSceneLoader.cs`, `UiRuntimeFontFallback.cs`.
 - 기존 대기실 코드: `ShopStorage/{ShopReach,ShopPhone,ShopDeliverySlot,FloorPropsView,HandoverShelfView}.cs`, `NightSchedule/ScheduleBoardView.cs`, `ExpertService/ExpertRoomView.cs`.
 - 회귀 테스트: `Assets/Scripts/Systems/SpaceLink/Tests/PlayMode/SpaceLinkPlayTests.cs`의 셔터/퇴장 위치를 실제 통로 Z70으로 수정하고 아침 통로 충돌 해제를 확인한다.

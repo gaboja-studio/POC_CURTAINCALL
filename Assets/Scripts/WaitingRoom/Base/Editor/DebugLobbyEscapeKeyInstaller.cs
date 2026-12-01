@@ -13,7 +13,7 @@ namespace CurtainCall.WaitingRoom.Editor
         const string ScenePath = "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity";
         const string MaterialPath = "Assets/Resources/Models/Materials/PerformanceArtKit/GripYellow.mat";
 
-        [MenuItem("CurtainCall/Waiting Room/Install Debug Lobby Escape Keys")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Install Debug Lobby Escape Keys")]
         public static void Install()
         {
             var scene = SceneManager.GetActiveScene();

@@ -79,7 +79,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             },
         };
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/13. Replace Display Costumes")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/13. Replace Display Costumes")]
         static void CostumesMenu() => Debug.Log(ReplaceDisplayCostumes());
 
         public static string ReplaceDisplayCostumes()

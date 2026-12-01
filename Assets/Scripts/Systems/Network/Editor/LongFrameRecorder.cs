@@ -19,7 +19,7 @@ namespace CurtainCall.Network.Session.Editor
     public static class LongFrameRecorder
     {
         const string EnabledKey = "CurtainCall.LongFrameRecorder.Enabled";
-        const string Menu = "Tools/Curtain Call/Performance/Record Long Frames In Play";
+        const string Menu = "Curtain Call/플레이 검증/성능/긴 프레임 기록";
         public const float ThresholdMs = 2000, PathMinMs = 50;
         public const int MaxReports = 20;
         static int nextFrame = -1;

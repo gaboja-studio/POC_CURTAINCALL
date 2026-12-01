@@ -10,7 +10,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static partial class EscapeBackgroundBuilder
     {
-        [MenuItem("Tools/CurtainCall/탈출로/A 진입로 사용 흔적과 시선 보완")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 진입로 사용 흔적과 시선 보완")]
         public static void PolishAContext()
         {
             var scene = SceneManager.GetActiveScene();

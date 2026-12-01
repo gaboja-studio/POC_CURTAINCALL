@@ -29,7 +29,7 @@ namespace CurtainCall.Interaction.Editor
         [Serializable] class Plan { public Source[] assets; }
         [Serializable] class Source { public string key; public string relative_path; public int[] source_px; public float[] border_lr_tb_px; public bool @new; }
 
-        [MenuItem("Tools/Curtain Call/C6 상호작용 UI/프리팹과 확인 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/C6 상호작용 UI/프리팹과 확인 씬 생성")]
         public static void Build()
         {
             if (EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed || EditorApplication.isUpdating ||

@@ -20,7 +20,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         const float StageX0 = -14.43f, StageX1 = -4.97f, StageMouthZ = 91.65f;
         static readonly List<Mesh> lobbyMeshes = new();
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/2. Connect Lobby Openings")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/2. Connect Lobby Openings")]
         static void ConnectMenu() => Debug.Log(ConnectLobby());
 
         public static string ConnectLobby()

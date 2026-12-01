@@ -19,7 +19,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         const string LaptopPrefab = "Assets/_ThirdParty/Synty/PolygonApocalypse/Prefabs/Item/SM_Item_Laptop_01.prefab";
         const string BottlePrefab = "Assets/_ThirdParty/Synty/PolygonApocalypse/Prefabs/Item/SM_Item_Drink_Bottle_01.prefab";
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/11. Place Clue Objects")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/11. Place Clue Objects")]
         static void ObjectsMenu() => Debug.Log(PlaceClueObjects());
 
         public static string PlaceClueObjects()

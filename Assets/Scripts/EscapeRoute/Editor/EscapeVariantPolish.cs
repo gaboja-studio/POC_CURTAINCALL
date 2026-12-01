@@ -14,7 +14,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string VariantFinishGroup = "20_VariantStructureFinish";
 
         // Upgrade the saved B/C layouts without regenerating their routes or prefab references.
-        [MenuItem("Tools/CurtainCall/탈출로/B·C 구조 마감 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/B·C 구조 마감 적용")]
         public static void ApplyVariantStructureFinish()
         {
             var scene = SceneManager.GetActiveScene();

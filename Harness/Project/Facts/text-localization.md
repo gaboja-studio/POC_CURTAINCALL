@@ -13,7 +13,7 @@ source: Task-20261127-207, Task-20261130-208
 - 마우스 왼쪽 버튼은 두 소분류를 쓴 `SETTINGS_BUTTON_MOUSE_LEFT`다. 상점의 기록 시각 세 가지는 `SHOP_TEXT_RECORDED-TIME_0`부터 `_2`까지다. 숫자는 맨 끝 변형 번호에만 쓴다.
 - 기물 이름은 `{SHOP_VALUE_ITEM-NAME}`, 가격은 `{SHOP_VALUE_PRICE}`, 닉네임은 `{COMMON_VALUE_PLAYER-NAME}`이다. 번역할 때 게임에서 채울 자리의 순서는 옮길 수 있다. 한국어 조사는 `{SHOP_VALUE_ITEM-NAME}(을/를)`과 같이 적는다. 값 행에서 `{COMMON_VALUE_CURRENT}` 앞뒤의 표기를 바꾸면 그 행을 참조하는 문구에 적용된다.
 - 번역에서 고정 문구도 `{TAB_SUBCATEGORY_ITEM}`로 참조할 수 있다. 저장 전에 참조 대상의 존재와 서로 되돌아가는 연결을 검사한다. 기존 게임 데이터 및 이전 시트의 키는 `LocalizationKeyAliases.txt`, 기존 게임 코드가 넘기는 값 이름은 `LocalizationArguments.txt`로 연결한다.
-- Unity의 **Curtain Call → Localization → Open translation sheet**로 **INDEX**를 연다. 원하는 탭을 선택해 `ko` 또는 `en`을 고친다. 위치를 모르면 **수정 → 찾기 및 바꾸기 → 모든 시트**에서 찾는다. 새 키는 해당 로컬 CSV와 같은 이름의 시트 탭에 추가한다.
+- Unity의 **Curtain Call → 화면과 문구 → 번역 → 번역 시트 열기**로 **INDEX**를 연다. 원하는 탭을 선택해 `ko` 또는 `en`을 고친다. 위치를 모르면 **수정 → 찾기 및 바꾸기 → 모든 시트**에서 찾는다. 새 키는 해당 로컬 CSV와 같은 이름의 시트 탭에 추가한다.
 - **Sync from Google Sheets**는 전체 통합 문서를 한 번에 읽는다. 비공개 시트는 브라우저에서 로그인해 XLSX를 내려받은 뒤 **Import downloaded workbook or CSV**로 연다. 개별 탭의 CSV나 예전에 받은 통합 CSV도 같은 메뉴에서 문구 코드로 연결한다.
 - 에디터는 열 순서와 코드 중복을 확인한 뒤, 마지막 동기화 이후 시트에서 달라진 행의 원문·빈 번역·치환 자리·서식 태그를 검사한다. 확인창에 표시된 행 수를 보고 반영하면 다음 플레이부터 적용된다. 행 순서를 바꾸거나 동일한 시트를 다시 불러와도 번역은 그대로다.
 - 로컬에서만 고친 행은 보존한다. 같은 행을 양쪽에서 다르게 고치면 해당 코드를 표시하고 저장을 중단한다. 두 번역을 대조해 최종 값을 일치시킨 뒤 다시 불러온다. `Scripts/Localization/sheet-baseline.tsv`는 각 행을 마지막으로 동기화한 상태를 기록하므로 번역을 반영할 때 로컬 CSV와 함께 버전 관리한다.

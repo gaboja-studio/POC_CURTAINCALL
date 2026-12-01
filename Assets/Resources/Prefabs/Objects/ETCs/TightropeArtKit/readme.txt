@@ -1,6 +1,6 @@
 외줄타기 에셋 — 씬 적용 및 외형 정리
 작업자: 주형락
-대상: Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity
+대상: Assets/Scenes/InGame/MainStage/Tightrope.unity
 
 1. 적용 상태
 기존 씬의 Course에 TightropeArtProfile이 연결되어 있습니다.

@@ -5,7 +5,7 @@ namespace CurtainCall.Player.EditorTools
 {
     /// <summary>
     /// 테스트용 플레이어 모델 프리팹 2개(기본 캡슐, 교체 확인용 블록 인형)를 만든다.
-    /// 메뉴: Tools/CurtainCall/Build Player Test Models. 실제 모델이 오면 같은 폴더에 프리팹을 추가해 PlayerModelSlot에 끼운다.
+    /// 메뉴: Curtain Call/제작·유지보수/기초 에셋/Build Player Test Models. 실제 모델이 오면 같은 폴더에 프리팹을 추가해 PlayerModelSlot에 끼운다.
     /// 추락 래그돌용으로 부위마다 콜라이더·Rigidbody(평소엔 Kinematic)를 두고, 블록 인형은 CharacterJoint로 몸통에 잇는다.
     /// 실제 모델은 Unity Ragdoll Wizard(GameObject/3D Object/Ragdoll...)로 같은 구성을 만든다.
     /// </summary>
@@ -14,7 +14,7 @@ namespace CurtainCall.Player.EditorTools
         const string Folder = "Assets/Resources/Prefabs/Characters/Players/Models";
         const string MaterialFolder = Folder + "/Materials";
 
-        [MenuItem("Tools/CurtainCall/Build Player Test Models")]
+        [MenuItem("Curtain Call/제작·유지보수/기초 에셋/Build Player Test Models")]
         static void Build()
         {
             if (!AssetDatabase.IsValidFolder(Folder))

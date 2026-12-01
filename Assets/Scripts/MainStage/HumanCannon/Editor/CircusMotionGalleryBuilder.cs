@@ -11,7 +11,7 @@ namespace CurtainCall.HumanCannon.EditorTools
     public static class CircusMotionGalleryBuilder
     {
         public const string ScenePath="Assets/Scenes/Tests/MainStage/HumanCannon/CircusMotionGallery.unity";
-        [MenuItem("CurtainCall/Validation/Open circus motion gallery (44 clips)")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/Open circus motion gallery (44 clips)")]
         public static void Open()
         {
             if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;

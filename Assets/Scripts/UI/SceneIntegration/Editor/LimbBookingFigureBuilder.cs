@@ -19,7 +19,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
         const string ContentPath = "60_Panels/W2_Shop/00_Visuals/10_LayoutStage/00_ShopPanel/40_Content/40_DetailTooltip/40_Content";
         const string NodeName = "07_LimbFigure";
 
-        [MenuItem("Tools/Curtain Call/상점/신체 복구 인체 그림 넣기")]
+        [MenuItem("Curtain Call/제작·유지보수/상점/신체 복구 인체 그림 넣기")]
         public static void Install()
         {
             ImportSprites();

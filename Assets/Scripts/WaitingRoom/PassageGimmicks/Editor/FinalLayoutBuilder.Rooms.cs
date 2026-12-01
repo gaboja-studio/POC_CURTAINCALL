@@ -25,7 +25,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         static readonly List<Mesh> roomMeshes = new();
         static Material mFloor, mWall, mRust, mCeil, mTile, mSteel, mBulb, mRustPatina;
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/3. Build New Rooms")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/3. Build New Rooms")]
         static void RoomsMenu() => Debug.Log(BuildNewRooms());
 
         public static string BuildNewRooms()

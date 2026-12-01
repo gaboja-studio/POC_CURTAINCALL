@@ -19,7 +19,7 @@ namespace CurtainCall.SpaceLink.Tests
     /// </summary>
     public sealed class PerformanceEntryJudgeTests
     {
-        const string CannonPath = "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity";
+        const string CannonPath = "Assets/Scenes/InGame/MainStage/HumanCannon.unity";
         const string CannonScene = "HumanCannon";
         const string PlayerType = "CurtainCall.Network.PlayerSync.NetworkPlayer";
         const string EntryType = "CurtainCall.SpaceLink.CampaignPerformanceEntry";

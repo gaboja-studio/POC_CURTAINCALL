@@ -26,7 +26,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         int dragUndo = -1;
         GUIStyle titleStyle, badgeStyle;
         PursuitRoom Room => rooms.Length > 0 ? rooms[Mathf.Clamp(roomIndex, 0, rooms.Length - 1)] : null;
-        [MenuItem("Tools/Curtain Call/Pursuit/Mannequin Designer")]
+        [MenuItem("Curtain Call/레벨 디자인/대기실/추격자 배치")]
         public static PursuitDesignerWindow Open()
         {
             var window = GetWindow<PursuitDesignerWindow>("추격자 배치");

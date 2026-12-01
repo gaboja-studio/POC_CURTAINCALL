@@ -45,7 +45,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             ("StructureAClueRoute", new[] { "performanceRecord" }),
         };
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/5. Connect Final Route")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/5. Connect Final Route")]
         static void RouteMenu() => Debug.Log(ConnectFinalRoute());
 
         public static string ConnectFinalRoute()

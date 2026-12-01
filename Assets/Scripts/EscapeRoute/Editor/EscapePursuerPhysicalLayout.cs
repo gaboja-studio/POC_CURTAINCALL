@@ -15,7 +15,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string Prefab = "Assets/Resources/Prefabs/Characters/Enemies/UnderstagePursuer/EscapeAPursuer.prefab";
         static Transform frame, module, root;
         static Material concrete;
-        [MenuItem("Tools/CurtainCall/탈출로/추격자 벽 돌파와 노출 플랫폼 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/추격자 벽 돌파와 노출 플랫폼 적용")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();

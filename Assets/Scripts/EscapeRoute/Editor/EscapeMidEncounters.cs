@@ -14,7 +14,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string MidEncounterGroup = "27_MidRouteEncounters_A";
         static Material midWarning;
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 확장 구간 회피 기믹 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 확장 구간 회피 기믹 연결")]
         public static void BuildMidRouteEncounters()
         {
             var scene = SceneManager.GetActiveScene();

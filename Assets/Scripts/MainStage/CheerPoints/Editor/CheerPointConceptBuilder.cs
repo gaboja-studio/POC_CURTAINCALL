@@ -22,7 +22,7 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
         const string Background = "Assets/_ThirdParty/curtaincall/PerformanceBackground/Scenes/performance_background.unity";
         static readonly string[] Names = { "A_FireHoop", "B_EncoreHalo", "C_MaskApparition" };
 
-        [MenuItem("CurtainCall/Performance/Build Hanging Fire Hoop")]
+        [MenuItem("Curtain Call/제작·유지보수/공연/Build Hanging Fire Hoop")]
         public static void BuildHangingFireHoop()
         {
             if(EditorApplication.isPlaying) throw new InvalidOperationException("Stop play before authoring.");
@@ -99,7 +99,7 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
             }));
         }
 
-        [MenuItem("CurtainCall/Preview/Build Cheer Point Concepts")]
+        [MenuItem("Curtain Call/제작·유지보수/미리보기/Build Cheer Point Concepts")]
         public static void BuildMenu() => Debug.Log(Build());
 
         public static string Build()
@@ -248,7 +248,7 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
             string parent = Path.GetDirectoryName(path).Replace('\\', '/'); EnsureFolder(parent); AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
 
-        [MenuItem("CurtainCall/Preview/Open Cheer Point Gallery")]
+        [MenuItem("Curtain Call/제작·유지보수/미리보기/Open Cheer Point Gallery")]
         public static void OpenGalleryMenu() => Debug.Log(CreateGallery());
 
         public static string CreateGallery()
@@ -330,7 +330,7 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
 
         public static string UpdateInventoryTemplate()
         {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/UI/CommonMenuUI.unity", OpenSceneMode.Additive);
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/InGame/UI/CommonMenuUI.unity", OpenSceneMode.Additive);
             try
             {
                 var effects = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<InventorySlotUseEffect>(true)).ToArray();

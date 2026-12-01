@@ -16,7 +16,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         public const float DepartureHeight = 4f;
         public const float RecoveryHeight = -4f;
 
-        [MenuItem("Tools/CurtainCall/인간 대포/042 리프트 양문과 안전 복귀 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/042 리프트 양문과 안전 복귀 적용")]
         public static void UpgradeOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

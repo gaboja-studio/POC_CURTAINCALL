@@ -13,7 +13,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     // Background authoring only. No stunt, pursuit, interaction or escape rules.
     public static partial class EscapeBackgroundBuilder
     {
-        const string ScenePath = "Assets/Scenes/Levels/escape_route.unity";
+        const string ScenePath = "Assets/Scenes/InGame/Escape/escape_route.unity";
         const string RootName = "EscapeBackground";
         const string Materials = "Assets/Scenes/Levels/EscapeRouteMaterials/";
         static readonly Dictionary<string, GameObject> Prefabs = new();

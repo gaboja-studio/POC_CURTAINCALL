@@ -34,7 +34,7 @@ namespace CurtainCall.WorldSigns.EditorTools
         Vector2 scroll;
         string status = "폰트를 선택하면 위쪽 비교 간판 3개에 즉시 반영됩니다. 아래 11종 표본은 유지됩니다.";
 
-        [MenuItem("Tools/CurtainCall/World Signs/Font Comparison")]
+        [MenuItem("Curtain Call/레벨 디자인/월드 표지판/글꼴 비교")]
         public static void Open() => GetWindow<WorldSignStudio>("월드 간판 폰트");
 
         static string[] Sources() => Directory.GetFiles(FontFolder, "*.ttf").OrderBy(p => p, StringComparer.Ordinal).ToArray();
@@ -96,7 +96,7 @@ namespace CurtainCall.WorldSigns.EditorTools
             status = "현재 폰트: " + Display(Key(Sources()[selected]));
         }
 
-        [MenuItem("Tools/CurtainCall/World Signs/Bake Missing Static Atlases")]
+        [MenuItem("Curtain Call/제작·유지보수/월드 표지판/Bake Missing Static Atlases")]
         public static void BeginBake()
         {
             if (IsBaking) return;
@@ -210,7 +210,7 @@ namespace CurtainCall.WorldSigns.EditorTools
             return root;
         }
 
-        [MenuItem("Tools/CurtainCall/World Signs/Create Comparison Scene")]
+        [MenuItem("Curtain Call/제작·유지보수/월드 표지판/Create Comparison Scene")]
         public static void CreateShowcase()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play를 종료하세요.");
@@ -268,7 +268,7 @@ namespace CurtainCall.WorldSigns.EditorTools
             var ivory = new Color(1, .95f, .83f);
             var muted = new Color(.53f, .8f, .74f);
             Text("Title", root.transform, "월드 간판 · 폰트 비교", font, new Vector3(0, 10.3f, -.2f), new Vector2(24, .65f), 5, ivory);
-            Text("Controls", root.transform, "Tools > CurtainCall > World Signs > Font Comparison", font, new Vector3(0, 9.6f, -.2f), new Vector2(24, .4f), 2.7f, muted);
+            Text("Controls", root.transform, "Curtain Call > 레벨 디자인 > 월드 표지판 > 글꼴 비교", font, new Vector3(0, 9.6f, -.2f), new Vector2(24, .4f), 2.7f, muted);
             string[] styles = { "벽면 간판", "입간판", "칠판 간판" };
             for (int i = 0; i < styles.Length; i++)
                 Text("Style_" + i, root.transform, styles[i], font, new Vector3((i - 1) * 6.3f, 8.6f, -.2f), new Vector2(5, .4f), 2.8f, muted);

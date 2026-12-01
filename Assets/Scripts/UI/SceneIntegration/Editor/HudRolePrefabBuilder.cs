@@ -25,11 +25,11 @@ namespace CurtainCall.UI.SceneIntegration.Editor
             var r=t.rectTransform; r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);
             return t;
         }
-        [MenuItem("Curtain Call/UI/Migrate Tightrope control guide")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Migrate Tightrope control guide")]
         public static void MigrateTightrope()
         {
             Build();
-            const string path="Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity";
+            const string path="Assets/Scenes/InGame/MainStage/Tightrope.unity";
             var scene=UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
             bool opened=!scene.isLoaded;
             if(opened) scene=UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path,UnityEditor.SceneManagement.OpenSceneMode.Additive);
@@ -52,7 +52,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
             }
             finally { if(opened) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene,true); }
         }
-        [MenuItem("Curtain Call/UI/Create missing role HUD prefabs")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Create missing role HUD prefabs")]
         public static void Build()
         {
             Directory.CreateDirectory(Root); AssetDatabase.Refresh();

@@ -14,7 +14,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
     public sealed class WaitingRoomHudPlayTests
     {
         const string Room = "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity";
-        const string Common = "Assets/Scenes/UI/CommonWaitingRoomUI.unity";
+        const string Common = "Assets/Scenes/InGame/UI/CommonWaitingRoomUI.unity";
         Component campaign, ui, actor, other;
         Behaviour director;
         static Type T(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);

@@ -18,7 +18,7 @@
 - 메뉴나 카메라의 실제 동작을 UI가 대체하지 않는다. CameraSpectator에는 임시 OnGUI 표시만 끄는 ShowLegacyOverlay 속성을 추가했다.
 - 사망·결과·전환 대기 시간은 기존 performance-ending 설정을 유지한다. 결과의 카운트다운은 검은 화면 시작까지의 로컬 표시 시간이며 로딩 완료 예측값이 아니다.
 - 새 구간 표지의 한글 누락은 런타임 폰트 복사/fallback으로 보완한다. 정본 Static폰트 에셋은 수정하지 않는다.
-- 조립 도구: Tools/Curtain Call UI/Upgrade performance presentation. 이미 설치된 공통 UI/표지는 중복 생성하지 않는다.
+- 조립 도구: Curtain Call/제작·유지보수/화면 UI/Upgrade performance presentation. 이미 설치된 공통 UI/표지는 중복 생성하지 않는다.
 
 ## 이번에 적용하지 않은 항목
 - C10 환호·야유 전용 효과, C14 설정, C16 그래픽 커튼: 새 원본 키트는 있으나 Assets 내 테스트된 정본 프리팹이 없다. 원본 키트를 임의 조립해 적용하지 않았다. 기존 검은 전환 씬 유지.

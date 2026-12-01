@@ -20,7 +20,7 @@ namespace CurtainCall.UI.Wayfinding.Editor
         static readonly Color Cyan = new Color(.12f,1,.86f,1);
         static Material core, halo;
 
-        [MenuItem("CurtainCall/UI/Navigation/V2 Build pulse prefabs")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Navigation/V2 Build pulse prefabs")]
         public static void Build()
         {
             if(EditorApplication.isPlaying || Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))
@@ -132,7 +132,7 @@ namespace CurtainCall.UI.Wayfinding.Editor
             NavigationPrefabBuilder.Label(gallery,"1s PULSE\nPLAYER > GOAL\nEDIT MODE PREVIEW",new Vector3(3,.05f,-2.2f),.16f);
         }
 
-        [MenuItem("CurtainCall/UI/Navigation/V2 Capture and validate")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Navigation/V2 Capture and validate")]
         public static string ValidateAndCapture()
         {
             if(SceneManager.GetActiveScene().path!=ScenePath)throw new Exception("Open NavigationPulseReview first.");

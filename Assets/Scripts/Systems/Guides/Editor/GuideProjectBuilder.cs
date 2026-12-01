@@ -37,7 +37,7 @@ namespace CurtainCall.Guides.Editor
         static Vector4 Border(Source source) => new Vector4(source.border_lr_tb_px[0], source.border_lr_tb_px[3], source.border_lr_tb_px[1], source.border_lr_tb_px[2]);
         static bool Exists(string path) => File.Exists(path) || Directory.Exists(path) || File.Exists(path + ".meta") || AssetDatabase.LoadMainAssetAtPath(path) != null;
 
-        [MenuItem("Tools/Curtain Call/C7 조작 가이드/프리팹과 확인 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/C7 조작 가이드/프리팹과 확인 씬 생성")]
         public static void Build()
         {
             if (EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed || EditorApplication.isUpdating ||

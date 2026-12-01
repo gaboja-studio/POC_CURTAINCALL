@@ -15,15 +15,15 @@ namespace CurtainCall.Localization.Editor
         const string BaselinePath = "Scripts/Localization/sheet-baseline.tsv";
         const string Sheet = "https://docs.google.com/spreadsheets/d/1Qs0xnPnU4R-gWUDGhLk56h2RYMBIbh6IxJ-Qi0OFgKo";
         const string Export = Sheet + "/export?format=xlsx";
-        const string Menu = "Curtain Call/Localization/";
+        const string Menu = "Curtain Call/화면과 문구/번역/";
 
-        [MenuItem(Menu + "Open translation sheet")]
+        [MenuItem(Menu + "번역 시트 열기")]
         static void OpenSheet() => Application.OpenURL(Sheet + "/edit#gid=278991085");
 
-        [MenuItem(Menu + "Download workbook in browser")]
+        [MenuItem(Menu + "번역 파일 내려받기")]
         static void Download() => Application.OpenURL(Export);
 
-        [MenuItem(Menu + "Import downloaded workbook or CSV")]
+        [MenuItem(Menu + "파일에서 가져오기")]
         static void Import()
         {
             string path = EditorUtility.OpenFilePanelWithFilters("번역 통합 문서 또는 CSV 선택", "",
@@ -38,7 +38,7 @@ namespace CurtainCall.Localization.Editor
             });
         }
 
-        [MenuItem(Menu + "Sync from Google Sheets")]
+        [MenuItem(Menu + "시트에서 가져오기")]
         static void Sync()
         {
             var request = UnityWebRequest.Get(Export);

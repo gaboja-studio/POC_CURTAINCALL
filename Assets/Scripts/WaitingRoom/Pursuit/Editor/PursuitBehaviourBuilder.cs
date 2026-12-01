@@ -20,7 +20,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         static object Get(object obj, string property) => obj.GetType().GetProperty(property, Flags).GetValue(obj);
         static object FirstPort(object node, string property) => ((IEnumerable)Get(node, property)).Cast<object>().First();
 
-        [MenuItem("Tools/Curtain Call/Pursuit/Build Behaviour and Capture Effects")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/Build Behaviour and Capture Effects")]
         public static void Build()
         {
             var director = UnityEngine.Object.FindFirstObjectByType<PursuitDirector>();

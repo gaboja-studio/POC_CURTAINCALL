@@ -34,7 +34,7 @@
 - C11 관전/C12 결과/C13 ESC 전용 정본은 확인되지 않았다. 이 단계는 해당 화면의 새 그래픽 적용을 포함하지 않으며 기존 시스템 기능을 유지한다.
 
 ## 실제 수정 파일
-- 씬: `Assets/Scenes/UI/CommonPerformanceUI.unity`, `Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity`.
+- 씬: `Assets/Scenes/InGame/UI/CommonPerformanceUI.unity`, `Assets/Scenes/InGame/MainStage/HumanCannon.unity`.
 - 연결: `Assets/Scripts/UI/SceneIntegration/CommonPerformanceUI.cs`, 신규 `HumanCannonUiBinding.cs`, `UiRuntimeFontFallback.cs`.
 - 설치: 동일 폴더 `Editor/HumanCannonUiInstaller.cs`(일회 설치, 재실행 중복 차단).
 - 테스트: 동일 폴더 `Tests/PlayMode/PerformanceSceneBindingPlayTests.cs`; 신규 C#3개의 `.meta`.

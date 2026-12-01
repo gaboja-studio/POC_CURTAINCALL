@@ -13,11 +13,11 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static class EscapeDevelopmentSetup
     {
-        public static bool IsEscapeScene(Scene scene) => scene.path == "Assets/Scenes/Levels/escape_route.unity"
+        public static bool IsEscapeScene(Scene scene) => scene.path == "Assets/Scenes/InGame/Escape/escape_route.unity"
             || scene.path == "Assets/Scenes/Levels/escape_route_b.unity"
             || scene.path == "Assets/Scenes/Levels/escape_route_c.unity";
 
-        [MenuItem("Tools/CurtainCall/탈출로/현재 구조를 공통 1인 개발환경으로 설정")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/현재 구조를 공통 1인 개발환경으로 설정")]
         public static void ConfigureCurrent()
         {
             var scene = SceneManager.GetActiveScene();
@@ -34,7 +34,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             foreach (var item in behaviours.Where(b => b is CameraSpectator))
             {
                 Undo.RecordObject(item, "Use common development recovery");
-                item.enabled = scene.path == "Assets/Scenes/Levels/escape_route.unity";
+                item.enabled = scene.path == "Assets/Scenes/InGame/Escape/escape_route.unity";
                 PrefabUtility.RecordPrefabInstancePropertyModifications(item);
             }
             EditorSceneManager.MarkSceneDirty(scene);
@@ -52,7 +52,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             Check("one restored inspection flight pair", active.OfType<EscapeInspectionCamera>().Count() == 1
                 && active.OfType<EscapeInspectionSession>().Count() == 1);
             Check("no room creation UI", !all.OfType<NetworkSessionTestUI>().Any());
-            Check("spectator follows scene presentation", scene.path == "Assets/Scenes/Levels/escape_route.unity"
+            Check("spectator follows scene presentation", scene.path == "Assets/Scenes/InGame/Escape/escape_route.unity"
                 ? active.OfType<CameraSpectator>().Any() : !active.OfType<CameraSpectator>().Any());
             Check("no campaign/progression/result owner", !active.Any(b => b is CurtainCall.Campaign.CampaignRun
                 || b is TightropeCampaignBridge || b is CurtainCall.HumanCannon.HumanCannonDestination

@@ -15,7 +15,7 @@ namespace CurtainCall.Tightrope.EditorTools.Tests
         [Test]
         public void SavedSceneConnectsEnhancementArtAndKeepsTheCurrentPerformanceUi()
         {
-            const string path = "Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity";
+            const string path = "Assets/Scenes/InGame/MainStage/Tightrope.unity";
             var previous = SceneManager.GetActiveScene();
             var scene = SceneManager.GetSceneByPath(path);
             bool openedHere = !scene.IsValid() || !scene.isLoaded;

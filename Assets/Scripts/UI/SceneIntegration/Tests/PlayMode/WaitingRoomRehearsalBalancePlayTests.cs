@@ -161,7 +161,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 yield return new WaitForSecondsRealtime(1.5f);
                 System.IO.Directory.CreateDirectory(".harness/local/rehearsal/balance");
                 System.IO.File.WriteAllText(".harness/local/rehearsal/balance/performance.txt", DescribeBalanceViews());
-                Assert.AreEqual("Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity", course.gameObject.scene.path, "Start 경로의 실제 공연 씬을 기준으로 검사한다");
+                Assert.AreEqual("Assets/Scenes/InGame/MainStage/Tightrope.unity", course.gameObject.scene.path, "Start 경로의 실제 공연 씬을 기준으로 검사한다");
                 Assert.IsFalse((bool)Get(course, "HasSwingGap"));
                 Assert.IsTrue((bool)Get(course, "HasRelayGap"));
                 Assert.IsTrue((bool)Get(course, "HasTrapezeGap"));

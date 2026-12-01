@@ -15,7 +15,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     {
         const string Folder = "Assets/Scenes/Tests/EscapeRoute/Pursuer";
 
-        [MenuItem("Tools/CurtainCall/탈출로/추격자 테스트 씬 이동면 굽기")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/추격자 테스트 씬 이동면 굽기")]
         public static void Bake()
         {
             var scene = SceneManager.GetActiveScene();

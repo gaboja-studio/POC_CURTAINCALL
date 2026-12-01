@@ -36,7 +36,7 @@ namespace CurtainCall.HumanoidPresentationEditor
             EditorUtility.SetDirty(controller);
         }
 
-        [MenuItem("CurtainCall/Player/Build Task062 humanoid player")]
+        [MenuItem("Curtain Call/제작·유지보수/플레이어/Build Task062 humanoid player")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating

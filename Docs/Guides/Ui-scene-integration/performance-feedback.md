@@ -28,7 +28,7 @@
 - 미실행: 실제2~4클라이언트·끊김/재접속, 물리 입력으로 손잡기/완주, Mac·다른 화면비·빌드·전체 프로젝트 테스트. 과거 임시 씬 제외.
 
 ## 수정 파일
-- `Assets/Scenes/UI/CommonPerformanceUI.unity`, 신규 `Resources/Prefabs/UIs/Feedback/`, `Resources/Images/UIs/Feedback/` 및 meta.
+- `Assets/Scenes/InGame/UI/CommonPerformanceUI.unity`, 신규 `Resources/Prefabs/UIs/Feedback/`, `Resources/Images/UIs/Feedback/` 및 meta.
 - `UI/SceneIntegration/PerformanceFeedback.cs`, `Editor/PerformanceFeedbackInstaller.cs`, `Editor/PerformanceFeedbackTests.cs` 및 meta.
 - `UI/SceneIntegration/CommonPerformanceUI.cs`, `PerformanceSceneBinding.cs`, `PerformanceEndingPresentation.cs`, `UiRuntimeFontFallback.cs`, `Tests/PlayMode/PerformanceResultsPlayTests.cs`.
 - `Systems/Results/PerformanceResult.cs`, `Systems/Reward/Logic/PerformanceRewardModel.cs`, `Systems/Reward/Tests/EditMode/PerformanceRewardModelTests.cs`, `AudienceReactionTests.cs`.

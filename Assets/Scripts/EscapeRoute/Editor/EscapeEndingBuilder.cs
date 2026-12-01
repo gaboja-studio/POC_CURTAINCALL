@@ -139,10 +139,10 @@ namespace CurtainCall.EscapeRoute.EditorTools
             var t=label.rectTransform;t.anchorMin=t.anchorMax=new Vector2(.5f,.34f);t.pivot=new Vector2(.5f,.5f);t.anchoredPosition=Vector2.zero;t.sizeDelta=new Vector2(1000,150);
             var data=new SerializedObject(ending);data.FindProperty("title").objectReferenceValue=group;data.ApplyModifiedPropertiesWithoutUndo();
         }
-        [MenuItem("Tools/CurtainCall/탈출로/A 갈대밭·The End 연출 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 갈대밭·The End 연출 적용")]
         public static void Apply()
         {
-            var scene=SceneManager.GetActiveScene();if(Application.isPlaying||scene.isDirty||scene.path!="Assets/Scenes/Levels/escape_route.unity")throw new InvalidOperationException("Saved A edit scene required");
+            var scene=SceneManager.GetActiveScene();if(Application.isPlaying||scene.isDirty||scene.path!="Assets/Scenes/InGame/Escape/escape_route.unity")throw new InvalidOperationException("Saved A edit scene required");
             var frame=scene.GetRootGameObjects().Single(r=>r.name=="EscapeCampaignFrame").transform;
             var background=frame.Find("EscapeBackground");if(background.Find("56_ExitMeadow")!=null)throw new InvalidOperationException("Edit existing exit meadow directly");
             Folder(Art);Folder(Vendor);EscapeStaticGeometryBatch.Restore();
@@ -190,7 +190,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         public static void RefineReeds()
         {
             var scene=SceneManager.GetActiveScene();
-            if(Application.isPlaying||scene.path!="Assets/Scenes/Levels/escape_route.unity")throw new InvalidOperationException("A Edit Mode required");
+            if(Application.isPlaying||scene.path!="Assets/Scenes/InGame/Escape/escape_route.unity")throw new InvalidOperationException("A Edit Mode required");
             var root=scene.GetRootGameObjects().Single().transform.Find("EscapeBackground/56_ExitMeadow");
             Reeds(root,AssetDatabase.LoadAssetAtPath<Material>(Art+"/meadow-reeds.mat"));
             Undo.FlushUndoRecordObjects();EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();

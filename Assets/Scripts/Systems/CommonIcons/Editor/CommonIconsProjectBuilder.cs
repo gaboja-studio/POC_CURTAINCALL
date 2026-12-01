@@ -24,7 +24,7 @@ namespace CurtainCall.CommonIcons.Editor
         const string BuilderPath = Kit + "/Assets/CurtainCallUI/CommonIcons/Editor/CommonIconBuilder.cs";
         const string ControlsText = "다음 색다음 크기초기화기본성공위험경고비활성 정보단원흰색버튼 입력그림 승인 전 확인용설정0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ·×→…!?.,:/()-_#";
 
-        [MenuItem("Tools/Curtain Call/공용 아이콘/프리팹과 확인 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/공용 아이콘/프리팹과 확인 씬 생성")]
         public static void Build()
         {
             if (EditorApplication.isCompiling || EditorApplication.isPlayingOrWillChangePlaymode ||

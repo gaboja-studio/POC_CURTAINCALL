@@ -23,7 +23,7 @@ source: Task-20260930-005, fix/static-fonts (PM 요청 2026-10-16)
 ## 대처
 
 - 2026-10-16 해결: `Pretendard-Medium SDF`와 더미 전용 `dummy-korean`을 **Static**으로 구웠다(코드 `Assets/Scripts`에 나오는 글자 + ASCII + 기호, `Clear Dynamic Data On Build` 끔). Play·저장 뒤에도 .asset이 바뀌지 않는다.
-- 화면에 새 글자를 쓰는 코드를 추가했는데 □가 보이거나 "character ... was not found" 경고가 나오면 `Tools/CurtainCall/Bake Static Fonts`를 실행하고 바뀐 폰트 .asset을 함께 저장한다(`Assets/Scripts/Systems/Fonts/Editor/StaticFontBaker.cs`). 더미 빌더도 필요할 때 다시 굽는다.
+- 화면에 새 글자를 쓰는 코드를 추가했는데 □가 보이거나 "character ... was not found" 경고가 나오면 `Curtain Call/제작·유지보수/기초 에셋/Bake Static Fonts`를 실행하고 바뀐 폰트 .asset을 함께 저장한다(`Assets/Scripts/Systems/Fonts/Editor/StaticFontBaker.cs`). 더미 빌더도 필요할 때 다시 굽는다.
 - 새 한글 폰트를 Dynamic으로 만들면 같은 문제가 다시 생긴다. 만들면 `StaticFontBaker.Fonts`에 경로를 추가한다.
 - 그래도 폰트 .asset이 잡히면, 직접 바꾼 게 아니면 **커밋하지 않고 되돌린다**: `git checkout -- "<폰트 .asset 경로>"`. 로컬에서만 숨기는 `git update-index --skip-worktree`는 진짜 수정도 가려서 쓰지 않는다.
 

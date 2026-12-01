@@ -15,7 +15,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         const string AssetFolder = "Assets/Scenes/Tests/MainStage/HumanCannon";
         const string MaterialFolder = AssetFolder + "/Materials";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/테스트 바닥 거리 눈금 추가")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/테스트 바닥 거리 눈금 추가")]
         public static void AddToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

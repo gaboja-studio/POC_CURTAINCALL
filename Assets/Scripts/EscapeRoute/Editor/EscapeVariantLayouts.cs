@@ -14,16 +14,16 @@ namespace CurtainCall.EscapeRoute.EditorTools
         public const string VariantCPath = "Assets/Scenes/Levels/escape_route_c.unity";
         static string variantId;
 
-        [MenuItem("Tools/CurtainCall/탈출로/B 구조 씬 제작 또는 재생성")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/B 구조 씬 제작 또는 재생성")]
         public static void BuildVariantB() => BuildVariant("B");
-        [MenuItem("Tools/CurtainCall/탈출로/C 구조 씬 제작 또는 재생성")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/C 구조 씬 제작 또는 재생성")]
         public static void BuildVariantC() => BuildVariant("C");
-        [MenuItem("Tools/CurtainCall/탈출로/B 구조 씬 열기")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/탈출로 B")]
         public static void OpenVariantB() => OpenReviewScene(VariantBPath);
-        [MenuItem("Tools/CurtainCall/탈출로/C 구조 씬 열기")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/탈출로 C")]
         public static void OpenVariantC() => OpenReviewScene(VariantCPath);
-        [MenuItem("Tools/CurtainCall/탈출로/A 구조 씬 열기")]
-        public static void OpenVariantA() => OpenReviewScene(ScenePath);
+        [MenuItem("Curtain Call/씬 열기/탈출로")]
+        public static void OpenVariantA() => CurtainCall.SpaceLink.EditorTools.OfficialSceneShortcut.OpenScene(ScenePath);
 
         static void OpenReviewScene(string path)
         {

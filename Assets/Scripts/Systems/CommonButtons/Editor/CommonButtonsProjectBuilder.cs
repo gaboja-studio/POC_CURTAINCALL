@@ -15,7 +15,7 @@ namespace CurtainCall.CommonButtons.Editor
         const string FontRoot = "Assets/Resources/Fonts/CommonButtons";
         const string Kit = "Assets/_ThirdParty/curtaincall_buttons_v1";
 
-        [MenuItem("Tools/Curtain Call/공용 버튼/프리팹과 확인 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/공용 버튼/프리팹과 확인 씬 생성")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

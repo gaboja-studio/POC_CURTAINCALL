@@ -15,7 +15,7 @@ namespace CurtainCall.WaitingRoom.Editor
     {
         const float Inset = .01f, Tolerance = .005f, MinArea = .05f, PlayerFarClip = 150f;
 
-        [MenuItem("Tools/CurtainCall/대기실/겹친 면 정리")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/겹친 면 정리")]
         public static void ApplyMenu() => Debug.Log(Apply());
 
         public static string Apply()

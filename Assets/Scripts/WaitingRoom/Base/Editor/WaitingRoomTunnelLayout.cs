@@ -37,7 +37,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         public static IEnumerable<(float x0, float x1, int side)> CurtainSpans =>
             OpenDoors.Concat(ClosedDoors).Select(d => (d.x - 1.6f, d.x + 1.6f, d.side));
 
-        [MenuItem("Tools/CurtainCall/대기실/무대 입구 통로 터널 배치(프로토타입 구성)")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/무대 입구 통로 터널 배치(프로토타입 구성)")]
         static void ApplyMenu()
         {
             var scene = SceneManager.GetActiveScene();

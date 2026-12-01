@@ -16,7 +16,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // 종이 단서를 살펴볼 때의 조명 세기(기본 2.5). 신문은 이미 따로 낮춰 두었다.
         const float PaperInspectLight = .35f;
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/14. Build Exploration Learning")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/14. Build Exploration Learning")]
         static void LearningMenu() => Debug.Log(BuildExplorationLearning());
 
         public static string BuildExplorationLearning()

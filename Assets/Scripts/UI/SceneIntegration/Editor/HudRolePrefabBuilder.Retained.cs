@@ -12,7 +12,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
     {
         const string OldRoot="Assets/Resources/Prefabs/UIs";
         const string Kept=OldRoot+"/Roles/Retained";
-        [MenuItem("Curtain Call/UI/Migrate retained HUD and control badges")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Migrate retained HUD and control badges")]
         public static void MigrateRetainedHud()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("편집 모드에서 실행하세요.");

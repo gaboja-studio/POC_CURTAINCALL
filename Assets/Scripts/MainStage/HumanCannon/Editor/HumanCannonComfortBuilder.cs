@@ -10,7 +10,7 @@ namespace CurtainCall.HumanCannon.EditorTools
 {
     public static class HumanCannonComfortBuilder
     {
-        [MenuItem("Tools/CurtainCall/인간 대포/공중 발밑 표시와 불꽃 30초 대기 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/공중 발밑 표시와 불꽃 30초 대기 적용")]
         public static void ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

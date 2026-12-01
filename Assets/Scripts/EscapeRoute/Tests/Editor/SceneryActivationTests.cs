@@ -21,7 +21,7 @@ namespace CurtainCall.EscapeRoute.Tests
         [TearDown] public void TearDown() => Object.DestroyImmediate(background);
         [Test] public void StartHallFloorRemainsSolidThroughoutSceneryLoading()
         {
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Levels/escape_route.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/Escape/escape_route.unity");
             try
             {
                 var frame = scene.GetRootGameObjects().Single(g => g.name == "EscapeCampaignFrame");

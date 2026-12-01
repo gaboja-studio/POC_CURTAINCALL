@@ -34,7 +34,7 @@ namespace CurtainCall.LevelDesign.Editor
         DropdownField category;
         Hash128 loadedIndex;
 
-        [MenuItem("Tools/CurtainCall/레벨 디자인/오브젝트 프리팹 팔레트")]
+        [MenuItem("Curtain Call/레벨 디자인/오브젝트 프리팹 팔레트")]
         static void Open() => GetWindow<LevelObjectPaletteWindow>("오브젝트 프리팹 팔레트");
 
         public void CreateGUI()

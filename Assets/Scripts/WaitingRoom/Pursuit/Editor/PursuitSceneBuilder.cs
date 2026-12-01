@@ -21,7 +21,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         static string[] Models => Enumerable.Range(1, 4).Select(n => $"Pursuit_Male_{n:00}")
             .Concat(Enumerable.Range(1, 6).Select(n => $"Pursuit_Female_{n:00}")).ToArray();
 
-        [MenuItem("Tools/Curtain Call/Pursuit/1 Build mannequin assets")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/1 Build mannequin assets")]
         public static void BuildModels()
         {
             var results = new List<string>();
@@ -70,7 +70,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
             Debug.Log("[Pursuit] " + LastReport);
         }
         static AnimationClip MakeClip(GameObject root, PursuitMotion motion) => PursuitMotionBuilder.Build(root, motion);
-        [MenuItem("Tools/Curtain Call/Pursuit/2 Bake navigation")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/2 Bake navigation")]
         public static void BakeNavigation()
         {
             RequireScene();
@@ -229,7 +229,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
             }
             return colliders;
         }
-        [MenuItem("Tools/Curtain Call/Pursuit/3 Install room spawns")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/3 Install room spawns")]
         public static void Install()
         {
             RequireScene(); Physics.SyncTransforms();

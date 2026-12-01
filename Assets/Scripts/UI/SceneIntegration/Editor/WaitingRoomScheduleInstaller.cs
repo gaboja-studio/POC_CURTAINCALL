@@ -13,7 +13,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class WaitingRoomScheduleInstaller
     {
-        [MenuItem("Tools/Curtain Call UI/Install waiting room schedule")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Install waiting room schedule")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) throw new InvalidOperationException("Editor must be idle.");

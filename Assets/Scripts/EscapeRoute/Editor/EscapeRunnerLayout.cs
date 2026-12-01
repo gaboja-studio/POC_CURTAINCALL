@@ -11,7 +11,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     {
         const string RunnerGroup = "19_RunnerEscape";
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 마지막 질주 260m 재생성")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 마지막 질주 260m 재생성")]
         public static void BuildRunnerEscape()
         {
             var scene = SceneManager.GetActiveScene();

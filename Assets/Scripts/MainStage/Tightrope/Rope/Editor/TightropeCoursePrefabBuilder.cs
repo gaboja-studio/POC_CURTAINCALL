@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CurtainCall.Tightrope.EditorTools
 {
     /// <summary>
-    /// 외줄 코스 스테이지 프리팹을 만든다. 메뉴: Tools/CurtainCall/Build Tightrope Course Prefab
+    /// 외줄 코스 스테이지 프리팹을 만든다. 메뉴: Curtain Call/제작·유지보수/기초 에셋/Build Tightrope Course Prefab
     /// 코스 모양은 프리팹의 TightropeCourse 인스펙터 값으로 바꾼다. 다시 실행하면 덮어쓰므로 값을 바꾼 뒤에는 실행하지 않는다.
     /// </summary>
     static class TightropeCoursePrefabBuilder
@@ -13,7 +13,7 @@ namespace CurtainCall.Tightrope.EditorTools
         const string PrefabPath = "Assets/Resources/Prefabs/Objects/Interactables/Tightrope/TightropeCourse.prefab";
         const int SpawnCount = 4;
 
-        [MenuItem("Tools/CurtainCall/Build Tightrope Course Prefab")]
+        [MenuItem("Curtain Call/제작·유지보수/기초 에셋/Build Tightrope Course Prefab")]
         static void Build()
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null &&

@@ -20,7 +20,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static Transform layout;
         static readonly List<string> report = new();
 
-        [MenuItem("CurtainCall/Waiting Room/Fix Structure A Placement")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Fix Structure A Placement")]
         public static void MenuFix() => Debug.Log(Fix());
 
         public static string Fix()

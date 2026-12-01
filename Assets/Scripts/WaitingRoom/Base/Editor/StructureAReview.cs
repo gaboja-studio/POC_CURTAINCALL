@@ -22,7 +22,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static float[] V(Vector3 p) => new[] { p.x, p.y, p.z };
         static string PathOf(Transform t, Transform root) => AnimationUtility.CalculateTransformPath(t, root);
 
-        [MenuItem("CurtainCall/Waiting Room/Install Debug Lobby Supplies")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Install Debug Lobby Supplies")]
         public static void InstallDebugSupplies()
         {
             var layout = Layout();
@@ -58,7 +58,7 @@ namespace CurtainCall.WaitingRoom.Editor
             Debug.Log("Debug lobby supplies saved: 4 stake pullers, 4 hairpins, 4 UV lamps. Editor/Development Build only.");
         }
 
-        [MenuItem("CurtainCall/Waiting Room/Fix Prop Room Doorway Floor")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Fix Prop Room Doorway Floor")]
         public static void FixDoorwayFloor()
         {
             var root = Layout();
@@ -81,7 +81,7 @@ namespace CurtainCall.WaitingRoom.Editor
             Debug.Log("Prop room doorway: filled visible floor gap z95.4–95.9, existing continuous collision retained.");
         }
 
-        [MenuItem("CurtainCall/Waiting Room/Export Current Exploration Map")]
+        [MenuItem("Curtain Call/레벨 디자인/대기실/현재 탐색 지도 내보내기")]
         public static void Export()
         {
             var root = Layout();

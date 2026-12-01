@@ -94,7 +94,7 @@ namespace CurtainCall.EscapeRoute.Tests
         {
             Fixture(true);
             Set(saw, "fireWithoutCables", true);
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Levels/escape_route.unity",
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/InGame/Escape/escape_route.unity",
                 UnityEditor.SceneManagement.OpenSceneMode.Additive);
             try
             {

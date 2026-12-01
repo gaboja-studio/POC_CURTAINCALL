@@ -416,7 +416,7 @@ namespace CurtainCall.Telemetry.Pipeline.PlayTests
         public IEnumerator Cannon_ActualHazardContactsPreserveObstacleIdentityAndDoNotRepeatWhileTouching()
         {
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
-                "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity", new LoadSceneParameters(LoadSceneMode.Single));
+                "Assets/Scenes/InGame/MainStage/HumanCannon.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null; yield return RemoveAutomaticSceneRouting(); Capture();
             session = (Component)Game("CurtainCall.Network.Session.NetworkSessionManager").GetMethod("EnsureExists").Invoke(null, null);
             minimumPlayers = (IDisposable)Call(session, "RequestMinimumStartPlayers", 1);

@@ -17,7 +17,7 @@ Start→Lobby/이탈, 실제2~4인/재접속/느린 로딩/다른 화면비는 �
 - SceneIntegration/ResultsData.cs·ResultsPanelView.cs: 정본 소스 기반 1~4인 표시 어댑터.
 - SceneIntegration/SceneCurtainTransition.cs, PerformanceEndingPresentation.cs, Editor/PerformanceResultsInstaller.cs, Tests/PlayMode/PerformanceResultsPlayTests.cs 및 신규 meta.
 - Systems/SpaceLink/SpaceLinkDirector.cs, Systems/StartLobby/StartLobbyFlow.cs, Systems/DevMode/DevStartLauncher.cs.
-- Assets/Scenes/UI/PerformanceTransitionUI.unity와 현재 Task/관련 가이드.
+- Assets/Scenes/InGame/UI/PerformanceTransitionUI.unity와 현재 Task/관련 가이드.
 
 ## 검증 결과
 - 컴파일 PASS. 실제 Tightrope/HumanCannon을 한 테스트에서1인 C12 한 행·커튼 FullyCovered·대기실 복귀·열림 검증1/1 PASS(c16-play.json). 합성 API 종료이며 사람 완주 검증 아님.

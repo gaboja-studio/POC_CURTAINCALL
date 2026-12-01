@@ -47,7 +47,7 @@ namespace CurtainCall.EscapeRoute.Tests
         public void OfficialFinishAdditional_GuestShotFromNewOwnerHeightCutsCable()
         {
             Fixture(true);
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Levels/escape_route.unity",
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/InGame/Escape/escape_route.unity",
                 UnityEditor.SceneManagement.OpenSceneMode.Additive);
             try
             {

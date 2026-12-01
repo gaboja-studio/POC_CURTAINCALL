@@ -19,7 +19,7 @@ namespace CurtainCall.Player.EditorTools
         const string SettingsPath = SettingsFolder + "/ControlSettings.asset";
         const string SchemeFolder = SettingsFolder + "/Schemes";
 
-        [MenuItem("Tools/CurtainCall/조작/기본 이동 규칙 선택")]
+        [MenuItem("Curtain Call/게임 설정/조작/기본 이동 규칙")]
         static void SelectSettings()
         {
             var settings = AssetDatabase.LoadAssetAtPath<ControlSettings>(SettingsPath);

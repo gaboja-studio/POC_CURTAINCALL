@@ -12,7 +12,7 @@ namespace CurtainCall.WaitingRoom.Editor
     /// <summary>탈출로 키패드 숨김(CC-182), 문 열림 시 부속 숨김, 계단 위 지붕 보(CC-183), 숨겨진 문·열쇠 구멍. 다시 실행해도 같다.</summary>
     public static class StructureADoorVisualFix
     {
-        [MenuItem("CurtainCall/Waiting Room/Fix Door Visuals And Stair Girder")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Fix Door Visuals And Stair Girder")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();

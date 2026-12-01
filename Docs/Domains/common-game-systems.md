@@ -130,7 +130,7 @@
 ## 공간에서 쓰는 법 (조작·입력 막기, Task-037)
 
 - 코드: `Assets/Scripts/Systems/Control/`(`PlatformControlScheme`·`ControlSettings`·`SceneControlScheme`·`InputGate`·`UIInputBlocker`, 에디터 `Editor/ControlSettingsEditor`). 공용 조작 코드는 외줄을 모른다. 규칙 고르는 순서: 콘텐츠가 끼운 규칙(`SetScheme`) → 프리팹 시작 규칙(테스트용) → 씬 규칙(`SceneControlScheme`) → **기본 이동 규칙**. `PlayerController`가 매 프레임 다시 골라 플레이 중 변경이 바로 반영된다.
-- 기본 이동 규칙: `Assets/Resources/Settings/Control/ControlSettings.asset`(메뉴 `Tools/CurtainCall/조작/기본 이동 규칙 선택`). 지금 값 = 플랫폼 이동(8방향·점프), 비워도 같다. 목록에 프로젝트의 규칙 에셋과 에셋 없는 규칙 종류("새로 만들기" → `Settings/Control/Schemes/`에 생성)가 자동으로 나온다. 공간 이동 규칙: 내 공간 스크립트 폴더에 `PlayerControlScheme`을 상속해 만들고, 씬에 `SceneControlScheme`을 두어 넣거나 들어갈 때 `SetScheme`. 공용 수정 없음.
+- 기본 이동 규칙: `Assets/Resources/Settings/Control/ControlSettings.asset`(메뉴 `Curtain Call/게임 설정/조작/기본 이동 규칙`). 지금 값 = 플랫폼 이동(8방향·점프), 비워도 같다. 목록에 프로젝트의 규칙 에셋과 에셋 없는 규칙 종류("새로 만들기" → `Settings/Control/Schemes/`에 생성)가 자동으로 나온다. 공간 이동 규칙: 내 공간 스크립트 폴더에 `PlayerControlScheme`을 상속해 만들고, 씬에 `SceneControlScheme`을 두어 넣거나 들어갈 때 `SetScheme`. 공용 수정 없음.
 - UI 입력 막기: 패널에 `UIInputBlocker`(보이는 동안 막음, 또는 `SetOpen`·입력칸 포커스). 요청자가 하나라도 남으면 막고, 모두 닫힌 뒤 게임 키를 다 뗀 다음 프레임에 다시 받는다. 디버그 키는 `InputGate.AddReleaseKeys`. 외줄 쪽: `TightropeControlScheme`은 `MainStage/Tightrope/Control/`(줄 위에서 `CourseControlSwitcher`가 끼움), `TightropeUIFocus`는 `InputGate`에 요청만 보내고, `TightropeInputGate`는 외줄 코드 호환 창구(개발 키 P·O·B·R·M·K·L 등록)로 남았다.
 - 남은 일: 균형(`PlayerBalance`)은 외줄 전용 유지, 걷기 속도·점프 높이 공통 세팅 이전은 030에서 완료(`BaseGameSettings.Character.CourseMoveSpeed`·`JumpHeight`), 1인칭 기본 이동은 카메라 수평 방향 W/S로 사용자 확정(2026-10-15), 3인칭 유지. 연결은 fix Task-045(CC-131)로 별도 준비·미구현(통합 `first-person-movement-issue.md`).
 

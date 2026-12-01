@@ -12,7 +12,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     /// <summary>Changes only material slots on the recorded pursuit floors and break panels.</summary>
     public static class EscapePursuerEditColors
     {
-        const string MenuPath = "Tools/CurtainCall/탈출로/추격자 발판·파괴벽 핑크색";
+        const string MenuPath = "Curtain Call/레벨 디자인/탈출로/발판과 파괴벽 강조";
         const string BackupPath = "Assets/Scenes/Levels/EscapeFactoryArt/pursuer-edit-colors.json";
         const string PinkPath = "Assets/Scenes/Levels/EscapeFactoryArt/pursuer-edit-pink.mat";
 

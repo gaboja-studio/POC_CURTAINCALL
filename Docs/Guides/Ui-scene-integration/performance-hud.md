@@ -9,7 +9,7 @@
 - 인계 Packages의 ZIP은 사용하지 않는다. PNG/importer/9-slice/폰트/정본 프리팹은 변경하지 않는다. Preview/Controls 합성 데이터는 공연에 이식하지 않는다.
 
 ## 화면 구성
-- 적용 씬: Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity 및 HumanCannon/HumanCannon.unity.
+- 적용 씬: Assets/Scenes/InGame/MainStage/Tightrope.unity 및 HumanCannon/HumanCannon.unity.
 - 사용자 추가 지시에 따라 C1/C2/C3는 별도 CommonPerformanceUI.unity, P1은 외줄 공간 UI 루트에 배치했다. 로딩·소유권·Hierarchy는 [shared-ui-scenes.md](shared-ui-scenes.md) 참조.
 - PerformanceHud 정본의 Overlay/Scale With Screen Size/1920×1080/Match0.5/PPU100을 사용한다.
 - C1: 상단 중앙192×208, (0,-24). C2: 좌상단160×56, (48,-40).

@@ -14,7 +14,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string IndustrialTextures = "Assets/_ThirdParty/LeartesStudios/HDRP/Art/Textures/";
         static Material wornSteel, wornPipe, maintenancePaint, leakWear, floorWear, patchConcrete;
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 사용 흔적과 가독성 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 사용 흔적과 가독성 적용")]
         public static void ApplyIndustrialFinish()
         {
             var scene = SceneManager.GetActiveScene();

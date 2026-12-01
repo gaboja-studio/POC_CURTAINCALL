@@ -15,7 +15,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class PerformanceEndingInstaller
     {
-        [MenuItem("Tools/Curtain Call UI/Install performance ending scene")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Install performance ending scene")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

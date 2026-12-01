@@ -46,7 +46,7 @@ namespace CurtainCall.SettingsUi.Editor
                 (Key.StartsWith("panel_", StringComparison.Ordinal) ? "curtaincall_panels_v1" : "curtaincall_buttons_v1") + "/" + RelativePath; // CommonIcons도 승인된 buttons 설정 아이콘 정본을 사용한다.
         }
 
-        [MenuItem("Tools/Curtain Call/C14 Settings UI/Build prefab and preview")]
+        [MenuItem("Curtain Call/제작·유지보수/C14 Settings UI/Build prefab and preview")]
         public static void Build()
         {
             ValidateEnvironment(); ValidateEmptyOutputs(); ValidateFontFolder();
@@ -67,7 +67,7 @@ namespace CurtainCall.SettingsUi.Editor
         }
 
         /// <summary>폰트 생성 후 리로드의 명시적 복구. 온전한 폰트만 수용하며 부분 프리팹·씬 출력은 거절한다.</summary>
-        [MenuItem("Tools/Curtain Call/C14 Settings UI/Resume after fonts")]
+        [MenuItem("Curtain Call/제작·유지보수/C14 Settings UI/Resume after fonts")]
         public static void ResumeAfterFonts()
         {
             ValidateEnvironment(); ValidateEmptyOutputs(); ValidateFontFolder();

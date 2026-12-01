@@ -15,7 +15,7 @@ source: Tasks/Active/Task-20261114-130-escape-pursuer-followup/log.md
 - 원본 벽은 비활성 보존하고 절단 주변 콘크리트 형상은 추격자 프리팹에 둔다. 에디터에서 새 BoxCollider를 만든 직후 bounds를 사용할 때 Physics.SyncTransforms가 필요하다. 벽별 진입/이탈을 한 번 계산해 절단하며 짧은 표본마다 반복 절단하면 불필요한 조각이 폭증한다.
 - 실제 대포 비행은 LaunchVelocity와 공통 Gravity로 별도 검사한다. 플레이어 경로 앵커의 직선 보간은 대포 탄도를 나타내지 않는다.
 - 튜닝은 GameSettings.EscapeRoute.Pursuer에 있다. 노출 달리기6.6m/s, 벽 뒤24m/s, 노출 공격 범위22m, 최소 노출 체류3초, 복도 예고0.45초, 손 뻗기0.22초. 구간 번호 제한 대신 실제 거리/시야로 포획 대상을 찾으며 숨은 경로에서 새 포획을 시작하지 않는다. 최종 난이도 승인은 아니다.
-- 운영 A `Assets/Scenes/Levels/escape_route.unity`는 현재 미궁이며 Start 개발 진입과 대기실 캠페인에서 로드한다. 작업 당시의 Prototype/Remodel/UnderstagePursuerPlaytest 씬은 제거했다. 이 문서의 구형 경로 수치는 이전 배치 설명이다.
+- 운영 A `Assets/Scenes/InGame/Escape/escape_route.unity`는 현재 미궁이며 Start 개발 진입과 대기실 캠페인에서 로드한다. 작업 당시의 Prototype/Remodel/UnderstagePursuerPlaytest 씬은 제거했다. 이 문서의 구형 경로 수치는 이전 배치 설명이다.
 - 닫힌 벽의 시야/몸통/공격선/기물 비행은 기술 검사이며 모든 카메라에서의 비노출이나 전 구간 다인 완주를 증명하지 않는다. 원격 파괴 표현·공포감·압박감은 사용자 확인이 남는다.
 - 카운트다운은 없다. [내부 연출 시계](escape-route-timer.md)는 유지하며 출구는 필수 배선 절단으로만 열린다.
 

@@ -10,7 +10,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         const string Destination = "Assets/Scripts/WaitingRoom/Pursuit/Resources/PursuitEye/Frames";
         const string Source = "Tasks/Active/Task-20261104-101-pursuit-eye-art/Artifacts";
 
-        [MenuItem("Tools/Curtain Call/Pursuit/Import Eye Sprites")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/Import Eye Sprites")]
         public static void Import()
         {
             EnsureFolder(Destination);

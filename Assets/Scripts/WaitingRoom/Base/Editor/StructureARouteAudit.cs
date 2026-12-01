@@ -40,7 +40,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string Status { get; private set; } = "idle";
         public const string ReportPath = ".harness/local/stage8-connectivity.json";
 
-        [MenuItem("CurtainCall/Waiting Room/Audit Structure A Exploration Routes")]
+        [MenuItem("Curtain Call/플레이 검증/대기실/탐색 경로 검사")]
         public static void MenuAudit() => Debug.Log(Begin());
         public static string Begin() => BeginCore(false);
         public static string BeginRuntime() => BeginCore(true);

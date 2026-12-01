@@ -39,7 +39,7 @@ source: human, Task-20261102-093, Task-20261105-108, Task-20261116-140
 
 ## 2026-11-05 원인 측정 (Task-20261105-108)
 
-- 측정 도구: `Tools/Curtain Call/Performance/Record Long Frames In Play`를 켜고 플레이하면, 2초 이상 멈춘 프레임의 작업 경로를 `Logs/Performance/long-frame-*.json`에 남긴다. 에디터 쪽 원인까지 보려면 플레이 중 `ProfilerDriver.profileEditor = true`로 켠다.
+- 측정 도구: `Curtain Call/플레이 검증/성능/긴 프레임 기록`를 켜고 플레이하면, 2초 이상 멈춘 프레임의 작업 경로를 `Logs/Performance/long-frame-*.json`에 남긴다. 에디터 쪽 원인까지 보려면 플레이 중 `ProfilerDriver.profileEditor = true`로 켠다.
 - **비동기 로드 중 동기 로드 = 그 로드가 끝날 때까지 정지.** `LoadSceneAsync`가 진행 중일 때 `Resources.Load` 같은 동기 로드가 처음 일어나면 `Loading.LockPersistentManager`에서 비동기 로드가 끝날 때까지 기다린다.
   - 줄타기 진입 13.3초 중 12.5초가 이 경우였다. 공연 배경 씬을 비동기 로드하는 동안 `PerformanceAudience.LateUpdate`가 `AudienceReactionSettings.Current`(매번 `Resources.Load`)를 처음 읽었다. 설정을 캐시하고 사전 로드한 뒤 3.2초가 됐다.
   - 매 프레임·전환 직후에 읽는 설정은 시작할 때 한 번 로드해 캐시한다.

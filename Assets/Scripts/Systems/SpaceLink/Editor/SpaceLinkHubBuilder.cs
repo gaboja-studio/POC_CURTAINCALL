@@ -21,7 +21,7 @@ namespace CurtainCall.SpaceLink.EditorTools
         const string ScenePath = "Assets/Scenes/Tests/Systems/SpaceLink/SpaceLink.unity";
         static readonly List<SpaceLinkHubCanvas.ActionButton> buttons = new();
 
-        [MenuItem("Tools/CurtainCall/Build SpaceLink Hub")]
+        [MenuItem("Curtain Call/제작·유지보수/기초 에셋/Build SpaceLink Hub")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play를 종료하세요.");

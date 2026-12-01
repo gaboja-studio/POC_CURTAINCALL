@@ -11,7 +11,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         int stageIndex, previewRoom;
         Vector2 scroll;
         GUIStyle chip;
-        [MenuItem("Tools/Curtain Call/Pursuit/Lighting Designer")]
+        [MenuItem("Curtain Call/레벨 디자인/대기실/추격 조명")]
         public static PursuitLightingWindow Open()
         {
             var window = GetWindow<PursuitLightingWindow>("추격 전등 연출");

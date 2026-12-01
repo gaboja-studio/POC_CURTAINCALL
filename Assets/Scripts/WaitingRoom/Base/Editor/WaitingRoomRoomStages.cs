@@ -45,7 +45,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
             catch { Undo.RevertAllDownToGroup(undo); throw; }
         }
 
-        [MenuItem("Tools/CurtainCall/대기실/숙소·WaitingRoom 침대로 교체")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/숙소·WaitingRoom 침대로 교체")]
         public static void ReplaceDormitoryBeds()
         {
             Begin("Stage01_WaitingRoomBeds");
@@ -67,7 +67,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
             });
         }
 
-        [MenuItem("Tools/CurtainCall/대기실/공간별 2단계·폐기물 보관소")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/공간별 2단계·폐기물 보관소")]
         public static void ApplyJunkStorage()
         {
             Begin("Stage02_JunkStorage");
@@ -157,7 +157,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
             });
         }
 
-        [MenuItem("Tools/CurtainCall/대기실/공간별 3단계·소품실")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/공간별 3단계·소품실")]
         public static void ApplyPropRoom()
         {
             Begin("Stage03_PropRoom");

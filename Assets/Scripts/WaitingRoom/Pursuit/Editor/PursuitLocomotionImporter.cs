@@ -23,7 +23,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
             HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot };
         public const string Output = "Assets/_ThirdParty/curtaincall/Pursuit/Resources/Animations/Pursuit";
 
-        [MenuItem("Tools/Curtain Call/Pursuit/Import player crouch and death")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/Import player crouch and death")]
         public static void Build()
         {
             var scene = EditorSceneManager.NewPreviewScene();

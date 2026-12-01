@@ -79,7 +79,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static bool InteractionPrefab(GameObject value) => value != null && PrefabUtility.IsPartOfPrefabAsset(value) && IsInteractionObject(value.transform)
             && !value.GetComponentsInChildren<ExplorationGate>(true).Any(g => g.IsKeyPickup);
 
-        [MenuItem("Tools/CurtainCall/대기실/오브젝트 배치")]
+        [MenuItem("Curtain Call/레벨 디자인/대기실/오브젝트 배치")]
         public static void Open()
         {
             var window = GetWindow<WaitingRoomObjectWindow>("대기실 오브젝트 배치");

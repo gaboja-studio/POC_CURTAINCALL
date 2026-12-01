@@ -13,7 +13,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     {
         const string FeedbackRoot = "Pole feedback architecture";
 
-        [MenuItem("Tools/CurtainCall/탈출로/복사 씬 봉 피드백 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/복사 씬 봉 피드백 적용")]
         public static void ApplyPoleFeedback()
         {
             var scene = SceneManager.GetActiveScene();

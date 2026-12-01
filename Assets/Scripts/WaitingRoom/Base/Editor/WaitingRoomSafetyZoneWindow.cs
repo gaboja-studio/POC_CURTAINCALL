@@ -24,7 +24,7 @@ namespace CurtainCall.WaitingRoom.Editor
         bool panning;
         Bounds bounds;
 
-        [MenuItem("Tools/Curtain Call/Waiting Room/Safety Zones")]
+        [MenuItem("Curtain Call/레벨 디자인/대기실/안전 구역")]
         public static WaitingRoomSafetyZoneWindow Open()
         {
             var window = GetWindow<WaitingRoomSafetyZoneWindow>("제한시간 안전지대");

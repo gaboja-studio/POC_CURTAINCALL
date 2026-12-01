@@ -38,7 +38,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         static readonly Dictionary<string, Mesh> meshes = new();
         static Transform greybox, source;
 
-        [MenuItem("Tools/CurtainCall/대기실/프로토타입 분위기 입히기")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/프로토타입 분위기 입히기")]
         static void ApplyMenu()
         {
             var scene = SceneManager.GetActiveScene();

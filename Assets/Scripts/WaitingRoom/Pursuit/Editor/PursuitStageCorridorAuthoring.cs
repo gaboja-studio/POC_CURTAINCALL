@@ -7,7 +7,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
 {
     public static class PursuitStageCorridorAuthoring
     {
-        [MenuItem("Tools/Curtain Call/Pursuit/Register stage corridor")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/Register stage corridor")]
         public static void Register()
         {
             var director = Object.FindFirstObjectByType<PursuitDirector>();

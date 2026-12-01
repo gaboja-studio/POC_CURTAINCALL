@@ -42,7 +42,7 @@ namespace CurtainCall.WaitingRoom
 
         static Vector3 At(float u, float v, float height) => center + new Vector3(u, height, v);
 
-        [MenuItem("CurtainCall/Waiting Room/Build practice room free play")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Build practice room free play")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("편집 모드에서 실행하세요.");

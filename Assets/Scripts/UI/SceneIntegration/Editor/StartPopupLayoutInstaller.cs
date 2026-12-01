@@ -16,8 +16,8 @@ namespace CurtainCall.UI.SceneIntegration.Editor
         const string StartPath = "Assets/Scenes/Start_Lobby/Start.unity";
         static readonly string[] Spaces = { StartPath, "Assets/Scenes/Start_Lobby/Lobby.unity",
             "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity",
-            "Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity",
-            "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity" };
+            "Assets/Scenes/InGame/MainStage/Tightrope.unity",
+            "Assets/Scenes/InGame/MainStage/HumanCannon.unity" };
 
         public static void Apply()
         {
@@ -47,7 +47,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
                     {text.font=font;text.fontSharedMaterial=font.material;PrefabUtility.RecordPrefabInstancePropertyModifications(text);}
                 EditorUtility.SetDirty(menu);
                 EditorSceneManager.SaveScene(scene);
-                var paths=Spaces.Concat(AssetDatabase.FindAssets("t:Scene",new[]{"Assets/Scenes/UI"}).Select(AssetDatabase.GUIDToAssetPath));
+                var paths=Spaces.Concat(AssetDatabase.FindAssets("t:Scene",new[]{"Assets/Scenes/InGame/UI"}).Select(AssetDatabase.GUIDToAssetPath));
                 foreach(var path in paths)
                 {
                     scene=EditorSceneManager.OpenScene(path);

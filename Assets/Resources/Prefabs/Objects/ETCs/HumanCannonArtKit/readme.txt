@@ -1,6 +1,6 @@
 인간대포 에셋 조합·씬 적용본
 작업자: 주형락 / 2026-10-20
-기준 씬: Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity
+기준 씬: Assets/Scenes/InGame/MainStage/HumanCannon.unity
 미술 방향: 콘크리트·돌·금속 중심. 로프는 밧줄로 유지.
 
 먼저 보기

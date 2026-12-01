@@ -44,7 +44,7 @@ namespace CurtainCall.UI.ShopV1.Editor
         }
 
         /// <summary>기존 산출물이 없는 유휴 에디터에서만 신규 조립을 시작한다. 부분 실패는 지우거나 자동 재시도하지 않는다.</summary>
-        [MenuItem("Tools/Curtain Call/W2 Shop UI/Build prefab and preview")]
+        [MenuItem("Curtain Call/제작·유지보수/W2 Shop UI/Build prefab and preview")]
         public static void Build()
         {
             ValidateEnvironment(); ValidateEmptyOutputs();

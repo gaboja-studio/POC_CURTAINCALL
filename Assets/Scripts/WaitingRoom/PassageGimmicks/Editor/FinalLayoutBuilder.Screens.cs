@@ -31,7 +31,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             new(-8f, -5f, 105f),  // 관리실
         };
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/12. Build Screens And Signs")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/12. Build Screens And Signs")]
         static void ScreensMenu() => Debug.Log(BuildScreensAndSigns());
 
         public static string BuildScreensAndSigns()

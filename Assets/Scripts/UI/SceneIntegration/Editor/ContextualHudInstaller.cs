@@ -50,7 +50,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
                     owner.icons = AssetDatabase.LoadAssetAtPath<CommonIconCatalog>("Assets/Resources/Prefabs/UIs/CommonIcons/CommonIconCatalog.asset");
                 }
                 EditorSceneManager.SaveScene(scene);
-                foreach (string path in new[]{"Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity", "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"})
+                foreach (string path in new[]{"Assets/Scenes/InGame/MainStage/Tightrope.unity", "Assets/Scenes/InGame/MainStage/HumanCannon.unity"})
                 {
                     scene = EditorSceneManager.OpenScene(path);
                     if (!scene.GetRootGameObjects().Any(r=>r.GetComponentInChildren<HeldPropsView>(true)!=null)) new GameObject("SelectedPropViews",typeof(HeldPropsView));

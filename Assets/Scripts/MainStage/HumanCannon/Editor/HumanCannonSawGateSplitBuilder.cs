@@ -17,7 +17,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         // 2026-11-03 담당자 요청으로 좌우 0.5m → 1m.
         const float SideMargin = 2f;
 
-        [MenuItem("Tools/CurtainCall/인간 대포/톱벽 좌우 분리 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/톱벽 좌우 분리 적용")]
         public static void ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();
@@ -41,7 +41,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         /// 톱벽 위를 가로지르는 관문 틀 파이프(TopBeam)를 철망 조각과 같은 구간으로 잘라 각 철망 묶음에 붙인다.
         /// 열린 틈에 파이프가 남지 않고, 바닥 밖 끝 조각은 철망과 함께 떨어진다.
         /// </summary>
-        [MenuItem("Tools/CurtainCall/인간 대포/톱벽 위 파이프 분리 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/톱벽 위 파이프 분리 적용")]
         public static void SplitTopBeamInOpenScene()
         {
             var scene = SceneManager.GetActiveScene();
@@ -87,7 +87,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         /// 좌우 톱 묶음 바닥면에 끌림 스파크를 붙인다. 문짝이 갈라지는 동안만 켜지고,
         /// 불똥은 끌려가는 반대쪽(가운데)으로 튄다.
         /// </summary>
-        [MenuItem("Tools/CurtainCall/인간 대포/톱벽 열림 스파크 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/톱벽 열림 스파크 적용")]
         public static void AddDragSparksToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();
