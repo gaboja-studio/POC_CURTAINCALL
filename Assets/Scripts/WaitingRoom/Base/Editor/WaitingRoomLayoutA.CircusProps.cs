@@ -257,8 +257,10 @@ namespace CurtainCall.WaitingRoom.Editor
         static int StockRack(Transform rack, Transform g)
         {
             MuteNamed(rack, "Pallet", "WrappedLoad", "CartonLoad", "CrateLoad");
-            var uprights = rack.Cast<Transform>().Where(t => t.name == "Upright").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
-            var beams = rack.Cast<Transform>().Where(t => t.name == "Beam").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
+            var assembledRack = rack.Find("EmptyPalletRack");
+            var frame = assembledRack != null ? assembledRack : rack;
+            var uprights = frame.Cast<Transform>().Where(t => t.name == "Upright").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
+            var beams = frame.Cast<Transform>().Where(t => t.name == "Beam").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
             if (uprights.Length < 4 || beams.Length < 2) return 0;
             bool alongZ = uprights.Max(b => b.center.z) - uprights.Min(b => b.center.z) > uprights.Max(b => b.center.x) - uprights.Min(b => b.center.x);
             float A(Vector3 v) => alongZ ? v.z : v.x; float C(Vector3 v) => alongZ ? v.x : v.z;
@@ -276,9 +278,12 @@ namespace CurtainCall.WaitingRoom.Editor
                 for (int s = 0; s < stations.Length - 1; s++)
                 {
                     float a0 = stations[s] + post, a1 = stations[s + 1] - post, am = (a0 + a1) * .5f, len = a1 - a0;
-                    var deck = Box(g, "RackDeck", P(am, (bc0 + bc1) * .5f, y + .02f), Size3(len, .04f, bc1 - bc0, alongZ), Mat("V4_Wood_Old"));
-                    deck.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-                    foreach (var f in new[] { .25f, .75f }) Box(g, "StepBeam", P(a0 + len * f, (c0 + c1) * .5f, y - .03f), Size3(.05f, .05f, c1 - c0, alongZ), Mat("LA_RackOrange"));
+                    if (assembledRack == null)
+                    {
+                        var deck = Box(g, "RackDeck", P(am, (bc0 + bc1) * .5f, y + .02f), Size3(len, .04f, bc1 - bc0, alongZ), Mat("V4_Wood_Old"));
+                        deck.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                        foreach (var f in new[] { .25f, .75f }) Box(g, "StepBeam", P(a0 + len * f, (c0 + c1) * .5f, y - .03f), Size3(.05f, .05f, c1 - c0, alongZ), Mat("LA_RackOrange"));
+                    }
                     // Two pallets across the depth of the rack.
                     float half = (c1 - c0) * .5f;
                     for (int k = 0; k < 2; k++)
@@ -329,8 +334,7 @@ namespace CurtainCall.WaitingRoom.Editor
                         {
                             var c = at + Off((i - .5f) * foot.x * .5f, (j - .5f) * foot.y * .5f); c.y = y + layerH * .5f;
                             float shrink = .92f + (float)rng.NextDouble() * .08f;
-                            Box(g, "Carton", c, Size3(w * shrink, layerH - .01f, d * shrink, alongZ), Mat("LA_Cardboard"));
-                            Box(g, "CartonTape", c + Vector3.up * (layerH * .5f - .004f), Size3(w * shrink * .98f, .01f, .06f, alongZ), Mat("LA_Paper"));
+                            PlaceRackLoad(g, "TapedCarton", c, new Vector3(w * shrink, layerH - .01f, d * shrink), alongZ);
                             y += layerH;
                         }
                     }
@@ -338,8 +342,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 case 1: // stretch-wrapped load with two straps
                 {
                     float h = height * (.75f + (float)rng.NextDouble() * .2f);
-                    Box(g, "WrappedLoad", at + Vector3.up * h * .5f, Size3(foot.x * .96f, h, foot.y * .96f, alongZ), Mat("LA_Wrap"));
-                    foreach (var f in new[] { -.25f, .25f }) Box(g, "LoadStrap", at + Off(foot.x * f, 0) + Vector3.up * h * .5f, Size3(.04f, h + .01f, foot.y * .97f, alongZ), Mat("V4_Black"));
+                    PlaceRackLoad(g, "StrappedLoad", at + Vector3.up * h * .5f, new Vector3(foot.x * .96f, h, foot.y * .96f), alongZ);
                     break;
                 }
                 case 2: // two crates side by side, a trunk on top where it fits
@@ -363,6 +366,23 @@ namespace CurtainCall.WaitingRoom.Editor
                     FitPrefab(Apo + "Props/SM_Prop_Crate_Large_0" + (1 + rng.Next(2)), g, at, alongZ ? 0 : 90, foot, height * .92f, alongZ, true);
                     break;
             }
+        }
+
+        static void PlaceRackLoad(Transform parent, string name, Vector3 center, Vector3 size, bool alongZ)
+        {
+            var path = $"Assets/Resources/Prefabs/LevelObjects/가구·소품/{name}.prefab";
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (asset == null) throw new System.IO.FileNotFoundException(path);
+            var load = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            Undo.RegisterCreatedObjectUndo(load, "Rack freight");
+            var t = load.transform;
+            t.rotation = Quaternion.identity;
+            var basis = VisibleBounds(t).size;
+            float Fit(float desired, float original) => original > .00001f ? desired / original : 1f;
+            t.localScale = Vector3.Scale(t.localScale, new Vector3(Fit(size.x, basis.x), Fit(size.y, basis.y), Fit(size.z, basis.z)));
+            if (alongZ) t.rotation = Quaternion.Euler(0, 90, 0);
+            t.position += center - VisibleBounds(t).center;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(t);
         }
 
         static void CargoBayProps(Transform target, Transform g)

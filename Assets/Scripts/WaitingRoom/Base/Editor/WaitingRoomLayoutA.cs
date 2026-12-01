@@ -1268,28 +1268,21 @@ namespace CurtainCall.WaitingRoom.Editor
         // A worn counterbalance forklift: body, counterweight, cage, mast and forks. One collider for the whole truck.
         static void Forklift(Transform parent, Vector2 at, float yaw)
         {
-            var g = Group(parent, "Forklift", W(at.x, at.y));
-            g.rotation = Quaternion.Euler(0, yaw, 0);
-            Vector3 P(float x, float y, float z) => g.TransformPoint(new Vector3(x, y, z));
-            Transform B(string name, float x, float y, float z, float sx, float sy, float sz, string mat)
-            {
-                var t = Box(g, name, P(x, y, z), new Vector3(sx, sy, sz), Mat(mat)); t.rotation = g.rotation; return t;
-            }
-            B("Body", 0, .75f, 0, 1.15f, .9f, 2.1f, "LA_HazardPaint");
-            B("Counterweight", 0, .85f, -1.1f, 1.15f, .9f, .4f, "V4_Iron_Dark");
-            B("Seat", 0, 1.35f, -.3f, .5f, .35f, .5f, "V4_Black");
-            foreach (var sx in new[] { -.5f, .5f }) foreach (var sz in new[] { -.75f, .45f }) B("CagePost", sx, 1.75f, sz, .06f, 1.1f, .06f, "V4_Black");
-            B("CageRoof", 0, 2.3f, -.15f, 1.1f, .06f, 1.3f, "V4_Black");
-            foreach (var sx in new[] { -.35f, .35f }) B("Mast", sx, 1.4f, 1.15f, .1f, 2.8f, .14f, "V4_Iron_Dark");
-            B("Carriage", 0, .45f, 1.28f, .9f, .5f, .08f, "V4_Iron_Dark");
-            foreach (var sx in new[] { -.25f, .25f }) B("Fork", sx, .1f, 1.85f, .12f, .05f, 1.1f, "V4_RustyMetal");
-            foreach (var sx in new[] { -.58f, .58f }) foreach (var sz in new[] { -.7f, .65f })
-            {
-                var w = Prim(g, PrimitiveType.Cylinder, "Wheel", P(sx, .3f, sz), new Vector3(.55f, .1f, .55f), Mat("V4_Black"));
-                w.rotation = g.rotation * Quaternion.Euler(0, 0, 90);
-            }
-            var c = new GameObject("ForkliftCollider"); c.transform.SetParent(g, false); c.transform.localPosition = new Vector3(0, 1.15f, .3f);
-            c.AddComponent<BoxCollider>().size = new Vector3(1.3f, 2.3f, 3.2f);
+            var holder = Group(parent, "Forklift", W(at.x, at.y));
+            holder.rotation = Quaternion.Euler(0, yaw, 0);
+            PlaceEquipment(holder, "CargoForklift", new Vector3(0, .75f, 0));
+        }
+
+        static void PlaceEquipment(Transform holder, string name, Vector3 localPivot)
+        {
+            var path = $"Assets/Resources/Prefabs/LevelObjects/가구·소품/{name}.prefab";
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (asset == null) throw new System.IO.FileNotFoundException(path);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, holder);
+            Undo.RegisterCreatedObjectUndo(instance, "Place equipment");
+            instance.transform.localPosition = localPivot;
+            instance.transform.localRotation = Quaternion.identity;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
         }
 
         static void ValidateLogisticsHall(Transform target)

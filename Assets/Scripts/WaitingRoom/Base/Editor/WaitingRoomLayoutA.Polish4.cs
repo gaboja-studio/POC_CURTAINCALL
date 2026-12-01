@@ -421,19 +421,10 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static Transform ScaffoldTower(Transform parent, Vector3 at, float yaw)
         {
-            var s = Group(parent, "ScaffoldTower", at); s.rotation = Quaternion.Euler(0, yaw, 0);
-            Material rust = Mat("V4_RustyMetal"), wood = Mat("V4_Wood_Old");
-            const float w = 1.4f, h = 4f;
-            foreach (float x in new[] { -w * .5f, w * .5f }) foreach (float z in new[] { -w * .5f, w * .5f }) LRod(s, "Standard", new Vector3(x, 0, z), new Vector3(x, h, z), .03f, rust);
-            for (float y = .8f; y <= h; y += 1.6f)
-            {
-                foreach (float z in new[] { -w * .5f, w * .5f }) LRod(s, "Ledger", new Vector3(-w * .5f, y, z), new Vector3(w * .5f, y, z), .025f, rust);
-                foreach (float x in new[] { -w * .5f, w * .5f }) LRod(s, "Transom", new Vector3(x, y, -w * .5f), new Vector3(x, y, w * .5f), .025f, rust);
-                LBox(s, "Plank", new Vector3(0, y + .04f, 0), new Vector3(w, .05f, w * .9f), wood, true);
-            }
-            LRod(s, "Brace", new Vector3(-w * .5f, 0, -w * .5f), new Vector3(w * .5f, h * .5f, -w * .5f), .02f, rust);
-            LRod(s, "Brace", new Vector3(w * .5f, h * .5f, w * .5f), new Vector3(-w * .5f, h, w * .5f), .02f, rust);
-            return s;
+            var holder = Group(parent, "ScaffoldTower", at);
+            holder.rotation = Quaternion.Euler(0, yaw, 0);
+            PlaceEquipment(holder, "StageScaffoldTower", new Vector3(-.7f, 2f, -.7f));
+            return holder;
         }
 
         // ================= Lobby: mezzanine in an empty stretch of the hall wall =================
