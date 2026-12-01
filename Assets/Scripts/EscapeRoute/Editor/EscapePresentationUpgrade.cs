@@ -15,11 +15,11 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static class EscapePresentationUpgrade
     {
-        [MenuItem("Tools/CurtainCall/탈출로/A 공용 관전·안내 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 공용 관전·안내 연결")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();
-            if (Application.isPlaying || scene.path != "Assets/Scenes/Levels/escape_route.unity" || scene.isDirty)
+            if (Application.isPlaying || scene.path != "Assets/Scenes/InGame/Escape/escape_route.unity" || scene.isDirty)
                 throw new InvalidOperationException("Saved A edit scene required");
             var displays = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<EscapeRopeBalanceDisplay>(true)).ToArray();
             var display = displays.Single();

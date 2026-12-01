@@ -13,7 +13,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class InteractionSceneInstaller
     {
-        [MenuItem("Tools/Curtain Call UI/Create rescue progress prefab")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Create rescue progress prefab")]
         public static void CreateRescueProgressPrefab()
         {
             const string path = "Assets/Resources/Prefabs/UIs/Roles/Retained/Interaction/RescueProgress.prefab";
@@ -37,7 +37,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
-        [MenuItem("Tools/Curtain Call UI/Install common interaction highlights")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Install common interaction highlights")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) throw new InvalidOperationException("Editor must be idle.");

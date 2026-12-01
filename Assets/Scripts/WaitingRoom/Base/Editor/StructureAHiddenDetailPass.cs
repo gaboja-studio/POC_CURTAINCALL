@@ -23,7 +23,7 @@ namespace CurtainCall.WaitingRoom.Editor
         const string StainlessMaterial = Folder + "LA_StainlessCabinet.mat";
         const string LatchMaterial = Folder + "LA_CabinetLatch.mat";
 
-        [MenuItem("CurtainCall/Waiting Room/Apply Hidden Detail Pass")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Apply Hidden Detail Pass")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();

@@ -82,7 +82,7 @@
 에셋
 - `Assets/Resources/Prefabs/Objects/Interactables/Tightrope/TightropeCourse.prefab` — 위 컴포넌트 + `PlayerSpawnPoints`(007) + 출발 위치 `SpawnPoints/Slot0~3`. 다른 Task는 배치만. 수치 칸 없음(013).
 - `Assets/Resources/Settings/GameSettings/Tricks/TightropeSettings.asset` — 코스 모양·진행·줄 위 동작·목마 값(클래스 `Assets/Scripts/Systems/Settings/`). 코스는 만들 때 복사해 쓰고, 대기 중 수정은 바로 재생성·잠금 중 수정은 풀릴 때.
-- 테스트 씬: `Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity` (코스, SessionUI, 카메라 리그, 게이지, HUD, LocalPlayerViews, TightropeRunDebug).
+- 테스트 씬: `Assets/Scenes/InGame/MainStage/Tightrope.unity` (코스, SessionUI, 카메라 리그, 게이지, HUD, LocalPlayerViews, TightropeRunDebug).
 
 ## 진입점
 

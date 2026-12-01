@@ -162,7 +162,7 @@ namespace CurtainCall.ItemArt.EditorTools
             }
             finally{PrefabUtility.UnloadPrefabContents(root);}
         }
-        [MenuItem("CurtainCall/Validation/Open item interaction gallery")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/Open item interaction gallery")]
         public static void Open()
         {
             if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
@@ -184,7 +184,7 @@ namespace CurtainCall.ItemArt.EditorTools
             RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;RenderSettings.ambientLight=new Color(.65f,.65f,.7f);
             EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene,ScenePath);return ScenePath;
         }
-        [MenuItem("CurtainCall/Validation/Open item gameplay playground")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/Open item gameplay playground")]
         public static void OpenPlayground()
         {
             if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;

@@ -8,7 +8,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static partial class HudRolePrefabBuilder
     {
-        [MenuItem("Curtain Call/UI/공통 HUD 표시 설정")]
+        [MenuItem("Curtain Call/화면과 문구/HUD/공통 표시 설정")]
         public static void SelectPresentation(){Selection.activeObject=RulesAsset();}
         static HudPresentationSettings RulesAsset()
         {

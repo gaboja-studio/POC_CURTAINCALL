@@ -9,7 +9,7 @@ namespace CurtainCall.Dev
     /// </summary>
     static class DevModeMenu
     {
-        const string MenuPath = "Tools/CurtainCall/Dev Mode (1인 테스트)";
+        const string MenuPath = "Curtain Call/플레이 검증/1인 개발 모드";
 
         [MenuItem(MenuPath, priority = 0)]
         static void Toggle()

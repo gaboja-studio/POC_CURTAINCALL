@@ -9,7 +9,7 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-043",
@@ -82,7 +82,7 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-045",
@@ -94,7 +94,7 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-046",
@@ -107,7 +107,7 @@
     "variant": "인간대포 기능 연결본",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-050",
@@ -119,7 +119,7 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-051",
@@ -131,7 +131,7 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-041",
@@ -143,7 +143,7 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-048",
@@ -155,7 +155,7 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-049",
@@ -167,7 +167,7 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   },
   {
     "id": "3D-047",
@@ -179,6 +179,6 @@
     "worker": "주형락",
     "preparationStatus": "인간대포 씬 연결 완료 / 기존 장치·판정 유지",
     "appliedMode": "준비본 외형·부품을 기존 장치에 연결. 개별 프리팹 전체 교체 아님.",
-    "scenePath": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity"
+    "scenePath": "Assets/Scenes/InGame/MainStage/HumanCannon.unity"
   }
 ]

@@ -232,7 +232,7 @@ namespace CurtainCall.HumanCannon.EditorTools.Tests
         public void CourseProgressAudit_AuthoredLiftCountsTheGuestLatestPosition(bool latestOnDeck)
         {
             var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(
-                "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity");
+                "Assets/Scenes/InGame/MainStage/HumanCannon.unity");
             var avatar = new GameObject("Guest lift occupancy");
             avatar.SetActive(false);
             var current = typeof(HumanCannonRouteSystem).GetProperty("Current");

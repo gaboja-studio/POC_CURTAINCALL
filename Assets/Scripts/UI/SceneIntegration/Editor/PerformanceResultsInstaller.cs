@@ -10,7 +10,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class PerformanceResultsInstaller
     {
-        [MenuItem("Tools/Curtain Call UI/Install C12 results")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Install C12 results")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

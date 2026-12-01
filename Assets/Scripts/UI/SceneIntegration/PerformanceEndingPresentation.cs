@@ -21,7 +21,7 @@ namespace CurtainCall.UI.SceneIntegration
     /// <summary>전환 씬에서 생성하고 Single 공간 교체 동안 유지하는 로컬 표시. 판정/씬 로드는 기존 시스템 소유다.</summary>
     public sealed class PerformanceEndingPresentation : MonoBehaviour
     {
-        public const string ScenePath = "Assets/Scenes/UI/PerformanceTransitionUI.unity";
+        public const string ScenePath = "Assets/Scenes/InGame/UI/PerformanceTransitionUI.unity";
         public static PerformanceEndingPresentation Current { get; private set; }
         [SerializeField] SystemNotificationsView notifications;
         [SerializeField] CurtainCallPanelView resultPanel;

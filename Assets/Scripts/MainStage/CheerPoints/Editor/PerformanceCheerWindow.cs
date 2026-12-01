@@ -37,9 +37,7 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
         PerformanceEquipmentSettings Settings => GameSettings.PerformanceEquipment;
         public PerformanceCheerPoint Selected => selected;
 
-        [MenuItem("CurtainCall/Performance/Cheer Point Placement")]
-        [MenuItem("Tools/CurtainCall/공연/환호 포인트 배치")]
-        [MenuItem("Tools/CurtainCall/공연/공연 배치")]
+        [MenuItem("Curtain Call/레벨 디자인/공연/공연 배치와 환호 포인트")]
         public static PerformanceCheerWindow Open()
         {
             var window=GetWindow<PerformanceCheerWindow>("공연 배치");

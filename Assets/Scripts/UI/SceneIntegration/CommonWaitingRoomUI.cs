@@ -17,7 +17,7 @@ namespace CurtainCall.UI.SceneIntegration
     /// <summary>대기실 공통 표시. 동기화된 공개 상태를 읽으며 게임 시간·자금·소지 판정을 바꾸지 않는다.</summary>
     public sealed class CommonWaitingRoomUI : MonoBehaviour
     {
-        public const string ScenePath = "Assets/Scenes/UI/CommonWaitingRoomUI.unity";
+        public const string ScenePath = "Assets/Scenes/InGame/UI/CommonWaitingRoomUI.unity";
         [SerializeField] BackstageHUDView hud;
         [SerializeField] CaptionView captions;
         [SerializeField] SystemNotificationsView notifications;

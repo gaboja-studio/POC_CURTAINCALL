@@ -9,21 +9,21 @@ namespace CurtainCall.Telemetry.Pipeline.Editor
 {
     public static class PlaytestBuildTagMenu
     {
-        const string Logs = "CurtainCall/테스트 빌드 태그/로그 수집", Surveys = "CurtainCall/테스트 빌드 태그/설문 사용";
+        const string Logs = "Curtain Call/플레이 검증/로그와 설문/테스트 빌드 태그/로그 수집", Surveys = "Curtain Call/플레이 검증/로그와 설문/테스트 빌드 태그/설문 사용";
         static void Toggle(string tag) { string key = PlaytestBuildTags.PreferenceKey(tag); EditorPrefs.SetBool(key, !EditorPrefs.GetBool(key, false)); }
         [MenuItem(Logs)] static void ToggleLogs() => Toggle(PlaytestBuildTags.Logs);
         [MenuItem(Logs, true)] static bool LogsChecked() { Menu.SetChecked(Logs, PlaytestBuildTags.Current().AllowsLogs); return !EditorApplication.isPlayingOrWillChangePlaymode; }
         [MenuItem(Surveys)] static void ToggleSurveys() => Toggle(PlaytestBuildTags.Surveys);
         [MenuItem(Surveys, true)] static bool SurveysChecked() { Menu.SetChecked(Surveys, PlaytestBuildTags.Current().Has(PlaytestBuildTags.Surveys)); return !EditorApplication.isPlayingOrWillChangePlaymode; }
-        [MenuItem("CurtainCall/테스트 빌드 태그/현재 설정 확인")]
+        [MenuItem("Curtain Call/플레이 검증/로그와 설문/테스트 빌드 태그/현재 설정 확인")]
         static void Show() => EditorUtility.DisplayDialog("이번 PC의 다음 빌드", "버전: " + Application.version
             + "\n로그 수집: " + (PlaytestBuildTags.Current().AllowsLogs ? "켜짐" : "꺼짐")
             + "\n설문 사용: " + (PlaytestBuildTags.Current().Has(PlaytestBuildTags.Surveys) ? "켜짐" : "꺼짐")
             + "\n현재 버전 설문 대상: " + (PlaytestBuildTags.Current().AllowsSurveys(Application.version) ? "해당" : "없음")
             + "\n\n각 항목을 따로 켜고 끌 수 있습니다. 새 빌드에만 적용되며 기본값은 둘 다 꺼짐입니다.", "확인");
 
-        const string ResetMain = "CurtainCall/설문 캐시 초기화/기본 플레이어만";
-        const string ResetAll = "CurtainCall/설문 캐시 초기화/MPPM 보조 플레이어 포함";
+        const string ResetMain = "Curtain Call/플레이 검증/로그와 설문/설문 캐시 초기화/기본 플레이어만";
+        const string ResetAll = "Curtain Call/플레이 검증/로그와 설문/설문 캐시 초기화/MPPM 보조 플레이어 포함";
         [MenuItem(ResetMain)] static void ResetMainCache() => ConfirmReset(false);
         [MenuItem(ResetAll)] static void ResetAllCaches() => ConfirmReset(true);
         [MenuItem(ResetMain, true)] [MenuItem(ResetAll, true)]
@@ -68,7 +68,7 @@ namespace CurtainCall.Telemetry.Pipeline.Editor
     {
         PlaytestCollectionSettings settings;
         Label result;
-        [MenuItem("CurtainCall/로그·설문 설정")]
+        [MenuItem("Curtain Call/플레이 검증/로그와 설문/설정")]
         public static void ShowWindow() => GetWindow<PlaytestCollectionWindow>("로그·설문 설정");
         public void CreateGUI()
         {

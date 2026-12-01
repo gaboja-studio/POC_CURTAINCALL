@@ -57,8 +57,8 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
             };
         }
 
-        [MenuItem("Tools/Curtain Call/Performance/Measure Pursuit Waiting Room")]
-        [MenuItem("Tools/Curtain Call/Performance/Measure Selected Waiting Room")]
+        [MenuItem("Curtain Call/플레이 검증/성능/추격 대기실 측정")]
+        [MenuItem("Curtain Call/플레이 검증/성능/선택한 대기실 측정")]
         public static void Run()
         {
             if (SessionState.GetBool(PendingKey, false) || measuring) return;
@@ -72,7 +72,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         {
             if (WaitingRoomScenes.IsWaitingRoom(scene)) SessionState.SetBool(SceneSeenKey(scene.name), true);
         }
-        [MenuItem("Tools/Curtain Call/Performance/Measure Pursuit Waiting Room First Load")]
+        [MenuItem("Curtain Call/플레이 검증/성능/추격 대기실 첫 로딩 측정")]
         public static void RunFirstLoad()
         {
             if (SessionState.GetBool(SceneSeenKey(SelectedSceneName), false) || EditorApplication.isPlaying) {

@@ -45,7 +45,7 @@ source: Task-20261020-067; Task-20261118-159; Unity 실제 Game View와 추적·
 ## 어두운 서커스와 천장 추적등 (Task-159)
 
 - `33_DeathCircusRefit`: 실물 천장 등기구 12개, 코스 천장등 6개, 객석 약광 36개, 난간 전구 108개, 철창·호이스트·컨베이어 소품 섬 6개. 장식 충돌체 159개는 비활성이다.
-- `GameSettings.PerformanceLighting` → `Assets/Resources/Settings/GameSettings/PerformanceLightingSettings.asset`. 메뉴 `Tools/CurtainCall/Performance/Select Lighting Settings`로 선택한다. 모든 조정값에 한국어 툴팁이 있으며 Play 중 즉시 반영된다.
+- `GameSettings.PerformanceLighting` → `Assets/Resources/Settings/GameSettings/PerformanceLightingSettings.asset`. 메뉴 `Curtain Call/게임 설정/공연 조명`로 선택한다. 모든 조정값에 한국어 툴팁이 있으며 Play 중 즉시 반영된다.
 - 배경 조명·거리 감쇠·표면 명도·자체 발광·객석 조명/발광·추적 반경/색상/회전속도·빛기둥 농도를 각각 조절한다. 자체 발광 재질이 있으므로 조명 세기만 낮추면 철골이 밝게 남는다. 런타임 파생 재질로 조정하고 비활성화 때 복원한다.
 - `PerformanceFinaleLighting`이 전체 공연에서 살아 있는 플레이어를 추적한다. `PerformanceSpotlightFixture`의 장착 위치는 고정하고 헤드만 회전한다. 실제 렌즈 Spot Light와 보이는 원뿔은 같은 방향을 쓴다. 결승 감광은 기존 진행률을 이용한다.
 - 공용 배경은 실게임에서 1/3 크기, 기존 광량은 1/9가 된다. 추적등은 실게임 거리로 광량과 원뿔 각도를 계산한다. 기본 반경 2.4m, 중심각 비율 .82. 그림자를 켜면 중간 철골이 빛을 가릴 수 있어 기본은 꺼져 있다.

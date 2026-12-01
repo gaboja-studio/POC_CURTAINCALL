@@ -14,7 +14,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static partial class EscapeBackgroundBuilder
     {
-        [MenuItem("Tools/CurtainCall/탈출로/현재 맵 연결·접합부 검사")]
+        [MenuItem("Curtain Call/플레이 검증/탈출로/맵 연결 검사")]
         public static void CheckCompletedEscapeMenu()
         {
             string path=SceneManager.GetActiveScene().path;

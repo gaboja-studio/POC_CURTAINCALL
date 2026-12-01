@@ -12,7 +12,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     public static partial class EscapeBackgroundBuilder
     {
         const string CompletionGroup = "28_CompletedTraversal";
-        const string OriginalCannonPath = "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity";
+        const string OriginalCannonPath = "Assets/Scenes/InGame/MainStage/HumanCannon.unity";
 
         static void CompletionMaterials()
         {

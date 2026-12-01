@@ -7,7 +7,7 @@ source: Task-20261102-097, 기획서 v19·2026-11-05 Base 작업 씬/3단계 유
 
 # 리허설 공연 원본 재사용
 
-- 정상 Start/SpaceLink 경로의 실제 외줄 공연은 `Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity`다. Tests 폴더 이름만으로 개발 전용이라고 판단하지 않는다.
+- 정상 Start/SpaceLink 경로의 실제 외줄 공연은 `Assets/Scenes/InGame/MainStage/Tightrope.unity`다. Tests 폴더 이름만으로 개발 전용이라고 판단하지 않는다.
 - 실제 공연은 일반 Swing=false, 네 봉 Relay=true, 세 봉 Trapeze=true다. 컴포넌트가 있다는 이유만으로 그 기물/표시가 실제 플레이에서 활성이라고 말하지 않는다. 일반 그네의 예측 착지·초록 해제 표시는 휴면 코드에 있지만 정상 공연에서는 생성되지 않는다.
 - 리허설 작업 씬은 통합 대기실이다. Dev 시작에서 Rehearsal을 선택하면 같은 씬의 리허설 코드와 준비 프리팹을 사용한다.
 - 기획서 v19 재반영: **1→2-1→2-2→2-3→3** 순서 유지. 줄 전환, 낮은 봉1개, 낮은 봉2개, 단일 트리거 협동, 목마/공중 봉 학습이다. 3단계는 사용자 답변대로 현행 유지.
@@ -31,7 +31,7 @@ source: Task-20261102-097, 기획서 v19·2026-11-05 Base 작업 씬/3단계 유
 - 2026-11-05 최신 사용자 지시로 외줄처럼 도착 전 넘기기/동의 취소를 허용한다. 전체 참가자의 과반수면 이수로 기록한다. 포기는 별도 집계하며 새 이수를 주지 않고, 기존 이수는 보존한다. 같은 사람이 두 선택에 동시에 투표하지 않는다. 위키의 기존 넘기기 금지보다 이 지시가 우선한다.
 - 연결을 새로 맺으면 공유 round는1부터 다시 시작한다. `WaitingRoomCannonRehearsal`은 DontDestroyOnLoad이므로 연결 Reset에서 로컬 endingRound/returnedRound/notifiedRound, 페이드·입력 잠금도 함께 비워야 새 방의 종료 이동이 실행된다. 실제 LeaveAsync→새 방→포기 회귀로 확인한다.
 - ESC로 커서를 풀면 CommonMenuUI도 열린다. 대포는 같은 씬에서 입구로 돌아오므로 종료 시작에 CloseAll을 호출해야 메뉴 입력 잠금이 남지 않는다. 실제 ESC→넘기기/포기 버튼 클릭→복귀 후 InputGate 해제 회귀로 확인한다.
-- 실제 Start 연결 공연은 `Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity`다. 실제4프로세스의 정상 Performance 진입과 원본 대포10개/트램펄린/운송3개를 확인했다.
+- 실제 Start 연결 공연은 `Assets/Scenes/InGame/MainStage/HumanCannon.unity`다. 실제4프로세스의 정상 Performance 진입과 원본 대포10개/트램펄린/운송3개를 확인했다.
 - 현행 운송 `CanStart`는 정상 운반자1명, 자기 발의 탑승 범위, 이동/탑승 상태를 검사한다. `HumanCannonTransport.ContainsLoad` 메서드가 있어도 실제 출발에 쓰지는 않는다. 트램펄린 전체가 발판에 들어가야 한다고 추정하거나 발판을 확대하지 않는다. 실제 운반자1인 출발/공유를 확인했다.
 - 실제 씬의 운송 `overloadTrap=false`: 과승은 붉은 거부/출발 대기이고 문을 열지 않는다. 위키3.5의 구형 낙하 문구보다 같은 문서의 최신 dev 기준 지시를 따른다.
 - 실제 대포에는 준비 프리팹 밖의 바퀴/20% 시각 override가 있다. `RehearsalCannonSourceBuilder`가 실제 씬 기물 루트를 에디터 API로 복사하여 참조용 프리팹을 만든다. 새 메시/이미지/머티리얼은 생성하지 않는다. 배치·학습용 발판 외의 원본 계층/Transform/메시/재질/발사·반동·운송 설정은 비교 검사한다.

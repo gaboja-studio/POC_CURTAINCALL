@@ -11,7 +11,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
     {
         const string CableMaterials = "Assets/Resources/Sounds/EscapeRouteMaterials/";
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/4. Remove Machine Room Hidden Wiring")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/4. Remove Machine Room Hidden Wiring")]
         static void WiringMenu() => Debug.Log(BuildMachineWiring());
 
         public static string BuildMachineWiring()

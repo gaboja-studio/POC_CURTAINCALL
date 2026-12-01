@@ -40,7 +40,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
 
         static readonly Dictionary<string, Material> materials = new();
 
-        [MenuItem("Tools/CurtainCall/대기실/그레이박스 다시 만들기")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/그레이박스 다시 만들기")]
         static void Rebuild()
         {
             var scene = SceneManager.GetActiveScene();
@@ -53,7 +53,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         /// 다시 만들지 않고 씬의 벽·상점 기둥 윗단만 <see cref="WallHeight"/>까지 늘인다.
         /// 다른 빌더(밤 정비·전문가 서비스)가 그레이박스에 붙인 오브젝트와 재질 교체를 보존할 때 쓴다.
         /// </summary>
-        [MenuItem("Tools/CurtainCall/대기실/그레이박스 벽 높이 맞추기(재생성 없이)")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/그레이박스 벽 높이 맞추기(재생성 없이)")]
         static void FitHeightMenu()
         {
             var scene = SceneManager.GetActiveScene();
@@ -98,7 +98,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         const float TentWallHeight = 1.8f, TentRoofHeight = 2.8f, TentEave = 0.35f;
         const string TentConePath = "Assets/Scenes/Tests/WaitingRoom/Base/Prefabs/WaitingRoomTentCone.asset";
 
-        [MenuItem("Tools/CurtainCall/대기실/로비 천막 다시 만들기(소형 원뿔)")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/로비 천막 다시 만들기(소형 원뿔)")]
         static void RebuildTentMenu()
         {
             var scene = SceneManager.GetActiveScene();

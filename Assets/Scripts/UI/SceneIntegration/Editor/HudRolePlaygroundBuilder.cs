@@ -62,7 +62,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
         }
         static GameObject Primitive(string name,PrimitiveType type,Vector3 pos,Vector3 scale,Transform parent=null)
         {var go=GameObject.CreatePrimitive(type);go.name=name;go.transform.SetParent(parent,false);go.transform.localPosition=pos;go.transform.localScale=scale;return go;}
-        [MenuItem("Curtain Call/UI/Open role HUD playground")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/HUD 역할별 비교")]
         public static void Open()
         {
             if(EditorApplication.isPlaying) return;
@@ -72,7 +72,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
                 if(SceneManager.GetSceneAt(i).isDirty){EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<SceneAsset>(Path));return;}
             EditorSceneManager.OpenScene(Path,OpenSceneMode.Single);
         }
-        [MenuItem("Curtain Call/UI/Upgrade HUD artwork and event controls")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Upgrade HUD artwork and event controls")]
         public static void UpgradePresentation()
         {
             HudRolePrefabBuilder.Build();

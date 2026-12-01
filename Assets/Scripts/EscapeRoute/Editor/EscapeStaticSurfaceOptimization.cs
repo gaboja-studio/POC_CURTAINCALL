@@ -17,7 +17,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     /// <summary>Scene-only union of proven closed cuboids. Collision, objects and logic keep their identities.</summary>
     public static class EscapeStaticSurfaceOptimization
     {
-        public const string ScenePath = "Assets/Scenes/Levels/escape_route.unity";
+        public const string ScenePath = "Assets/Scenes/InGame/Escape/escape_route.unity";
         public const string LibraryPath = "Assets/Scenes/Levels/EscapeFactoryArt/optimized-solid-surfaces.asset";
         const float Epsilon = .0005f;
         static readonly string[] Scopes = { "EscapeBackground", "EscapePursuer_A", "EscapeArrivalStairs",

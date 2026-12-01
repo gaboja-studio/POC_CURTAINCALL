@@ -17,8 +17,8 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
     public static class PerformanceEquipmentAuthoring
     {
         public const string SettingsPath="Assets/Resources/Settings/GameSettings/Items/PerformanceEquipment.asset";
-        public const string RopeScene="Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity";
-        public const string CannonScene="Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity";
+        public const string RopeScene="Assets/Scenes/InGame/MainStage/Tightrope.unity";
+        public const string CannonScene="Assets/Scenes/InGame/MainStage/HumanCannon.unity";
         public static string Configure()
         {
             if(EditorApplication.isPlaying) throw new InvalidOperationException("Stop play mode.");

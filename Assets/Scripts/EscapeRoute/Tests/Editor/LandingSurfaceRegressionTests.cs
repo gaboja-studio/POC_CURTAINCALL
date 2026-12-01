@@ -47,7 +47,7 @@ namespace CurtainCall.EscapeRoute.Tests
         [Test]
         public void ProductionLandingFloorsHaveNoDuplicatedTopFaces()
         {
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Levels/escape_route.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/Escape/escape_route.unity");
             try
             {
                 var frame = scene.GetRootGameObjects().Single(g => g.name == "EscapeCampaignFrame").transform;

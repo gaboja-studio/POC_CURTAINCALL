@@ -12,7 +12,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string FusionGroup = "24_TrickFusion_A";
         const string FusionAnchors = "05_RopeDropRebound";
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 묘기 융합 동선 배치")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 묘기 융합 동선 배치")]
         public static void BuildAFusionLayout()
         {
             var scene = SceneManager.GetActiveScene();
@@ -81,10 +81,10 @@ namespace CurtainCall.EscapeRoute.EditorTools
             t.gameObject.SetActive(false);
         }
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 묘기 융합 03 보기")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 묘기 융합 03 보기")]
         public static void ViewAFusion03() => ViewAFusion(new Vector3(28, 3, 76), new Vector3(52, -5, 79));
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 묘기 융합 05 보기")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 묘기 융합 05 보기")]
         public static void ViewAFusion05() => ViewAFusion(new Vector3(86, 3.2f, 32), new Vector3(103, -3, 28));
 
         static void ViewAFusion(Vector3 eye, Vector3 target)

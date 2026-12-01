@@ -24,7 +24,7 @@ Leartes 공장 프리팹이 조감도에서는 보이지만 근접 카메라에�
 ## A의 정적 렌더 묶음 편집
 
 - A의 일부 원본 MeshRenderer는 렌더 묶음 생성 후 꺼져 있다. 오브젝트·충돌체는 원래 계층에 보관한다.
-- 직접 배치/재질/삭제 편집 전 CurtainCall/Escape/Optimization/Restore editable geometry를 실행한다. 편집 후 Rebuild static geometry chunks로 갱신한다. 원본만 편집하면 기존 묶음에는 반영되지 않는다.
+- 직접 배치/재질/삭제 편집 전 Curtain Call/제작·유지보수/탈출로/최적화/Restore editable geometry를 실행한다. 편집 후 Rebuild static geometry chunks로 갱신한다. 원본만 편집하면 기존 묶음에는 반영되지 않는다.
 - static-batch-record.asset의 원본 GlobalObjectId와 소유 메시 목록을 사용해 복원한다. 복원→재생성 시 원본/묶음의 삼각형 합계와 활성 렌더러 수가 재현되는지 확인한다.
 - 상위 오브젝트의 Transform이 코드에 참조되는지도 검사한다. GameObject 참조만 제외하면 cue.warning 아래 점멸 표시가 정적 메시로 추출돼 고정 빨간 선으로 남는다. 구형 Factory static55/56/80의 이 결함은 제어 분기14곳 복구로 보수했다.
 - 겹친 면 검사는 Cube/block 이름이나 메시 bounds만으로 끝내지 않는다. 공장 파생·개구부·모델 내부의 실제 삼각형도 비교한다. 같은 LODGroup의 서로 다른 단계는 동시에 렌더되지 않으므로 중복으로 판정하지 않는다. 겹친 부분을 자를 때 원래 UV·서브메시·충돌을 보존한다.

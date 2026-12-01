@@ -11,7 +11,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static partial class EscapeBackgroundBuilder
     {
-        [MenuItem("Tools/CurtainCall/탈출로/현재 캐릭터 크기 기준과 이동 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/현재 캐릭터 크기 기준과 이동 연결")]
         public static void ConfigurePlayerReference()
         {
             var scene = SceneManager.GetActiveScene();

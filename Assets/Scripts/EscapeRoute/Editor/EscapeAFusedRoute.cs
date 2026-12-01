@@ -15,7 +15,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     {
         const string AFusedGroup = "34_AFusedRoute";
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 연속 묘기와 순환 그네 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 연속 묘기와 순환 그네 연결")]
         public static void BuildAContinuousTraversal()
         {
             var scene = SceneManager.GetActiveScene();

@@ -22,7 +22,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
         static readonly Color Ink = new Color32(62, 24, 23, 255), Cream = new Color32(245, 231, 196, 255);
         static readonly Dictionary<string, Sprite> sprites = new();
 
-        [MenuItem("Tools/Curtain Call UI/Build schedule ticket kit v2")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Build schedule ticket kit v2")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode first.");

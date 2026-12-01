@@ -4,7 +4,7 @@ namespace CurtainCall.Player
 {
     /// <summary>
     /// 조작 설정(공용). 조작 규칙을 끼우지 않은 공간에서 쓰는 **기본 이동 규칙**을 고른다(2026-10-14 PM).
-    /// 에셋: Assets/Resources/Settings/Control/ControlSettings.asset. 메뉴 Tools/CurtainCall/조작/기본 이동 규칙 선택으로 연다.
+    /// 에셋: Assets/Resources/Settings/Control/ControlSettings.asset. 메뉴 Curtain Call/게임 설정/조작/기본 이동 규칙으로 연다.
     /// 플레이 중 바꾸면 규칙을 끼우지 않은 플레이어에게 다음 프레임부터 반영된다(<see cref="PlayerController"/>가 매 프레임 읽음).
     /// 비어 있거나 에셋이 없으면 <see cref="PlatformControlScheme"/>(8방향 이동·점프)을 쓴다.
     /// </summary>

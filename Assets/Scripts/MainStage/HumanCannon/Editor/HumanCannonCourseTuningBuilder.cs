@@ -14,7 +14,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         const string Marker = "StrategicPolesAndDoubleHazards";
         const string WindMaterial = "Assets/Scenes/Tests/MainStage/HumanCannon/Materials/route-wind-visible.mat";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/044 전략 봉과 장애물 밀도 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/044 전략 봉과 장애물 밀도 적용")]
         public static void ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

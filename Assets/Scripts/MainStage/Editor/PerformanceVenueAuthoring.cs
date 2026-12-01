@@ -24,9 +24,9 @@ namespace CurtainCall.EditorTools
             if(AssetDatabase.IsValidFolder(path))return;
             int at=path.LastIndexOf('/');EnsureFolder(path.Substring(0,at));AssetDatabase.CreateFolder(path.Substring(0,at),path.Substring(at+1));
         }
-        [MenuItem("Tools/CurtainCall/Performance/Select Lighting Settings")]
+        [MenuItem("Curtain Call/게임 설정/공연 조명")]
         public static void SelectSettings(){Selection.activeObject=GameSettings.PerformanceLighting;EditorGUIUtility.PingObject(Selection.activeObject);}
-        [MenuItem("Tools/CurtainCall/Performance/Build Death Circus Refit (Once)")]
+        [MenuItem("Curtain Call/제작·유지보수/공연/Build Death Circus Refit (Once)")]
         public static void BuildMenu()=>Debug.Log(Build());
         public static string Build()
         {
@@ -124,7 +124,7 @@ namespace CurtainCall.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
             return "Built 12 physical side follow fixtures, 6 route washes, 36 audience washes, 108 aisle bulbs, 6 prop islands and circus drapery. Saved only background and linked settings.";
         }
-        [MenuItem("Tools/CurtainCall/Performance/Move Follow Spots To Upper Outer Rig")]
+        [MenuItem("Curtain Call/제작·유지보수/공연/Move Follow Spots To Upper Outer Rig")]
         public static void MoveFollowSpotsToTrackSides()
         {
             if(Application.isPlaying)throw new InvalidOperationException("Stop Play Mode first.");
@@ -156,7 +156,7 @@ namespace CurtainCall.EditorTools
             Polish(gallery.gameObject);
             EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
         }
-        [MenuItem("Tools/CurtainCall/Performance/Add Indirect Gallery (Once)")]
+        [MenuItem("Curtain Call/제작·유지보수/공연/Add Indirect Gallery (Once)")]
         public static void AddIndirectGallery()
         {
             if(Application.isPlaying)throw new InvalidOperationException("Stop Play Mode first.");

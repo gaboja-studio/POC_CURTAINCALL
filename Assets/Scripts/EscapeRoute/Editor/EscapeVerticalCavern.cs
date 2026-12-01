@@ -12,7 +12,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string VerticalGroup = "16_VerticalFacility";
 
         // A-only revision, authored in world metres. Legacy geometry stays inactive for comparison.
-        [MenuItem("Tools/CurtainCall/탈출로/A 첫 공동 수직 설비실 재생성")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 첫 공동 수직 설비실 재생성")]
         public static void BuildVerticalCavern()
         {
             var scene = SceneManager.GetActiveScene();

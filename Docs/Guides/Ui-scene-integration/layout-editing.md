@@ -7,7 +7,7 @@
 ## 보면서 수정하기
 1. Play를 정지하고 실제 적용 씬을 연다.
 2. 외줄: UI/TightropeBalanceCanvas/P1_Balance를 선택한다. 현재 사용자 지정 Pos Y=80을 유지했다.
-3. Tools → Curtain Call UI → Preview selected UI in Scene View를 실행한다. Scene 탭의 2D와 Rect Tool(T)로 조절하거나 Inspector의 Pos Y를 수정한다. 값이 작을수록 아래로 내려간다.
+3. Curtain Call → 화면과 문구 → 미리보기 → 선택한 UI 보기를 실행한다. Scene 탭의 2D와 Rect Tool(T)로 조절하거나 Inspector의 Pos Y를 수정한다. 값이 작을수록 아래로 내려간다.
 4. Ctrl+S로 씬을 저장한다. 위치/크기는 저장되고 임시 Alpha/활성 상태는 저장 전에 복원된다. 저장 후 미리보기는 다시 표시된다.
 5. End layout preview로 끝낸다. Play 진입·씬 닫기·스크립트 재컴파일 시에도 표시 상태를 복원한다.
 - 공통 UI는 CommonPerformanceUI 씬의 C2/C3/관전 등 개별 패널을 선택해 같은 메뉴를 사용한다. 결과는 PerformanceTransitionUI의 ResultCanvas/60_Panels/Menu_C13을 선택한다.

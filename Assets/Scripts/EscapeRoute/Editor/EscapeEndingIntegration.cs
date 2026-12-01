@@ -14,7 +14,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static class EscapeEndingIntegration
     {
-        const string ScenePath = "Assets/Scenes/Levels/escape_route.unity";
+        const string ScenePath = "Assets/Scenes/InGame/Escape/escape_route.unity";
         const string Art = "Assets/Scenes/Levels/EscapeEndingArt/Cinematic";
         static Transform Node(string name, Transform parent)
         { var go = new GameObject(name); go.transform.SetParent(parent, false); return go.transform; }
@@ -36,7 +36,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             var renderer = node.gameObject.AddComponent<MeshRenderer>(); renderer.sharedMaterials = materials;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
-        [MenuItem("Tools/CurtainCall/탈출로/엔딩 결과창·Cinemachine 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/엔딩 결과창·Cinemachine 연결")]
         public static void Apply()
         {
             if (Application.isPlaying) throw new InvalidOperationException("Edit mode required");

@@ -23,7 +23,7 @@ source: Task-20261019-061, PM 아이콘 조립·전수 점검 계획 승인
 - eye_open/eye_closed는 서로 다른 의미의 그림이다. 비활성 tint는 게임 기능의 비활성 처리와 무관하다.
 - Canvas Overlay/1920×1080/Match0.5/referencePPU100. 밝은 배경에서 기본색 직접 표시는 저대비이므로 받침과 비교한다. 임의 아트 보정하지 않는다.
 - 전용 Static Medium 폰트: `Assets/Resources/Fonts/CommonIcons/`. 기존 Static 폰트 글리프가 부족해 생성했으며 atlas3장이다.
-- 조립: `Assets/Scripts/Systems/CommonIcons/Editor/CommonIconsProjectBuilder.cs`, 메뉴 `Tools/Curtain Call/공용 아이콘/프리팹과 확인 씬 생성`. 기존 출력·dirty 씬 덮어쓰기 거부.
+- 조립: `Assets/Scripts/Systems/CommonIcons/Editor/CommonIconsProjectBuilder.cs`, 메뉴 `Curtain Call/제작·유지보수/공용 아이콘/프리팹과 확인 씬 생성`. 기존 출력·dirty 씬 덮어쓰기 거부.
 - 제공 조립기 namespace는 `CurtainCall.UI.IconsV1.Editor`, private 실제 경로/정본 참조/안전 진입점만 보정했다.
 - 전체81실파일(meta 제외)/PNG53을 보존한다. Source 생성22+초기이력3, Tools6·Docs·시트·검토목업·SVG·폰트·라이선스는 미래 제작/확장용이다.
 - 원본·도구·검토자료는 런타임 미참조라는 이유로 삭제하지 않는다. 폰트 OFL은 아이콘 전체 라이선스의 근거가 아니다.

@@ -20,7 +20,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     {
         const string OriginalReview = "A03_OriginalMechanics";
 
-        [MenuItem("Tools/CurtainCall/탈출로/A03 기존 묘기 연결 (현재 A 씬)")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A03 기존 묘기 연결 (현재 A 씬)")]
         public static void InstallOriginalA03()
         {
             var scene = SceneManager.GetActiveScene();

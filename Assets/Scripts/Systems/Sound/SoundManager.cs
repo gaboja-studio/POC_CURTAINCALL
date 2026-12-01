@@ -156,7 +156,7 @@ namespace CurtainCall.Sound
             if (cue == null)
             {
                 if (situation == null || !string.IsNullOrEmpty(situation.cueId))
-                    WarnOnce(keyOrId, $"[Sound] '{keyOrId}'에 맞는 상황·사운드가 없습니다. Tools/CurtainCall/사운드 설정에서 추가하세요. ({Path.GetFileName(caller.callerFile)}:{caller.callerLine})");
+                    WarnOnce(keyOrId, $"[Sound] '{keyOrId}'에 맞는 상황·사운드가 없습니다. Curtain Call/게임 설정/사운드에서 추가하세요. ({Path.GetFileName(caller.callerFile)}:{caller.callerLine})");
                 return Record(keyOrId, cueId, SoundPlayResult.Unknown, loop, caller);
             }
             if (!cue.enabled) return Record(keyOrId, cueId, SoundPlayResult.CueOff, loop, caller);

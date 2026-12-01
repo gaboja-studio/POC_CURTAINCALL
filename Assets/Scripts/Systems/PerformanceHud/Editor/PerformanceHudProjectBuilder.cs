@@ -24,7 +24,7 @@ namespace CurtainCall.PerformanceHud.Editor
         const string Characters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz—:·/().-+ " +
             "겹침남은평소경고위험미수신초기화관전외줄공연전환균형시간진행도확인합성데이터게임연결종료";
 
-        [MenuItem("Tools/Curtain Call/공연 HUD/프리팹과 확인 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/공연 HUD/프리팹과 확인 씬 생성")]
         public static void Build()
         {
             if (EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed ||
@@ -99,7 +99,7 @@ namespace CurtainCall.PerformanceHud.Editor
             Selection.activeGameObject = root;
         }
 
-        [MenuItem("Tools/Curtain Call/공연 HUD/P1 경고 구간 보정")]
+        [MenuItem("Curtain Call/제작·유지보수/공연 HUD/P1 경고 구간 보정")]
         public static void UpgradeBalanceWarnings()
         {
             if (EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed || EditorApplication.isUpdating ||

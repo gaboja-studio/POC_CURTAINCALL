@@ -10,7 +10,7 @@ namespace CurtainCall.HumanCannon.EditorTools
     /// <summary>042 자동 탑승 표시와 쉼터 측면의 분리 승강 경로를 적용한다.</summary>
     public static class HumanCannonAutoLiftBuilder
     {
-        [MenuItem("Tools/CurtainCall/인간 대포/042 자동 승강과 쉼터 낙차 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/042 자동 승강과 쉼터 낙차 적용")]
         public static void UpgradeOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

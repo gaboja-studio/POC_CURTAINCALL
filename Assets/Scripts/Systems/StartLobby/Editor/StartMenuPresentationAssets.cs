@@ -8,7 +8,7 @@ namespace CurtainCall.StartLobby.EditorTools
         public const string SettingsPath = "Assets/Resources/Settings/StartMenu/StartMenuCredits.asset";
         const string RopePath = "Assets/Resources/Prefabs/UIs/StartMenu/TitleSuspensionRopes.prefab";
 
-        [MenuItem("Tools/CurtainCall/Start Menu/Credits Settings")]
+        [MenuItem("Curtain Call/게임 설정/시작 화면 크레디트")]
         public static void SelectSettings()
         {
             EnsureAssets();

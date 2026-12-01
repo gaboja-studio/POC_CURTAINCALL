@@ -19,5 +19,5 @@ source: human (Task-20261101-090, 부상 시 혈흔 이펙트 요청)
 - 게임 설정이 켜져 있으면 플레이어가 설정 → 그래픽 '혈흔 연출 표시'로 자기 화면 표시를 켜고 끈다(이 PC에 저장, 기본 켜짐).
 
 ## 구현 위치
-- `Assets/Scripts/Systems/Damage/InjuryBloodEffects.cs`, `BloodSpurt.cs`, 기본 에셋 메뉴 `Tools/CurtainCall/Effects/혈흔 파티클 기본 에셋 만들기`.
+- `Assets/Scripts/Systems/Damage/InjuryBloodEffects.cs`, `BloodSpurt.cs`, 기본 에셋 메뉴 `Curtain Call/제작·유지보수/효과/혈흔 파티클 기본 에셋 만들기`.
 - 모양: `Assets/Resources/Effects/Blood/BloodSpurt.prefab`(아트에서 교체 가능). 양·뿜는 시간은 게임 설정.

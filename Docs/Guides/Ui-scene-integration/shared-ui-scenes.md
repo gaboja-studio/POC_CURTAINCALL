@@ -21,7 +21,7 @@ HumanCannon.unity
 ```
 
 ## 소유권·로딩
-- 공통 씬: Assets/Scenes/UI/CommonPerformanceUI.unity. Build Settings에 활성 씬으로 추가했다.
+- 공통 씬: Assets/Scenes/InGame/UI/CommonPerformanceUI.unity. Build Settings에 활성 씬으로 추가했다.
 - 공간 UI가 활성화되면 CommonUiSceneLoader에 등록한다. 공통 씬은 Unity SceneManager로 로컬 additive 로드한다. 공간을 active scene으로 유지한다.
 - 공간 binding은 CommonPerformanceUI의 C1/C2/C3를 런타임에 받아 현재 공간 데이터를 전달한다. 씬 사이 직렬화 참조는 없다.
 - 두 공간이 잠깐 함께 있으면 active 공간을 우선하며, 없으면 마지막 등록 공간을 선택한다. 다른 공간 binding은 공통 표시를 갱신하지 않는다.
@@ -36,7 +36,7 @@ HumanCannon.unity
 2. Play는 공간 씬을 active로 둔다. 공통 씬을 미리 열어도 추가 복제하지 않는다. 공통 씬 단독은 게임 데이터가 없어 표시가 숨겨진다.
 3. 새 공통 화면은 공통 UI 씬의 UI 루트에, 공간 전용 화면은 해당 공간 UI 루트에 둔다. 원본 프리팹 유무를 먼저 확인한다.
 4. 시작/로비/대기실의 후속 화면 적용 때 공통 씬의 표시 문맥을 확장한다. 현재 공통 씬 연결 대상은 두 공연 씬이다.
-5. Tools/Curtain Call UI/Install shared performance UI scenes는 최초 마이그레이션 도구다. 이미 생성된 공통 씬이 있으면 중복 실행을 거부한다.
+5. Curtain Call/제작·유지보수/화면 UI/Install shared performance UI scenes는 최초 마이그레이션 도구다. 이미 생성된 공통 씬이 있으면 중복 실행을 거부한다.
 
 ## 검증
 - 신규 PlayMode 9/9: 기존8개 + 두 공간 동시 등록 시 공통 씬1개, 한 공간 해제 시 유지, 마지막 공간 해제 시 unload, 공통 씬 P1 없음.

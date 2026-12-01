@@ -17,12 +17,12 @@ namespace CurtainCall.EscapeRoute.Editor
     public static class EscapeWaitingRoomLinkBuilder
     {
         public const string WaitingPath = "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity";
-        public const string EscapePath = "Assets/Scenes/Levels/escape_route.unity";
+        public const string EscapePath = "Assets/Scenes/InGame/Escape/escape_route.unity";
         static Material concrete, metal;
         static TMP_FontAsset font;
         static Transform parent;
 
-        [MenuItem("Tools/CurtainCall/Escape/Connect Waiting Room")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/Connect Waiting Room")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play before authoring.");

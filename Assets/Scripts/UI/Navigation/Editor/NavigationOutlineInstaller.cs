@@ -8,7 +8,7 @@ namespace CurtainCall.UI.Wayfinding.Editor
 {
     public static class NavigationOutlineInstaller
     {
-        [MenuItem("CurtainCall/UI/Navigation/Install silhouette renderer")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Navigation/Install silhouette renderer")]
         public static string Install()
         {
             int count=0;

@@ -418,7 +418,7 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
         [Test]
         public void WaitingRoomSceneReferencesV27PrefabAndOriginalSchedule()
         {
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/UI/CommonWaitingRoomUI.unity");
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/UI/CommonWaitingRoomUI.unity");
             try
             {
                 var ui = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<CommonWaitingRoomUI>(true)).Single();
@@ -428,7 +428,7 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
                 Assert.AreEqual(new Vector2(32, -48), ((RectTransform)clock.transform).anchoredPosition);
                 Assert.AreEqual(new Vector2(224, 248), ((RectTransform)clock.transform).sizeDelta);
                 Assert.AreSame(Resources.Load<DayClockView>(DayClockView.PrefabPath).View.ScheduleProfile, clock.View.ScheduleProfile);
-                var performance = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/UI/CommonPerformanceUI.unity");
+                var performance = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/UI/CommonPerformanceUI.unity");
                 try
                 {
                     var cheer = performance.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<RectTransform>(true))

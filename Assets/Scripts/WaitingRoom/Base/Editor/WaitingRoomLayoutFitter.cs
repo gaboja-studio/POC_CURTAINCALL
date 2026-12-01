@@ -38,7 +38,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         public static readonly Rect Corridor = WaitingRoomTunnelLayout.Tunnel; // 프로토타입 터널 구성(x 10~52)
         public static readonly Rect ExpertRoom = Rect.MinMaxRect(10f, 4f, 18f, ExpertBackNew);
 
-        [MenuItem("Tools/CurtainCall/대기실/좁은 방 넓히기·가까운 카메라 구역")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/좁은 방 넓히기·가까운 카메라 구역")]
         static void ApplyMenu()
         {
             var scene = SceneManager.GetActiveScene();

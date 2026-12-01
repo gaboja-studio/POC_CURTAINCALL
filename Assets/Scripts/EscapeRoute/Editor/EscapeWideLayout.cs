@@ -12,7 +12,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     {
         public const float HorizontalExpansion = 1.25f;
 
-        [MenuItem("Tools/CurtainCall/탈출로/통로 제거와 수평 25퍼센트 확장")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/통로 제거와 수평 25퍼센트 확장")]
         public static void ApplyWideLayout()
         {
             var scene = SceneManager.GetActiveScene();

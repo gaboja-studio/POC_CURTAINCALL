@@ -13,7 +13,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     /// <summary>A 한정 공장 외형 통합. 원본 패키지·게임 판정은 보존한다.</summary>
     public static partial class EscapeFactoryArtPass
     {
-        const string ScenePath = "Assets/Scenes/Levels/escape_route.unity";
+        const string ScenePath = "Assets/Scenes/InGame/Escape/escape_route.unity";
         const string Output = "Assets/Scenes/Levels/EscapeFactoryArt";
         const string Private = "Assets/_ThirdParty/Task073/FactoryTextures";
         const string MeshOutput = "Assets/_ThirdParty/Task073/FactoryMeshes";

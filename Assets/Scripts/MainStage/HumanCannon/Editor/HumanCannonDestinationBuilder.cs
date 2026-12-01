@@ -15,7 +15,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         const string MaterialPath = "Assets/Scenes/Tests/MainStage/HumanCannon/Materials/route-shelter.mat";
         const string FontPath = "Assets/Scenes/Tests/MainStage/HumanCannon/Labels/distance-font.asset";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/043 실제 목적지 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/043 실제 목적지 연결")]
         public static void AddToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

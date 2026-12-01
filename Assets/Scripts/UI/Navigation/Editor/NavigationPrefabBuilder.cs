@@ -19,7 +19,7 @@ namespace CurtainCall.UI.Wayfinding.Editor
         const string Evidence = "Tasks/Active/Task-20261113-122-rehearsal-navigation-art/Captures/";
         static Material spriteMaterial;
 
-        [MenuItem("CurtainCall/UI/Navigation/Build review prefabs")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Navigation/Build review prefabs")]
         public static void Build()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play Mode before building.");
@@ -187,7 +187,7 @@ namespace CurtainCall.UI.Wayfinding.Editor
 
         public static Vector3[] PreviewPath() => new[]{new Vector3(-2,0,-4),new Vector3(-2,0,-1),new Vector3(-1.8f,0,0),new Vector3(-1,0,1),new Vector3(.5f,0,2),new Vector3(1.2f,0,3),new Vector3(1.4f,0,4.5f),new Vector3(1.4f,0,8)};
 
-        [MenuItem("CurtainCall/UI/Navigation/Capture and validate")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Navigation/Capture and validate")]
         public static string CaptureAndValidate()
         {
             if(SceneManager.GetActiveScene().path!=ScenePath) throw new InvalidOperationException("Open NavigationReview first.");

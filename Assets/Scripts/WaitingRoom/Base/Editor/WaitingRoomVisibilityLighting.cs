@@ -13,7 +13,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         const string ScenePath = "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity";
         const string GroupName = "VisibilityLighting";
 
-        [MenuItem("Tools/CurtainCall/대기실/공간 확인용 보조 조명 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/공간 확인용 보조 조명 적용")]
         public static void ApplyCurrent() => Apply(SceneManager.GetActiveScene());
 
         public static GameObject Apply(Scene scene)

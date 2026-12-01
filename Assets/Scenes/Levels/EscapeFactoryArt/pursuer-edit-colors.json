@@ -1,5 +1,5 @@
 {
-  "scene": "Assets/Scenes/Levels/escape_route.unity",
+  "scene": "Assets/Scenes/InGame/Escape/escape_route.unity",
   "items": [
     {
       "renderer": "GlobalObjectId_V1-2-c9bc27ef66a57414e8bd36141ad746b2-805931807-0",

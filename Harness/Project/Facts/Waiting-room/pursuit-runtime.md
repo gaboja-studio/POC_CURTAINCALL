@@ -29,7 +29,7 @@ source: Task-20261102-094 제작/플레이 확인, Task-20261103-099 복귀 시�
 - 복제 대기실의 ESC·인벤토리는 고정 씬 이름 목록에 없어서 숨겨졌다. CommonMenuUI/InventoryUI는 이제 등록된 `CurrentWaitingRoom` binding의 씬을 인식한다. Start에서 LAN 호스트 → Dev Start 2일차 아침 → ESC 열기/닫기 → 동일 지점 재진입과 슬롯 2개 표시를 확인했다.
 
 ## 배치 창·추격 신호
-- `Tools/Curtain Call/Pursuit/Mannequin Designer`: 방별 탑뷰/천장 절단·10종 팔레트·지면 보정·독립 순찰·단계 설정·전체 구조도. Play 중에는 편집을 잠그고 실제 Actor 위치/상태를 표시한다. [조작 안내](../../../../Tasks/Active/Task-20261102-094-waiting-room-pursuit-system/designer-guide.md).
+- `Curtain Call/레벨 디자인/대기실/추격자 배치`: 방별 탑뷰/천장 절단·10종 팔레트·지면 보정·독립 순찰·단계 설정·전체 구조도. Play 중에는 편집을 잠그고 실제 Actor 위치/상태를 표시한다. [조작 안내](../../../../Tasks/Active/Task-20261102-094-waiting-room-pursuit-system/designer-guide.md).
 - 2026-11-03 4인 피드백 후 근접 외곽선 제거. 전방 바닥 신호·단계 외형·통신 v2·관전 수정은 [후속 사실](pursuit-feedback.md) 참고. 실제 로컬 추격 대상의 화면 테두리는 유지한다.
 - 전역 Stages.ChaseSpeed는 m/s. 0은 기존 ChaseSpeedMultiplier 호환값, 창은 환산한 실제 속도를 보여주고 수정 시 명시 m/s를 저장한다. 순찰 경로를 옮기지 않고 마네킹 시작점만 옮길 수 있다.
 - Director.Awake에서 Placement.isActiveAndEnabled를 검사하면 배치의 OnEnable 호출 순서에 따라 일부 생성이 누락된다. 직렬화된 enabled와 GameObject.activeInHierarchy를 사용한다.

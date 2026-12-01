@@ -11,7 +11,7 @@ UI는 **에디터에서 보이는 상태로 저장**되어 있다. 씬 뷰나 �
 | 기물 가격·상점 설명·장비 발동 문구 | 기물 목록 `Assets/Resources/Settings/GameSettings/Items/ItemCatalog.asset` |
 | 기물 이름 | 문구 파일 `Assets/Resources/Settings/WaitingRoom/WaitingRoomTexts.txt`의 `item.<id>.name` |
 | 기물 아이콘 | `Assets/Resources/ItemArt/Icons/<id>-shop.png`(상점), `<id>-slot.png`(소지 칸) 파일 교체 |
-| 소지 칸 모양·선택 테두리·손 아이콘·손 상태 문구 | 씬 `Assets/Scenes/UI/CommonMenuUI.unity`의 `C5_InventoryCanvas` |
+| 소지 칸 모양·선택 테두리·손 아이콘·손 상태 문구 | 씬 `Assets/Scenes/InGame/UI/CommonMenuUI.unity`의 `C5_InventoryCanvas` |
 
 - 고친 뒤 **Ctrl+S**로 저장한다. Play 중에 고친 값은 Play를 멈추면 사라진다.
 - `Assets/_ThirdParty` 안의 원본 키트는 고치지 않는다.
@@ -106,7 +106,7 @@ Project 창에서 `ShopPanel.prefab`을 더블클릭하면 프리팹 화면이 �
 
 ## 아직 이 방식이 아닌 UI
 
-스케줄표·설정·자막·배너 패널은 아직 숨긴 상태로 저장되어 있다. 패널을 고른 뒤 `Tools → Curtain Call UI → Preview selected UI in Scene View`로 잠시 보이게 해서 고친다([layout-editing](layout-editing.md)).
+스케줄표·설정·자막·배너 패널은 아직 숨긴 상태로 저장되어 있다. 패널을 고른 뒤 `Curtain Call → 화면과 문구 → 미리보기 → 선택한 UI 보기`로 잠시 보이게 해서 고친다([layout-editing](layout-editing.md)).
 
 ## 확인
 

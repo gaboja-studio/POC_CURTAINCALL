@@ -28,7 +28,7 @@ namespace CurtainCall.StartLobby.EditorTools
         /// <summary>로비 보이지 않는 벽 높이(m). 4인 목마(발 약 4.5m)+목마 점프·소품 위 목마로도 넘지 못하는 높이.</summary>
         const float BoundHeight = 40f;
 
-        [MenuItem("Tools/CurtainCall/Build Start·Lobby Scenes")]
+        [MenuItem("Curtain Call/제작·유지보수/기초 에셋/Build Start·Lobby Scenes")]
         public static void BuildAll()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play를 종료하세요.");

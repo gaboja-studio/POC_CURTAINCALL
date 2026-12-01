@@ -19,7 +19,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
         const string AssetFolder = "Assets/Resources/Prefabs/UIs/Roles/Retained/Feedback";
         const string Source = "Assets/_ThirdParty/curtaincall_feedback_v1/Assets/CurtainCallUI/Feedback/Sprites/";
 
-        [MenuItem("Tools/Curtain Call UI/Install C10 feedback")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Install C10 feedback")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

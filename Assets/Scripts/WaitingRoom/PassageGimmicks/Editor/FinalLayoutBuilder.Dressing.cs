@@ -21,7 +21,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // 생활 장소 홀 안쪽 면(FinalLayoutBuilder.Rooms와 같은 값).
         const float HallX0 = -20f, HallX1 = 2f, HallZ0 = 37f, HallZ1 = 45.35f, HallH = 7.5f;
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/7. Dress Old Quarters")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/7. Dress Old Quarters")]
         static void DressQuartersMenu() => Debug.Log(DressQuarters());
 
         public static string DressQuarters()
@@ -127,7 +127,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             return $"생활 장소: 물체 {root.GetComponentsInChildren<Transform>().Length}개(그리는 것 {count}개) 추가, 조명 {tuned}개 톤 조정";
         }
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/8. Dress Corridor And Side Rooms")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/8. Dress Corridor And Side Rooms")]
         static void DressRestMenu() => Debug.Log(DressCorridorAndSideRooms());
 
         // 사무실 복도(버려진 사무실)와 생활 장소의 화장실·소품실. 7단계와 같은 원칙: 기존 물체는 그대로, Dressing 아래에만 더한다.

@@ -12,7 +12,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static partial class EscapeBackgroundBuilder
     {
-        [MenuItem("Tools/CurtainCall/탈출로/A 모든 기존 묘기 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 모든 기존 묘기 연결")]
         public static void InstallAllOriginalDevices()
         {
             var scene = SceneManager.GetActiveScene();
@@ -25,7 +25,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             if (a05 == null || a07 == null) throw new InvalidOperationException("A05/A07 배치를 찾지 못했습니다.");
             Undo.IncrementCurrentGroup(); int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName("Connect all A original mechanics");
-            var source = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity");
+            var source = EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/MainStage/HumanCannon.unity");
             try
             {
                 var sourcePole = source.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<HumanCannonPole>(true)).First();

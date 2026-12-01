@@ -20,10 +20,10 @@ source: Task-20261104-101 실제 렌더/검증, Task-20261103-099 사용자 직�
 
 ## 에셋·설정
 - `Assets/Scripts/WaitingRoom/Pursuit/Resources/PursuitEye/Frames/Eye00..07.png`: 순백 RGB+알파, 256×256, Single/FullRect, PPU256, 비압축, mipmap 없음. Resources의 전용 URP unlit 셰이더는 깊이 검사·premultiplied alpha·HDR 밝기와 약한 번짐을 사용.
-- WaitingRoomSettings > Pursuit > Eyes, 또는 Tools/Curtain Call/Pursuit/Mannequin Designer > 전역 단계 설정 > 머리 위 인식 상태.
+- WaitingRoomSettings > Pursuit > Eyes, 또는 Curtain Call/레벨 디자인/대기실/추격자 배치 > 전역 단계 설정 > 머리 위 인식 상태.
 - 설정12개는 InspectorName/Tooltip으로 한글 표시. FadeSeconds=표시·숨김 시간(전체 투명도), TransitionSeconds=눈 열림·상태 전환 시간(일반/경계 진입 시 모양·색·발광). 빨간 공격 진입은 두 시간을 무시하고 즉시 적용. Normal/Alert/ChaseEmission=일반/경계/공격 추가 밝기, 0도 기본 색상으로 보임. 셰이더의 눈 중심 밝기는 색×(1+추가 밝기)이며 주변 조명은 아님. GlowOpacity=눈 주변 번짐 강도(추가 밝기0이면 번짐도0). 이름만 번역하므로 저장 필드/기존 값은 유지.
 - 기본 실제 그림 너비 .18m, Head 뼈 offset .42m, fade/transition .5초. 초기 .28m는 머리에 가려져 실제 렌더 후 보정. 색/발광/번짐/위치/크기는 실행 중 설정값을 읽음.
-- 원본 GPT/알파 후처리 자료와 안내: `Tasks/Active/Task-20261104-101-pursuit-eye-art/Artifacts/`, `usage.md`. 재임포트는 Tools/Curtain Call/Pursuit/Import Eye Sprites. 원본은 Task 폴더에 보존.
+- 원본 GPT/알파 후처리 자료와 안내: `Tasks/Active/Task-20261104-101-pursuit-eye-art/Artifacts/`, `usage.md`. 재임포트는 Curtain Call/제작·유지보수/추격자/Import Eye Sprites. 원본은 Task 폴더에 보존.
 
 ## 검증과 한계
 - EditMode 5/5: 로컬 거리, 대상, 전환/중단, 동적 설정, 실제 sprite/shader 임포트.

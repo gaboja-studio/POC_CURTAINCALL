@@ -16,7 +16,7 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools
         public const string Output = "Assets/Resources/Prefabs/UIs/Roles/Retained/RestTimerV28";
         public const string Prefab = Output + "/W1_RestTimer_v2_8.prefab";
 
-        [MenuItem("Tools/Curtain Call/대기실 타이머/v2.8 생성 및 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실 타이머/v2.8 생성 및 연결")]
         public static void BuildAndInstall()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)

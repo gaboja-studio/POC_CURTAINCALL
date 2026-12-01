@@ -15,7 +15,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string ConcreteTextures = "Assets/_ThirdParty/LeartesStudios/AbandonedFactory/HDRP/Art/Textures/Concrete/";
 
         // An in-place look pass: keep the authored route, prefab geometry and gameplay intact.
-        [MenuItem("Tools/CurtainCall/탈출로/중성 콘크리트 재질과 조명 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/중성 콘크리트 재질과 조명 적용")]
         public static void ApplyConcreteLook()
         {
             var scene = SceneManager.GetActiveScene();

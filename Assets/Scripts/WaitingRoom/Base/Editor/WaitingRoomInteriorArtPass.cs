@@ -17,7 +17,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         static readonly List<string> protectedPaths = new();
         public static string LastReport { get; private set; }
 
-        [MenuItem("Tools/CurtainCall/대기실/실내 밀도·낡은 구조 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/실내 밀도·낡은 구조 적용")]
         public static void ApplyCurrent()
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();

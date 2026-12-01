@@ -7,9 +7,9 @@ namespace CurtainCall.Tightrope.EditorTools
 {
     public static class TightropePracticeBotBuilder
     {
-        const string Scene = "Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity";
+        const string Scene = "Assets/Scenes/InGame/MainStage/Tightrope.unity";
 
-        [MenuItem("CurtainCall/Tightrope/Build Local Practice Bot")]
+        [MenuItem("Curtain Call/제작·유지보수/외줄/Build Local Practice Bot")]
         static void BuildFromMenu() => Build();
 
         public static string Build()

@@ -23,7 +23,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             ("기계실 입구", 26.6f, -5f, 77.3f), ("기계실 북", 8f, -10f, 92f), ("기계실 남", 6f, -10f, 70f), ("관리실", -9f, -5f, 105f), ("탈출로 진입", -11.5f, -10f, 93.4f),
         };
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/9. Add Dust And Rust Effects")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/9. Add Dust And Rust Effects")]
         static void EffectsMenu() => Debug.Log(BuildEffects());
 
         public static string BuildEffects()

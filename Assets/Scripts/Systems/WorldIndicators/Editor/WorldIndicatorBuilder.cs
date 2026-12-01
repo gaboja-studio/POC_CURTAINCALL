@@ -23,7 +23,7 @@ namespace CurtainCall.WorldIndicators.EditorTools
             string parent=path.Substring(0,path.LastIndexOf('/')); Folder(parent);
             AssetDatabase.CreateFolder(parent,path.Substring(path.LastIndexOf('/')+1));
         }
-        [MenuItem("Tools/Curtain Call/World UI/Build approved kit and review scene")]
+        [MenuItem("Curtain Call/제작·유지보수/World UI/Build approved kit and review scene")]
         public static string Build()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");

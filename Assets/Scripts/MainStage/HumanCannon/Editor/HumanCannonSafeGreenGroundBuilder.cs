@@ -31,7 +31,7 @@ namespace CurtainCall.HumanCannon.EditorTools
             ("FinalCannonCourse/FlightLandingPad", "ArrivalGreenGround", "arrival-green-ground"),
         };
 
-        [MenuItem("Tools/CurtainCall/인간 대포/안전지대 초록 지면 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/안전지대 초록 지면 적용")]
         public static void ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

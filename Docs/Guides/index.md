@@ -2,6 +2,7 @@
 
 사람(팀원)이 읽는 안내서. 비개발자도 바로 이해할 수 있게 쉬운 말과 예시로 쓴다. 크기 한도는 `Harness/Core/Policies/context-budget.md`의 `guide`.
 
+- [기획자 에디터 가이드](designer-editor.md) — 정식 씬 찾기, 소품 배치·원본 수정, 화면과 규칙 편집, 플레이 확인
 - [team-workflow.md](team-workflow.md) — 팀 작업 흐름, AI에게 하는 말, 유니티 규칙. 처음 합류했을 때
 - [assets-folder-rules.md](assets-folder-rules.md) — 현재 Assets/Resources 분류와 향후 Task별 스크립트 작업 구역·재점검 방법
 - [pr-issue-writing.md](pr-issue-writing.md) — PR·이슈를 GitHub 웹에서 직접 쓸 때

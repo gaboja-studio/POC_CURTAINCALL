@@ -18,12 +18,12 @@ namespace CurtainCall.UI.SceneIntegration
     [DefaultExecutionOrder(-1000)]
     public sealed class CommonMenuUI : MonoBehaviour
     {
-        public const string ScenePath = "Assets/Scenes/UI/CommonMenuUI.unity";
+        public const string ScenePath = "Assets/Scenes/InGame/UI/CommonMenuUI.unity";
         static readonly string[] SpacePaths = {
-            "Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity",
-            "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity",
+            "Assets/Scenes/InGame/MainStage/Tightrope.unity",
+            "Assets/Scenes/InGame/MainStage/HumanCannon.unity",
             "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity",
-            "Assets/Scenes/Levels/escape_route.unity",
+            "Assets/Scenes/InGame/Escape/escape_route.unity",
             "Assets/Scenes/InGame/Lobby.unity", "Assets/Scenes/InGame/Start.unity" };
         public static CommonMenuUI Current { get; private set; }
         public static Scene CurrentScene

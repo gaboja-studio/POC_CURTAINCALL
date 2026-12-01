@@ -10,7 +10,7 @@ namespace CurtainCall.WaitingRoom.Editor
     /// <summary>침대 밑 발견품과 계단 출입구만 수정한다. 기존 다른 탐색 배치는 보존한다.</summary>
     public static class StructureAStairAccessFix
     {
-        [MenuItem("CurtainCall/Waiting Room/Fix Bed Pickup And Stair Access")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Fix Bed Pickup And Stair Access")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();

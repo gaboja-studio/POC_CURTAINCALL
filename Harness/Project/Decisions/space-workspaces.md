@@ -20,7 +20,7 @@ source: human (2026-10-08·10-15 PM @MoHoDu, 장소 10454669·게임 흐름 1556
 |---|---|---|---|---|---|
 | 대기실 | `integration/waiting-room` | `Assets/Scenes/Levels/waiting_room.unity` | `Assets/Scenes/Tests/WaitingRoom/` | `Assets/Scripts/WaitingRoom/` | @gyumin9048-ctrl |
 | 공연장 | `integration/main-stage` | `Assets/Scenes/Levels/main_stage.unity` | `Assets/Scenes/Tests/MainStage/` | `Assets/Scripts/MainStage/` | @RagSpirin |
-| 탈출로 | `integration/escape-route` | `Assets/Scenes/Levels/escape_route.unity` | `Assets/Scenes/Tests/EscapeRoute/` | `Assets/Scripts/EscapeRoute/` | @RagSpirin |
+| 탈출로 | `integration/escape-route` | `Assets/Scenes/InGame/Escape/escape_route.unity` | `Assets/Scenes/Tests/EscapeRoute/` | `Assets/Scripts/EscapeRoute/` | @RagSpirin |
 | 백스테이지 | `integration/back-stage` | `Assets/Scenes/Levels/backstage.unity` | `Assets/Scenes/Tests/BackStage/` | `Assets/Scripts/BackStage/` | @gyumin9048-ctrl |
 
 - 2026-10-27 M2: 기획은 대기실과 백스테이지를 **대기실** 하나로 통합한다(탐색·장애물·단서·탈출 4단계·추격이 대기실 안에서 일어남, 담당 @gyumin9048-ctrl 그대로). 위 백스테이지 줄의 브랜치·씬·폴더는 지금 저장소에 있는 구현 구조이며 아직 분리돼 있다.

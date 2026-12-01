@@ -9,7 +9,7 @@ namespace CurtainCall.HumanCannon.EditorTools
 {
     public static class HumanCannonOpenCourseBuilder
     {
-        [MenuItem("Tools/CurtainCall/인간 대포/측벽과 강풍 제거")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/측벽과 강풍 제거")]
         public static void ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

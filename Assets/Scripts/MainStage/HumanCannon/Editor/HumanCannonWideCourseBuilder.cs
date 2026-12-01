@@ -14,7 +14,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         public const float FloorHalfWidth = 22f;
         public const float SawHalfWidth = 24f;
 
-        [MenuItem("Tools/CurtainCall/인간 대포/지상 톱 4초 왕복 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/지상 톱 4초 왕복 적용")]
         public static void ApplyGroundSawSpeedToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();
@@ -44,7 +44,7 @@ namespace CurtainCall.HumanCannon.EditorTools
             catch { Undo.RevertAllDownToGroup(undo); throw; }
         }
 
-        [MenuItem("Tools/CurtainCall/인간 대포/관문 접근 및 넓은 수평 톱 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/관문 접근 및 넓은 수평 톱 적용")]
         public static void ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

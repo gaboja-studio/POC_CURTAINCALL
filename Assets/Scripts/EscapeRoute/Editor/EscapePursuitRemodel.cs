@@ -31,7 +31,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             new(149,0,108), new(149.25f,0,108), new(149.5f,0,108), new(150,0,108)
         };
 
-        [MenuItem("Tools/CurtainCall/탈출로/복사 씬 은폐 추격전 재구성")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/추격자/복사 씬 은폐 추격전 재구성")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();

@@ -14,7 +14,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
 {
     public sealed class EscapeFinaleFlowTests
     {
-        const string ScenePath = "Assets/Scenes/Levels/escape_route.unity";
+        const string ScenePath = "Assets/Scenes/InGame/Escape/escape_route.unity";
         const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic;
         static readonly Type StateType = typeof(EscapePursuerBoss).GetNestedType("BossState", BindingFlags.NonPublic);
 

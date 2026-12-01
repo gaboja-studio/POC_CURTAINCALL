@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace CurtainCall.Player.EditorTools
 {
     /// <summary>
-    /// 균형 게이지 기본 프리팹(그레이박스)을 만든다. 메뉴: Tools/CurtainCall/Build Balance Gauge Prefab
+    /// 균형 게이지 기본 프리팹(그레이박스)을 만든다. 메뉴: Curtain Call/제작·유지보수/기초 에셋/Build Balance Gauge Prefab
     /// 한 번 만든 뒤에는 디자인을 프리팹에서 직접 바꾼다. 다시 실행하면 덮어쓰므로 디자인 작업 후에는 실행하지 않는다.
     /// </summary>
     static class BalanceGaugePrefabBuilder
@@ -18,7 +18,7 @@ namespace CurtainCall.Player.EditorTools
         static readonly Color Green = new Color(0.25f, 0.68f, 0.35f);
         static readonly Color Red = new Color(0.82f, 0.25f, 0.2f);
 
-        [MenuItem("Tools/CurtainCall/Build Balance Gauge Prefab")]
+        [MenuItem("Curtain Call/제작·유지보수/기초 에셋/Build Balance Gauge Prefab")]
         static void Build()
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null &&

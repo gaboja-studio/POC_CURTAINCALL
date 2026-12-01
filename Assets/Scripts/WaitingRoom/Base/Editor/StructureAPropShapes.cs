@@ -19,7 +19,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static readonly Dictionary<string, Material> materials = new();
         static System.Random rng;
 
-        [MenuItem("CurtainCall/Waiting Room/Apply Exploration Prop Shapes")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Apply Exploration Prop Shapes")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();

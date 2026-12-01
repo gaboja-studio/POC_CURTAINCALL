@@ -14,7 +14,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string BrutalMeshes = "Assets/Scenes/Levels/EscapeRouteMeshes";
         static Material bConcrete, bRecess, bSteel, bBulb;
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 전체 브루탈리즘 구간 재생성")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A 전체 브루탈리즘 구간 재생성")]
         public static void BuildBrutalistRoute()
         {
             var scene = SceneManager.GetActiveScene();

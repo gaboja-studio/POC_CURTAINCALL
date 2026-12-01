@@ -20,7 +20,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
   }
   static Vector3 V(float[] v)=>new Vector3(v[0],v[1],v[2]);
   static void Folder(string path){if(AssetDatabase.IsValidFolder(path))return;Folder(Path.GetDirectoryName(path).Replace('\\','/'));AssetDatabase.CreateFolder(Path.GetDirectoryName(path).Replace('\\','/'),Path.GetFileName(path));}
-  [MenuItem("Tools/Curtain Call/Pursuit/Apply V6 troupe (preserve animations)")]
+  [MenuItem("Curtain Call/제작·유지보수/추격자/Apply V6 troupe (preserve animations)")]
   public static void Build(){
    if(EditorApplication.isPlaying)throw new InvalidOperationException("Exit play mode before applying art.");
    Folder(Root);

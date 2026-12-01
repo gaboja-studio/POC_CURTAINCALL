@@ -13,10 +13,10 @@ namespace CurtainCall.WaitingRoom.EditorTools
     /// <summary>Copies native devices including scene-only visual overrides. Creates no new art or materials.</summary>
     public static class RehearsalCannonSourceBuilder
     {
-        public const string ScenePath = "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity";
+        public const string ScenePath = "Assets/Scenes/InGame/MainStage/HumanCannon.unity";
         public const string PrefabPath = "Assets/Resources/Prefabs/Objects/ETCs/HumanCannonArtKit/Prepared/RehearsalCourseFromPerformance.prefab";
 
-        [MenuItem("CurtainCall/Waiting Room/Copy cannon rehearsal source from performance")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Copy cannon rehearsal source from performance")]
         public static void CopySource()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Copy the source outside Play mode.");

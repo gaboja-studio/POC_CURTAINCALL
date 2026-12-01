@@ -22,7 +22,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static readonly Dictionary<string, Transform> groups = new();
         const string Report = "Tasks/Active/Task-20261029-079-waiting-room-m2/stage-07-placement-manifest.md";
 
-        [MenuItem("CurtainCall/Waiting Room/Install Structure A Exploration")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Install Structure A Exploration")]
         public static void MenuInstall() => Debug.Log(Install());
         public static string Install()
         {

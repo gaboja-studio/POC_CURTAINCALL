@@ -32,7 +32,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             (SoundCueIds.EscapeDoorOpen, new[] { "metal_low_creaking_ship_structure_01" }),
         };
 
-        [MenuItem("Tools/CurtainCall/탈출로/시트 사운드 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/시트 사운드 연결")]
         public static void ApplyMenu()
         {
             Apply();

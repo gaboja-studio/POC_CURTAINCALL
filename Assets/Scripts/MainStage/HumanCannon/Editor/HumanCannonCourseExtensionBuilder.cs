@@ -14,7 +14,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         const string Materials = "Assets/Scenes/Tests/MainStage/HumanCannon/Materials/";
         const float Extension = 30f;
 
-        [MenuItem("Tools/CurtainCall/인간 대포/044 코스 연장과 천장 봉 추가")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/044 코스 연장과 천장 봉 추가")]
         public static void ExtendOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

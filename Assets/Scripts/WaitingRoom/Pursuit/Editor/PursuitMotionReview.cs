@@ -14,7 +14,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         [Serializable] public class Model { public string name; public int[] triangles; public string[] bones; public List<Sample> samples=new(); }
         [Serializable] public class Report { public List<Model> models=new(); public int clips; public float maxBoneLengthError; public float minimumKneeForward=float.MaxValue; }
         public static string LastReport;
-        [MenuItem("Tools/Curtain Call/Pursuit/4 Export motion review")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/4 Export motion review")]
         public static void Export()
         {
             if(EditorApplication.isPlaying) throw new InvalidOperationException("Stop play before review");

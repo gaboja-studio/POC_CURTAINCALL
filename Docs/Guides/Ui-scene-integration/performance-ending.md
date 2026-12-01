@@ -10,7 +10,7 @@
 - 시간 설정: `Assets/Resources/Settings/GameSettings/Tricks/Rewards/performance-ending.asset`. 로딩 비용을 낮추는 최적화가 아니라 임시 화면 가림이다.
 
 ## 구성과 데이터
-- `Assets/Scenes/UI/PerformanceTransitionUI.unity`: 공연 공간 진입 시 로컬 additive 로드. 루트는 Single 교체에도 유지하며 UI/DeathNotificationCanvas, ResultCanvas, BlackTransitionCanvas 아래 정리했다. 새 EventSystem은 만들지 않는다.
+- `Assets/Scenes/InGame/UI/PerformanceTransitionUI.unity`: 공연 공간 진입 시 로컬 additive 로드. 루트는 Single 교체에도 유지하며 UI/DeathNotificationCanvas, ResultCanvas, BlackTransitionCanvas 아래 정리했다. 새 EventSystem은 만들지 않는다.
 - Assets의 Notifications/SystemNotifications와 BasicPanels/BasicPanels 정본 프리팹 인스턴스를 사용한다. 결과 전용 정본은 없으므로 메뉴 패널의 씬 인스턴스에서 버튼을 숨기고 제목·정산 텍스트를 배치했다. 원본 파일명/9-slice/PNG는 변경하지 않는다.
 - 결과 제목은 PerformanceResult.Succeeded, 팀 호응은 Participants.Segment 합계, 수입은 Income, 단원별 표시는 Slot/Dead/Connected/Segment를 사용한다. 성공/실패 판단이나 수입을 UI에서 재계산하지 않는다.
 - 사망 알림은 화면 상단, 결과는 중앙640×600, 검은 화면은 전체 화면이다. 검은 Canvas와 IMGUI 모달 덮개를 사용한다. 에디터 캡처에서는 기존 개발 IMGUI 일부 글자가 검은 화면 위에 남는 제약이 있으며 개발 패널 정리는 후속 대상이다.

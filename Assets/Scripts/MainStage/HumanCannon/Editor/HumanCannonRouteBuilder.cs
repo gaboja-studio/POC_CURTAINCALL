@@ -14,7 +14,7 @@ namespace CurtainCall.HumanCannon.EditorTools
     {
         const string Materials = "Assets/Scenes/Tests/MainStage/HumanCannon/Materials/";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/042 분리 코스와 쉼터 추가")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/042 분리 코스와 쉼터 추가")]
         public static void AddToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

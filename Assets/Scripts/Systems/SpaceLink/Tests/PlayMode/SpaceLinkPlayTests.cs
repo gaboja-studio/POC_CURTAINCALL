@@ -17,7 +17,7 @@ namespace CurtainCall.SpaceLink.Tests
     /// </summary>
     public sealed class SpaceLinkPlayTests
     {
-        const string PerformancePath = "Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity";
+        const string PerformancePath = "Assets/Scenes/InGame/MainStage/Tightrope.unity";
         const float TransitionTimeoutSeconds = 60f;
 
         object campaign;

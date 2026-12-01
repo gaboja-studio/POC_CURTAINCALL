@@ -16,7 +16,7 @@ namespace CurtainCall.UI.TeammateDanger.EditorTools
         public const string PrefabPath = Folder + "/TeammateDangerHud.prefab";
         const string Sprites = Folder + "/Sprites";
 
-        [MenuItem("Tools/Curtain Call/위험한 동료 표시/프리팹 만들기·설정 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/위험한 동료 표시/프리팹 만들기·설정 연결")]
         public static void Build()
         {
             foreach (var name in new[] { "danger-disc", "danger-ring", "danger-pointer", "danger-hang", "danger-cut", "danger-fall" })

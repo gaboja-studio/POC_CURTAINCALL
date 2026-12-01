@@ -36,7 +36,7 @@ namespace CurtainCall.WaitingRoom.Pursuit
             Array.Sort(frames, (a, b) => string.CompareOrdinal(a.name, b.name));
             var shader = Resources.Load<Shader>("PursuitEye/PursuitEye");
             if (frames.Length != 8 || shader == null) {
-                Debug.LogError("Pursuit eye assets missing. Run Tools/Curtain Call/Pursuit/Import Eye Sprites.", this);
+                Debug.LogError("Pursuit eye assets missing. Run Curtain Call/제작·유지보수/추격자/Import Eye Sprites.", this);
                 enabled = false; return;
             }
             material = new Material(shader) { name = "Local pursuit eyes", hideFlags = HideFlags.DontSave };

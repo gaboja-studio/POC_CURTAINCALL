@@ -1,5 +1,5 @@
 {
-  "scene": "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity",
+  "scene": "Assets/Scenes/InGame/MainStage/HumanCannon.unity",
   "counts": {
     "roundTrampolines": 1,
     "hazards": 30,

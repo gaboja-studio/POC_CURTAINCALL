@@ -27,7 +27,7 @@ namespace CurtainCall.UI.EscapeResultsKit.Editor
         [Serializable] sealed class Source { public string key,file,source,sha256; public int width,height,ppu; public int[] border; public bool reused; }
         public const string RequiredText="탈출 성공 명 미탈출 플레이어 런 통계 단원 나 여부 마지막 기물 로비로 돌아가기 버튼을 누르면 이동합니다 방장의 결과 확인을 기다리는 중 결과를 확인하는 동안 달리기는 계속됩니다 공연별 기록 난이도 클리어율 평균 호응 외줄타기 인간 대포 쉬움 보통 어려움 한 최고 팀 개인 총 획득 소모 누적 토큰 예시 데이터 실시간 배경 연결 영역 실제 Cinemachine — · % , . 0123456789";
 
-        [MenuItem("Tools/Curtain Call UI/Escape Results/Build kit prefabs")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Escape Results/Build kit prefabs")]
         public static void Build()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play Mode before assembly.");

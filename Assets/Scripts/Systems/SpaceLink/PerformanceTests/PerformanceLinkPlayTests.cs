@@ -168,12 +168,12 @@ namespace CurtainCall.SpaceLink.Tests
     /// </summary>
     public sealed class PerformanceLinkPlayTests
     {
-        const string TightropePath = "Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity";
+        const string TightropePath = "Assets/Scenes/InGame/MainStage/Tightrope.unity";
         const string TightropeScene = "Tightrope";
         const string CannonScene = "HumanCannon";
         const string CommonUiType = "CurtainCall.UI.SceneIntegration.CommonPerformanceUI";
         const string BindingType = "CurtainCall.UI.SceneIntegration.PerformanceSceneBinding";
-        const string CommonUiPath = "Assets/Scenes/UI/CommonPerformanceUI.unity";
+        const string CommonUiPath = "Assets/Scenes/InGame/UI/CommonPerformanceUI.unity";
         const string EndingType = "CurtainCall.UI.SceneIntegration.PerformanceEndingPresentation";
         const string SessionType = "CurtainCall.Network.Session.NetworkSessionManager";
         const string PlayerType = "CurtainCall.Network.PlayerSync.NetworkPlayer";
@@ -376,7 +376,7 @@ namespace CurtainCall.SpaceLink.Tests
             yield return WaitUntil(() => leaving.IsCompleted, 5f, "줄타기 테스트 세션 종료");
             leaving.GetAwaiter().GetResult();
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
-                "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity", new LoadSceneParameters(LoadSceneMode.Single));
+                "Assets/Scenes/InGame/MainStage/HumanCannon.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             var hosting = (Task<bool>)Call(session, "HostLanAsync", Type.Missing);
             yield return WaitUntil(() => hosting.IsCompleted, 10f, "대포 독립 LAN 시작");
@@ -610,8 +610,8 @@ namespace CurtainCall.SpaceLink.Tests
             yield return WaitForSharedUi(binding);
             // 실제 공연이 추가 로드하는 공통 UI·배경만 허용하고 공간 씬은 정확히 비교한다.
             var loaded = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt).ToArray();
-            var supporting = new[] { CommonUiPath, "Assets/Scenes/UI/PerformanceTransitionUI.unity",
-                "Assets/Scenes/UI/CommonMenuUI.unity", "Assets/Scenes/UI/CommonInteractionUI.unity",
+            var supporting = new[] { CommonUiPath, "Assets/Scenes/InGame/UI/PerformanceTransitionUI.unity",
+                "Assets/Scenes/InGame/UI/CommonMenuUI.unity", "Assets/Scenes/InGame/UI/CommonInteractionUI.unity",
                 "Assets/_ThirdParty/curtaincall/PerformanceBackground/Scenes/performance_background.unity" };
             CollectionAssert.AreEquivalent(additive ? new[] { CannonScene, syntheticHub.name } : new[] { CannonScene },
                 loaded.Where(s => !supporting.Contains(s.path)).Select(s => s.name).ToArray(),

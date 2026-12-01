@@ -16,7 +16,7 @@ source: Task-20261117-155, 사용자 사용 연출·영상 요청
 - 끈끈이: Humanoid 양손 뼈에 민트 광채, 시간이 줄어드는 원호. 벌룬: 기존 바지 모델을 골반 높이에서 팽창하고 푸른 바람 궤적을 표시한다.
 - 끈끈이/벌룬은 NetworkVariable 활성 상태를 따라 종료한다. 원격 변수 전달을 기다리는 0.12초 여유, 종료 후 0.28초 소멸. 사망·플레이어 제거는 즉시 정리한다.
 - `GameSettings.PerformanceEquipment.useVisuals`: 신발/구조/끈끈이/벌룬 순서. `Assets/_ThirdParty/curtaincall/EquipmentUseFx`의 전용 프리팹 4종과 머티리얼 2종. Synty HorrorCarnival Sparks와 ItemArt 모델을 재사용한다.
-- 생성 메뉴 `CurtainCall/Performance/Build Equipment Use Effects`는 파생 프리팹을 다시 만든다. 수작업으로 다듬은 프리팹을 보존하려면 다시 실행하지 않는다.
+- 생성 메뉴 `Curtain Call/제작·유지보수/공연/Build Equipment Use Effects`는 파생 프리팹을 다시 만든다. 수작업으로 다듬은 프리팹을 보존하려면 다시 실행하지 않는다.
 
 ## 녹화
 - `EquipmentUseRecording`은 Editor 전용 Unity Recorder 도구. 실제 GameView 1280×720 MP4, 가변 프레임률 기준 30fps, 무음. 게임 규칙을 바꾸지 않고 촬영 카메라와 설명 자막만 추가한다.

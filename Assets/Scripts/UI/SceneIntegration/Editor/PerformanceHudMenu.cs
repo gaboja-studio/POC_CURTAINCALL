@@ -39,7 +39,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
     }
     public static class PerformanceHudMenu
     {
-        [MenuItem("CurtainCall/UI/공연 HUD 문구")]
+        [MenuItem("Curtain Call/화면과 문구/HUD/공연 문구")]
         public static void Open()
         {
             const string path="Assets/Resources/"+PerformanceHudProfile.ResourcePath+".asset";

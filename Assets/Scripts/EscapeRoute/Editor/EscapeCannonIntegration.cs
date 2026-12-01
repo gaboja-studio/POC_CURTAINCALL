@@ -19,7 +19,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string CannonPrefab = "Assets/Resources/Prefabs/Objects/ETCs/HumanCannonArtKit/Prepared/CannonStationPrepared.prefab";
         const string FollowCameraPrefab = "Assets/Resources/Prefabs/Controllers/Camera/PlayerFollowCamera.prefab";
 
-        [MenuItem("Tools/CurtainCall/탈출로/A03 대포와 착지 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/A03 대포와 착지 연결")]
         public static void InstallA03Cannon()
         {
             var scene = SceneManager.GetActiveScene();

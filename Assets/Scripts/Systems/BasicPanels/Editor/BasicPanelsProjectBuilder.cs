@@ -19,7 +19,7 @@ namespace CurtainCall.BasicPanels.Editor
         const string Kit = "Assets/_ThirdParty/curtaincall_panels_v1";
         const string Characters = "메뉴계속하기설정나가기방에서 나갈까요?돌아가기공연은 계속 진행 중입니다나가면 사망 처리되고방에서 나갑니다.확인전용실제기능연결하지않았습니다신호모두닫기카운터초기화긴문구테스트가나다라마바사아자차카타파하…—0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?.,:/()-_";
 
-        [MenuItem("Tools/Curtain Call/기본 패널/프리팹과 확인 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/기본 패널/프리팹과 확인 씬 생성")]
         public static void Build()
         {
             if (EditorApplication.isCompiling || EditorApplication.isPlayingOrWillChangePlaymode ||

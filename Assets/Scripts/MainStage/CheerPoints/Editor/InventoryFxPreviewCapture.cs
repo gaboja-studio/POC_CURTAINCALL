@@ -24,7 +24,7 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
             Directory.CreateDirectory(directory);
             var previous = SceneManager.GetActiveScene();
             var preview = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            var source = EditorSceneManager.OpenScene("Assets/Scenes/UI/CommonMenuUI.unity", OpenSceneMode.Additive);
+            var source = EditorSceneManager.OpenScene("Assets/Scenes/InGame/UI/CommonMenuUI.unity", OpenSceneMode.Additive);
             try
             {
                 var template = source.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<InventorySlotUseEffect>(true)).Single();

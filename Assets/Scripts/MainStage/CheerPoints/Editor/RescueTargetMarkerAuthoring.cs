@@ -16,7 +16,7 @@ namespace CurtainCall.MainStage.CheerPoints.Editor
         static readonly Color Gold=new Color32(232,194,123,255);
         static readonly Color Ink=new Color32(19,29,32,250);
 
-        [MenuItem("CurtainCall/Performance/Build Rescue Target Marker")]
+        [MenuItem("Curtain Call/제작·유지보수/공연/Build Rescue Target Marker")]
         public static string Build()
         {
             if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play Mode first.");

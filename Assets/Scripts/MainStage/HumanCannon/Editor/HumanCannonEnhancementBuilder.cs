@@ -15,7 +15,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         const string RootName = "HumanCannonEnhancement";
         const string Materials = "Assets/Scenes/Tests/MainStage/HumanCannon/Materials/";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/넓은 반동과 전체 폭 톱 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/넓은 반동과 전체 폭 톱 적용")]
         public static void ApplyWideSwingToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();
@@ -67,7 +67,7 @@ namespace CurtainCall.HumanCannon.EditorTools
             catch { Undo.RevertAllDownToGroup(undo); throw; }
         }
 
-        [MenuItem("Tools/CurtainCall/인간 대포/고도화 배치 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/고도화 배치 적용")]
         public static void ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();

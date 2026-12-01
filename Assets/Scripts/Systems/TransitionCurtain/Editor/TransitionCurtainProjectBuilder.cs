@@ -24,7 +24,7 @@ namespace CurtainCall.TransitionCurtain.Editor
         private const string FontPath = "Assets/Resources/Fonts/Spectator/Pretendard-Medium SDF.asset";
         private static readonly string[] Keys = { "left_body", "left_fringe", "right_body", "right_fringe", "valance_body", "valance_fringe" };
 
-        [MenuItem("Tools/CurtainCall/Transition Curtain/Build Independent Preview")]
+        [MenuItem("Curtain Call/제작·유지보수/전환 커튼/Build Independent Preview")]
         public static void Build()
         {
             Preflight();

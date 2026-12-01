@@ -198,7 +198,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
         [Test, Category("EscapeFullCombinationAudit")]
         public void AuthoredStaticPolesClearBothPassengersAndRetainSupportedInjuredAccess()
         {
-            const string path = "Assets/Scenes/Levels/escape_route.unity";
+            const string path = "Assets/Scenes/InGame/Escape/escape_route.unity";
             var scene = SceneManager.GetSceneByPath(path);
             bool opened = !scene.IsValid() || !scene.isLoaded;
             if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
@@ -237,7 +237,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
         [Test, Category("EscapeFullCombinationAudit")]
         public void AuthoredSwingReleasesReachTheirNextPlatforms()
         {
-            const string path = "Assets/Scenes/Levels/escape_route.unity";
+            const string path = "Assets/Scenes/InGame/Escape/escape_route.unity";
             var scene = SceneManager.GetSceneByPath(path);
             bool opened = !scene.IsValid() || !scene.isLoaded;
             if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
@@ -869,7 +869,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
         [TestCase(true, true)]
         public void SoleGuestCanOpenThePhysicalGateAndFinishTheEscape(bool thirdPlayer, bool thirdDisconnected)
         {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Levels/escape_route.unity", OpenSceneMode.Additive);
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/InGame/Escape/escape_route.unity", OpenSceneMode.Additive);
             var fixture = new GameObject("Guest-only escape verdict");
             fixture.SetActive(false);
             var all = (List<NetworkPlayer>)typeof(NetworkPlayer).GetField("all", Static).GetValue(null);
@@ -1094,7 +1094,7 @@ namespace CurtainCall.EscapeRoute.EditorTools.Tests
         [Test]
         public void AuthoredEscapeDevicesActivateOnlyWithTheirCampaignRoot()
         {
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Levels/escape_route.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/InGame/Escape/escape_route.unity");
             try
             {
                 var frame = scene.GetRootGameObjects().Single();

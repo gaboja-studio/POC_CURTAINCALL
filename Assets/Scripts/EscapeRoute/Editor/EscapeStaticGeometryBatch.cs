@@ -11,7 +11,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static class EscapeStaticGeometryBatch
     {
-        const string ScenePath = "Assets/Scenes/Levels/escape_route.unity";
+        const string ScenePath = "Assets/Scenes/InGame/Escape/escape_route.unity";
         const string RecordPath = "Assets/Scenes/Levels/EscapeFactoryArt/static-batch-record.asset";
         const string MeshFolder = "Assets/_ThirdParty/Task073/StaticOptimized";
         const string Prefix = "A optimized chunk ";
@@ -26,7 +26,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             return scene;
         }
 
-        [MenuItem("CurtainCall/Escape/Optimization/Restore editable geometry")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/최적화/Restore editable geometry")]
         public static void Restore()
         {
             var scene = RequireScene();
@@ -55,7 +55,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             AssetDatabase.SaveAssetIfDirty(record);
         }
 
-        [MenuItem("CurtainCall/Escape/Optimization/Rebuild static geometry chunks")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/최적화/Rebuild static geometry chunks")]
         public static void Rebuild()
         {
             var scene = RequireScene();
@@ -65,7 +65,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             BatchArrival();
         }
 
-        [MenuItem("CurtainCall/Escape/Optimization/Batch arrival stair details")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/최적화/Batch arrival stair details")]
         public static void BatchArrival()
         {
             var scene = RequireScene();

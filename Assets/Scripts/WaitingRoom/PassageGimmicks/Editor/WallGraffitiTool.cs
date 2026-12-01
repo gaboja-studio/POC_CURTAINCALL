@@ -24,7 +24,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // 마른 붉은 페인트 색.
         static readonly Color Paint = new(.66f, .1f, .08f, .95f); // 어두운 방에서도 읽히게 조금 밝게
 
-        [MenuItem("CurtainCall/Waiting Room/Graffiti/Create Korean Wall Graffiti Assets")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/Graffiti/Create Korean Wall Graffiti Assets")]
         static void Menu() => Debug.Log(CreateAssets());
 
         public static string CreateAssets()

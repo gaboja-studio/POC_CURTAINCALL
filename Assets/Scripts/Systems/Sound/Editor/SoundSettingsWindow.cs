@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CurtainCall.Sound.Editor
 {
     /// <summary>
-    /// 사운드 설정 창(Tools/CurtainCall/사운드 설정).
+    /// 사운드 설정 창(Curtain Call/게임 설정/사운드).
     /// - 사운드: 시트 ID별 클립·음량·피치·재생 구간·루프·지연·재사용 간격.
     /// - 적용 상황: 게임 코드의 재생 지점(상황 키)마다 낼 시트 ID·켜기/끄기·음량 배율, 코드 위치.
     /// - 재생 기록: 플레이 중 실제로 들어온 재생 요청과 호출 위치·결과.
@@ -15,7 +15,7 @@ namespace CurtainCall.Sound.Editor
     /// </summary>
     public sealed partial class SoundSettingsWindow : EditorWindow
     {
-        const string MenuPath = "Tools/CurtainCall/사운드 설정";
+        const string MenuPath = "Curtain Call/게임 설정/사운드";
         static readonly string[] TabNames = { "사운드 (시트 ID)", "적용 상황", "재생 기록" };
 
         SoundCatalog catalog;

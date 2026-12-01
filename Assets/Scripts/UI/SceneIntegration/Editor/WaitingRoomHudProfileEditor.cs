@@ -35,9 +35,9 @@ namespace CurtainCall.UI.SceneIntegration.Editor
             k.StartsWith("prompt.") || k.StartsWith("night.bed-") || k.StartsWith("notice.item-broken") ||
             k.StartsWith("schedule.entry-blocked.") || k.StartsWith("narration.")).Concat(new[]{"first-day.quest.prepare.title","first-day.quest.prepare.body"}).Distinct().OrderBy(x=>x).ToArray();
 
-        [MenuItem("Curtain Call/UI/대기실 HUD 편집")]
+        [MenuItem("Curtain Call/화면과 문구/HUD/대기실 편집")]
         public static void Open()=>SelectProfile(false);
-        [MenuItem("Curtain Call/UI/리허설 HUD 편집")]
+        [MenuItem("Curtain Call/화면과 문구/HUD/리허설 편집")]
         public static void OpenRehearsal()=>SelectProfile(true);
         static void SelectProfile(bool rehearsal)
         {

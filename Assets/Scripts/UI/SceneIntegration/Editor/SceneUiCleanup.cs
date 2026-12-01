@@ -18,7 +18,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class SceneUiCleanup
     {
-        [MenuItem("Tools/Curtain Call UI/Remove replaced performance UI")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Remove replaced performance UI")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

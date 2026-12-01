@@ -57,11 +57,11 @@ namespace CurtainCall.EscapeRoute.EditorTools
             MidSafe(p, "AfterCrouch", new Vector3(110, -22, -26));
         }
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 중반 톱날과 대기 포켓 보기")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 중반 톱날과 대기 포켓 보기")]
         public static void ViewMidSaws() => ViewAFusion(new Vector3(68, -20.5f, -9), new Vector3(66, -21, -24));
-        [MenuItem("Tools/CurtainCall/탈출로/A 중반 낙하 압착기 보기")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 중반 낙하 압착기 보기")]
         public static void ViewMidPress() => ViewAFusion(new Vector3(75, -20.5f, -58), new Vector3(91, -15, -58));
-        [MenuItem("Tools/CurtainCall/탈출로/A 북측 회피 화염 보기")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 북측 회피 화염 보기")]
         public static void ViewMidVents() => ViewAFusion(new Vector3(122.5f, -6.5f, 58), new Vector3(122.5f, -7, 79));
     }
 }

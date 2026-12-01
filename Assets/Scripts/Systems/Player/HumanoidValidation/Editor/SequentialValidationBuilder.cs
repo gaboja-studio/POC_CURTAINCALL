@@ -31,7 +31,7 @@ namespace CurtainCall.Player.Validation.Editor
             HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm
         };
 
-        [MenuItem("CurtainCall/Validation/Build Task062 sequential limbs")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/Build Task062 sequential limbs")]
         public static void Build()
         {
             RequireIdleCleanScenes();

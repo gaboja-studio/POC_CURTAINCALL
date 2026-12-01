@@ -18,7 +18,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         const string IndustryMotion = "Assets/Scenes/Levels/EscapeFacilityMotion/";
         const float IndustryLength = 16f, IndustryCut = 9.5f, IndustrySpeed = 1.2f;
 
-        [MenuItem("Tools/CurtainCall/탈출로/복사 씬 산업 공포 연출 추가")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/복사 씬 산업 공포 연출 추가")]
         public static void AddIndustrialVignettes()
         {
             var scene = SceneManager.GetActiveScene();

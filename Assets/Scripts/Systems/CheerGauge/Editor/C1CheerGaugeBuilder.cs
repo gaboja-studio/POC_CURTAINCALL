@@ -19,7 +19,7 @@ namespace CurtainCall.CheerGauge.Editor
         const string FontRoot = "Assets/Resources/Fonts/CheerGauge";
         static readonly string[] Layers = { "shadow", "center", "track", "fill", "highlight", "bezel", "roof", "flag" };
 
-        [MenuItem("Tools/Curtain Call/C1 호응 게이지/전용 프리팹과 테스트 씬 생성")]
+        [MenuItem("Curtain Call/제작·유지보수/C1 호응 게이지/전용 프리팹과 테스트 씬 생성")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

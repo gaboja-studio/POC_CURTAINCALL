@@ -11,11 +11,11 @@ namespace CurtainCall.EscapeRoute.EditorTools
 {
     public static class EscapeFlameSawRepair
     {
-        [MenuItem("Tools/CurtainCall/탈출로/A 화염 예고·인원별 절단기 복구")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 화염 예고·인원별 절단기 복구")]
         public static void Apply()
         {
             var scene = SceneManager.GetActiveScene();
-            if (Application.isPlaying || scene.isDirty || scene.path != "Assets/Scenes/Levels/escape_route.unity")
+            if (Application.isPlaying || scene.isDirty || scene.path != "Assets/Scenes/InGame/Escape/escape_route.unity")
                 throw new InvalidOperationException("Saved A edit scene required");
             var frame = scene.GetRootGameObjects().Single().transform;
             var background = frame.Find("EscapeBackground");

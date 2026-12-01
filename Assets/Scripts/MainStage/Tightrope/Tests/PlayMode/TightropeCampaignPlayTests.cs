@@ -17,7 +17,7 @@ namespace CurtainCall.Tightrope.SystemIntegration.Tests
     public sealed partial class TightropeCampaignPlayTests
     {
         const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        const string ScenePath = "Assets/Scenes/Tests/MainStage/Tightrope/Tightrope.unity";
+        const string ScenePath = "Assets/Scenes/InGame/MainStage/Tightrope.unity";
         Component session, network, player, mover, bridge, run, course, campaign, rewards;
         FieldInfo devModeCache;
         object previousDevMode;

@@ -10,7 +10,7 @@ namespace CurtainCall.Sound
 
     /// <summary>
     /// 사운드 시트의 고유 ID 한 줄의 소리 설정(클립·음량·구간·피치·루프). 어떤 게임 상황에서 이 소리를 낼지는
-    /// <see cref="SoundSituation"/>이 정한다. 설정 창: Tools/CurtainCall/사운드 설정.
+    /// <see cref="SoundSituation"/>이 정한다. 설정 창: Curtain Call/게임 설정/사운드.
     /// </summary>
     [Serializable]
     public sealed class SoundCue

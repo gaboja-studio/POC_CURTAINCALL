@@ -15,7 +15,7 @@ namespace CurtainCall.HumanCannon.Tests
     /// <summary>저장된 코스·실제 LAN 호스트 1명의 입력/비행/착지 회귀. 다중 클라이언트 동기화 검사는 아니다.</summary>
     public sealed partial class FinalCannonPlayTests
     {
-        const string ScenePath = "Assets/Scenes/Tests/MainStage/HumanCannon/HumanCannon.unity";
+        const string ScenePath = "Assets/Scenes/InGame/MainStage/HumanCannon.unity";
         const BindingFlags InstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         Component session, network, player, system, pilot, mover, route, campaign, rewards;
         Behaviour controller, reader;

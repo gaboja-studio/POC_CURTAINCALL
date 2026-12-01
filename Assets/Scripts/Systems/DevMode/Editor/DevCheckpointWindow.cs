@@ -15,7 +15,7 @@ namespace CurtainCall.Dev.EditorTools
 {
     public sealed partial class DevCheckpointWindow : EditorWindow
     {
-        [MenuItem("Tools/CurtainCall/Dev/체크포인트 편집기")]
+        [MenuItem("Curtain Call/플레이 검증/체크포인트 편집기")]
         static void Open() => GetWindow<DevCheckpointWindow>("Dev 체크포인트");
 
         DevCheckpointRoute route;

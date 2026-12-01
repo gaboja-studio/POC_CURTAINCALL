@@ -20,7 +20,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         static int placed, hidden;
         public static string LastReport { get; private set; }
 
-        [MenuItem("Tools/CurtainCall/대기실/프로토타입 가구 교체·공간 채우기")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/프로토타입 가구 교체·공간 채우기")]
         public static void ApplyCurrent() => Apply(SceneManager.GetActiveScene());
 
         public static GameObject Apply(Scene scene)

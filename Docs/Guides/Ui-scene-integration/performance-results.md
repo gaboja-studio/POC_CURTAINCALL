@@ -2,10 +2,10 @@
 2026-10-21 · W3 저장: 61f4aa7, origin/feat/ui-scene-integration push 완료.
 
 ## 구성
-- `Assets/Scenes/UI/PerformanceTransitionUI.unity` → `PerformanceTransitionUI/UI/C12ResultsCanvas`: Assets/Resources/Prefabs/UIs/ResultsUi/ResultsPanel.prefab 정본 인스턴스. 1~4인 결과 표시.
+- `Assets/Scenes/InGame/UI/PerformanceTransitionUI.unity` → `PerformanceTransitionUI/UI/C12ResultsCanvas`: Assets/Resources/Prefabs/UIs/ResultsUi/ResultsPanel.prefab 정본 인스턴스. 1~4인 결과 표시.
 - 최신 사용자 지시: 1인도 C12에 실제 한 명만 표시. DevSoloResultCanvas·BlackTransitionCanvas 제거. 정본 인스턴스의 표시 컴포넌트를 SceneIntegration/ResultsPanelView·ResultsData(1~4인)로 대체하며 원본은 보존.
 - 사망 안내 → 기존 대기 → 결과 → 검은 전환 → 공간 이동 순서는 유지. 확인 버튼은 표시하지 않고 자동 이동 초를 표시한다. 전원 준비/확인으로 전환하는 새 규칙 없음.
-- 원본 프리팹·PNG·9-slice·폰트·GUID 수정 없음. 필요하면 Tools/Curtain Call UI/Install C12 results로 기존 씬에 멱등 적용.
+- 원본 프리팹·PNG·9-slice·폰트·GUID 수정 없음. 필요하면 Curtain Call/제작·유지보수/화면 UI/Install C12 results로 기존 씬에 멱등 적용.
 
 최신: 기본 자금(시작 인원×10) + 기존 호응 정산. 실패도 기본 자금을 지급한다. C12에 두 보상과 총액/잔액 변화를 분리 표시. [C10·보상 가이드](performance-feedback.md).
 
@@ -29,7 +29,7 @@
 - 실제 다중 클라이언트 동기화·재접속, 사람의 전체 공연 완주, 다른 화면비·Mac·빌드 미실행. 과거 임시 씬 미대상.
 
 ## 수정 파일
-- 씬: Assets/Scenes/UI/PerformanceTransitionUI.unity.
+- 씬: Assets/Scenes/InGame/UI/PerformanceTransitionUI.unity.
 - 표시/수집: Assets/Scripts/UI/SceneIntegration/PerformanceEndingPresentation.cs, PerformanceSceneBinding.cs.
 - 설치: 같은 폴더 Editor/PerformanceResultsInstaller.cs 및 meta.
 - 모델/전송: Assets/Scripts/Systems/Results/PerformanceResult.cs, Systems/Reward/PerformanceRewards.cs, RewardMessages.cs, Logic/PerformanceRewardModel.cs.

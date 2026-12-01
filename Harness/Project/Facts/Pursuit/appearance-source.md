@@ -21,7 +21,7 @@ source: Task-20261104-102, Source~/V7/integration-verification.json, editmode-ap
 - 각 프리팹 기본값은 Bloodied(중간)다. 배치는 기본 Varied로 계층 이름/순서의 안정 해시를 사용해5상태로 다양화한다. Appearance/AppearancePattern(0~15)을 씬에 저장하며 같은 씬의 호스트/복제에 동일하게 적용한다. 새 패킷/실행 중 무작위 추첨은 없다.
 - 10개×9클립×9표본의 원래 표면 오차0m, 원본 삼각형 총10993개 보존. 최종 미술 승인·4인 성능은 별도다.
 
-- 배치 메뉴 Tools/Curtain Call/Pursuit/Mannequin Designer → 선택 / 순찰 → 외관 레이어. 선택 외관 가까이 보기/저장/Undo 지원. 에디터 미리보기는 혈흔을 표시하며 게임은 사용자 피 숨김 설정을 따른다.
+- 배치 메뉴 Curtain Call/레벨 디자인/대기실/추격자 배치 → 선택 / 순찰 → 외관 레이어. 선택 외관 가까이 보기/저장/Undo 지원. 에디터 미리보기는 혈흔을 표시하며 게임은 사용자 피 숨김 설정을 따른다.
 
 - 레이어 순서: 기본 피부·관절/천 봉제 → 때·마모 → 혈흔. CustomSurfaceLayers 기본false는 기존 선택을 보존하고, 직접 조절 시 DirtAmount/WearAmount/BloodAmount와 WearPattern/AppearancePattern을 독립 저장한다. 피 숨김은 아래 두 층을 유지한다.
 - v8는 새 UV/메시 없이 기존 UV에 관절 교차 실밥·바늘 자국을 더 베이크했다. 같은 재질1개에서 합성하며 다른 재질 슬롯/런타임 기하를 추가하지 않았다.

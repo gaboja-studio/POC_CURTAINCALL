@@ -11,7 +11,7 @@ source: Task-20261118-158, 사용자 후속 요청
 공연 배치 창, 난이도별 위치, 새 장치의 실제 동작 등록을 수정할 때.
 
 ## 사실과 주의
-- `PerformanceCheerWindow`와 `.Layout`은 기존 IMGUI 창을 확장한다. 메뉴는 `Tools/CurtainCall/공연/공연 배치`. [사용 가이드](../../../../Docs/Guides/performance-placement-guide.md).
+- `PerformanceCheerWindow`와 `.Layout`은 기존 IMGUI 창을 확장한다. 메뉴는 `Curtain Call/레벨 디자인/공연/공연 배치와 환호 포인트`. [사용 가이드](../../../../Docs/Guides/performance-placement-guide.md).
 - 환호 포인트는 `difficultyMask`(1/2/4, 기존 7), 공유 배치 분리 시 새 pointId를 발급한다. 표시와 호스트 획득 모두 같은 난이도를 검사한다.
 - `PerformanceLayout`은 씬의 Transform 참조와 3개 로컬 pose/active를 저장한다. 캠페인 난이도로 초기 Awake와 변경 시 적용한다. 서버/클라이언트가 같은 authored 목록 인덱스를 유지하도록 삭제는 해당 난이도에서 제외한다.
 - 편집기는 preview 적용 전 원본 pose를 보관하며 창 종료/리로드/Play 전/씬 저장 전에 복원한다. Save 후 미리보기만 다시 적용한다. 미리보기 모델·카메라는 HideAndDontSave.

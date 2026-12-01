@@ -33,7 +33,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         internal static readonly Rect WorkshopTo = Rect.MinMaxRect(VestibuleX0 - WorkshopFrom.height, CraftSouthZ, VestibuleX0, CraftSouthZ + WorkshopFrom.width);
         internal static readonly Rect PropTo = Rect.MinMaxRect(VestibuleX1, CraftSouthZ, VestibuleX1 + PropFrom.height, CraftSouthZ + PropFrom.width);
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/1. Swap Stage Corridor And Craft Rooms")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/1. Swap Stage Corridor And Craft Rooms")]
         static void SwapMenu() => Debug.Log(SwapStageAndCraftRooms());
 
         public static string SwapStageAndCraftRooms()

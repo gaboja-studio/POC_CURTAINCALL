@@ -19,7 +19,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         static readonly string[] Middles = { "Toe.L", "Toe.R", "Middle1.L", "Middle1.R", "Shin.L", "Shin.R", "Forearm.L", "Forearm.R" };
         static readonly string[] Ends = { "Toe.L", "Toe.R", "GripSocket.L", "GripSocket.R", "Foot.L", "Foot.R", "Hand.L", "Hand.R" };
 
-        [MenuItem("Tools/CurtainCall/탈출로/최신 Revision7 전체 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/최신 Revision7 전체 연결")]
         public static void Apply()
         {
             if (Application.isPlaying) throw new InvalidOperationException("편집 모드에서 실행하세요.");

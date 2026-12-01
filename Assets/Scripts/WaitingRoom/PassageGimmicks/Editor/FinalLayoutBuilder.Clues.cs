@@ -29,7 +29,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             ("S05_JunkStorage/Exploration_A/passwordPrefixUv", "S05_JunkStorage/Exploration_A/passwordPrefixClue", "누군가에게는\n새 역사가 시작된 날,\n누군가에게는 기일.\n그 날을 기억해. 항상.", .12f),
         };
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/10. Write Clue Graffiti")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/10. Write Clue Graffiti")]
         static void CluesMenu() => Debug.Log(WriteClues());
 
         public static string WriteClues()

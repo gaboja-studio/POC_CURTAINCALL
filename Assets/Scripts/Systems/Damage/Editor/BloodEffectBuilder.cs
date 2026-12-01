@@ -15,7 +15,7 @@ namespace CurtainCall.Damage.EditorTools
         const string MaterialPath = Folder + "/BloodParticle.mat";
         const string PrefabPath = Folder + "/BloodSpurt.prefab";
 
-        [MenuItem("Tools/CurtainCall/Effects/혈흔 파티클 기본 에셋 만들기")]
+        [MenuItem("Curtain Call/제작·유지보수/효과/혈흔 파티클 기본 에셋 만들기")]
         public static void Build()
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)

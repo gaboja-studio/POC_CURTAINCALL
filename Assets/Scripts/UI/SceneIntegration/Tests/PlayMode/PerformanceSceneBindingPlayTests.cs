@@ -13,7 +13,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
     public sealed class PerformanceSceneBindingPlayTests
     {
         GameObject root, legacy, second;
-        const string CommonScene = "Assets/Scenes/UI/CommonPerformanceUI.unity";
+        const string CommonScene = "Assets/Scenes/InGame/UI/CommonPerformanceUI.unity";
         static Type GameType(string name) => AppDomain.CurrentDomain.GetAssemblies()
             .Select(a => a.GetType(name)).First(t => t != null);
 
@@ -120,7 +120,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             if (loader != null) Object.Destroy(loader.gameObject);
             var ending = Object.FindFirstObjectByType(GameType("CurtainCall.UI.SceneIntegration.PerformanceEndingPresentation")) as Component;
             if (ending != null) Object.Destroy(ending.gameObject);
-            var transition = SceneManager.GetSceneByPath("Assets/Scenes/UI/PerformanceTransitionUI.unity");
+            var transition = SceneManager.GetSceneByPath("Assets/Scenes/InGame/UI/PerformanceTransitionUI.unity");
             if (transition.isLoaded) yield return SceneManager.UnloadSceneAsync(transition);
             yield return null;
         }

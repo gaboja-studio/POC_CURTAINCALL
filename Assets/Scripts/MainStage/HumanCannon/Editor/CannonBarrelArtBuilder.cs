@@ -15,7 +15,7 @@ namespace CurtainCall.HumanCannon.EditorTools
         public const string ModelPath = Art + "/Models/CC_CannonMotion.fbx";
         public const string PrefabPath = Art + "/Prefabs/CC_Cannon.prefab";
 
-        [MenuItem("Tools/CurtainCall/인간 대포/포신 애니메이션 프리팹 갱신")]
+        [MenuItem("Curtain Call/제작·유지보수/인간 대포/포신 애니메이션 프리팹 갱신")]
         public static void BuildPrefab()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
@@ -80,7 +80,7 @@ namespace CurtainCall.HumanCannon.EditorTools
             return count;
         }
 
-        [MenuItem("CurtainCall/Validation/Open cannon barrel gallery")]
+        [MenuItem("Curtain Call/플레이 검증/검토 씬/Open cannon barrel gallery")]
         public static void OpenGallery()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

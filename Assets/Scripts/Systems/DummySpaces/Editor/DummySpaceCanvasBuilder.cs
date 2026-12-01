@@ -21,7 +21,7 @@ namespace CurtainCall.DummySpaces.EditorTools
         static readonly string[] Owned = { "Dummy Canvas", "Dummy Preview", "Dummy EventSystem", "Dummy Environment" };
         static readonly List<DummySpaceCanvas.ActionButton> buttons = new();
 
-        [MenuItem("Tools/CurtainCall/Build Dummy Space Canvas")]
+        [MenuItem("Curtain Call/제작·유지보수/기초 에셋/Build Dummy Space Canvas")]
         public static void BuildAll()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play를 종료하세요.");

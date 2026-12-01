@@ -110,7 +110,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
         static string ApplyInternal(string planPath, string libraryPath)
         {
             var scene = SceneManager.GetActiveScene();
-            if (Application.isPlaying || scene.isDirty || scene.path != "Assets/Scenes/Levels/escape_route.unity")
+            if (Application.isPlaying || scene.isDirty || scene.path != "Assets/Scenes/InGame/Escape/escape_route.unity")
                 throw new InvalidOperationException("Saved A edit scene required");
             var frame = scene.GetRootGameObjects().Single().transform;
             var plan = JsonUtility.FromJson<Plan>(File.ReadAllText(planPath));

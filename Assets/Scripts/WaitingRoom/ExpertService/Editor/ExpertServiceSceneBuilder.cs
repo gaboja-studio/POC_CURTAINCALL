@@ -40,7 +40,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
         /// <summary>4단계 씬에서 옮겨 오는 루트 오브젝트(맵·상점·밤 정비·스케줄표).</summary>
         static readonly string[] CopiedRoots = { "WaitingRoomGreybox", "ShopStorage", "ShopStorageViews", "NightSchedule", "ScheduleState" };
 
-        [MenuItem("Tools/CurtainCall/대기실/5단계 전문가 서비스 테스트 씬 구성")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/5단계 전문가 서비스 테스트 씬 구성")]
         static void Build()
         {
             var scene = SceneManager.GetActiveScene();

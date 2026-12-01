@@ -24,6 +24,6 @@ source: Task-20261019-061, PM 백스테이지·로비 HUD 계획 승인
 - L1 `CopyRequested`와 `OnCopyRequested`는 각각 C# 이벤트/UnityEvent다. 호스트는 원하는 경로 하나만 구독해 요청을 처리한다. 확인 씬은 C# 경로로 요청 횟수만 세며 클립보드 쓰기·복사 성공 토스트·네트워크 처리는 하지 않는다.
 - 표시 입력32 PNG = 신규14 + 재사용18(C1 4/공연 HUD 받침5/공용 아이콘9). 재사용은 정본 바이트를 대조해 읽기 전용 참조, 신규14만 importer 설정 대상이다.
 - 전체88실파일(meta 제외)/전체 PNG45를 보존한다. 표시32 PNG와 미리보기·생성 원본·참고 그림13 PNG를 혼동하지 않는다. Source/Tools/Docs/시트/목업/폰트·라이선스는 제작·확장 후보이며 런타임 미참조여도 삭제하지 않는다.
-- 조립 메뉴: `Tools/Curtain Call/백스테이지 HUD/프리팹과 확인 씬 생성`. 기존 출력·dirty 씬·컴파일/임포트·Play·Prefab Stage를 거부한다. 기존 UI 정본을 재생성하지 않는다.
+- 조립 메뉴: `Curtain Call/제작·유지보수/백스테이지 HUD/프리팹과 확인 씬 생성`. 기존 출력·dirty 씬·컴파일/임포트·Play·Prefab Stage를 거부한다. 기존 UI 정본을 재생성하지 않는다.
 - 전수 경로·최신 SHA256/GUID·정본: Task `backstage-hud-inventory.csv`. 검사·미결: `backstage-hud-verification.md`. 테스트 결과와 사용자 최종 외형 승인은 구분한다.
 - 현재 Task working/사용자 최종 확인 대기. 삭제·Git 저장·실게임 연결·제출·병합 없음.

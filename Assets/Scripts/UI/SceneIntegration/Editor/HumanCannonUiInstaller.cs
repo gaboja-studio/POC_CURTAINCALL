@@ -15,7 +15,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
 {
     public static class HumanCannonUiInstaller
     {
-        [MenuItem("Tools/Curtain Call UI/Install Human Cannon hints")]
+        [MenuItem("Curtain Call/제작·유지보수/화면 UI/Install Human Cannon hints")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)

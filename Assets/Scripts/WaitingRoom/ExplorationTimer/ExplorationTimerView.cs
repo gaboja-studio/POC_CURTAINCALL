@@ -11,7 +11,7 @@ namespace CurtainCall.WaitingRoom
     /// 탐색 제한 시간 화면 표시(임시 연출, 2026-10-16 대기실 담당 결정). 모든 화면에서 각자 그린다.
     /// - 우측 하단: 원형 시계 아이콘(남은 비율 채움) + mm:ss. 쉬는 시간 동안만 보이고, 아무도 나가지 않아 멈춘 동안에도 전체 시간을 보여 준다.
     /// - 시계 옆: 경보·방송 문구(<see cref="ExplorationTimerAnnouncer.Announced"/>)를 잠시 띄운다.
-    /// - 소집 경보면 사운드 상황 <see cref="SoundSituations.RecallBroadcast"/>(기본 UI-104). 소리는 Tools/CurtainCall/사운드 설정에서 고친다.
+    /// - 소집 경보면 사운드 상황 <see cref="SoundSituations.RecallBroadcast"/>(기본 UI-104). 소리는 Curtain Call/게임 설정/사운드에서 고친다.
     /// UI는 실행 때 코드로 만든다(프리팹 없음).
     /// </summary>
     public sealed class ExplorationTimerView : MonoBehaviour

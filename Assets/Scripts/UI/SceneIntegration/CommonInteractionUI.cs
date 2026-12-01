@@ -19,7 +19,7 @@ namespace CurtainCall.UI.SceneIntegration
     [DefaultExecutionOrder(500)]
     public sealed class CommonInteractionUI : MonoBehaviour
     {
-        public const string ScenePath = "Assets/Scenes/UI/CommonInteractionUI.unity";
+        public const string ScenePath = "Assets/Scenes/InGame/UI/CommonInteractionUI.unity";
         [SerializeField] InteractionPromptView prompt;
         [SerializeField] RectTransform promptAnchor;
         [Tooltip("안내 후보를 모으는 시야 거리(m). 외곽선은 플레이어 상호작용 거리와 화면 기준점 범위 안의 대상에만 그린다.")]

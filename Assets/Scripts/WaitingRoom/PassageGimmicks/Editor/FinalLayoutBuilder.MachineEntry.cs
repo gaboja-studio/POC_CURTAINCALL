@@ -20,7 +20,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         const float LaneW = 1.16f, StairRun = 2.31f, StairZ0 = 73f, StairZ1 = StairZ0 + StairRun, LandN = 76.5f;
         const int Flights = 5;
 
-        [MenuItem("CurtainCall/Waiting Room/Final Layout/6. Build Machine Room Entry")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최종 배치/6. Build Machine Room Entry")]
         static void EntryMenu() => Debug.Log(BuildMachineEntry());
 
         public static string BuildMachineEntry()

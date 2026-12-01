@@ -12,7 +12,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
     {
         const string TrickSetup = "EscapeTrickSetup_A";
 
-        [MenuItem("Tools/CurtainCall/탈출로/A 묘기 연결 기준점 준비")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/묘기와 장치/A 묘기 연결 기준점 준비")]
         public static void PrepareATrickLayout()
         {
             if (SceneManager.GetActiveScene().path != ScenePath || EditorApplication.isPlayingOrWillChangePlaymode)

@@ -18,10 +18,10 @@ namespace CurtainCall.WaitingRoom.Editor
         const float SmallProp = .6f, LowProp = .8f, OccluderMin = 2f;
         const StaticEditorFlags Occlusion = StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic;
 
-        [MenuItem("Tools/CurtainCall/대기실/최적화 1단계 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최적화 1단계 적용")]
         public static void ApplyMenu() => Debug.Log(Apply());
 
-        [MenuItem("Tools/CurtainCall/대기실/오클루전 굽기")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/오클루전 굽기")]
         public static void BakeMenu() => Debug.Log(StartBake());
 
         public static string Apply()
@@ -60,7 +60,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static bool IsBaking => StaticOcclusionCulling.isRunning;
 
-        [MenuItem("Tools/CurtainCall/대기실/최적화 2·3단계 적용")]
+        [MenuItem("Curtain Call/제작·유지보수/대기실/최적화 2·3단계 적용")]
         public static void ApplyStage23Menu() => Debug.Log(ApplyLighting() + " / " + ApplyDistanceCulling());
 
         /// <summary>

@@ -15,7 +15,7 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         public const string Root = "Assets/_ThirdParty/curtaincall/Pursuit/TroupeV7";
         public const string Source = "Assets/_ThirdParty/curtaincall/Pursuit/Concepts/JointSeams/Source~/V7";
         [Serializable] public sealed class UvData { public string name; public int[] sourceIndices; public float[][] uv; public int sourceTriangles; }
-        [MenuItem("Tools/Curtain Call/Pursuit/Apply V7 baked remnants (preserve original body)")]
+        [MenuItem("Curtain Call/제작·유지보수/추격자/Apply V7 baked remnants (preserve original body)")]
         public static void Build()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play Mode before applying art.");

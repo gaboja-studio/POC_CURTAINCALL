@@ -11,8 +11,8 @@ namespace CurtainCall.UI.SceneIntegration.Editor
     [InitializeOnLoad]
     public static class SceneUiLayoutPreview
     {
-        const string ShowMenu = "Tools/Curtain Call UI/Preview selected UI in Scene View";
-        const string StopMenu = "Tools/Curtain Call UI/End layout preview";
+        const string ShowMenu = "Curtain Call/화면과 문구/미리보기/선택한 UI 보기";
+        const string StopMenu = "Curtain Call/화면과 문구/미리보기/종료";
         static readonly Dictionary<GameObject, bool> Active = new();
         static readonly Dictionary<CanvasGroup, float> Alphas = new();
         static readonly Dictionary<Canvas, bool> Canvases = new();

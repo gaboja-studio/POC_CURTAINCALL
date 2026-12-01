@@ -47,7 +47,7 @@ namespace CurtainCall.EscapeRoute.EditorTools
             if (PrefabUtility.IsPartOfPrefabInstance(doll.chase)) PrefabUtility.RecordPrefabInstancePropertyModifications(doll.chase);
         }
 
-        [MenuItem("Tools/CurtainCall/탈출로/무거운 질주와 발소리 연결")]
+        [MenuItem("Curtain Call/제작·유지보수/탈출로/공간과 연출/무거운 질주와 발소리 연결")]
         public static void Apply()
         {
             if (Application.isPlaying) throw new InvalidOperationException("편집 모드에서 실행하세요.");
