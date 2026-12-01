@@ -42,46 +42,59 @@ namespace CurtainCall.WaitingRoom
         /// </summary>
         public static RingmasterMonitor Create(Transform parent, string name, Vector3 center, Vector3 facing, Vector2 size, Material bezel, float hangLength)
         {
-            var root = new GameObject(name);
-            root.transform.SetParent(parent, true);
-            root.transform.SetPositionAndRotation(center, Quaternion.LookRotation(facing.normalized));
-            var monitor = root.AddComponent<RingmasterMonitor>();
+            var prefab = Resources.Load<GameObject>(PrefabPath);
+            if (prefab == null) throw new System.InvalidOperationException("단장 모니터 원본 프리팹을 찾을 수 없습니다. " + PrefabPath);
+            var monitor = Instantiate(prefab, center, Quaternion.LookRotation(facing.normalized)).GetComponent<RingmasterMonitor>();
+            monitor.name = name;
+            monitor.transform.SetParent(parent, true);
             monitor.Build(size, bezel, hangLength);
             return monitor;
         }
 
+        public const string PrefabPath = "Prefabs/LevelObjects/가구·소품/RingmasterMonitor";
+        [Tooltip("대표 배치의 화면 폭과 높이(m). 다른 설치 위치의 크기 비율을 계산하는 기준입니다.")]
+        [SerializeField] Vector2 referenceScreen = new(8.1f, 4.575f);
+        [Tooltip("대표 배치에서 본체 위와 천장 사이 거리(m).")]
+        [SerializeField] float referenceHang = .56273f;
+        [SerializeField] Renderer frameRenderer, screenRenderer, columnRenderer, mountRenderer, ceilingRenderer;
+        [Tooltip("이 재질이 배정된 본체 부품만 설치 공간의 재질을 사용합니다.")]
+        [SerializeField] Material placementMaterial;
+
+        void FitPart(Renderer part, Vector3 dimensions, Vector3 referenceDimensions, Vector3 offset, Material bezel)
+        {
+            var t = part.transform;
+            t.localScale = Vector3.Scale(t.localScale, new Vector3(dimensions.x / referenceDimensions.x,
+                dimensions.y / referenceDimensions.y, dimensions.z / referenceDimensions.z));
+            t.localPosition += offset;
+            if (bezel != null && part.sharedMaterial == placementMaterial) part.sharedMaterial = bezel;
+        }
+
         void Build(Vector2 size, Material bezel, float hang)
         {
-            var frame = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            frame.name = "Bezel"; Destroy(frame.GetComponent<Collider>());
-            frame.transform.SetParent(transform, false);
-            frame.transform.localPosition = new Vector3(0f, 0f, -.08f);
-            frame.transform.localScale = new Vector3(size.x + .18f, size.y + .18f, .14f);
-            if (bezel != null) frame.GetComponent<Renderer>().sharedMaterial = bezel;
-            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = "Screen"; Destroy(quad.GetComponent<Collider>());
-            quad.transform.SetParent(transform, false);
-            // 쿼드는 -Z를 바라보므로 뒤집어 앞(+Z)으로 향하게 한다.
-            quad.transform.localPosition = new Vector3(0f, 0f, .001f);
-            quad.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            quad.transform.localScale = new Vector3(size.x, size.y, 1f);
-            var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
-            screen = new Material(shader) { hideFlags = HideFlags.HideAndDontSave, color = Color.black };
-            quad.GetComponent<Renderer>().sharedMaterial = screen;
-            if (hang > 0f)
+            Vector2 basis = referenceScreen;
+            FitPart(frameRenderer, new Vector3(size.x + .18f, size.y + .18f, .14f),
+                new Vector3(basis.x + .18f, basis.y + .18f, .14f), Vector3.zero, bezel);
+            FitPart(screenRenderer, new Vector3(size.x, size.y, 1), new Vector3(basis.x, basis.y, 1), Vector3.zero, null);
+            screen = new Material(screenRenderer.sharedMaterial) { hideFlags = HideFlags.HideAndDontSave, color = Color.black };
+            screenRenderer.sharedMaterial = screen;
+            bool hanging = hang > 0f;
+            if (hanging)
             {
-                // 모니터 암(2026-11-14 사용자): 천장 판 → 내려오는 기둥 → 본체 뒤 받침. 기둥은 본체 뒤쪽에 있어 화면을 가리지 않는다.
-                void Part(string name, Vector3 at, Vector3 scale)
-                {
-                    var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    part.name = name; Destroy(part.GetComponent<Collider>());
-                    part.transform.SetParent(transform, false); part.transform.localPosition = at; part.transform.localScale = scale;
-                    if (bezel != null) part.GetComponent<Renderer>().sharedMaterial = bezel;
-                }
-                float top = size.y * .5f + .09f, thick = Mathf.Clamp(size.x * .03f, .08f, .2f), back = -.15f - thick * .5f;
-                Part("ArmColumn", new Vector3(0f, (top + hang) * .5f, back), new Vector3(thick, top + hang, thick));
-                Part("ArmMount", new Vector3(0f, 0f, back + thick * .25f), new Vector3(size.x * .3f, size.y * .3f, thick * .5f));
-                Part("ArmCeilingPlate", new Vector3(0f, top + hang - .02f, back), new Vector3(thick * 4f, .04f, thick * 4f));
+                float thick = Mathf.Clamp(size.x * .03f, .08f, .2f), basisThick = Mathf.Clamp(basis.x * .03f, .08f, .2f);
+                float length = size.y * .5f + .09f + hang, basisLength = basis.y * .5f + .09f + referenceHang;
+                float dt = thick - basisThick, dl = length - basisLength;
+                FitPart(columnRenderer, new Vector3(thick, length, thick), new Vector3(basisThick, basisLength, basisThick),
+                    new Vector3(0, dl * .5f, -dt * .5f), bezel);
+                FitPart(mountRenderer, new Vector3(size.x, size.y, thick), new Vector3(basis.x, basis.y, basisThick),
+                    Vector3.back * (dt * .25f), bezel);
+                FitPart(ceilingRenderer, new Vector3(thick, 1, thick), new Vector3(basisThick, 1, basisThick),
+                    new Vector3(0, dl, -dt * .5f), bezel);
+            }
+            else
+            {
+                columnRenderer.gameObject.SetActive(false);
+                mountRenderer.gameObject.SetActive(false);
+                ceilingRenderer.gameObject.SetActive(false);
             }
             // 안내 화면 글자(공연 안내가 넘어가는 화면, 2026-11-14 사용자). 화면 면과 같은 방향으로 살짝 앞에 둔다.
             var overlay = new GameObject("Overlay").transform; overlay.SetParent(transform, false);

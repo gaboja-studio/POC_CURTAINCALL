@@ -234,9 +234,20 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string SettleRackFreight() => RunPass("Rack freight that can stand", target =>
         {
             int pallets = 0; var tally = (dropped: 0, centred: 0, removed: 0);
+            var rackDecks = target.GetComponentsInChildren<Transform>()
+                .Where(t => t.name == "RackDeck" && t.parent.name == "EmptyPalletRack")
+                .Select(t => (t, b: VisibleBounds(t))).ToList();
             foreach (var rs in target.GetComponentsInChildren<Transform>().Where(t => t.name == "RackStock").ToArray())
             {
                 var decks = rs.Cast<Transform>().Where(t => t.name == "RackDeck").Select(t => (t, b: VisibleBounds(t))).ToList();
+                if (decks.Count == 0)
+                {
+                    var supports = rs.Cast<Transform>().Where(t => t.name.StartsWith("SM_Prop_Pallet"))
+                        .Select(t => VisibleBounds(t)).ToArray();
+                    decks = rackDecks.Where(d => supports.Any(p => CentreOver(p, d.b)
+                        && Mathf.Abs(d.b.max.y - p.min.y) < .1f)).ToList();
+                }
+                if (decks.Count == 0) continue;
                 // One pallet per half slot along the rack.
                 var run = decks[0].b; foreach (var d in decks) run.Encapsulate(d.b);
                 bool alongX = run.size.x > run.size.z; // slots are nearly square, so read the direction from the whole rack
@@ -255,6 +266,8 @@ namespace CurtainCall.WaitingRoom.Editor
                     Undo.RegisterCreatedObjectUndo(twin.gameObject, "Pallet twin"); pallets++;
                 }
                 var all = new List<Freight>();
+                foreach (var deck in decks.Where(d => d.t.parent != rs))
+                    all.Add(new Freight { Root = deck.t, Parts = { deck.t }, Fixed = true });
                 foreach (var t in rs.Cast<Transform>().Where(t => t.gameObject.activeSelf && t.name != "StepBeam" && t.name != "CartonTape" && t.name != "LoadStrap"))
                     all.Add(new Freight { Root = t, Parts = { t }, Fixed = t.name == "RackDeck" || t.name.StartsWith("SM_Prop_Pallet") });
                 // Tape rides on its carton, straps on their wrapped load.

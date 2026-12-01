@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using CurtainCall.Campaign;
 using CurtainCall.Settings;
-using CurtainCall.WaitingRoom.Pursuit;
 using UnityEngine;
 
 namespace CurtainCall.WaitingRoom
@@ -21,8 +20,7 @@ namespace CurtainCall.WaitingRoom
 
         // 최종본 로비 북쪽 입구(FinalLayoutBuilder.Lobby: StageX0·StageX1·StageMouthZ). 양쪽 ReturnWall 안쪽 면 사이, 입구 끝(z 91.65)~벽 끝(z 91.9).
         const float MouthX0 = -14.43f, MouthX1 = -4.97f, GateZ = 91.75f;
-        // 입구 높이 9.2m(StageOpenH). 머리 판(높이+0.24m) 아랫면이 천장 면과 겹쳐 깜빡이지 않게 조금 낮춘다.
-        const float GateHeight = 9f;
+        const string GateResource = "Prefabs/LevelObjects/공연·기믹/MaintenanceGate";
 
         /// <summary>지금 무대 입구 통로를 닫고 조명을 꺼야 하는가. 모든 화면이 같은 런 상태로 정한다.</summary>
         public static bool IsClosed(CampaignSnapshot state)
@@ -60,57 +58,24 @@ namespace CurtainCall.WaitingRoom
             var existing = layout.Find(RootName);
             if (existing != null) return gate = existing.GetComponentInChildren<NightDoorLock>(true);
 
-            Material iron = null;
-            foreach (var other in nightRoot.GetComponentsInChildren<NightDoorLock>(true))
+            var prefab = Resources.Load<GameObject>(GateResource);
+            var template = prefab != null ? prefab.GetComponent<NightDoorLock>() : null;
+            if (template == null)
             {
-                var renderer = other.GetComponentInChildren<Renderer>(true);
-                if (renderer != null) { iron = renderer.sharedMaterial; break; }
+                Debug.LogError($"[NightSchedule] 정비 철창 원본을 열 수 없습니다. {GateResource}");
+                return null;
             }
 
-            var root = new GameObject(RootName).transform;
-            root.SetParent(layout, false);
-            root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-
-            float width = MouthX1 - MouthX0, height = GateHeight;
-            // 켜기 전에 철창을 연결해야 NightDoorLock.OnEnable이 처음부터 지금 상태(열림·닫힘)로 둔다.
-            var go = new GameObject(GateName);
-            go.SetActive(false);
-            go.transform.SetParent(root, false);
-            go.transform.SetPositionAndRotation(new Vector3((MouthX0 + MouthX1) * .5f, 0f, GateZ), Quaternion.identity);
-
-            // WaitingRoomLayoutA.ConnectNightMaintenance의 철창과 같은 구성: 머리 판, 위쪽 끝이 기준점인 살 묶음, 통로를 막는 충돌체.
-            Box(go.transform, "Header", new Vector3(0f, height + .12f, 0f), new Vector3(width + .3f, .24f, .3f), iron);
-            var bars = new GameObject("Bars").transform;
-            bars.SetParent(go.transform, false);
-            bars.localPosition = new Vector3(0f, height, 0f);
-            for (float x = -width / 2f + .09f; x < width / 2f; x += .22f)
-                Box(bars, "VerticalBar", new Vector3(x, -height / 2f, 0f), new Vector3(.065f, height, .09f), iron);
-            foreach (float y in new[] { -.1f, -height * .5f, -height + .1f })
-                Box(bars, "CrossBar", new Vector3(0f, y, 0f), new Vector3(width, .08f, .12f), iron);
-            var blocker = new GameObject("GateCollision");
-            blocker.transform.SetParent(bars, false);
-            var collider = blocker.AddComponent<BoxCollider>();
-            collider.center = new Vector3(0f, -height / 2f, 0f);
-            collider.size = new Vector3(width, height, .16f);
-            // 추격자 길찾기도 닫힌 철창을 막힌 곳으로 본다(다른 밤 철창과 같음).
-            blocker.AddComponent<PursuitDoorObstacle>().Source = collider;
-
-            gate = go.AddComponent<NightDoorLock>();
-            gate.Configure(bars, false);
-            go.SetActive(true);
+            // 문 이름으로 잠김 규칙을 선택하므로 첫 OnEnable 전에 배치 이름과 위치를 지정한다.
+            var root = new GameObject(RootName);
+            root.SetActive(false);
+            root.transform.SetParent(layout, false);
+            root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            gate = Object.Instantiate(template, root.transform, false);
+            gate.name = GateName;
+            gate.transform.SetPositionAndRotation(new Vector3((MouthX0 + MouthX1) * .5f, 0f, GateZ), Quaternion.identity);
+            root.SetActive(true);
             return gate;
-        }
-
-        static void Box(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
-        {
-            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            box.name = name;
-            // 살 하나하나에는 충돌체가 필요 없다. 막는 것은 GateCollision 하나다.
-            Object.Destroy(box.GetComponent<Collider>());
-            box.transform.SetParent(parent, false);
-            box.transform.localPosition = position;
-            box.transform.localScale = scale;
-            if (material != null) box.GetComponent<Renderer>().sharedMaterial = material;
         }
     }
 }

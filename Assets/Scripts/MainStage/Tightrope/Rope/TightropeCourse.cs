@@ -853,6 +853,21 @@ namespace CurtainCall.Tightrope
 
         GameObject CreateBox(string objectName, Vector3 localCenter, Vector3 size, Color color, bool withCollider)
         {
+            if (objectName == "FinishLine")
+            {
+                var template = Resources.Load<GameObject>("Prefabs/LevelObjects/가구·소품/FinishLine19x0p02x0p1");
+                var marker = Instantiate(template, generated, false);
+                marker.name = objectName;
+                marker.transform.localPosition = localCenter;
+                marker.transform.localScale = Vector3.Scale(template.transform.localScale,
+                    new Vector3(size.x / 19f, size.y / .02f, size.z / .1f));
+                if (color != new Color(.3f, .8f, .4f))
+                {
+                    var surface = marker.GetComponent<Renderer>();
+                    surface.sharedMaterial = CourseMaterial(surface.sharedMaterial, color);
+                }
+                return marker;
+            }
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = objectName;
             box.transform.SetParent(generated, false);
