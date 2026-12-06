@@ -1,0 +1,1 @@
+PASS: Game View clicks, group and solo shuffle, actor selection, gameplay camera, Basic / Tightrope / Cannon tabs and direct motions, tab playback.

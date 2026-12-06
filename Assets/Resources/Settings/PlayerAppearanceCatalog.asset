@@ -25,6 +25,18 @@ MonoBehaviour:
   - name: "\uBD84\uD64D \uC18C\uB140"
     prefab: {fileID: 5430299153786256959, guid: 228a95dad8157b744bde9b88c381ecf8, type: 3}
     outfitPrefabs: []
+  - name: "\uB178\uB791 \uB2E8\uC6D0"
+    prefab: {fileID: 8675815291572376386, guid: a6d18a7cf0a0068448da461dc5a95bad, type: 3}
+    outfitPrefabs: []
+  - name: "\uCD08\uB85D \uB2E8\uC6D0"
+    prefab: {fileID: 8933201383902052959, guid: a571ea1b224de5f49a109a6409756bf8, type: 3}
+    outfitPrefabs: []
+  - name: "\uD30C\uB791 \uB2E8\uC6D0"
+    prefab: {fileID: 4949062004514331587, guid: ddcdc01522f6ed549a1a98f861033ff5, type: 3}
+    outfitPrefabs: []
+  - name: "\uBD84\uD64D \uB2E8\uC6D0"
+    prefab: {fileID: 3775107226765775876, guid: b93af2561f0b5704ba701866280f22cc, type: 3}
+    outfitPrefabs: []
   outfits:
   - "\uBD84\uD64D"
   - "\uD30C\uB791"
@@ -37,11 +49,11 @@ MonoBehaviour:
   - {r: 0.28, g: 0.43, b: 0.105, a: 1}
   outfitPatterns: 00000000000000000000000000000000
   defaults:
-  - model: 0
+  - model: 4
     outfit: 2
-  - model: 1
+  - model: 5
     outfit: 3
-  - model: 2
+  - model: 6
     outfit: 1
-  - model: 3
+  - model: 7
     outfit: 0

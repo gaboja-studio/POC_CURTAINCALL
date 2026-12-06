@@ -1,0 +1,1 @@
+PASS: Play Mode Game View button clicks randomized all 16 limbs, removed four masks and restored their previous assignments.

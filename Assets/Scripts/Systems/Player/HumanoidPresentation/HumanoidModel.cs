@@ -97,6 +97,8 @@ namespace CurtainCall.Player
                 Original.enabled = next == 0;
                 for (int i = 0; i < 4; i++) { Bodies[i].enabled = next == i + 1; Limbs[i].enabled = false; }
                 Stage = next;
+                if (TryGetComponent<CurtainCall.CharacterArt.PerformerWardrobe>(out var wardrobe))
+                    wardrobe.ApplyLoss(current);
                 foreach (var part in ragdollParts)
                     if ((current & part.Part) != 0)
                     {

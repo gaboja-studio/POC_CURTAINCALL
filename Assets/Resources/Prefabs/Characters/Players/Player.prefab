@@ -153,7 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurtainCall.Player.PlayerModelSlot
   slot: {fileID: 0}
-  modelPrefab: {fileID: 2908563419136654939, guid: 2785f1c4450616b449849296d575196d, type: 3}
+  modelPrefab: {fileID: 8675815291572376386, guid: a6d18a7cf0a0068448da461dc5a95bad, type: 3}
   fitToHeight: 0
   squashWhenCrouched: 0
 --- !u!114 &5648411644042141170

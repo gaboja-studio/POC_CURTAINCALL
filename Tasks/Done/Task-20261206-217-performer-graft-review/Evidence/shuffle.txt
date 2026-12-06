@@ -1,0 +1,1 @@
+15 group shuffles and one solo shuffle. Verified donor exclusion, reroll, selection, bare head and previous mask restoration. Distinct host/part/depth/donor combinations seen: 89
