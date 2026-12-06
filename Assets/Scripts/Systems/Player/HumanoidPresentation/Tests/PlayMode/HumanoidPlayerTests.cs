@@ -789,6 +789,37 @@ namespace CurtainCall.Tests.HumanoidPresentation
         }
 
         [UnityTest]
+        public IEnumerator SurvivingCrawlArmsKeepElbowRoomThroughoutStroke()
+        {
+            var player = Player();
+            yield return null;
+            foreach (int mask in new[] { 12, 13 })
+            {
+                Mask(player, mask);
+                var view = Model(player);
+                var animator = (Animator)view.GetType().GetField("Animator").GetValue(view);
+                string motion = mask == 12 ? "ItemCrawl_Cut2" : "ItemCrawl_Cut3";
+                for (int sample = 0; sample <= 48; sample++)
+                {
+                    animator.Play(motion, 0, sample / 48f);
+                    animator.Update(0f);
+                    Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName(motion), Is.True);
+                    CheckElbow(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
+                    if (mask == 12)
+                        CheckElbow(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
+
+                    void CheckElbow(HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand)
+                    {
+                        Vector3 elbow = animator.GetBoneTransform(lower).position;
+                        float angle = Vector3.Angle(animator.GetBoneTransform(upper).position - elbow,
+                            animator.GetBoneTransform(hand).position - elbow);
+                        Assert.That(angle, Is.GreaterThan(45f), $"{motion} {lower} at sample {sample}");
+                    }
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CrawlSamplesRecordGroundClearanceWithoutClaimingFootContact()
         {
             var player = Player();

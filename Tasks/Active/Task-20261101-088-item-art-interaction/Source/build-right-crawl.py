@@ -34,10 +34,11 @@ for stage in range(4):
   rot('Hips',80+2*w,0,-4);rot('Spine',-8,0,2);rot('Chest',-7,0,0);rot('Neck',-38);rot('Head',-12)
   bpy.context.view_layer.update()
   hips=r.pose.bones['Hips'];hips.location+=hips.bone.matrix_local.to_3x3().inverted()@Vector((0,0,.18+.012*w-hips.head.z));bpy.context.view_layer.update()
-  # Right forearm advances, plants and pulls. The left hand stays folded at the
-  # chest even before it is lost. A held tool travels with the surviving right hand.
-  arm('Right',(-.32,-.52-.16*cos(2*pi*t),.25+.06*max(0,w)),(-.48,-.31,.055))
-  arm('Left',(.08,-.25,.33),(.22,-.20,.37))
+  # Keep the pulling wrist ahead of the shoulder even at the end of a stroke.
+  # The left arm braces with a shorter counterstroke while it is still present.
+  reach=cos(2*pi*t)
+  arm('Right',(-.30,-.665-.11*reach,.092+.045*max(0,w)),(-.44,-.37,.08))
+  arm('Left',(.255,-.65+.055*reach,.08+.027*max(0,-w)),(.39,-.37,.08))
   hand_frame()
   for b in r.pose.bones:
    b.keyframe_insert('rotation_quaternion',frame=frame,group=b.name);b.keyframe_insert('location',frame=frame,group=b.name)
