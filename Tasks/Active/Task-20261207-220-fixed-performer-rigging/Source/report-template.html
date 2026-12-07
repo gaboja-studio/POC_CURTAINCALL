@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>폐서커스의 네 단원 · Curtain Call 캐릭터 검수</title>
+<style>
+:root{--ink:#292536;--muted:#575560;--stage:#262331;--paper:#f6f5f3;--line:#d7d4d7;--light:#f5dded;--focus:#762d6d;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:var(--paper);word-break:keep-all;line-height:1.65}
+*{box-sizing:border-box}body,figure,p,h1,h2,h3{margin:0}body{min-width:280px}a{color:inherit;text-underline-offset:.24em}button,select{font:inherit;color:inherit}
+button,select,a{touch-action:manipulation}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid #aa438d;outline-offset:4px}
+.wrap{width:min(1264px,calc(100% - 80px));margin:auto}header{background:var(--stage);color:white}.mast{display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:14px;border-bottom:1px solid #53505c}
+.brand{font:700 23px Georgia,serif;letter-spacing:-1px}.mast nav{display:flex;gap:22px;font-size:14px}.mast a{text-decoration:none;color:#e7e4ec}.mast a:hover{text-decoration:underline}
+.bill{display:grid;grid-template-columns:minmax(190px,.78fr) minmax(0,2.1fr);gap:clamp(20px,4vw,70px);align-items:center;padding:44px 0 38px}
+.label{font-weight:bold;font-size:14px;color:var(--light);margin-bottom:12px}h1{font-size:clamp(39px,4.8vw,77px);letter-spacing:-.075em;line-height:1.1}.intro{font-size:16px;margin-top:22px;color:#e2dee7;max-width:29ch}
+.film{background:#16151c;border:1px solid #56525d;overflow:hidden;border-radius:7px}.film video{display:block;width:100%;aspect-ratio:16/9;background:#16151c;object-fit:contain}
+.film figcaption{padding:9px 14px;color:#e7e3ea;font-size:13px}.chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.chapters button{background:transparent;border:1px solid #6c6476;color:white;border-radius:5px;font-size:13px;padding:5px 10px}.chapters button:hover{background:#453d4e}
+main{padding:42px 0 24px}h2{font-size:clamp(26px,3vw,39px);letter-spacing:-.06em;line-height:1.25}h3{font-size:21px;letter-spacing:-.04em;line-height:1.4}
+.section-head{display:flex;gap:16px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.hint,figcaption,.copy{font-size:14px;color:var(--muted)}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 30px}.cast button{display:flex;align-items:center;gap:13px;text-align:left;background:#e9e8eb;border:2px solid transparent;padding:5px 12px 5px 5px;border-radius:6px;font-weight:700;min-width:0}.cast img{width:54px;height:54px;object-fit:cover;border-radius:3px}.cast button[aria-pressed="true"]{background:#f2e1ef;border-color:#733b6d}.cast button[aria-pressed="true"]::after{content:"✓";margin-left:auto;color:#632c61}
+.joint-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}.joint-head select{padding:4px 8px;border:1px solid #98939b;border-radius:4px;background:white;max-width:100%}
+.photo{border:0;padding:0;background:transparent;display:block;width:100%;cursor:zoom-in}.photo img{display:block;width:100%;height:auto}.joint-strip{border-radius:6px;overflow:hidden}.joint-strip img{aspect-ratio:4}
+.caption{margin:9px 0 0;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:32px;align-items:start;margin:28px 0 0}.twins,.injury{display:grid;gap:6px}.twins{grid-template-columns:1fr 1fr}.twins img{aspect-ratio:1;border-radius:4px}.twins figcaption,.injury figcaption{padding:4px 2px}.text-panel{align-self:center}.text-panel h3,.text-panel p{margin-bottom:9px}.small-btn{background:white;border:1px solid #9b97a0;border-radius:4px;padding:6px 10px;font-size:14px;margin:3px 4px 3px 0}.small-btn:hover{background:#eae4ed}
+.rule{border:0;border-top:1px solid var(--line);margin:36px 0}.injury{grid-template-columns:repeat(5,minmax(0,1fr));margin:15px 0}.injury img{aspect-ratio:1;border-radius:4px}.injury figcaption{color:var(--ink);font-weight:700;font-size:14px}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin:20px 0}.results strong{display:block;font-size:22px;color:#583452;letter-spacing:-.04em}.results p{color:var(--muted);font-size:14px}.foot{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:13px}
+dialog{width:min(1150px,96vw);max-width:96vw;max-height:91vh;border:0;border-radius:8px;padding:0;background:var(--paper);color:var(--ink)}dialog::backdrop{background:rgb(22 19 28 / 86%)}.dialog-bar{position:sticky;top:0;left:0;background:var(--paper);z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line)}dialog img{width:100%;display:block}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:850px){.wrap{width:calc(100% - 40px)}.bill{grid-template-columns:1fr;gap:20px;padding:22px 0}.bill h1 br{display:none}.bill h1{font-size:44px}.intro{max-width:none;margin-top:8px}.label{margin-bottom:5px}.grid{gap:20px}.cast button{gap:7px}.cast img{width:40px;height:40px}}
+@media(max-width:600px){.wrap{width:calc(100% - 28px)}.mast{padding:12px 0}.brand{font-size:19px}.mast nav{font-size:12px;gap:11px}.bill h1{font-size:35px}.intro{font-size:14px}.film figcaption{font-size:12px}.cast{grid-template-columns:repeat(2,1fr);margin-bottom:20px}.cast img{width:40px;height:40px}.grid,.results{grid-template-columns:1fr;gap:14px}.grid{margin-top:20px}.injury{grid-template-columns:repeat(3,minmax(0,1fr))}.injury figcaption{font-size:12px}.joint-head h3{font-size:18px}.joint-head select{font-size:14px}.results strong{font-size:19px}.rule{margin:26px 0}main{padding-top:25px}}
+</style>
+<header><div class="wrap">
+<div class="mast"><span class="brand" lang="en">Curtain Call</span><nav aria-label="보고서 목차"><a href="#playthrough">게임 플레이</a><a href="#render-comparison">렌더링</a><a href="#moment">절단 순간</a><a href="#actors">사진</a></nav></div>
+<div class="bill" id="playthrough"><div><p class="label">Start.unity · Unity 플레이 모드</p><h1>무대에 선<br> 네 단원</h1><p class="intro">START_SUMMARY</p></div><div>
+<figure class="film"><video id="start-video" controls playsinline preload="metadata" src="START_MOVIE" aria-label="Start 씬부터 진행한 실제 플레이어 영상"></video><figcaption>START_EDITING</figcaption></figure>
+<div class="chapters"><label>게임 장면 <select id="start-chapter">START_CHAPTERS</select></label></div></div></div></div></header>
+<main class="wrap"><section aria-labelledby="start-images"><h2 id="start-images">플레이 화면</h2><div class="grid">START_STILLS</div></section><hr class="rule">
+<section><h2>봉과 외줄의 카툰·Unlit 비교</h2>
+<div><figure class="film" id="render-comparison"><video id="grip-video" controls playsinline preload="metadata" src="GRIP_MOVIE" poster="GRIP_POSTER" aria-label="봉과 외줄의 카툰·Unlit 및 디더링 비교"></video><figcaption>위는 카툰, 아래는 Unlit. 오른쪽 열은 카메라 전체에 4×4 디더링을 적용했습니다. 장면마다 1초에 팔이 분리됩니다.</figcaption></figure>
+<div class="chapters"><label>단원과 기구 <select id="grip-select"></select></label> <label>재생 속도 <select id="grip-speed"><option value="1">1배</option><option value=".5">0.5배</option><option value=".25">0.25배</option></select></label></div></div></section><hr class="rule">
+<section id="grips"><h2>손과 소매 확대</h2>
+<figure><button class="photo" data-expand="hanging-elbows"><img id="hanging-elbows" style="width:100%" src="HANGING_ELBOW_SHEET" alt="외줄에서 고양이는 양손으로, 펭귄은 한 손으로 매달린 순간의 팔꿈치, 정면과 측면 교정 전후"></button><figcaption>외줄에 매달린 실제 플레이어입니다. 앞과 옆에서 같은 배율로 촬영했습니다. HANGING_ELBOW_WIDTH</figcaption></figure>
+<details><summary>그네 봉의 팔꿈치도 전후 비교하기</summary><button class="photo" data-expand="pole-elbows"><img id="pole-elbows" src="POLE_ELBOW_SHEET" alt="흔들리는 그네 봉에 매달린 고양이와 펭귄의 팔꿈치, 정면과 측면 교정 전후"></button></details>
+<p class="copy">카툰은 캐릭터에 3단계 명암을 적용합니다. Unlit은 원본 의상색과 혈흔을 조명 없이 표시합니다. Cinemachine 카메라가 같은 동작을 따라가며 촬영했습니다. 오른쪽 두 화면에는 URP로 캐릭터와 배경 전체에 디더링을 적용했습니다.</p>
+<p class="copy">봉은 게임의 진자 동작으로 흔들고, 외줄은 게임 코스의 꼬인 줄 메시를 사용했습니다. 네 단원의 절단 직전 양손과 절단 후 남은 손, 총 GRIP_SAMPLES개 손 자세를 검사했습니다. 화면에 보이는 장갑의 정점에서 봉·줄 표면의 가장 가까운 삼각형까지 거리를 쟀습니다. 손바닥의 최근접 간격은 최대 GRIP_PALM mm, 손가락별 최근접 간격은 최대 GRIP_DIGIT mm였습니다.</p>
+<p class="copy">장갑과 기구의 표면은 일부 겹칩니다. 자세별로 장갑 정점이 가까운 삼각형 안쪽에 들어간 거리를 쟀을 때, 95백분위가 가장 큰 자세는 GRIP_OVERLAP이었습니다.</p>
+<figure><button class="photo" data-expand="grip-before"><img style="width:min(100%,850px)" id="grip-before" src="GRIP_BEFORE" alt="물개의 오른팔 절단 후 2.47초, 같은 카메라로 촬영한 어깨와 봉 교정 전후"></button><figcaption>물개 · 봉에서 오른팔을 잃은 뒤 2.47초. 왼쪽은 이전 보고서의 장면, 오른쪽은 교정 후 같은 시점입니다.</figcaption></figure>
+<div class="chapters"><label>사진 <select id="grip-photo-select"></select></label></div>
+<div class="grid"><figure><button class="photo" data-expand="grip-contact"><img id="grip-contact" style="width:100%" alt="절단 전후 손과 소매의 근접·측면 사진"></button><figcaption>위는 양손, 아래는 한 손입니다. 왼쪽부터 손 앞면, 뒷면, 엄지 접촉면, 어깨 옆모습입니다.</figcaption></figure><figure><button class="photo" data-expand="grip-styles"><img id="grip-styles" style="width:100%" alt="같은 프레임 카툰과 Unlit, 디더링 끔과 켬"></button><figcaption>확대하면 카툰의 조명 경계와 디더링의 픽셀 배열을 비교할 수 있습니다.</figcaption></figure></div></section><hr class="rule">
+<section><h2>팔을 올렸을 때의 절단면</h2><details><summary>네 단원의 정상·팔꿈치 절단·어깨 절단 사진 펼치기</summary><figure><button class="photo" data-expand="raised-sleeve"><img id="raised-sleeve" style="width:min(100%,850px)" src="RAISED_SLEEVE" alt="네 단원의 같은 팔 올리기 자세에서 오른팔 절단 깊이 두 가지를 비교한 사진"></button><figcaption>관절과 소매만 비교할 수 있도록 같은 애니메이션 프레임과 조명으로 촬영한 리그 검사 사진입니다.</figcaption></figure></details></section><hr class="rule">
+<div id="moment"><div><h2>절단 직후의 첫 동작</h2><p>다리를 잃은 단원이 어느 발로 넘어짐을 막는지, 봉을 잡은 손 하나에 체중이 어떻게 실리는지 보세요.</p></div>
+<div><figure class="film"><video id="moment-video" controls playsinline preload="metadata" aria-label="Unity에서 촬영한 걷기·달리기·매달리기 중 절단 순간" poster="MOMENT_POSTER" src="MOMENT_MOVIE"></video><figcaption>Unity 플레이 모드 · 각 장면의 1초 지점에서 절단 · 같은 프레임의 정면 사선과 측면 사선</figcaption></figure>
+<div class="chapters"><label>장면 <select id="moment-jump"></select></label> <label>재생 속도 <select id="moment-speed"><option value="1">1배</option><option value=".5">0.5배</option><option value=".25">0.25배</option></select></label> <button id="moment-replay">절단 직전부터 다시 보기</button></div></div></div>
+<section><div class="section-head"><h2>절단 전부터 균형 회복까지</h2></div>
+<p class="copy">매 테이크에서 이동 입력이나 봉 점유를 유지한 채 실제 플레이어에게 부위 손실을 한 번 적용했습니다. 영상 위 시간은 부위가 분리된 첫 프레임을 기준으로 합니다.</p>
+<p class="copy">걷기·달리기 8장면에서 골반이 절단 첫 프레임에 옆으로 움직인 거리는 MOMENT_STEP mm입니다. 그 뒤 골반이 MOMENT_DROP cm 낮아지며 남은 발이 몸을 받습니다. 봉 4장면에서 남은 손바닥과 원래 접촉점의 거리는 촬영 좌표 기준 MOMENT_DRIFT mm 미만이었습니다.</p>
+<p class="copy">이 버전의 Unity 플레이 모드 검사 MOMENT_TESTS건 통과. 고양이로는 걷기·달리기·봉과 줄 매달리기를 좌우 각각 검사했고, 손실 상태를 처음 받았을 때와 회복 후 다시 절단됐을 때도 검사했습니다.</p>
+<button class="photo" data-expand="moment-stills"><img id="moment-stills" style="width:min(100%,800px)" src="MOMENT_STILLS" alt="펭귄의 걷기·달리기·봉 매달림, 절단 직전과 절단 후 세 시점"></button></section><hr class="rule">
+<section id="support"><p class="caption">이전 제작 기록 · 이 아래의 이동·복구 영상과 관절 사진은 손잡이와 소매를 교정하기 전에 촬영했습니다.</p><div class="section-head"><h2>남은 손발로 움직이기</h2></div>
+<p class="copy">대기·걷기·달리기에서는 오른손 확대를, 다리를 잃은 뒤에는 지지하는 발과 골반을 함께 보세요. 매달리기는 정면과 옆에서 촬영했습니다.</p>
+<figure class="film"><video id="support-video" controls playsinline preload="metadata" style="width:100%;max-height:65vh;background:#292633" poster="SUPPORT_POSTER" src="SUPPORT_MOVIE" aria-label="네 단원의 손과 부상 후 이동 동작"></video></figure>
+<p><label>단원과 동작 <select id="support-jump"></select></label></p>
+<p class="copy">네 단원의 양손을 클립과 게임 컨트롤러에서 측정했습니다. HAND_POSE_COUNT개 손 자세에서 엄지는 앞을, 손바닥은 몸 안쪽을 향했고, 손 하나의 손가락 관절 평균 굽힘은 REST_CURL_RANGE도였습니다. 손 자세 Edit Mode 검사는 EDITMODE_RESULTS건 통과했습니다.</p>
+<p class="copy">한 발로 움직이는 구간에서 지지발 발목의 최저점과 최고점 차이는 걷기 WALK_LIFT_RANGE cm, 달리기 RUN_LIFT_RANGE cm였습니다. 봉·줄 구간의 가로대는 첫 프레임의 손 위치에 고정한 촬영 기준물입니다.</p></section><hr class="rule">
+<section id="elbows"><div class="section-head"><h2>매달릴 때의 팔꿈치</h2></div>
+<p class="copy">손목을 수정할 때 아래팔과 손 뼈의 기준축이 돌아가, 양팔을 올리면 소매가 팔꿈치에서 비틀렸습니다. 두 뼈의 축을 함께 교정했습니다. 아래 사진은 교정 전후의 Unity 플레이 영상을 같은 시점에서 확대한 것입니다.</p>
+<p class="copy">매달리기 7시점에서 여덟 팔의 팔꿈치 최소 너비는 인접 소매 너비의 88.6% 이상이었습니다. 고양이 왼팔 한 시점에서 직교 방향 너비는 인접 소매의 73.6%로 검토 기준 75%를 밑돌았습니다. 같은 시점에 관절 중심 자체는 기본 자세 너비의 93.9%를 유지했습니다. 캐릭터별 사진에서 해당 자세의 정면과 측면을 볼 수 있습니다.</p>
+<button class="photo" data-expand="elbow-film" aria-label="네 단원의 팔꿈치 교정 전후 확대"><img id="elbow-film" style="width:min(100%,460px)" src="ELBOW_FILM" alt="왼쪽 교정 전, 오른쪽 교정 후. 펭귄·물개·고양이·원숭이의 매달리기 영상 확대"></button></section><hr class="rule">
+<section id="film"><div class="section-head"><h2>순차 절단과 복구</h2></div><figure class="film"><video id="movie" controls playsinline preload="metadata" aria-label="Unity 플레이 모드에서 촬영한 네 단원" poster="POSTER_SOURCE" src="FILM_SOURCE"></video><figcaption id="film-note">Unity 플레이 모드에서 촬영한 무음 영상</figcaption></figure><div class="chapters" id="chapters" aria-label="장면으로 이동"></div></section><hr class="rule">
+<section id="actors"><div class="section-head"><h2>캐릭터별 사진</h2><a id="actor-render" href="#render-comparison">선택한 단원의 카툰·Unlit·디더링 영상 보기</a><p class="hint">아래 관절 사진은 이전 촬영본입니다. <a href="#grips">새로 촬영한 팔꿈치 전후 사진 보기</a></p></div>
+<div class="cast" id="cast" role="group" aria-label="캐릭터 선택"></div>
+<div class="joint-head"><h3 id="joint-title"></h3><label><span class="sr">관절 동작 선택</span><select id="joint"><option value="1">손가락 굽히기</option><option value="4">팔 올리기</option><option value="0">팔꿈치 접기</option><option value="3">무릎 접기</option><option value="2">고개 돌리기</option></select></label></div>
+<button class="photo joint-strip" id="joint-zoom"><img id="joint-img" alt=""></button><p class="caption" id="joint-caption"></p>
+<button class="small-btn" id="hand-play">손가락 움직임 확대 재생</button>
+<button class="small-btn" id="hand-audit">양손 다각도 전후 비교</button>
+<button class="small-btn" id="hand-ref">교정된 2D 제작 기준표</button>
+<button class="small-btn" id="wrist-zoom">소맷단 교정 전후와 손목 굽힘</button>
+<button class="small-btn" id="elbow-zoom">양팔 팔꿈치 정면·측면 전후 비교</button>
+<button class="small-btn" id="walking-hand">대기·걷기·달리기의 손 교정 전후</button>
+<p class="copy" id="hand-note"></p>
+<div class="grid"><div class="twins" id="compare"></div><div class="text-panel"><h3>원화와 3D 외형</h3><p id="design"></p><p class="copy" id="shoulder"></p><button id="source-zoom" class="small-btn">네 방향과 양손 확대</button><button id="game-zoom" class="small-btn">Unity 동작 9종 보기</button></div></div>
+<hr class="rule"><h3 id="damage-title"></h3><p class="copy">같은 캐릭터에서 혈흔 표시를 켰을 때와 다른 단원의 아래팔을 붙였을 때를 비교할 수 있습니다.</p><div class="injury" id="injury"></div>
+</section><hr class="rule">
+<section id="results"><h2>무엇을 확인했나</h2><div class="results">
+<div><strong>양손 8개 · 손가락 40개</strong><p>각 손에 엄지와 검지·중지·약지·새끼를 만들고, 손을 펼 때와 쥘 때 손바닥·손등·측면·손끝에서 실루엣을 비교했습니다.</p></div>
+<div><strong>이식 조합 128개</strong><p>주는 단원과 받는 단원, 좌우 팔다리와 절단 위치를 바꿔 기본 자세와 45도 굽힘의 접합 경계를 확인했습니다.</p></div>
+<div><strong>영상에 보이는 양팔</strong><p>걷기·달리기·매달리기와 복구에서 한 팔씩 화면에서 숨겨, 녹화된 프레임에 그 팔이 그려진 픽셀이 있는지 대조했습니다.</p></div></div>
+<figure><button class="photo" data-expand="mp4-proof"><img id="mp4-proof" style="width:100%" src="FILM_PROOF" alt="최종 MP4에서 추출한 두 팀의 첫 장면과 매달리기, 복구 후 마지막 장면"></button><figcaption>최종 MP4에서 추출한 프레임 · 위는 펭귄과 물개, 아래는 고양이와 원숭이</figcaption></figure>
+<p class="copy">Unity의 걷기·매달리기 등 9개 동작을 각각 9시점에서 검사했습니다. 양손 8개의 총 UNITY_HAND_TOTAL개 손 자세 가운데 서로 다른 손가락 표면의 교차가 검출된 자세는 교정 전 339개, 교정 후 UNITY_HAND_OVERLAPS개입니다. 각 손가락에 70% 이상 웨이트를 둔 삼각형끼리 비교했습니다.</p>
+<p class="copy">팔을 머리 위까지 들면 겨드랑이 주변 옷감이 늘어나고, 무릎을 깊게 굽히면 바지 안쪽이 눌립니다. 위 관절 사진에서 캐릭터별로 비교할 수 있습니다.</p></section>
+<p class="copy">손목은 Blender에서 840개 자세를 검사했습니다. 소매와 손목 사이의 틈과 검사 표면의 관통은 모두 0이었습니다. Unity에서 팔뚝과 손바닥의 각도를 측정한 WRIST_SAMPLES개 자세 중 최대값은 착지에서 WRIST_ANGLE도였습니다. 양팔 표시, 매달릴 때 팔꿈치 굵기와 절단·복구를 포함한 Play Mode 검사 결과는 PLAYMODE_RESULTS건 통과입니다.</p>
+<hr class="rule"><section id="sections"><h2>소매와 바지의 절단면 시제품</h2><p>옷단 테두리에서 안감을 따라 들어가면 신체 단면이 보이도록 깊이를 주었습니다. 각 사진은 왼쪽부터 정상, 분리, 혈흔 켬, 원래 부위 복구입니다. 두 줄은 같은 부위를 보는 각도가 다릅니다.</p>
+<figure><h3>펭귄 · 줄무늬 바지</h3><button class="photo" data-expand="trousers"><img id="trousers" style="width:100%" src="TROUSER_SECTION" alt="Unity에서 본 펭귄 무릎 단면 시제품"></button></figure>
+<figure><h3>물개 · 세일러 소매</h3><button class="photo" data-expand="sleeve"><img id="sleeve" style="width:100%" src="SLEEVE_SECTION" alt="Unity에서 본 물개 팔꿈치 단면 시제품"></button></figure>
+<p class="copy">다음 단계는 다른 두 의상으로 이 표현을 확장하고 분리 순간의 지지발 전환, 한 손 매달리기와 조각의 관성을 다듬는 작업입니다.</p></section>
+</main><footer class="foot"><div class="wrap">Curtain Call · 고정 복장 플레이어 4종 · Unity 6000.3.25f1 / Blender 5.2.3</div></footer>
+<dialog id="zoom" aria-labelledby="zoom-title"><div class="dialog-bar"><strong id="zoom-title"></strong><span><button class="small-btn" id="pixels">원본 크기</button><button class="small-btn" id="close">닫기</button></span></div><img id="large" alt=""><video id="hand" controls loop playsinline hidden style="width:100%;max-height:70vh;background:#38393a"></video></dialog>
+<script>
+const actors=ACTOR_DATA;
+
+const chapterData=CHAPTER_DATA;
+const get=id=>document.getElementById(id);
+get('start-chapter').onchange=e=>{const video=get('start-video');video.currentTime=Number(e.target.value);video.play().catch(()=>{});};
+const grips=GRIP_DATA, gripMovie=get('grip-video'), gripSelect=get('grip-select'), gripPhotos=get('grip-photo-select');
+function showGripPhoto(index){get('grip-contact').src=grips[index].contact;get('grip-styles').src=grips[index].styles;}
+grips.forEach((g,i)=>{for(const list of [gripSelect,gripPhotos])list.add(new Option(g.actor+' · '+g.mount,String(i)));});
+showGripPhoto(0);
+gripPhotos.onchange=()=>showGripPhoto(gripPhotos.selectedIndex);
+gripSelect.onchange=()=>{const i=gripSelect.selectedIndex;gripMovie.currentTime=grips[i].start;gripMovie.play().catch(()=>{});gripPhotos.selectedIndex=i;showGripPhoto(i);};
+gripMovie.ontimeupdate=()=>{let i=grips.length-1;while(i>0 && gripMovie.currentTime<grips[i].start)i--;gripSelect.selectedIndex=i;};
+get('grip-speed').onchange=e=>gripMovie.playbackRate=Number(e.target.value);
+const momentChapters=MOMENT_CHAPTERS, momentVideo=get('moment-video'), momentJump=get('moment-jump');
+momentChapters.forEach(([time,title])=>momentJump.add(new Option(title,String(time))));
+function playMoment(offset){momentVideo.currentTime=Number(momentJump.value)+offset;momentVideo.play().catch(()=>{});}
+momentJump.onchange=()=>playMoment(0);
+get('moment-replay').onclick=()=>playMoment(.65);
+get('moment-speed').onchange=e=>momentVideo.playbackRate=Number(e.target.value);
+momentVideo.addEventListener('timeupdate',()=>{let i=momentChapters.length-1;while(i>0 && momentChapters[i][0]>momentVideo.currentTime)i--;momentJump.selectedIndex=i;});
+const supportChapters=SUPPORT_CHAPTERS;
+const supportVideo=get('support-video'),supportJump=get('support-jump');
+supportChapters.forEach(([time,title])=>supportJump.add(new Option(title,String(time))));
+supportJump.onchange=()=>{supportVideo.currentTime=Number(supportJump.value);supportVideo.play().catch(()=>{});};
+supportVideo.addEventListener('timeupdate',()=>{let i=supportChapters.length-1;while(i>0 && supportChapters[i][0]>supportVideo.currentTime)i--;supportJump.selectedIndex=i;});
+get('hand-ref').onclick=()=>enlarge('CORRECTED_REFERENCE','최종 3D 모델에서 다시 만든 손 제작 기준 · 4종 양손 · 다섯 방향');
+const jointNames=['팔꿈치 접기','손가락 굽히기','고개 돌리기','무릎 접기','팔 올리기'];
+const cues=['팔꿈치 안쪽의 소매가 접힐 때 무늬를 보세요.','손을 펼친 자세에서 손가락 세 마디가 차례로 굽는 모습을 보세요.','얼굴 탈이 목을 따라 돌 때 칼라와 어깨가 얼마나 따라가는지 보세요.','무릎 뒤 바지 주름이 가장 깊어지는 부분을 보세요.','팔이 올라갈 때 어깨와 겨드랑이의 옷 무늬를 보세요.'];
+let selected=0;
+get('pixels').onclick=()=>{const img=get('large'),full=img.style.width==='auto';img.style.width=full?'100%':'auto';get('pixels').textContent=full?'원본 크기':'화면에 맞추기';};
+function enlarge(src,title){get('large').style.width='100%';get('pixels').hidden=false;get('pixels').textContent='원본 크기';get('large').style.display='block';get('hand').hidden=true;get('large').src=src;get('large').alt=title;get('zoom-title').textContent=title;get('zoom').showModal();get('zoom').scrollTop=0;get('zoom').scrollLeft=0;}
+get('hand-play').onclick=()=>{get('pixels').hidden=true;const a=actors[selected],v=get('hand');get('large').style.display='none';v.hidden=false;v.src=a.hand;v.setAttribute('aria-label',a.name+' 손가락 굽히고 펴기');get('zoom-title').textContent=a.name+' · Blender 왼손 굽히고 펴기 · 느린 재생';get('zoom').showModal();get('zoom').scrollTop=0;get('zoom').scrollLeft=0;v.play().catch(()=>{});};
+get('zoom').addEventListener('close',()=>{get('hand').pause();});
+get('close').onclick=()=>get('zoom').close();
+get('zoom').addEventListener('click',e=>{if(e.target===get('zoom')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
+function tile(src,caption,label){const fig=document.createElement('figure'),btn=document.createElement('button'),img=new Image(),cap=document.createElement('figcaption');img.src=src;img.alt=label;btn.className='photo';btn.setAttribute('aria-label',label+' 확대');btn.onclick=()=>enlarge(src,label);btn.append(img);cap.textContent=caption;fig.append(btn,cap);return fig;}
+function drawJoint(){const a=actors[selected],j=Number(get('joint').value),title=a.name+' · '+jointNames[j];get('joint-title').textContent=title;get('joint-img').src=a.joints[j];get('joint-img').alt=title+' 네 시점';get('joint-zoom').setAttribute('aria-label',title+' 확대');get('joint-zoom').onclick=()=>enlarge(a.joints[j],title);get('joint-caption').textContent='Blender 연속 자세 · '+cues[j];}
+function draw(index){selected=index;const a=actors[index];[...get('cast').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));drawJoint();
+ get('hand-note').textContent='영상은 수정한 왼손의 같은 순간을 두 각도로 보여줍니다. 전후 비교 사진에서는 양손을 각각 손바닥·손등·양 측면·손끝 방향에서 확인할 수 있습니다.';
+ get('hand-audit').onclick=()=>enlarge(a.audit,a.name+' · 양손 교정 전후와 다각도 검수');
+ get('wrist-zoom').onclick=()=>enlarge(a.wrist,a.name+' · 양손 소맷단과 손목 변형 검사');
+ get('elbow-zoom').onclick=()=>enlarge(a.elbow,a.name+' · 위는 왼팔, 아래는 오른팔 · 정면 전후와 측면 전후');
+ get('walking-hand').onclick=()=>enlarge(a.walkingHand,a.name+' · 대기·걷기·달리기에서 같은 시점의 오른손');
+ get('compare').replaceChildren(tile(a.concept,'2D 원화',a.name+' 정면 원화'),tile(a.original,'3D 생성 원본',a.name+' 정면 3D 원본'));get('design').textContent=a.note;
+ get('shoulder').textContent='팔을 들 때 어깨 표면이 늘어난 정도는 보정 전 '+a.before+'배에서 '+a.after+'배로 줄었습니다. 원래 면적을 기준으로 가중한 99백분위 측정값입니다.';
+ get('source-zoom').onclick=()=>enlarge(a.reference,a.name+' · 제작 초기 원화와 Tripo 원본');get('game-zoom').onclick=()=>enlarge(a.game,a.name+' · 위에서부터 대기, 걷기, 달리기, 웅크리기, 기어가기, 착지, 매달리기, 줄 잡기, 운반');
+ get('damage-title').textContent=a.name+' · 절단과 복구';get('injury').replaceChildren(...['정상','세 부위 손실','혈흔 켬','다른 단원의 아래팔','원래 부위 복원'].map((s,i)=>tile(a.injury[i],s,a.name+' · '+s)));}
+get('actor-render').addEventListener('click',()=>{const target=grips.findIndex(g=>g.actor===actors[selected].name && g.mount==='외줄');if(target>=0){gripSelect.selectedIndex=target;gripSelect.onchange();}});
+actors.forEach((a,i)=>{const b=document.createElement('button'),img=new Image();b.setAttribute('aria-label',a.name);img.src=a.portrait;img.alt='';b.append(img,document.createTextNode(a.name));b.onclick=()=>draw(i);get('cast').append(b);});
+get('joint').onchange=drawJoint;draw(0);
+get('film-note').textContent=chapterData.caption;
+const jump=document.createElement('select');jump.id='jump';jump.setAttribute('aria-label','20개 촬영 장면 중 선택');jump.add(new Option('장면으로 바로 가기',''));jump.style.cssText='max-width:100%;border-radius:5px;padding:4px 10px;background:#f7f3f7;color:#292536;font-size:14px';
+function playFrom(time){const v=get('movie');v.currentTime=time;v.play().catch(()=>{});}
+chapterData.chapters.forEach(([time,label])=>{jump.add(new Option(time+'초 · '+label,String(time)));if(label.endsWith(' · 걷기')){const b=document.createElement('button');b.textContent=label.split(' · ')[0]+' 재생';b.onclick=()=>{jump.value=String(time);playFrom(time);};get('chapters').append(b);}});
+jump.onchange=()=>{if(jump.value!=='')playFrom(Number(jump.value));};get('chapters').append(jump);
+function syncChapter(){const time=get('movie').currentTime;let index=0;for(let i=1;i<chapterData.chapters.length;i++){if(chapterData.chapters[i][0]>time)break;index=i;}jump.selectedIndex=index+1;}
+get('movie').addEventListener('timeupdate',syncChapter);get('movie').addEventListener('seeked',syncChapter);syncChapter();
+document.querySelectorAll('[data-expand]').forEach(b=>b.onclick=()=>{const img=get(b.dataset.expand);enlarge(img.src,img.alt);});
+</script></html>

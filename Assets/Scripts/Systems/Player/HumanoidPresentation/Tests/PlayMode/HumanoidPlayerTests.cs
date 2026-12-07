@@ -49,11 +49,13 @@ namespace CurtainCall.Tests.HumanoidPresentation
         {
             Call(Part(player, "PlayerCondition"), "SetLostParts", Enum.ToObject(TypeFor("CurtainCall.Player.BodyPart"), mask));
         }
-        GameObject Player()
+        GameObject Player(bool useRabbit = false)
         {
             var prefab = Resources.Load<GameObject>("Prefabs/Characters/Players/Player");
             Assert.That(prefab, Is.Not.Null);
             var player = Object.Instantiate(prefab, new Vector3(objects.Count * 4f, 0, 0), Quaternion.identity);
+            if (useRabbit)
+                Call(Part(player, "PlayerModelSlot"), "SetModel", Resources.Load<GameObject>("Prefabs/Characters/Players/Models/Rabbit/Rabbit"));
             objects.Add(player);
             var input = player.GetComponent(TypeFor("CurtainCall.Player.PlayerController")) as Behaviour;
             if (input != null) input.enabled = false;
@@ -1135,7 +1137,7 @@ namespace CurtainCall.Tests.HumanoidPresentation
         [UnityTest]
         public IEnumerator RabbitSurfaceStatesPreserveCapsTintAndDetachedSnapshots()
         {
-            var player = Player();
+            var player = Player(useRabbit: true);
             yield return null;
             var view = Model(player);
             ((Behaviour)Part(player, "HumanoidPlayerPresentation")).enabled = false;
@@ -1193,7 +1195,7 @@ namespace CurtainCall.Tests.HumanoidPresentation
         [UnityTest]
         public IEnumerator InjuryCountSelectsSurfaceAndRestoresAfterModelReplacement()
         {
-            var player = Player();
+            var player = Player(useRabbit: true);
             yield return null;
             string Surface(Component view) => Get(view.GetComponent(TypeFor("CurtainCall.CharacterArt.RabbitSurfaceStates")), "State").ToString();
             Assert.That(Surface(Model(player)), Is.EqualTo("Clean"));
@@ -1225,7 +1227,7 @@ namespace CurtainCall.Tests.HumanoidPresentation
         public IEnumerator BloodSettingOffKeepsCleanSurfaceRegardlessOfInjury()
         {
             Assume.That((bool)TypeFor("CurtainCall.Damage.InjuryBloodEffects").GetProperty("IsEnabledByGame").GetValue(null),"게임 설정에서 혈흔 연출이 꺼져 있다.");
-            var player = Player();
+            var player = Player(useRabbit: true);
             yield return null;
             string Surface() => Get(Model(player).GetComponent(TypeFor("CurtainCall.CharacterArt.RabbitSurfaceStates")), "State").ToString();
             ShowBloodSetting.SetValue(null, false);

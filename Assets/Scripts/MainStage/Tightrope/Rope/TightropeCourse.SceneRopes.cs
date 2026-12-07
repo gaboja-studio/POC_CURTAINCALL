@@ -1,5 +1,7 @@
 using UnityEngine;
 using CurtainCall.Settings;
+using CurtainCall.Player;
+using System.Collections.Generic;
 
 namespace CurtainCall.Tightrope
 {
@@ -117,6 +119,71 @@ namespace CurtainCall.Tightrope
         {
             if (useSceneGeometry) return lane >= 0 && lane < sceneRopes.Length && sceneRopes[lane] != null ? sceneRopes[lane].transform : null;
             return laneGeometry.TryGetValue(lane, out var root) ? root : null;
+        }
+
+        sealed class GripMeshes
+        {
+            public Transform root;
+            public readonly List<MeshRenderer> pieces = new();
+            public MeshRenderer last;
+        }
+        readonly Dictionary<int, GripMeshes> gripMeshes = new();
+
+        /// <summary>Read the visible rope module at a gameplay lane distance, including authored sag and orientation.</summary>
+        public bool TryGetGripGeometry(int lane, float distance, out HangGripGeometry geometry, out Vector3 center)
+        {
+            geometry = default;
+            center = default;
+            if (lane < 0 || lane >= LaneCount || !IsLaneUsable(lane, distance)) return false;
+            var root = HangTargetRoot(lane);
+            if (!root || !root.gameObject.activeInHierarchy) return false;
+            if (!gripMeshes.TryGetValue(lane, out var meshes) || meshes.root != root)
+            {
+                meshes = new GripMeshes { root = root };
+                root.GetComponentsInChildren(true, meshes.pieces);
+                // Escape's sagging wire modules are siblings of their named gameplay support.
+                if (useSceneGeometry && root.parent)
+                    foreach (Transform sibling in root.parent)
+                        if (sibling.name.StartsWith(root.name + " 시각선 ", System.StringComparison.Ordinal))
+                            meshes.pieces.AddRange(sibling.GetComponentsInChildren<MeshRenderer>(true));
+                gripMeshes[lane] = meshes;
+            }
+            var query = GetLanePosition(lane, distance);
+            var forward = (GetLanePosition(lane, 1f) - GetLanePosition(lane, 0f)).normalized;
+            float closest = float.PositiveInfinity;
+            // Most frames (and both palms) address the same straight or braided module.
+            // Re-read its transform even on a cache hit so moving scene art stays attached.
+            for (int i = -1; i < meshes.pieces.Count; i++)
+            {
+                var renderer = i < 0 ? meshes.last : meshes.pieces[i];
+                if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy || TightropeOutline.IsOutlineRenderer(renderer)) continue;
+                var bounds = renderer.localBounds;
+                var t = renderer.transform;
+                var x = t.TransformVector(Vector3.right * bounds.extents.x);
+                var y = t.TransformVector(Vector3.up * bounds.extents.y);
+                var z = t.TransformVector(Vector3.forward * bounds.extents.z);
+                var along = z; var a = x; var b = y;
+                if (Mathf.Abs(Vector3.Dot(x, forward)) > Mathf.Abs(Vector3.Dot(along, forward)))
+                { along = x; a = y; b = z; }
+                if (Mathf.Abs(Vector3.Dot(y, forward)) > Mathf.Abs(Vector3.Dot(along, forward)))
+                { along = y; a = x; b = z; }
+                if (Vector3.Dot(along, forward) < 0) along = -along;
+                if (Vector3.Dot(along.normalized, forward) < .9f) continue;
+                float radius = Mathf.Min(Vector3.ProjectOnPlane(a, along).magnitude, Vector3.ProjectOnPlane(b, along).magnitude);
+                if (radius <= .0001f || along.magnitude < radius) continue;
+                var mid = t.TransformPoint(bounds.center);
+                var segment = new HangGripGeometry(mid - along, mid + along, radius, renderer.GetComponent<MeshFilter>());
+                var point = segment.Nearest(query);
+                float error = (point - query).sqrMagnitude;
+                if (error >= closest) continue;
+                closest = error;
+                center = point;
+                geometry = segment;
+                if (i < 0 && Mathf.Abs(Vector3.Dot(query - mid, segment.Axis)) < along.magnitude
+                    && error < 4f * radius * radius) return true;
+                meshes.last = renderer;
+            }
+            return float.IsFinite(closest);
         }
 
         public float RopeHeightAt(Vector3 position) => SceneLine(NearestSceneLine(position), out var start, out _, out _)

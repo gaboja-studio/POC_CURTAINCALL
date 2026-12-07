@@ -1,4 +1,5 @@
 using CurtainCall.Tightrope;
+using CurtainCall.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -14,6 +15,41 @@ namespace CurtainCall.HumanCannon
         CableVisual commonLeftCable, commonRightCable;
         PoleCountdownView countdown;
         public Transform CommonVisual => commonVisual;
+
+        Transform measuredBar;
+        MeshFilter shaftMesh;
+        Bounds barBounds;
+        /// <summary>Sample after the pole system presents its swing. Bounds are in bar space, including the art pivot.</summary>
+        public bool TryGetGripGeometry(out HangGripGeometry surface)
+        {
+            surface = default;
+            if (!visualBar || !visualBar.gameObject.activeInHierarchy) return false;
+            if (measuredBar != visualBar)
+            {
+                barBounds = TightropeArtFit.LocalBounds(visualBar);
+                float longest = 0f;
+                shaftMesh = null;
+                foreach (var filter in visualBar.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (!filter.sharedMesh || !filter.TryGetComponent(out MeshRenderer renderer) || !renderer.enabled
+                        || TightropeOutline.IsOutlineRenderer(renderer)) continue;
+                    var extent = filter.sharedMesh.bounds.extents;
+                    var axis = visualBar.right;
+                    float span = Mathf.Abs(Vector3.Dot(filter.transform.TransformVector(Vector3.right * extent.x), axis))
+                               + Mathf.Abs(Vector3.Dot(filter.transform.TransformVector(Vector3.up * extent.y), axis))
+                               + Mathf.Abs(Vector3.Dot(filter.transform.TransformVector(Vector3.forward * extent.z), axis));
+                    if (span > longest) { longest = span; shaftMesh = filter; }
+                }
+                measuredBar = visualBar;
+            }
+            var along = Vector3.right * barBounds.extents.x;
+            float radius = Mathf.Min(visualBar.TransformVector(Vector3.up * barBounds.extents.y).magnitude,
+                                     visualBar.TransformVector(Vector3.forward * barBounds.extents.z).magnitude);
+            if (radius <= .0001f || along.x <= 0f) return false;
+            surface = new HangGripGeometry(visualBar.TransformPoint(barBounds.center - along),
+                visualBar.TransformPoint(barBounds.center + along), radius, shaftMesh);
+            return true;
+        }
         public bool PresentationVisible { get; set; } = true;
 
         void EnsureCommonVisual()

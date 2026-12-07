@@ -7,7 +7,8 @@ using UnityEngine;
 namespace CurtainCall.Player
 {
     /// <summary>교체 가능한 외형 참조와 누적 절단 표시. 게임 판정은 변경하지 않는다.</summary>
-    public sealed class HumanoidModel : MonoBehaviour
+    [DefaultExecutionOrder(450)] // After gallery sampling and finger curl, before player contact IK (650).
+    public sealed partial class HumanoidModel : MonoBehaviour
     {
         public Animator Animator;
         public SkinnedMeshRenderer Original;
@@ -21,6 +22,10 @@ namespace CurtainCall.Player
         [Min(.01f)] public float RagdollLegRadius = .075f;
         [Min(.01f)] public float RagdollHeadRadius = .11f;
         public int Stage { get; private set; }
+        public BodyPart LostParts { get; private set; }
+        // The authored clip stages are one leg, both legs, then both legs and one arm.
+        public int MotionStage => (LostParts & PlayerCondition.Legs) == PlayerCondition.Legs
+            ? Stage : PlayerCondition.CountLimbs(LostParts & PlayerCondition.Legs);
         public int PieceCount => pieces.Count;
         public Color SurfaceColor { get; private set; } = Color.white;
         public string Motion { get; private set; }
@@ -42,7 +47,7 @@ namespace CurtainCall.Player
         MaterialPropertyBlock block;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly int ColorId = Shader.PropertyToID("_Color");
-        Vector3 basePosition;
+        float appliedCrawlOffset;
         bool initialized;
         int stateHash;
         public const string LocomotionRateParameter = "LocomotionRate";
@@ -65,10 +70,10 @@ namespace CurtainCall.Player
             PlayState(motion, immediate && !hasLocomotionRate ? .0001f : 1f, immediate);
         }
 
-        bool positionCaptured;
-
         void Awake()
         {
+            TryGetComponent(out poseWardrobe);
+            CaptureInjuryRig();
             if (Original == null || Original.rootBone == null) return;
             foreach (var bone in Original.rootBone.GetComponentsInChildren<Transform>())
                 restRotations[bone] = bone.localRotation;
@@ -76,15 +81,14 @@ namespace CurtainCall.Player
 
         public static int StageFor(BodyPart parts)
         {
-            for (int i = 0; i <= 4; i++)
-                if (PlayerCondition.PartsForLostCount(i) == parts) return i;
-            throw new ArgumentException("지원하지 않는 비순차 손실: " + parts);
+            if ((parts & ~PlayerCondition.AllLimbs) != 0) throw new ArgumentOutOfRangeException(nameof(parts));
+            return PlayerCondition.CountLimbs(parts);
         }
 
         public void Apply(BodyPart previous, BodyPart current, bool spawn, CharacterController body)
         {
-            if (!positionCaptured) { basePosition = transform.localPosition; positionCaptured = true; }
             int next = StageFor(current);
+            if (initialized) previous = LostParts;
             var pending = new List<Piece>();
             try
             {
@@ -96,7 +100,9 @@ namespace CurtainCall.Player
                     if ((current & PlayerCondition.CutOrder[pieces[i].Index]) == 0) RemovePiece(i);
                 Original.enabled = next == 0;
                 for (int i = 0; i < 4; i++) { Bodies[i].enabled = next == i + 1; Limbs[i].enabled = false; }
+                CaptureCut(previous, current, spawn && initialized);
                 Stage = next;
+                LostParts = current;
                 if (TryGetComponent<CurtainCall.CharacterArt.PerformerWardrobe>(out var wardrobe))
                     wardrobe.ApplyLoss(current);
                 foreach (var part in ragdollParts)
@@ -108,9 +114,12 @@ namespace CurtainCall.Player
                     }
                 initialized = true;
                 // 분리된 래그돌의 월드 위치는 더 이상 슬롯 기준으로 되돌리지 않는다.
-                if (transform.parent != null) transform.localPosition = basePosition + Vector3.up * (next >= 2 ? CrawlHeightOffset : 0f);
+                bool legless = (current & PlayerCondition.Legs) == PlayerCondition.Legs;
+                float crawlOffset = legless ? CrawlHeightOffset : 0f;
+                if (transform.parent != null) transform.localPosition += Vector3.up * (crawlOffset - appliedCrawlOffset);
+                appliedCrawlOffset = crawlOffset;
                 // 정지한 기어가기의 속도는 거의 0이므로 전환을 기다리면 서 있는 포즈가 남는다.
-                if (next >= 2 && next < 4) PlayLocomotion("Crawl", 0f, immediate: true);
+                if (legless && next < 4 && !mountedHang) PlayLocomotion("Crawl", 0f, immediate: true);
                 if (Animator != null && !Animator.enabled) StopMotion();
                 foreach (var piece in pending)
                 {
@@ -187,6 +196,8 @@ namespace CurtainCall.Player
                 renderer.bones = Array.ConvertAll(source.bones, bone => bones[bone]);
                 renderer.updateWhenOffscreen = true;
                 Tint(renderer, SurfaceColor, Original.sharedMesh.subMeshCount);
+                if (TryGetComponent<CurtainCall.CharacterArt.PerformerWardrobe>(out var wardrobe) && wardrobe.fixedCostume)
+                    wardrobe.PaintDetached(renderer,index);
                 float radius = index < 2 ? RagdollLegRadius : RagdollArmRadius;
                 piece.Body = AddRagdollBone(upper, lower.position, null, PlayerCondition.CutOrder[index], 2f, radius, false);
                 AddRagdollBone(lower, end.position, piece.Body, PlayerCondition.CutOrder[index], 1f, radius * .8f, false);
@@ -264,6 +275,7 @@ namespace CurtainCall.Player
         void PlayState(string motion, float speed, bool immediate)
         {
             if (Animator == null || !Animator.isActiveAndEnabled) return;
+            motion = ResolveInjuryState(LostParts, motion);
             Animator.applyRootMotion = false;
             Animator.speed = speed;
             int hash = UnityEngine.Animator.StringToHash(motion);
@@ -335,7 +347,7 @@ namespace CurtainCall.Player
         void AddRagdollLimb(HumanBodyBones upperBone, HumanBodyBones lowerBone, HumanBodyBones endBone,
             Rigidbody parent, BodyPart part, float radius)
         {
-            if ((PlayerCondition.PartsForLostCount(Stage) & part) != 0) return;
+            if ((LostParts & part) != 0) return;
             var upper = Animator.GetBoneTransform(upperBone);
             var lower = Animator.GetBoneTransform(lowerBone);
             var end = Animator.GetBoneTransform(endBone);
@@ -429,6 +441,6 @@ namespace CurtainCall.Player
             if (piece.Object != null) { piece.Object.SetActive(false); Destroy(piece.Object); }
             if (piece.Mesh != null) Destroy(piece.Mesh);
         }
-        void OnDisable() { ClearPieces(); initialized = false; stateHash = 0; }
+        void OnDisable() { ClearPieces(); ResetCutPose(); initialized = false; stateHash = 0; }
     }
 }

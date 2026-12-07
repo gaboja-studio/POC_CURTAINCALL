@@ -167,15 +167,15 @@ namespace CurtainCall.Player
             // The surviving right arm is the locomotion arm. Do not mask it out with
             // a standing hold pose; the crawl clip carries the item through its cycle.
             ClearItemLayers(a);
-            if(model.Stage>=2&&moving&&!inAir && !action)
+            if(condition.LostLegCount == 2 && moving && !inAir && !action)
             {
                 itemLayerState=null;
-                PlayLocomotion(ItemVisualAssets.State("ItemCrawl",model.Stage));
+                PlayLocomotion(ItemVisualAssets.State("ItemCrawl",model.MotionStage));
                 return true;
             }
             if (motion == null) { itemLayerState = null; itemAction = null; return false; }
-            string state = ItemVisualAssets.State(motion, model.Stage);
-            bool fullBody = !inAir && !moving && ((action && !activeInteractionAllowsMovement) || (!action && model.Stage >= 2));
+            string state = ItemVisualAssets.State(motion, model.MotionStage);
+            bool fullBody = !inAir && !moving && ((action && !activeInteractionAllowsMovement) || (!action && condition.LostLegCount == 2));
             // Only interactions reach with the torso. Holding keeps the locomotion torso and left arm.
             bool interaction = action && itemAction != "ItemEquip" && itemAction != "ItemStow";
             int layer = interaction || arm < 0 ? upper : arm;
@@ -211,7 +211,7 @@ namespace CurtainCall.Player
             {
                 var lamp = FindFirstObjectByType<UvFlashlight>();
                 Vector3 forward = network != null && network.IsSpawned && !network.IsOwner ? network.UvForward : lamp != null ? lamp.LastForward : transform.forward;
-                bool crawling=model.Stage>=2&&(network!=null?network.PresentationMoving:mover.IsMoving);
+                bool crawling=condition.LostLegCount == 2 && (network!=null?network.PresentationMoving:mover.IsMoving);
                 if (!crawling && forward.sqrMagnitude > .01f)
                 {
                     // Rotate the upper body as one unit. The authored shoulder, elbow and wrist pose remains intact.

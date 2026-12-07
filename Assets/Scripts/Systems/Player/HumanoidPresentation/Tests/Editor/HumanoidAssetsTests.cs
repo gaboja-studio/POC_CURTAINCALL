@@ -245,17 +245,33 @@ namespace CurtainCall.Tests.HumanoidPresentation
             });
         }
 
-        [Test]
-        public void ActualPlayerReferencesRabbitWithProductionHumanoidContract()
+        [Test, Category("FixedPerformerRegression")]
+        public void ActualPlayerAndNetworkSlotsUseReviewedPerformerDefaults()
         {
             var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/Characters/Players/Player.prefab");
             var slot = player.GetComponent(TypeFor("CurtainCall.Player.PlayerModelSlot"));
             var properties = new SerializedObject(slot);
             var model = properties.FindProperty("modelPrefab").objectReferenceValue as GameObject;
-            Assert.That(AssetDatabase.GetAssetPath(model), Is.EqualTo("Assets/Resources/Prefabs/Characters/Players/Models/Rabbit/Rabbit.prefab"));
+            string[] names = { "Penguin", "Seal", "Cat", "Monkey" };
+            var catalog = Resources.Load("Settings/PlayerAppearanceCatalog");
+            for (int i = 0; i < names.Length; i++)
+            {
+                var choice = catalog.GetType().GetMethod("DefaultFor").Invoke(catalog, new object[] { i });
+                var prefab = (GameObject)catalog.GetType().GetMethod("PrefabFor").Invoke(catalog, new[] {
+                    choice.GetType().GetField("model").GetValue(choice), choice.GetType().GetField("outfit").GetValue(choice) });
+                Assert.That(prefab.name, Is.EqualTo(names[i]));
+                Assert.That(prefab.GetComponent(TypeFor("CurtainCall.CharacterArt.PerformerWardrobe")), Is.Not.Null);
+                if (i == 0) Assert.That(model, Is.SameAs(prefab));
+            }
             Assert.That(properties.FindProperty("fitToHeight").boolValue, Is.False, "귀를 포함한 bounds로 정수리 신장을 축소하지 않는다.");
             Assert.That(properties.FindProperty("squashWhenCrouched").boolValue, Is.False);
             Assert.That(player.GetComponent(TypeFor("CurtainCall.Player.HumanoidPlayerPresentation")), Is.Not.Null);
+        }
+
+        [Test, Category("FixedPerformerRegression")]
+        public void RabbitRetainsItsProductionHumanoidContract()
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/Characters/Players/Models/Rabbit/Rabbit.prefab");
             Assert.That(model.GetComponent(TypeFor("CurtainCall.Player.HumanoidModel")), Is.Not.Null);
             Assert.That(model.GetComponentsInChildren<MonoBehaviour>(true).Any(c => c != null && c.GetType().Namespace == "CurtainCall.Player.Validation"), Is.False);
             var animator = model.GetComponentInChildren<Animator>();

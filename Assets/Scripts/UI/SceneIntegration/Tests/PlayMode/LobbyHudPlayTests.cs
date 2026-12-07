@@ -8,7 +8,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
 {
     public sealed partial class DevStartLauncherPlayTests
     {
-        [UnityTest, Category("SpaceRoleHud")]
+        [UnityTest, Category("SpaceRoleHud"), Category("FixedPerformerRegression")]
         public IEnumerator LobbyHud_RealSessionReadyAndStartPreservePosition()
         {
             yield return SceneManager.LoadSceneAsync("Start",LoadSceneMode.Single);
@@ -39,7 +39,11 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             int defaultOutfit=(int)choice.GetType().GetField("outfit").GetValue(choice);
             Assert.AreEqual(defaultOutfit,Get(player,"AppearanceOutfit"));
             Assert.AreEqual(choice.GetType().GetField("model").GetValue(choice),Get(player,"AppearanceModel"));
-            var select=GameObject.Find("Outfit");Assert.IsNotNull(select);
+            Assert.IsNull(GameObject.Find("Outfit"),"기본 단원은 의상과 탈을 한 세트로 사용한다.");
+            Call(player,"RequestAppearance",0,defaultOutfit);
+            float outfitDeadline=Time.realtimeSinceStartup+5;
+            while (!GameObject.Find("Outfit") && Time.realtimeSinceStartup<outfitDeadline) yield return null;
+            var select=GameObject.Find("Outfit");Assert.IsNotNull(select,"기존 캐릭터의 의상 선택");
             select.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return null;
             Assert.AreEqual((defaultOutfit+1)%4,Get(player,"AppearanceOutfit"),"로비에서 선택한 의상은 호스트가 확정한다.");
