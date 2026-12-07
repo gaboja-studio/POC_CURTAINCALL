@@ -27,6 +27,9 @@ namespace CurtainCall.Settings
         [Tooltip("화면 프레임 상한. 기기 부담과 화면 부드러움을 조절한다.")]
         [SerializeField] FrameRateSettings frameRate = new();
 
+        [Header("게임 렌더링")]
+        [SerializeField] GameRenderingSettings rendering = new();
+
         [Header("세션")]
         [Tooltip("방 정원·게임 시작 최소 인원 등 온라인 방 기본값.")]
         [SerializeField] SessionSettings session = new();
@@ -79,6 +82,7 @@ namespace CurtainCall.Settings
         [SerializeField] VoiceChatSettings voiceChat = new();
 
         public FrameRateSettings FrameRate => frameRate;
+        public GameRenderingSettings Rendering => rendering;
         public SessionSettings Session => session;
         public RunSettings Run => run;
         public ItemCarrySettings ItemCarry => itemCarry;
@@ -131,6 +135,21 @@ namespace CurtainCall.Settings
         {
             [InspectorName("1안 · 하단 중앙")] BottomCenter = 0,
             [InspectorName("2안 · 상단 중앙")] TopCenter = 1,
+        }
+
+        public enum FixedCharacterLighting
+        {
+            [InspectorName("카툰")] Cartoon = 0,
+            [InspectorName("언릿")] Unlit = 1,
+        }
+
+        [Serializable]
+        public sealed class GameRenderingSettings
+        {
+            [SerializeField, InspectorName("캐릭터 셰이딩")] FixedCharacterLighting characterLighting;
+            [SerializeField, InspectorName("장면 디더링")] bool sceneDither;
+            public FixedCharacterLighting CharacterLighting => characterLighting;
+            public bool SceneDither => sceneDither;
         }
 
         [Serializable]

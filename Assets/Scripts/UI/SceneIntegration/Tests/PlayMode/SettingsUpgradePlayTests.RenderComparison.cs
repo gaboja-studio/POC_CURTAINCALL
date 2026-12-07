@@ -15,10 +15,10 @@ namespace CurtainCall.UI.SceneIntegration.Tests
 {
     public sealed partial class DevStartLauncherPlayTests
     {
-        const string ComparisonType = "CurtainCall.Dev.DevRenderComparison";
+        const string ComparisonType = "CurtainCall.Cameras.GameRenderStyle";
         const string UnlitRow = "DevCharacterUnlit";
         const string DitherRow = "DevSceneDither";
-        const string UnlitGlobal = "_CurtainCallDevUnlit";
+        const string LightingGlobal = "_CurtainCallCharacterLighting";
 
         static bool ReadComparison(string property) => (bool)Static(ComparisonType, property);
         static void SetComparison(string property, bool value) => T(ComparisonType).GetProperty(property).SetValue(null, value);
@@ -27,7 +27,114 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         {
             Assert.AreEqual(unlit, ReadComparison("Unlit"), "Unlit");
             Assert.AreEqual(dither, ReadComparison("Dither"), "Dither");
-            Assert.AreEqual(unlit ? 1f : 0f, Shader.GetGlobalFloat(UnlitGlobal), UnlitGlobal);
+            Assert.AreEqual(unlit, Shader.GetGlobalFloat(LightingGlobal) > 1.5f, LightingGlobal);
+        }
+
+        static void ApplyRenderDefaults() => T(ComparisonType).GetMethod("ApplyProjectDefaults",
+            BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null).Invoke(null, null);
+
+        static void InvokeRenderStartup(RuntimeInitializeLoadType phase)
+        {
+            var hook = T(ComparisonType).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+                .Single(m => m.GetCustomAttribute<RuntimeInitializeOnLoadMethodAttribute>()?.loadType == phase);
+            hook.Invoke(null, null);
+        }
+
+        // Route the real GameSettings.Base getter to transient copies for the duration of the test.
+        sealed class RenderSettingsScope : IDisposable
+        {
+            const string SettingsType = "CurtainCall.Settings.GameSettings";
+            readonly FieldInfo current = T(SettingsType).GetField("current", BindingFlags.Static | BindingFlags.NonPublic);
+            readonly object previousCurrent, previousDev;
+            readonly bool previousUnlit, previousDither;
+            readonly ScriptableObject root, settings;
+
+            public RenderSettingsScope()
+            {
+                previousCurrent = current.GetValue(null);
+                previousDev = DevCache.GetValue(null);
+                previousUnlit = ReadComparison("Unlit");
+                previousDither = ReadComparison("Dither");
+                root = Object.Instantiate((ScriptableObject)Static(SettingsType, "Current"));
+                settings = Object.Instantiate((ScriptableObject)Static(SettingsType, "Base"));
+                root.hideFlags = settings.hideFlags = HideFlags.HideAndDontSave;
+                T(SettingsType).GetField("baseSettings", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(root, settings);
+                current.SetValue(null, root);
+            }
+
+            public void Author(bool unlit, bool dither)
+            {
+                using var serialized = new UnityEditor.SerializedObject(settings);
+                serialized.FindProperty("rendering.characterLighting").intValue = unlit ? 1 : 0;
+                serialized.FindProperty("rendering.sceneDither").boolValue = dither;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssertAuthored(unlit, dither);
+            }
+
+            public void AssertAuthored(bool unlit, bool dither)
+            {
+                var rendering = Get(Static(SettingsType, "Base"), "Rendering");
+                var lighting = Get(rendering, "CharacterLighting");
+                Assert.AreEqual(unlit ? "Unlit" : "Cartoon", lighting.ToString());
+                Assert.AreEqual(dither, Get(rendering, "SceneDither"));
+                using var serialized = new UnityEditor.SerializedObject(settings);
+                Assert.AreEqual(unlit ? 1 : 0, serialized.FindProperty("rendering.characterLighting").intValue);
+                Assert.AreEqual(dither, serialized.FindProperty("rendering.sceneDither").boolValue);
+            }
+
+            public void Dispose()
+            {
+                current.SetValue(null, previousCurrent);
+                try
+                {
+                    DevCache.SetValue(null, true);
+                    ApplyRenderDefaults();
+                    if (ReadComparison("Unlit") != previousUnlit) SetComparison("Unlit", previousUnlit);
+                    if (ReadComparison("Dither") != previousDither) SetComparison("Dither", previousDither);
+                }
+                finally
+                {
+                    current.SetValue(null, previousCurrent);
+                    DevCache.SetValue(null, previousDev);
+                    Object.DestroyImmediate(settings);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test, Category("DevRenderComparison")]
+        public void ProductionRendering_StartupReadsAuthoredSettingsAndDevPreviewIsSessionOnly()
+        {
+            using var project = new RenderSettingsScope();
+            foreach (bool unlit in new[] { false, true })
+            foreach (bool dither in new[] { false, true })
+            {
+                project.Author(unlit, dither);
+                DevCache.SetValue(null, true);
+                SetComparison("Unlit", true);
+                SetComparison("Dither", true);
+                DevCache.SetValue(null, false);
+                InvokeRenderStartup(RuntimeInitializeLoadType.SubsystemRegistration);
+                AssertComparison(false, false);
+                InvokeRenderStartup(RuntimeInitializeLoadType.BeforeSceneLoad);
+                AssertComparison(unlit, dither);
+
+                SetComparison("Unlit", !unlit);
+                SetComparison("Dither", !dither);
+                AssertComparison(unlit, dither);
+                DevCache.SetValue(null, true);
+                SetComparison("Unlit", !unlit);
+                AssertComparison(!unlit, dither);
+                SetComparison("Dither", !dither);
+                AssertComparison(!unlit, !dither);
+                project.AssertAuthored(unlit, dither);
+
+                InvokeRenderStartup(RuntimeInitializeLoadType.SubsystemRegistration);
+                AssertComparison(false, false);
+                InvokeRenderStartup(RuntimeInitializeLoadType.BeforeSceneLoad);
+                AssertComparison(unlit, dither);
+                project.AssertAuthored(unlit, dither);
+            }
         }
 
         static void ClickComparisonControl(Selectable control)
@@ -47,8 +154,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             string language = PlayerPrefs.HasKey(languageKey) ? PlayerPrefs.GetString(languageKey) : null;
             string[] keys = { "CurtainCall.Settings." + UnlitRow, "CurtainCall.Settings." + DitherRow };
             var prefs = keys.Select(k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null).ToArray();
-            bool priorUnlit = ReadComparison("Unlit"), priorDither = ReadComparison("Dither");
-            object dev = DevCache.GetValue(null);
+            using var project = new RenderSettingsScope();
             object view = null;
 
             IEnumerator OpenGraphics()
@@ -77,10 +183,12 @@ namespace CurtainCall.UI.SceneIntegration.Tests
 
             try
             {
-                SetComparison("Unlit", false);
-                SetComparison("Dither", false);
+                project.Author(true, true);
                 yield return SceneManager.LoadSceneAsync("Start");
                 yield return MenuReady();
+                ApplyRenderDefaults();
+                SetComparison("Unlit", false);
+                SetComparison("Dither", false);
                 yield return OpenGraphics();
                 Assert.IsFalse(SettingsToggle(view, UnlitRow).isOn);
                 Assert.IsFalse(SettingsToggle(view, DitherRow).isOn);
@@ -103,12 +211,14 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 AssertComparison(true, false);
                 yield return CloseWith("ApplyButton");
                 AssertComparison(false, true);
+                project.AssertAuthored(true, true);
 
                 yield return OpenGraphics();
                 Assert.IsTrue(SettingsToggle(view, DitherRow).isOn);
                 ClickComparisonControl(SettingsToggle(view, DitherRow));
                 yield return CloseWith("ApplyButton");
                 AssertComparison(false, false);
+                project.AssertAuthored(true, true);
 
                 yield return OpenGraphics();
                 ClickComparisonControl(SettingsToggle(view, UnlitRow));
@@ -118,23 +228,22 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 for (int i = 0; i < keys.Length; i++)
                     Assert.AreEqual(prefs[i], PlayerPrefs.HasKey(keys[i]) ? (int?)PlayerPrefs.GetInt(keys[i]) : null, keys[i]);
 
-                // Replay the production Play Mode entry hook, including its event cleanup.
-                var startup = T(ComparisonType).GetMethods(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
-                    .Single(m => m.GetCustomAttribute<RuntimeInitializeOnLoadMethodAttribute>()?.loadType
-                        == RuntimeInitializeLoadType.SubsystemRegistration);
-                startup.Invoke(null, null);
+                project.AssertAuthored(true, true);
+                InvokeRenderStartup(RuntimeInitializeLoadType.SubsystemRegistration);
+                AssertComparison(false, false);
+                InvokeRenderStartup(RuntimeInitializeLoadType.BeforeSceneLoad);
                 yield return SceneManager.LoadSceneAsync("Start");
                 yield return MenuReady();
                 yield return OpenGraphics();
-                AssertComparison(false, false);
-                Assert.IsFalse(SettingsToggle(view, UnlitRow).isOn);
-                Assert.IsFalse(SettingsToggle(view, DitherRow).isOn);
+                AssertComparison(true, true);
+                Assert.IsTrue(SettingsToggle(view, UnlitRow).isOn);
+                Assert.IsTrue(SettingsToggle(view, DitherRow).isOn);
                 yield return CloseWith("CancelButton");
 
                 DevCache.SetValue(null, false);
-                SetComparison("Unlit", true);
-                SetComparison("Dither", true);
-                AssertComparison(false, false);
+                SetComparison("Unlit", false);
+                SetComparison("Dither", false);
+                AssertComparison(true, true);
                 yield return OpenGraphics();
                 Assert.IsNull(SettingsContent(view).Find(UnlitRow + "_Row"));
                 Assert.IsNull(SettingsContent(view).Find(DitherRow + "_Row"));
@@ -142,9 +251,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             }
             finally
             {
-                DevCache.SetValue(null, dev);
-                SetComparison("Unlit", priorUnlit);
-                SetComparison("Dither", priorDither);
+                // The render settings scope restores the original singleton, Dev mode and effects.
                 for (int i = 0; i < keys.Length; i++)
                     if (prefs[i].HasValue) PlayerPrefs.SetInt(keys[i], prefs[i].Value); else PlayerPrefs.DeleteKey(keys[i]);
                 if (language == null) PlayerPrefs.DeleteKey(languageKey); else PlayerPrefs.SetString(languageKey, language);
@@ -162,7 +269,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 Assert.Ignore("Pixel readback requires a graphics device.");
             yield return null;
             var mains = Camera.allCameras.Where(c => c.CompareTag("MainCamera")).ToArray();
-            bool priorUnlit = ReadComparison("Unlit"), priorDither = ReadComparison("Dither");
+            using var project = new RenderSettingsScope();
             var root = new GameObject("Render comparison pixel fixture");
             var target = new RenderTexture(64, 64, 24, RenderTextureFormat.ARGB32);
             var image = new Texture2D(64, 64, TextureFormat.RGB24, false);
@@ -217,24 +324,28 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 cloth.SetColor("_ClothColor", new Color(.37f, .59f, .81f));
                 subject.GetComponent<Renderer>().sharedMaterial = cloth;
                 var first = MakeCamera();
-                SetComparison("Dither", false);
-                SetComparison("Unlit", false);
+                DevCache.SetValue(null, false);
+                InvokeRenderStartup(RuntimeInitializeLoadType.SubsystemRegistration);
                 cloth.SetFloat("_FixedToon", 2);
                 // Let Unity register the newly positioned renderer before taking the reference.
                 yield return null;
                 Read(first);
                 var reference = Patch(Read(first), 24, 16);
-                cloth.SetFloat("_FixedToon", 1);
+                project.Author(false, false);
+                ApplyRenderDefaults(); // Project Cartoon must override even an authored Unlit material.
                 var toon = Patch(Read(first), 24, 16);
                 Assert.IsTrue(toon.Where((p, i) => Math.Abs(p.b - reference[i].b) > 5).Count() > 32,
                     "The toon-lit cloth must visibly differ from the authored unlit reference.");
-                SetComparison("Unlit", true);
+                cloth.SetFloat("_FixedToon", 1);
+                project.Author(true, false);
+                ApplyRenderDefaults();
                 var unlit = Read(first);
                 CollectionAssert.AreEqual(reference, Patch(unlit, 24, 16));
                 var flat = Patch(unlit, 4, 12);
                 Assert.AreEqual(1, flat.Distinct().Count(), "Uniform camera clear before dithering");
 
-                SetComparison("Dither", true);
+                project.Author(true, true);
+                ApplyRenderDefaults();
                 var dithered = Patch(Read(first), 4, 12);
                 Assert.Greater(dithered.Distinct().Count(), 1, "Screen-space dither must vary a uniform field.");
                 first.enabled = false;
@@ -242,17 +353,20 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 var replacement = MakeCamera();
                 CollectionAssert.AreEqual(dithered, Patch(Read(replacement), 4, 12));
 
+                DevCache.SetValue(null, true);
                 SetComparison("Dither", false);
                 var undithered = Read(replacement);
                 CollectionAssert.AreEqual(flat, Patch(undithered, 4, 12));
                 CollectionAssert.AreEqual(reference, Patch(undithered, 24, 16));
                 SetComparison("Unlit", false);
                 CollectionAssert.AreEqual(toon, Patch(Read(replacement), 24, 16));
+                project.AssertAuthored(true, true);
+                DevCache.SetValue(null, false);
+                ApplyRenderDefaults();
+                CollectionAssert.AreEqual(dithered, Patch(Read(replacement), 4, 12));
             }
             finally
             {
-                SetComparison("Unlit", priorUnlit);
-                SetComparison("Dither", priorDither);
                 RenderSettings.fog = fog;
                 Object.DestroyImmediate(root);
                 foreach (var c in mains) if (c) c.tag = "MainCamera";

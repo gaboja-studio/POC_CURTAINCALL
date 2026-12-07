@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CurtainCall.Dev;
+using CurtainCall.Cameras;
+using CurtainCall.Settings;
 using CurtainCall.Localization;
 using CurtainCall.StartLobby;
 using CurtainCall.Campaign;
@@ -133,8 +135,8 @@ namespace CurtainCall.UI.SceneIntegration
                 graphics.rows.Add(Toggle("ShowBloodEffect", "혈흔 연출 표시", ClientSettings.ShowBloodEffect));
             if (DevMode.Enabled)
             {
-                graphics.rows.Add(Toggle("DevCharacterUnlit", "캐릭터 언릿", DevRenderComparison.Unlit));
-                graphics.rows.Add(Toggle("DevSceneDither", "장면 디더링", DevRenderComparison.Dither));
+                graphics.rows.Add(Toggle("DevCharacterUnlit", "캐릭터 언릿", GameRenderStyle.Unlit));
+                graphics.rows.Add(Toggle("DevSceneDither", "장면 디더링", GameRenderStyle.Dither));
             }
             graphics.rows.Add(Paragraph("GraphicsHint", DevMode.Enabled
                 ? "@loc:SETTINGS_HINT_DEV-GRAPHICS-PREVIEW"
@@ -363,8 +365,9 @@ namespace CurtainCall.UI.SceneIntegration
                     if (BloodSettingVisible) values.Add(new V2Value { rowId = "ShowBloodEffect", toggle = true });
                     if (DevMode.Enabled)
                     {
-                        values.Add(new V2Value { rowId = "DevCharacterUnlit", toggle = false });
-                        values.Add(new V2Value { rowId = "DevSceneDither", toggle = false });
+                        var rendering = GameSettings.Base.Rendering;
+                        values.Add(new V2Value { rowId = "DevCharacterUnlit", toggle = rendering.CharacterLighting == BaseGameSettings.FixedCharacterLighting.Unlit });
+                        values.Add(new V2Value { rowId = "DevSceneDither", toggle = rendering.SceneDither });
                     }
                     break;
                 case "controls":
@@ -433,8 +436,8 @@ namespace CurtainCall.UI.SceneIntegration
                 if (values.TryGetValue("Language", out var language)) CurtainCall.Localization.GameLanguage.SetPreference(language.choiceId);
                 if (DevMode.Enabled)
                 {
-                    if (values.TryGetValue("DevCharacterUnlit", out var unlit)) DevRenderComparison.Unlit = unlit.toggle;
-                    if (values.TryGetValue("DevSceneDither", out var dither)) DevRenderComparison.Dither = dither.toggle;
+                    if (values.TryGetValue("DevCharacterUnlit", out var unlit)) GameRenderStyle.Unlit = unlit.toggle;
+                    if (values.TryGetValue("DevSceneDither", out var dither)) GameRenderStyle.Dither = dither.toggle;
                 }
                 view.CompleteApply(request.token, true);
             }

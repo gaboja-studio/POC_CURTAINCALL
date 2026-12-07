@@ -234,7 +234,10 @@ public static class GripStyleFilm
         using var contact=new StreamWriter(dir+"/contacts.csv",false){AutoFlush=true};
         contact.WriteLine("actor,mount,frame,hand,palm_min_mm,finger_min_mm,within_5mm,glove_vertices,support_triangles,thumb_mm,index_mm,middle_mm,ring_mm,pinky_mm,inward_face_distance_p95_mm,middle_mcp_deg,middle_pip_deg,middle_dip_deg");
         log.WriteLine("actor,mount,frame,unityFrame,mask,motion,grip_x,grip_y,grip_z");
+        int lightingId=Shader.PropertyToID("_CurtainCallCharacterLighting");
+        float gameLighting=Shader.GetGlobalFloat(lightingId);
         try{
+            Shader.SetGlobalFloat(lightingId,0); // The four review views set lighting on their cloned materials.
             for(int warm=0;warm<12;warm++)yield return wait;
             for(int a=0;a<(pilot?1:4);a++)for(int m=0;m<2;m++)
             {
@@ -337,6 +340,6 @@ public static class GripStyleFilm
                     while(raised.MoveNext())yield return raised.Current;
                 }
             }
-        }finally{ Time.captureFramerate=oldRate;cam.targetTexture=null;target.Release();Object.Destroy(target);Object.Destroy(pixels); }
+        }finally{ Shader.SetGlobalFloat(lightingId,gameLighting);Time.captureFramerate=oldRate;cam.targetTexture=null;target.Release();Object.Destroy(target);Object.Destroy(pixels); }
     }
 }

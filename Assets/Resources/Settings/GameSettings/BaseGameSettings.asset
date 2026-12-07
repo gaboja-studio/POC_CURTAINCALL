@@ -15,6 +15,9 @@ MonoBehaviour:
   frameRate:
     limitEnabled: 1
     maxFps: 60
+  rendering:
+    characterLighting: 0
+    sceneDither: 0
   session:
     maxPlayers: 4
     minPlayers: 2
