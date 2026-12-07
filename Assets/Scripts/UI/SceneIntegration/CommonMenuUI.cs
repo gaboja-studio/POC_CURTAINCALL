@@ -162,6 +162,15 @@ namespace CurtainCall.UI.SceneIntegration
             settings.Open(true, () => { if (!Transitioning && !leaving) menu.Show(); SyncInput(); });
             SyncInput();
         }
+        public bool TryOpenDevGraphics()
+        {
+            if (!Dev.DevMode.Enabled || IsStart || !HasSupportedSpace || IsOpen || Transitioning || leaving || InputGate.IsRequested)
+                return false;
+            settings.Open(true, SyncInput);
+            settings.OpenGraphics();
+            SyncInput();
+            return settings.IsOpen;
+        }
         void Leave()
         {
             if (leaving) return;

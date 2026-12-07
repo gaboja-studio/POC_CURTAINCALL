@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CurtainCall.Dev;
 using CurtainCall.Localization;
 using CurtainCall.StartLobby;
 using CurtainCall.Campaign;
@@ -130,7 +131,14 @@ namespace CurtainCall.UI.SceneIntegration
             // 개발자 모드가 아니면 항목을 숨기고 항상 켜짐으로 둔다(0.2.0 핫픽스, ClientSettings.ShowBloodEffect).
             if (BloodSettingVisible)
                 graphics.rows.Add(Toggle("ShowBloodEffect", "혈흔 연출 표시", ClientSettings.ShowBloodEffect));
-            graphics.rows.Add(Paragraph("GraphicsHint", "전체 화면 창은 데스크톱 해상도를 사용합니다.\n변경한 설정은 적용을 누르면 이 PC에 저장됩니다."));
+            if (DevMode.Enabled)
+            {
+                graphics.rows.Add(Toggle("DevCharacterUnlit", "캐릭터 언릿", DevRenderComparison.Unlit));
+                graphics.rows.Add(Toggle("DevSceneDither", "장면 디더링", DevRenderComparison.Dither));
+            }
+            graphics.rows.Add(Paragraph("GraphicsHint", DevMode.Enabled
+                ? "@loc:SETTINGS_HINT_DEV-GRAPHICS-PREVIEW"
+                : "@loc:SETTINGS_PROMPT_FULL-SCREEN-WINDOW-USES-DESKTOP-RESOLUTION"));
             var controls = catalog.pages[2];
             controls.notice = "변경 버튼을 누르고 새 키를 입력하세요. ESC로 입력 대기를 취소합니다.\n사용 중인 키는 확인 후 옮깁니다. 모든 키를 설정하고 적용을 눌러야 저장됩니다.\nESC 메뉴·M 마이크·마우스 시점·게임패드는 고정 입력입니다.";
             // Move의 에셋 part 순서는 negative/positive지만 표시만 전방/후방으로 정렬한다.
@@ -353,6 +361,11 @@ namespace CurtainCall.UI.SceneIntegration
                     values.Add(new V2Value { rowId = "FrameRate", choiceId = ClientSettings.DefaultFrameRateLimit.ToString() });
                     values.Add(new V2Value { rowId = "HideNearbyCharacter", toggle = true });
                     if (BloodSettingVisible) values.Add(new V2Value { rowId = "ShowBloodEffect", toggle = true });
+                    if (DevMode.Enabled)
+                    {
+                        values.Add(new V2Value { rowId = "DevCharacterUnlit", toggle = false });
+                        values.Add(new V2Value { rowId = "DevSceneDither", toggle = false });
+                    }
                     break;
                 case "controls":
                     if (inputDraft == null) return;
@@ -418,6 +431,11 @@ namespace CurtainCall.UI.SceneIntegration
                 voice?.ApplyAudioPreferences(values["micVolume"].number, !values["micEnabled"].toggle, values["teamVolume"].number, values["teamMuted"].toggle);
                 foreach (var id in peers.Keys) voice?.SetParticipantPreference(id, values["peerVolume_" + id].number, values["peerMuted_" + id].toggle);
                 if (values.TryGetValue("Language", out var language)) CurtainCall.Localization.GameLanguage.SetPreference(language.choiceId);
+                if (DevMode.Enabled)
+                {
+                    if (values.TryGetValue("DevCharacterUnlit", out var unlit)) DevRenderComparison.Unlit = unlit.toggle;
+                    if (values.TryGetValue("DevSceneDither", out var dither)) DevRenderComparison.Dither = dither.toggle;
+                }
                 view.CompleteApply(request.token, true);
             }
             catch (Exception) { if (Current()) view.CompleteApply(request.token, false, "설정을 모두 적용하지 못했습니다. 연결·장치를 확인하세요. 일부 값은 적용됐을 수 있습니다."); }

@@ -9,44 +9,50 @@ namespace CurtainCall
     [DisallowMultipleComponent, RequireComponent(typeof(Camera))]
     public sealed class ScenePaletteDither : MonoBehaviour
     {
-        [SerializeField, Range(3, 31)] int channelSteps = 15;
-        [SerializeField, Range(1, 4)] int pixelSize = 2;
+        const int DefaultChannelSteps = 15;
+        const int DefaultPixelSize = 2;
+        [SerializeField, Range(3, 31)] int channelSteps = DefaultChannelSteps;
+        [SerializeField, Range(1, 4)] int pixelSize = DefaultPixelSize;
         public bool ApplyPalette { get; set; } = true;
         Camera output;
-        Material palette;
         PalettePass pass;
 
         void OnEnable()
         {
             output = GetComponent<Camera>();
-            var shader = Resources.Load<Shader>("Prefabs/Controllers/Camera/ScenePaletteDither");
-            palette = CoreUtils.CreateEngineMaterial(shader);
-            pass = new PalettePass(palette);
+            pass = new PalettePass();
             RenderPipelineManager.beginCameraRendering += Enqueue;
         }
 
         void OnDisable()
         {
             RenderPipelineManager.beginCameraRendering -= Enqueue;
-            CoreUtils.Destroy(palette);
+            pass.Dispose();
         }
 
         void Enqueue(ScriptableRenderContext context, Camera camera)
         {
-            if (camera != output || !palette || !ApplyPalette) return;
-            palette.SetFloat("_PaletteSteps", channelSteps);
-            palette.SetFloat("_PixelSize", pixelSize);
-            camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(pass);
+            if (camera == output && ApplyPalette) pass.Enqueue(camera, channelSteps, pixelSize);
         }
 
-        sealed class PalettePass : ScriptableRenderPass
+        internal sealed class PalettePass : ScriptableRenderPass, System.IDisposable
         {
             readonly Material material;
-            public PalettePass(Material material)
+            public PalettePass()
             {
-                this.material = material;
+                material = CoreUtils.CreateEngineMaterial(Resources.Load<Shader>("Prefabs/Controllers/Camera/ScenePaletteDither"));
                 renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing;
                 requiresIntermediateTexture = true;
+            }
+
+            public void Dispose() => CoreUtils.Destroy(material);
+
+            public void Enqueue(Camera camera, int steps = DefaultChannelSteps, int pixels = DefaultPixelSize)
+            {
+                if (!material) return;
+                material.SetFloat("_PaletteSteps", steps);
+                material.SetFloat("_PixelSize", pixels);
+                camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(this);
             }
 
             public override void RecordRenderGraph(RenderGraph graph, ContextContainer data)

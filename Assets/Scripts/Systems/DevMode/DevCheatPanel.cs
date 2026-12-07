@@ -6,6 +6,7 @@ using CurtainCall.Network.PlayerSync;
 using CurtainCall.Network.Session;
 using CurtainCall.Player;
 using CurtainCall.Settings;
+using CurtainCall.UI.SceneIntegration;
 using UnityEngine.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -118,6 +119,13 @@ namespace CurtainCall.Dev
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.BeginVertical(GUILayout.Width(width - 28));
             GUILayout.Label($"DEV · 테스트 치트 [{ShortcutLabel}]", heading);
+
+            if (CommonMenuUI.Current != null && CommonMenuUI.HasSupportedSpace && !CommonMenuUI.IsStart
+                && GUILayout.Button(Localization.GameLanguage.Display("렌더링 비교 · 그래픽 설정"), button))
+            {
+                Toggle();
+                if (!CommonMenuUI.Current.TryOpenDevGraphics()) Toggle();
+            }
 
             var local = NetworkPlayer.Local;
             var session = NetworkSessionManager.Instance;

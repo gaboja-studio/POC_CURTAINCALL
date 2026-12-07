@@ -35,6 +35,7 @@ Shader "CurtainCall/Characters/Modular cloth"
    CBUFFER_START(UnityPerMaterial)
    float4 _ClothColor,_Accent,_LegCuts,_ArmCuts,_Vest;float _Look,_Pattern,_Outfit,_NativeOutfit,_MaskSurface,_CutFace,_FixedToon,_SectionLayers;
    CBUFFER_END
+   float _CurtainCallDevUnlit;
    struct In {float4 p:POSITION;float3 normal:NORMAL;float2 uv:TEXCOORD0;float4 key:TEXCOORD1;float2 hip:TEXCOORD2;float2 knee:TEXCOORD3;float2 shoulder:TEXCOORD4;float2 elbow:TEXCOORD5;};
    struct Out {float4 p:SV_POSITION;float3 pos:TEXCOORD0;float3 normal:TEXCOORD1;float2 uv:TEXCOORD2;float3 effect:TEXCOORD3;float fog:TEXCOORD4;float2 maskPlane:TEXCOORD5;};
    Out Vert(In v){
@@ -109,7 +110,8 @@ Shader "CurtainCall/Characters/Modular cloth"
      half3 pigment=half3(.16,.012,.009)*(.57+.56*patch);
      base=lerp(absorbed,pigment,stain*.54);
     }
-    if (_FixedToon > 1.5) return half4(MixFog(base,i.fog),1);
+    if (_FixedToon > 1.5 || (_FixedToon > .5 && _CurtainCallDevUnlit > .5))
+        return half4(MixFog(base,i.fog),1);
     Light sun=GetMainLight(TransformWorldToShadowCoord(i.pos));half3 n=normalize(i.normal);
     half diffuse=saturate(dot(n,sun.direction));
     // Soften only the silhouette of each lighting band over roughly one screen pixel.
