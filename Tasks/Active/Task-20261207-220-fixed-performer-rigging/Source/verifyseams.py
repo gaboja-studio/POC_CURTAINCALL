@@ -38,7 +38,8 @@ def seam(a,b):
 
 def assess(name,mode):
     folder=SOURCE/name
-    bpy.ops.wm.open_mainfile(filepath=str(folder/(name+("-cuts.blend" if mode=="rig" else "-cut-study.blend"))))
+    suffix = {"rig": "-cuts.blend", "study": "-cut-study.blend", "faceted": "-faceted.blend"}[mode]
+    bpy.ops.wm.open_mainfile(filepath=str(folder/(name+suffix)))
     obj=bpy.context.scene.objects
     sections=[]
     for i in range(4):

@@ -27,6 +27,9 @@ Shader "CurtainCall/Characters/Modular cloth"
    #pragma vertex Vert
    #pragma fragment Frag
    #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+   #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+   #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+   #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
    #pragma multi_compile_fog
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -54,6 +57,25 @@ Shader "CurtainCall/Characters/Modular cloth"
     float2 cell=floor(p),f=frac(p); f=f*f*(3-2*f);
     return lerp(lerp(stainHash(cell),stainHash(cell+float2(1,0)),f.x),
                 lerp(stainHash(cell+float2(0,1)),stainHash(cell+1),f.x),f.y);
+   }
+   half3 LocalCartoonLighting(Out i, half3 normalWS){
+    float3 irradiance=0;
+    #if defined(_ADDITIONAL_LIGHTS) || defined(_ADDITIONAL_LIGHTS_VERTEX)
+     InputData inputData=(InputData)0;
+     inputData.positionWS=i.pos;
+     inputData.normalizedScreenSpaceUV=GetNormalizedScreenSpaceUV(i.p);
+     uint lightCount=GetAdditionalLightsCount();
+     LIGHT_LOOP_BEGIN(lightCount)
+      Light lamp=GetAdditionalLight(lightIndex,i.pos,half4(1,1,1,1));
+      half facing=saturate((dot(normalWS,lamp.direction)+.30)/1.30);
+      // Broad transitions keep flat faces legible as the performer crosses a beam.
+      half band=.24*smoothstep(0,.22,facing)+.38*smoothstep(.27,.39,facing)+.38*smoothstep(.66,.78,facing);
+      irradiance+=lamp.color*(band*lamp.distanceAttenuation*lamp.shadowAttenuation);
+     LIGHT_LOOP_END
+    #endif
+    // Compress overlapping lamps together to retain their hue on pale masks.
+    float peak=max(irradiance.r,max(irradiance.g,irradiance.b));
+    return irradiance/(.16+.95*peak);
    }
    half4 Frag(Out i):SV_Target{
     half3 base=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb*_ClothColor.rgb;
@@ -121,7 +143,9 @@ Shader "CurtainCall/Characters/Modular cloth"
         diffuse=.16+.41*smoothstep(.32-width,.32+width,diffuse)+.43*smoothstep(.72-width,.72+width,diffuse);
     }
     half3 lit=SampleSH(n)+sun.color*(diffuse*.8+.13)*sun.shadowAttenuation;
-    return half4(MixFog(base*max(lit,.13),i.fog),1);
+    lit=max(lit,.13);
+    if (lighting>.5) lit+=LocalCartoonLighting(i,n);
+    return half4(MixFog(base*lit,i.fog),1);
    }
    ENDHLSL
   }

@@ -75,16 +75,27 @@ namespace CurtainCall.UI.SceneIntegration
                 if(draws.Length==0)return;
                 var resources=frameData.Get<UniversalResourceData>();
                 if(!resources.cameraDepthTexture.IsValid())return;
-                var desc=graph.GetTextureDesc(resources.activeColorTexture);
-                desc.msaaSamples=MSAASamples.None;desc.depthBufferBits=DepthBits.None;
-                desc.colorFormat=GraphicsFormat.R16G16B16A16_SFloat;desc.clearBuffer=true;desc.clearColor=Color.clear;
-                desc.name=performerInk ? "Performer ink / actor and eye depth" : "Silhouette union color";
+                // Backbuffer handles can be valid attachments without a queryable TextureDesc.
+                // Use the camera's dimensions and XR layout for our own single-sampled targets.
+                var desc = new TextureDesc(camera.cameraTargetDescriptor)
+                {
+                    name = performerInk ? "Performer ink / actor and eye depth" : "Silhouette union color",
+                    format = GraphicsFormat.R16G16B16A16_SFloat,
+                    msaaSamples = MSAASamples.None,
+                    bindTextureMS = false,
+                    memoryless = RenderTextureMemoryless.None,
+                    useMipMap = false,
+                    autoGenerateMips = false,
+                    enableRandomWrite = false,
+                    clearBuffer = true,
+                    clearColor = Color.clear
+                };
                 var mask=graph.CreateTexture(desc);
                 desc.name="Silhouette width and eye depth";
                 var info=performerInk ? TextureHandle.nullHandle : graph.CreateTexture(desc);
-                var depthDesc=graph.GetTextureDesc(resources.activeDepthTexture);
-                depthDesc.name="Silhouette private depth";depthDesc.msaaSamples=MSAASamples.None;
-                depthDesc.colorFormat=GraphicsFormat.None;depthDesc.depthBufferBits=DepthBits.Depth32;depthDesc.clearBuffer=true;
+                var depthDesc=desc;
+                depthDesc.name="Silhouette private depth";
+                depthDesc.depthBufferBits=DepthBits.Depth32;
                 var depth=graph.CreateTexture(depthDesc);
                 using(var builder=graph.AddRasterRenderPass<MaskData>(performerInk ? "Performer ink / visible skins" : "Silhouette / whole target mask",out var data))
                 {
