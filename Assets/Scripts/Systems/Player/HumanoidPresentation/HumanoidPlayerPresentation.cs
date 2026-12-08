@@ -7,6 +7,23 @@ using UnityEngine;
 
 namespace CurtainCall.Player
 {
+    /// <summary>World-space centerline of the visible gripping surface, in metres.</summary>
+    public readonly struct HangGripGeometry
+    {
+        public readonly Vector3 Start, End;
+        public readonly float Radius;
+        public readonly MeshFilter RendererMesh;
+        public Vector3 Axis => (End - Start).normalized;
+        public Vector3 Nearest(Vector3 point) => Start + Axis * Mathf.Clamp(Vector3.Dot(point - Start, Axis), 0f, Vector3.Distance(Start, End));
+
+        public HangGripGeometry(Vector3 start, Vector3 end, float radius, MeshFilter rendererMesh = null)
+        {
+            Start = start; End = end; Radius = radius; RendererMesh = rendererMesh;
+        }
+
+        public float RadiusAt(Vector3 station, Vector3 outward) => HangGripProfile.Radius(this, station, outward);
+    }
+
     /// <summary>실제 Player 상태를 외형에 전달한다. 부상/이동/공연 판정은 소유하지 않는다.</summary>
     [DefaultExecutionOrder(650)]
     public sealed partial class HumanoidPlayerPresentation : MonoBehaviour
@@ -30,6 +47,46 @@ namespace CurtainCall.Player
         Vector3 alignmentOffset;
         Quaternion alignmentRotation;
         bool rotationAligned;
+        // The last two-hand solve, expressed about the moving gameplay grip and its axis.
+        bool haveTwoHandFrame, frameOnRope;
+        Vector3 mountedRoot, mountedLeftPalm, mountedRightPalm;
+        float mountedLeftExtension, mountedRightExtension;
+        Quaternion mountedRotation;
+        bool suppliedHang, suppliedRope;
+        Vector3 suppliedGrip, suppliedAxis;
+        TightropeCourse suppliedCourse;
+        int suppliedLane;
+        float suppliedDistance;
+        HangGripGeometry surface;
+
+        /// <summary>Supply the mount contact to a presentation driven without a replicated apparatus.</summary>
+        public void SetPresentationHangGrip(Vector3 worldGrip, Vector3 worldAxis, bool onRope)
+        {
+            suppliedCourse = null;
+            suppliedHang = true;
+            suppliedGrip = worldGrip;
+            suppliedAxis = worldAxis;
+            suppliedRope = onRope;
+        }
+
+        public void SetPresentationRopeGrip(TightropeCourse course, int lane, float distance)
+        {
+            suppliedCourse = course;
+            suppliedLane = lane;
+            suppliedDistance = distance;
+            suppliedHang = false;
+        }
+
+        public void ClearPresentationHangGrip() { suppliedHang = false; suppliedCourse = null; }
+
+        void ForgetMount()
+        {
+            haveTwoHandFrame = false;
+            leftGripVisible = rightGripVisible = false;
+            leftAttachment.Release();
+            rightAttachment.Release();
+            if (model != null) model.EndMountedHang();
+        }
 
         void RestoreHangAlignment()
         {
@@ -63,6 +120,8 @@ namespace CurtainCall.Player
         {
             var next = slot.CurrentModel != null ? slot.CurrentModel.GetComponent<HumanoidModel>() : null;
             if (model == next) return;
+            ForgetMount();
+            leftGrasp = rightGrasp = null;
             if (model != null)
             {
                 if (next != null) model.ClearPieces();
@@ -76,6 +135,8 @@ namespace CurtainCall.Player
             airborne = false;
             landUntil = 0;
             if (model == null) return;
+            model.TryGetComponent(out fingerRig);
+            model.TryGetComponent(out gripWardrobe);
             model.Animator.enabled = true;
             color = network != null ? network.OutfitColor : GameSettings.Base.Character.GetPlayerColor(0);
             model.SetColor(color);
@@ -85,19 +146,25 @@ namespace CurtainCall.Player
 
         void Changed(BodyPart previous, BodyPart current)
         {
-            RestoreHangAlignment();
             BindModel();
             // 사망 이벤트가 먼저 모델을 분리해도 마지막 사지는 현재 포즈에서 분리한다.
             var target = model != null ? model : detached;
             if (target != null)
             {
+                bool live = network == null || !network.IsApplyingInitialCondition;
+                if (!live || ((previous & ~current) & PlayerCondition.Arms) != 0) haveTwoHandFrame = false;
                 ApplySurface(target);
-                target.Apply(previous, current, network == null || !network.IsApplyingInitialCondition, mover.Body);
+                target.Apply(previous, current, live, mover.Body);
             }
         }
 
         void ApplySurface(HumanoidModel target)
         {
+            if (target != null && target.TryGetComponent<CurtainCall.CharacterArt.PerformerWardrobe>(out var wardrobe))
+            {
+                wardrobe.SetSurface(network != null ? network.AppearanceOutfit : -1, CurtainCall.Damage.InjuryBloodEffects.IsVisible);
+                return;
+            }
             if (target == null || !target.TryGetComponent<CurtainCall.CharacterArt.RabbitSurfaceStates>(out var surface)) return;
             surface.SetVariant(network != null && network.AppearanceOutfit >= 0 ? network.AppearanceOutfit : network != null ? network.Slot : 0);
             // 혈흔 표시가 꺼져 있으면(게임 설정 또는 이 PC 설정) 부상과 상관없이 처음 의상을 유지한다. 매 프레임 다시 맞추므로 설정을 바꾸면 바로 반영된다.
@@ -126,6 +193,9 @@ namespace CurtainCall.Player
         void ResetTravelMotion()
         {
             RestoreHangAlignment();
+            ForgetMount();
+            if (model != null) model.ResetCutPose();
+            ClearPresentationHangGrip();
             IsHanging = false;
             CancelItemAction();
             ResetCircusMotion();
@@ -162,14 +232,13 @@ namespace CurtainCall.Player
             ClearItemLayers(model.Animator);
             if (condition.AllLimbsLost) { ResetCircusMotion(); model.Play("Death"); return; }
             if (PresentRopeRescue()) return;
-            if (TryHangGrip(out _, out _))
+            if (TryHangGrip(out _, out _, out bool onRope))
             {
-                IsHanging = true;
+                IsHanging = condition.ArmCount > 0;
                 ResetCircusMotion();
                 airborne = false;
                 landUntil = 0f;
-                model.Play(TightropeHangSystem.Current != null && TightropeHangSystem.Current.IsHanging(network)
-                    ? CircusVariant("RopeHang") : "Hanging");
+                model.Play(onRope ? CircusVariant("RopeHang") : "Hanging");
                 return;
             }
             if (balance != null && balance.HasFallen) { ResetCircusMotion(); return; }
@@ -243,19 +312,48 @@ namespace CurtainCall.Player
             model.PlayLocomotion(motion, rate);
         }
 
-        bool TryHangGrip(out Vector3 grip, out Vector3 axis)
+        bool TryHangGrip(out Vector3 grip, out Vector3 axis, out bool onRope)
         {
+            surface = default;
+            geometryCourse = null;
+            onRope = false;
+            if (suppliedCourse != null)
+            {
+                onRope = true;
+                bool found = ReadRope(suppliedCourse, suppliedLane, suppliedDistance, out grip);
+                axis = surface.Axis;
+                return found;
+            }
+            if (suppliedHang)
+            {
+                grip = suppliedGrip;
+                axis = suppliedAxis;
+                onRope = suppliedRope;
+                return true;
+            }
             grip = default;
             axis = transform.right;
             if (network == null || network.State != PlayerState.Normal) return false;
             var hangs = TightropeHangSystem.Current;
             if (hangs != null && hangs.IsHanging(network))
             {
+                onRope = true;
                 axis = hangs.transform.forward;
                 foreach (var hang in hangs.Hangs)
-                    if (hang.Id == network.OwnerClientId) { grip = hangs.GripPoint(hang); return true; }
+                    if (hang.Id == network.OwnerClientId)
+                    {
+                        grip = hangs.GripPoint(hang);
+                        var course = hangs.GetComponent<TightropeCourse>();
+                        if (course != null && ReadRope(course, hang.Lane, hang.Distance, out var center))
+                        { grip = center; axis = surface.Axis; }
+                        return true;
+                    }
                 // 소유자 예측 매달림은 첫 호스트 스냅샷 전에도 같은 줄 높이를 사용한다.
                 grip = transform.position + Vector3.up * GameSettings.Tightrope.Hang.HangDrop;
+                var predictedCourse = hangs.GetComponent<TightropeCourse>();
+                if (predictedCourse != null && predictedCourse.TryGetRopePoint(grip, out var lane, out var distance)
+                    && ReadRope(predictedCourse, lane, distance, out var predicted))
+                { grip = predicted; axis = surface.Axis; }
                 return true;
             }
             // 모든 봉은 현재 반동 각도와 실제 탑승 순서의 공통 위치로 손을 맞춘다.
@@ -267,16 +365,25 @@ namespace CurtainCall.Player
             if (pole == null) return false;
             grip = poles.HangingPosition(index, network.OwnerClientId) + Vector3.up * pole.HangLength;
             axis = poles.RiderRotation(index, network.OwnerClientId) * Vector3.right;
+            if (!poles.IsLower(network.OwnerClientId) && pole.TryGetGripGeometry(out surface))
+            {
+                grip = (surface.Start + surface.End) * .5f;
+                axis = Vector3.Dot(axis, surface.Axis) >= 0f ? surface.Axis : -surface.Axis;
+            }
             return true;
         }
 
         void LateUpdate()
         {
             ApplyItemAlignment();
-            if (ApplyRescueAlignment()) return;
+            if (ApplyRescueAlignment()) { ForgetMount(); return; }
             ApplyCircusAlignment();
-            if (!IsHanging || model == null || !model.Animator.isHuman || !TryHangGrip(out var grip, out var axis)) return;
-            ApplyHangPose(grip, axis, TightropeHangSystem.Current != null && TightropeHangSystem.Current.IsHanging(network));
+            if (!IsHanging || model == null || !model.Animator.isHuman || !TryHangGrip(out var grip, out var axis, out bool onRope))
+            {
+                ForgetMount();
+                return;
+            }
+            ApplyHangPose(grip, axis, onRope);
         }
 
         void ApplyHangPose(Vector3 grip, Vector3 axis, bool onRope)
@@ -300,26 +407,94 @@ namespace CurtainCall.Player
                 {
                     // 몸은 줄 방향을 보고 있어 손 방향이 줄과 거의 수직이다. 손 방향 부호로 돌 쪽을 고르면 흔들림마다
                     // 좌우가 뒤집힌다(2026-11-01 버그). 바라볼 쪽을 고정 규칙으로 정한다: 코스 가운데를 본다.
-                    axis = RopeHangHandAxis(ropeAxis, transform.position, transform.forward);
-                    root.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(handAxis, axis, Vector3.up), Vector3.up) * root.rotation;
+                    var facingAxis = RopeHangHandAxis(ropeAxis, transform.position, transform.forward);
+                    if (Vector3.Dot(axis, facingAxis) < 0f) axis = -axis;
+                    root.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(handAxis, facingAxis, Vector3.up), Vector3.up) * root.rotation;
                 }
             }
-            else grip += Vector3.up * poleGripHeightOffset;
-            if (onRope && TightropeCourse.Current != null)
+            else if (surface.Radius == 0f) grip += Vector3.up * poleGripHeightOffset;
+            if (surface.Radius == 0f && onRope && TightropeCourse.Current != null)
                 grip -= Vector3.up * (TightropeCourse.Current.Shape.RopeThickness * .5f);
+            var frame = Quaternion.LookRotation(axis, Mathf.Abs(Vector3.Dot(axis, Vector3.up)) < .99f ? Vector3.up : transform.forward);
+            bool transfer = count == 1 && model.HasHangCut && haveTwoHandFrame && frameOnRope == onRope;
+            float load = transfer ? Mathf.SmoothStep(0f, 1f, model.CutAge / .38f) : 1f;
+            Vector3 contact = transfer ? grip + frame * (left != null ? mountedLeftPalm : mountedRightPalm) : grip;
             float strength = onRope ? GameSettings.Base.Presentation.RopeHangSwayAngle : GameSettings.Base.Presentation.PoleHangSwayAngle;
             root.rotation = Quaternion.AngleAxis(Mathf.Sin(Time.time * Mathf.PI * 1.6f) * strength, axis) * root.rotation;
+            if (load < 1f) root.rotation = Quaternion.Slerp(frame * mountedRotation, root.rotation, load);
+            float spread = count == 2 ? .18f : 0f;
+            Vector3 leftSite = contact - axis * spread, rightSite = contact + axis * spread;
+            Vector3 leftTarget = leftSite, rightTarget = rightSite;
+            leftGripVisible = left && surface.Radius > 0f;
+            rightGripVisible = right && surface.Radius > 0f;
+            if (leftGripVisible) leftTarget = PrepareGrasp(true, onRope, ref leftGrasp, ref leftSite);
+            else leftAttachment.Release();
+            if (rightGripVisible) rightTarget = PrepareGrasp(false, onRope, ref rightGrasp, ref rightSite);
+            else rightAttachment.Release();
+            var targetCenter = ((left ? leftTarget : Vector3.zero) + (right ? rightTarget : Vector3.zero)) / count;
             Vector3 leftPalm = Palm(animator, true), rightPalm = Palm(animator, false);
             Vector3 center = ((left != null ? leftPalm : Vector3.zero) + (right != null ? rightPalm : Vector3.zero)) / count;
             Vector3 before = root.localPosition;
             // 이동 루트·충돌체 대신 모델만 옮겨, 매 프레임 재생된 실제 손바닥을 봉/줄 높이에 맞춘다.
             // 팔을 끝까지 편 채 접점을 바꾸면 IK 목표가 도달 범위 밖이 된다. 몸을 조금 올려 팔꿈치 여유를 둔다.
-            root.position += grip - center + Vector3.up * .08f;
+            root.position += targetCenter - center + Vector3.up * .08f;
+            if (load < 1f)
+                root.position = Vector3.Lerp(grip + frame * mountedRoot, root.position, load);
+            // Keep the shoulders within arm's reach even at the extrema of steady sway.
+            // Move only the visual root; arm IK is free to redistribute the elbow bend.
+            if (leftGripVisible || rightGripVisible || load < 1f)
+            {
+                var leftReach = ArmReach(animator, true, left, leftTarget);
+                var rightReach = ArmReach(animator, false, right, rightTarget);
+                var shift = Vector3.zero;
+                for (int i = 0; i < 4; i++)
+                {
+                    var beforeShift = shift;
+                    if (leftReach.radius > 0f) shift = leftReach.position + Vector3.ClampMagnitude(shift - leftReach.position, leftReach.radius);
+                    if (rightReach.radius > 0f) shift = rightReach.position + Vector3.ClampMagnitude(shift - rightReach.position, rightReach.radius);
+                    if ((shift - beforeShift).sqrMagnitude < 1e-10f) break;
+                }
+                if (leftGripVisible || rightGripVisible)
+                {
+                    // Settle the shorter-reaching side too, while leaving a bend in the
+                    // arm nearest full extension. Either hand may become the sole support.
+                    const float loadedExtension = .976f;
+                    // Interpolate the arm's extension from the last two-hand pose. Scaling
+                    // a root correction instead would compress the elbow again mid-transfer.
+                    float extension = transfer ? Mathf.Lerp(left ? mountedLeftExtension : mountedRightExtension,
+                        loadedExtension, load) : loadedExtension;
+                    float drop = Mathf.Max(HangDrop(leftReach, shift, extension), HangDrop(rightReach, shift, extension));
+                    if (leftReach.radius > 0f) drop = Mathf.Min(drop, HangDrop(leftReach, shift, .99f));
+                    if (rightReach.radius > 0f) drop = Mathf.Min(drop, HangDrop(rightReach, shift, .99f));
+                    shift += Vector3.down * drop;
+                    if (count == 2 && leftReach.radius > 0f && rightReach.radius > 0f)
+                    {
+                        mountedLeftExtension = (leftReach.position - shift).magnitude / leftReach.radius;
+                        mountedRightExtension = (rightReach.position - shift).magnitude / rightReach.radius;
+                    }
+                }
+                root.position += shift;
+            }
             alignedModel = root;
             alignmentOffset = root.localPosition - before;
-            axis = axis.sqrMagnitude > .0001f ? axis.normalized : transform.right;
-            if (left != null) AlignArm(animator, true, grip - axis * (count == 2 ? .18f : 0f));
-            if (right != null) AlignArm(animator, false, grip + axis * (count == 2 ? .18f : 0f));
+            if (left != null) AlignArm(animator, true, leftTarget);
+            if (right != null) AlignArm(animator, false, rightTarget);
+            if (leftGripVisible) leftGrasp?.AlignSleeveRoll();
+            if (rightGripVisible) rightGrasp?.AlignSleeveRoll();
+            if (leftGripVisible && !leftAttachment.Reused) leftGrasp?.Close(leftSurface, leftSite);
+            if (rightGripVisible && !rightAttachment.Reused) rightGrasp?.Close(rightSurface, rightSite);
+            model.RecordHangPose(count == 2);
+            if (count == 2)
+            {
+                var inverse = Quaternion.Inverse(frame);
+                mountedRoot = inverse * (root.position - grip);
+                mountedRotation = inverse * root.rotation;
+                mountedLeftPalm = inverse * ((leftGripVisible ? leftSite : Palm(animator, true)) - grip);
+                mountedRightPalm = inverse * ((rightGripVisible ? rightSite : Palm(animator, false)) - grip);
+                haveTwoHandFrame = true;
+                frameOnRope = onRope;
+            }
+            else if (!transfer) haveTwoHandFrame = false;
         }
 
         /// <summary>
@@ -346,6 +521,27 @@ namespace CurtainCall.Player
             if (hand == null) return Vector3.zero;
             var finger = animator.GetBoneTransform(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal);
             return finger != null ? Vector3.Lerp(hand.position, finger.position, .7f) : hand.position;
+        }
+
+        static BoundingSphere ArmReach(Animator animator, bool left, Transform hand, Vector3 palmTarget)
+        {
+            if (!hand) return default;
+            var upper = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+            var lower = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+            if (!upper || !lower) return default;
+            return new BoundingSphere(palmTarget - (Palm(animator, left) - hand.position) - upper.position,
+                Vector3.Distance(upper.position, lower.position) + Vector3.Distance(lower.position, hand.position) - .0001f);
+        }
+
+        static float HangDrop(BoundingSphere reach, Vector3 shift, float extension)
+        {
+            if (reach.radius <= 0f) return 0f;
+            // Under body weight the supporting elbow retains about 25 degrees of flex.
+            Vector3 toWrist = reach.position - shift;
+            float loadedReach = extension * reach.radius;
+            float vertical = Mathf.Sqrt(Mathf.Max(0f, loadedReach * loadedReach
+                - toWrist.x * toWrist.x - toWrist.z * toWrist.z));
+            return Mathf.Max(0f, vertical - toWrist.y);
         }
 
         internal static void AlignArm(Animator animator, bool left, Vector3 contact)

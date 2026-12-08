@@ -1,0 +1,7 @@
+PASS
+40 crew shuffles, 12 solo shuffles, independent wardrobe, renderer, limb and animation checks
+Basic=13, Tightrope=13, Cannon=37, Item=96
+Four bodies: every catalog state sampled at phase 0.35; category wrap and real-time advancement passed in all four categories.
+Gameplay preset position, orientation and FOV; synthetic Input System mouse RMB orbit, wheel zoom and panel exclusion passed.
+Crew screenshot (ochre/moss/blue/rose): mask=2,1,4,3; outfit=1,3,0,2
+Distinct mask/outfit pairs per actor across 40 shuffles: 15,16,15,15

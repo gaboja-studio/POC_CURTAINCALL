@@ -103,6 +103,7 @@ namespace CurtainCall.Network.PlayerSync
             var session = CurtainCall.Network.Session.NetworkSessionManager.EnsureExists();
             var catalog = CurtainCall.CharacterArt.PlayerAppearanceCatalog.Current;
             if (session.GameState != CurtainCall.Network.Session.GameSessionState.Waiting || catalog == null || !catalog.Valid(model, outfit)) return;
+            if (catalog.HasFixedCostume(model) && outfit != appearanceOutfit.Value) return;
             if (all.Exists(p => p != this && p.AppearanceOutfit == outfit)) return;
             appearanceModel.Value = model;
             appearanceOutfit.Value = outfit;

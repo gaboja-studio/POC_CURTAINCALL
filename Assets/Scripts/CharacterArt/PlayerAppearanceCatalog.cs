@@ -27,6 +27,8 @@ namespace CurtainCall.CharacterArt
         public static PlayerAppearanceCatalog Current => cached != null ? cached : cached = Resources.Load<PlayerAppearanceCatalog>("Settings/PlayerAppearanceCatalog");
         public SlotDefault DefaultFor(int slot) => defaults != null && slot >= 0 && slot < defaults.Length ? defaults[slot] : new SlotDefault { outfit = Mathf.Max(0, slot) };
         public bool Valid(int model, int outfit) => models != null && model >= 0 && model < models.Length && models[model].prefab != null && outfits != null && outfit >= 0 && outfit < outfits.Length && outfit < 4;
+        public bool HasFixedCostume(int model) => models != null && (uint)model < (uint)models.Length &&
+            models[model].prefab && models[model].prefab.TryGetComponent<PerformerWardrobe>(out var wardrobe) && wardrobe.fixedCostume;
         public GameObject PrefabFor(int model, int outfit)
         {
             if (!Valid(model, outfit)) return null;

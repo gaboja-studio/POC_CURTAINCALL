@@ -1,0 +1,5 @@
+host,donor,limb,distal,state,phase,focusX,focusY,cropHalfHeight,visibleRimPixels
+0,1,2,0,RopeHang,0.58,0.5486876,0.3544902,0.07771969,0
+1,0,3,1,RopeHang,0.58,0.419812,0.2146523,0.0755097,4056
+2,3,0,0,CannonRise,0.43,0.4548166,0.5418893,0.09282866,463
+3,0,1,1,FlightApex,0.43,0.3356934,0.6818532,0.07738724,3065

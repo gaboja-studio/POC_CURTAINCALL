@@ -40,6 +40,7 @@ namespace CurtainCall.UI.SceneIntegration
         [SerializeField,TextArea] string signGuide="출연 명단에 다가가 서명하세요", signedGuide="서명 완료 · 방장이 커튼 레버로 시작합니다";
         GameObject appearancePanel;
         TMP_Text appearanceLabel;
+        RectTransform modelButton, outfitButton;
 
         void Start()
         {
@@ -76,7 +77,8 @@ namespace CurtainCall.UI.SceneIntegration
             if (appearanceLabel != null && NetworkPlayer.Local != null)
             {
                 var p=NetworkPlayer.Local; var catalog=CurtainCall.CharacterArt.PlayerAppearanceCatalog.Current;
-                if(catalog != null && catalog.Valid(p.AppearanceModel,p.AppearanceOutfit)) appearanceLabel.text=catalog.models[p.AppearanceModel].name+" · "+catalog.outfits[p.AppearanceOutfit];
+                if(catalog != null && catalog.Valid(p.AppearanceModel,p.AppearanceOutfit))
+                    ShowAppearance(catalog,p.AppearanceModel,p.AppearanceOutfit);
             }
             var state=campaign.State;
             bool blocked=InputGate.IsBlocked;
@@ -124,17 +126,26 @@ namespace CurtainCall.UI.SceneIntegration
                 var t=go.GetComponent<TextMeshProUGUI>();t.font=font;t.fontSize=fontsize;t.alignment=TextAlignmentOptions.Center;t.color=Color.white;t.text=text;t.raycastTarget=false;return t;
             }
             appearanceLabel=Label("Selected", "의상 선택",new Vector2(0,32),new Vector2(320,34),23);
-            void ButtonAt(string name,string text,float x,System.Action action)
+            RectTransform ButtonAt(string name,string text,float x,System.Action action)
             {
                 var go=new GameObject(name,typeof(RectTransform),typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.Button));go.transform.SetParent(appearancePanel.transform,false);
                 var r=(RectTransform)go.transform;r.anchorMin=r.anchorMax=new Vector2(.5f,.5f);r.anchoredPosition=new Vector2(x,-23);r.sizeDelta=new Vector2(150,48);
                 go.GetComponent<UnityEngine.UI.Image>().color=new Color(.34f,.25f,.16f,1);go.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(()=>{if(!InputGate.IsBlocked)action();});
                 var child=new GameObject("Text",typeof(RectTransform),typeof(TextMeshProUGUI));child.transform.SetParent(go.transform,false);var cr=(RectTransform)child.transform;cr.anchorMin=Vector2.zero;cr.anchorMax=Vector2.one;cr.offsetMin=cr.offsetMax=Vector2.zero;
                 var t=child.GetComponent<TextMeshProUGUI>();t.font=font;t.fontSize=21;t.alignment=TextAlignmentOptions.Center;t.color=Color.white;t.text=text;t.raycastTarget=false;
+                return r;
             }
-            ButtonAt("Model","모델 변경",-82,()=>ChangeAppearance(true));
-            ButtonAt("Outfit","의상 변경",82,()=>ChangeAppearance(false));
+            modelButton=ButtonAt("Model","모델 변경",-82,()=>ChangeAppearance(true));
+            outfitButton=ButtonAt("Outfit","의상 변경",82,()=>ChangeAppearance(false));
             appearancePanel.SetActive(false);
+        }
+
+        void ShowAppearance(CurtainCall.CharacterArt.PlayerAppearanceCatalog catalog,int model,int outfit)
+        {
+            bool fixedCostume=catalog.HasFixedCostume(model);
+            appearanceLabel.text=fixedCostume ? catalog.models[model].name : catalog.models[model].name+" · "+catalog.outfits[outfit];
+            outfitButton.gameObject.SetActive(!fixedCostume);
+            modelButton.anchoredPosition=new Vector2(fixedCostume ? 0 : -82,-23);
         }
 
         static void ChangeAppearance(bool model)
@@ -147,6 +158,7 @@ namespace CurtainCall.UI.SceneIntegration
             }
             else
             {
+                if(catalog.HasFixedCostume(p.AppearanceModel)) return;
                 int count=Mathf.Min(4,catalog.outfits.Length);
                 for(int i=1;i<=count;i++){int next=(p.AppearanceOutfit+i)%count;if(!NetworkPlayer.All.Any(other=>other!=null&&other!=p&&other.AppearanceOutfit==next)){p.RequestAppearance(p.AppearanceModel,next);return;}}
             }

@@ -60,6 +60,16 @@ SETTINGS_TEXT_FPS-LIMIT,FPS 제한,FPS 제한,FPS limit
 SETTINGS_TEXT_FPS-DEFAULT,60 FPS (기본),60 FPS (기본),60 FPS (Default)
 SETTINGS_TEXT_HIDE-MY-CHARACTER-WHEN-CAMERA-CLOSE,카메라가 가까울 때 내 캐릭터 숨기기,카메라가 가까울 때 내 캐릭터 숨기기,Hide character up close
 SETTINGS_TEXT_BLOODSTAIN-EFFECT-DISPLAY,혈흔 연출 표시,혈흔 연출 표시,Bloodstain effect display
+SETTINGS_OPTION_DEV-CHARACTER-UNLIT,캐릭터 언릿,캐릭터 언릿,Unlit characters
+SETTINGS_BUTTON_DEV-RENDER-COMPARISON,렌더링 비교 · 그래픽 설정,렌더링 비교 · 그래픽 설정,Compare rendering · Graphics settings
+SETTINGS_OPTION_DEV-SCENE-DITHER,장면 디더링,장면 디더링,Scene dithering
+SETTINGS_HINT_DEV-GRAPHICS-PREVIEW,"전체 화면 창은 데스크톱 해상도를 사용합니다.
+캐릭터 언릿: 꺼짐=카툰, 켜짐=언릿
+캐릭터 언릿과 장면 디더링은 적용 후 이번 실행에만 유지됩니다.","전체 화면 창은 데스크톱 해상도를 사용합니다.
+캐릭터 언릿: 꺼짐=카툰, 켜짐=언릿
+캐릭터 언릿과 장면 디더링은 적용 후 이번 실행에만 유지됩니다.","Borderless fullscreen uses the desktop resolution.
+Unlit characters: Off = Toon, On = Unlit.
+Unlit characters and scene dithering apply only until you quit the game."
 SETTINGS_PROMPT_FULL-SCREEN-WINDOW-USES-DESKTOP-RESOLUTION,"전체 화면 창은 데스크톱 해상도를 사용합니다.
 변경한 설정은 적용을 누르면 이 PC에 저장됩니다.","전체 화면 창은 데스크톱 해상도를 사용합니다.
 변경한 설정은 적용을 누르면 이 PC에 저장됩니다.","The full-screen window uses the desktop resolution.

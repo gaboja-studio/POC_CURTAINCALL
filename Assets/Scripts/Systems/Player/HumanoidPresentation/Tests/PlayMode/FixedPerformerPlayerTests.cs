@@ -1,0 +1,476 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace CurtainCall.Tests.HumanoidPresentation
+{
+    [Category("FixedPerformerRegression")]
+    public sealed class FixedPerformerPlayerTests
+    {
+        static readonly string[] Candidates = { "Penguin", "Seal", "Cat", "Monkey" };
+        static readonly int[] LossMasks = { 0, 4, 12, 13, 15 }; // L leg, R leg, L arm, R arm.
+        const string BloodKey = "CurtainCall.Settings.ShowBloodEffect";
+        GameObject player, floor;
+        Component model, wardrobe, condition, mover;
+        SkinnedMeshRenderer[] segments, ends;
+        Renderer torso;
+        Color[] colors;
+        bool background, hadBloodKey;
+        int savedBlood;
+        object savedDev;
+        static FieldInfo DevCache => Runtime("Dev.DevMode").GetField("_enabled", BindingFlags.NonPublic | BindingFlags.Static);
+        static PropertyInfo ShowBlood => Runtime("StartLobby.ClientSettings").GetProperty("ShowBloodEffect");
+
+        // The runtime components live in Assembly-CSharp, outside this test asmdef.
+        static Type Runtime(string name) => Type.GetType("CurtainCall." + name + ", Assembly-CSharp", true);
+        static T Field<T>(object owner, string name) => (T)owner.GetType().GetField(name).GetValue(owner);
+        static T Property<T>(object owner, string name) => (T)owner.GetType().GetProperty(name).GetValue(owner);
+        Component Part(string name) => player.GetComponent(Runtime("Player." + name));
+        static object Call(object owner, string name, params object[] args) =>
+            owner.GetType().GetMethod(name).Invoke(owner, args);
+
+        [SetUp]
+        public void SetUp()
+        {
+            hadBloodKey = PlayerPrefs.HasKey(BloodKey);
+            savedBlood = PlayerPrefs.GetInt(BloodKey);
+            savedDev = DevCache.GetValue(null);
+            background = Application.runInBackground;
+            DevCache.SetValue(null, true); // In-memory only, as in SettingsUpgrade_BloodEffectToggle.
+            Application.runInBackground = true;
+        }
+
+        IEnumerator Mount(string name)
+        {
+            string path = $"Assets/_ThirdParty/CharacterArt/FixedPerformers/Candidates/{name}.prefab";
+            var candidate = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Assert.That(candidate, Is.Not.Null, path);
+            var prefab = Resources.Load<GameObject>("Prefabs/Characters/Players/Player");
+            Assert.That(prefab, Is.Not.Null, "Player.prefab");
+            floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.position = Vector3.down * .05f;
+            floor.transform.localScale = new Vector3(100, .1f, 100);
+            player = Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
+            ((Behaviour)Part("PlayerController")).enabled = false;
+            Call(Part("PlayerBalance"), "SetBalanceActive", false);
+            yield return null;
+            var slot = Part("PlayerModelSlot");
+            Call(slot, "SetModel", candidate);
+            yield return null;
+            model = Property<Component>(Part("HumanoidPlayerPresentation"), "Model");
+            Assert.That(Property<GameObject>(slot, "CurrentPrefab"), Is.SameAs(candidate));
+            Assert.That(model.gameObject, Is.SameAs(Property<GameObject>(slot, "CurrentModel")));
+            wardrobe = model.GetComponent(Runtime("CharacterArt.PerformerWardrobe"));
+            Assert.That(wardrobe, Is.Not.Null, name);
+            segments = Field<SkinnedMeshRenderer[]>(wardrobe, "segments");
+            ends = Field<SkinnedMeshRenderer[]>(wardrobe, "ends");
+            torso = Field<Renderer>(wardrobe, "torso");
+            condition = Part("PlayerCondition");
+            mover = Part("PlayerMover");
+            colors = Field<Color[]>(Resources.Load("Settings/PlayerAppearanceCatalog"), "outfitColors");
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (player) Object.Destroy(player);
+            if (floor) Object.Destroy(floor);
+            DevCache.SetValue(null, savedDev);
+            if (hadBloodKey) PlayerPrefs.SetInt(BloodKey, savedBlood);
+            else PlayerPrefs.DeleteKey(BloodKey);
+            Application.runInBackground = background;
+            yield return null;
+        }
+
+        void SetLoss(int stage) => Call(condition, "SetLostParts", Enum.ToObject(Runtime("Player.BodyPart"), LossMasks[stage]));
+
+        // Seed the outfit on this unspawned fixture. Player presentation reads it on Update.
+        void SetOutfit(int index)
+        {
+            var network = player.GetComponent(Runtime("Network.PlayerSync.NetworkPlayer"));
+            var variable = network.GetType().GetField("appearanceOutfit", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(network);
+            Call(variable, "Reset", index);
+        }
+
+        static bool Draws(Renderer r) => r.gameObject.activeInHierarchy && r.enabled && !r.forceRenderingOff;
+
+        // Per-material blocks take precedence over the renderer-wide block on a draw.
+        static MaterialPropertyBlock DrawBlock(Renderer renderer, int slot)
+        {
+            var block = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(block, slot);
+            if (block.isEmpty) renderer.GetPropertyBlock(block);
+            return block;
+        }
+
+        static float Float(Material material, MaterialPropertyBlock block, string key) =>
+            block.HasFloat(key) ? block.GetFloat(key) : material.GetFloat(key);
+
+        void CheckPalette(Renderer renderer, int slot, int outfit)
+        {
+            var material = renderer.sharedMaterials[slot];
+            var block = DrawBlock(renderer, slot);
+            string label = $"{renderer.name}[{slot}] outfit {outfit}";
+            Assert.That(Float(material, block, "_Look"), Is.EqualTo(1f), label);
+            Assert.That(Float(material, block, "_Outfit"), Is.EqualTo((float)outfit), label);
+            Color accent = block.HasColor("_Accent") ? block.GetColor("_Accent") : material.GetColor("_Accent");
+            Assert.That(Vector4.Distance(accent, colors[outfit]), Is.LessThan(.0001f), label);
+        }
+
+        void CheckBody(int stage, int outfit, bool blood)
+        {
+            Assert.That(Property<int>(model, "Stage"), Is.EqualTo(stage));
+            Assert.That(Property<int>(model, "PieceCount"), Is.EqualTo(stage));
+            Assert.That(Draws(torso), Is.True);
+            for (int slot = 0; slot < torso.sharedMaterials.Length; slot++)
+            {
+                CheckPalette(torso, slot, outfit);
+                var block = DrawBlock(torso, slot);
+                for (int i = 0; i < 4; i++)
+                {
+                    var cuts = block.GetVector(i < 2 ? "_LegCuts" : "_ArmCuts");
+                    Assert.That(cuts[i % 2] > 0, Is.EqualTo(blood && i < stage), $"stage {stage}, wound {i}");
+                    Assert.That(cuts[2 + i % 2], Is.Zero, "Unexpected distal wound");
+                }
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.That(Draws(segments[i]), Is.EqualTo(i >= stage), $"stage {stage}, segment {i}");
+                Assert.That(Draws(ends[i]), Is.EqualTo(i < stage), $"stage {stage}, cap {i}");
+                if (i >= stage)
+                    for (int slot = 0; slot < segments[i].sharedMaterials.Length; slot++)
+                        CheckPalette(segments[i], slot, outfit);
+                else
+                    Assert.That(Float(ends[i].sharedMaterial, DrawBlock(ends[i], 0), "_CutFace") > .5f,
+                        Is.EqualTo(blood), $"stage {stage}, cap {i}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CutsToggleAndRepair([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            bool gameBlood = (bool)Runtime("Damage.InjuryBloodEffects").GetProperty("IsEnabledByGame").GetValue(null);
+            Assert.That(gameBlood, Is.True, "Enable the GameSettings blood effect to exercise both toggle states.");
+            ShowBlood.SetValue(null, true);
+            SetOutfit(1);
+            yield return null;
+            CheckBody(0, 1, true);
+            var pieces = new Rigidbody[4];
+            for (int stage = 1; stage <= 4; stage++)
+            {
+                SetLoss(stage);
+                CheckBody(stage, 1, true);
+                pieces[stage - 1] = (Rigidbody)Call(model, "GetPieceBody", stage - 1);
+                Assert.That(pieces[stage - 1], Is.Not.Null);
+                ShowBlood.SetValue(null, false);
+                yield return null;
+                CheckBody(stage, 1, false);
+                ShowBlood.SetValue(null, true);
+                yield return null;
+                CheckBody(stage, 1, true);
+            }
+            SetOutfit(2);
+            yield return null;
+            for (int stage = 3; stage >= 0; stage--)
+            {
+                SetLoss(stage);
+                yield return null;
+                CheckBody(stage, 2, true);
+                Assert.That(pieces[stage] == null, Is.True, $"Repaired fragment {stage} survived");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator DetachedSkinsKeepCutPaletteAndMoveIndependently([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var sources = Field<SkinnedMeshRenderer[]>(model, "Limbs");
+            var skins = new SkinnedMeshRenderer[4];
+            bool gameBlood = (bool)Runtime("Damage.InjuryBloodEffects").GetProperty("IsEnabledByGame").GetValue(null);
+            for (int i = 0; i < 4; i++)
+            {
+                bool blood = gameBlood && i % 2 == 0;
+                ShowBlood.SetValue(null, blood);
+                SetOutfit(i);
+                yield return null;
+                SetLoss(i + 1);
+                var root = (Rigidbody)Call(model, "GetPieceBody", i);
+                Assert.That(root, Is.Not.Null, $"cut {i}");
+                var skin = skins[i] = root.GetComponentInChildren<SkinnedMeshRenderer>();
+                Assert.That(skin, Is.Not.Null);
+                Assert.That(Draws(skin), Is.True);
+                Assert.That(skin.sharedMesh, Is.SameAs(sources[i].sharedMesh));
+                var materials = skin.sharedMaterials;
+                Assert.That(materials, Is.EqualTo(sources[i].sharedMaterials));
+                int cap = Array.FindIndex(materials, m => m && m.name == "CutLining");
+                Assert.That(cap, Is.GreaterThanOrEqualTo(0), $"cut {i} lining");
+                Assert.That(skin.sharedMesh.GetIndexCount(cap), Is.GreaterThan(0u));
+                float cutFace = Float(materials[cap], DrawBlock(skin, cap), "_CutFace");
+                Assert.That(cutFace > .5f, Is.EqualTo(blood),
+                    $"{name} cut {i} lining, slot {cap}, _CutFace={cutFace}, " +
+                    $"cloth _Look={Float(materials[0], DrawBlock(skin, 0), "_Look")}, outfit {i}");
+                Assert.That(skin.bones.Length, Is.Positive);
+                Assert.That(skin.bones.All(b => b && b.IsChildOf(root.transform)), Is.True, $"cut {i} skeleton");
+                var joint = root.GetComponentInChildren<CharacterJoint>();
+                Assert.That(joint, Is.Not.Null);
+                Assert.That(joint.connectedBody, Is.SameAs(root));
+                Assert.That(root.isKinematic || !root.useGravity, Is.False);
+                Vector3 released = root.position;
+                yield return new WaitForFixedUpdate();
+                yield return new WaitForFixedUpdate();
+                Assert.That(Vector3.Distance(released, root.position), Is.GreaterThan(.001f), $"cut {i} physics");
+                for (int previous = 0; previous <= i; previous++)
+                {
+                    var slots = skins[previous].sharedMaterials;
+                    for (int slot = 0; slot < slots.Length; slot++)
+                        if (slots[slot].name != "CutLining") CheckPalette(skins[previous], slot, previous);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ImpulsePointMatchesOriginalCutInWorldSpace([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var sources = Field<SkinnedMeshRenderer[]>(model, "Limbs");
+            var animator = Field<Animator>(model, "Animator");
+            var upper = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg,
+                HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm };
+            // CutPoint is the argument passed to Rigidbody.AddForceAtPosition. Read it
+            // before the first physics step without adding instrumentation to gameplay.
+            var pieces = (IList)model.GetType().GetField("pieces", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(model);
+            var cutPoint = model.GetType().GetMethod("CutPoint", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.That(cutPoint, Is.Not.Null, "Check the impulse observation point if HumanoidModel changes.");
+            for (int i = 0; i < sources.Length; i++)
+            {
+                var expected = WorldCapCenter(sources[i]);
+                Vector3 joint = animator.GetBoneTransform(upper[i]).position;
+                SetLoss(i + 1);
+                var piece = pieces.Cast<object>().Single(p => Field<int>(p, "Index") == i);
+                var applied = (Vector3)cutPoint.Invoke(null, new[] { piece });
+                TestContext.Out.WriteLine($"{name} cut {i}: scale {sources[i].transform.lossyScale:F3}, " +
+                    $"impulse to cap {Vector3.Distance(expected, applied):F5} m, cap to joint {Vector3.Distance(expected, joint):F4} m");
+                CheckDistance(joint, expected, .30f, $"{name} cut {i} reference cap to original joint");
+                CheckDistance(expected, applied, .05f, $"{name} cut {i} impulse, renderer scale {sources[i].transform.lossyScale}");
+                yield return new WaitForFixedUpdate();
+            }
+        }
+
+        // Skin the source vertices directly into world space. This reference uses
+        // neither BakeMesh nor the detached object's transform/scale convention.
+        static Vector3 WorldCapCenter(SkinnedMeshRenderer skin)
+        {
+            var mesh = skin.sharedMesh;
+            int cap = Array.FindIndex(skin.sharedMaterials, m => m && m.name == "CutLining");
+            Assert.That(cap, Is.GreaterThanOrEqualTo(0), skin.name);
+            var indices = mesh.GetTriangles(cap);
+            var vertices = mesh.vertices;
+            var weights = mesh.boneWeights;
+            var bind = mesh.bindposes;
+            var matrices = skin.bones.Select((b, i) => b.localToWorldMatrix * bind[i]).ToArray();
+            Vector3 Vertex(int i)
+            {
+                var v = vertices[i];
+                var w = weights[i];
+                return matrices[w.boneIndex0].MultiplyPoint3x4(v) * w.weight0
+                     + matrices[w.boneIndex1].MultiplyPoint3x4(v) * w.weight1
+                     + matrices[w.boneIndex2].MultiplyPoint3x4(v) * w.weight2
+                     + matrices[w.boneIndex3].MultiplyPoint3x4(v) * w.weight3;
+            }
+            Vector3 sum = Vector3.zero;
+            float area = 0;
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                var a = Vertex(indices[i]);
+                var b = Vertex(indices[i + 1]);
+                var c = Vertex(indices[i + 2]);
+                float weight = Vector3.Cross(b - a, c - a).magnitude;
+                sum += (a + b + c) * (weight / 3f);
+                area += weight;
+            }
+            Assert.That(float.IsFinite(area) && area > 0, Is.True, $"{skin.name} has no finite cut surface");
+            return sum / area;
+        }
+
+        static void CheckDistance(Vector3 expected, Vector3 actual, float limit, string context)
+        {
+            float distance = Vector3.Distance(expected, actual);
+            Assert.That(float.IsFinite(distance) && distance <= limit, Is.True,
+                $"{context}: {distance:F4} m (limit {limit:F3} m), from {expected:F3} to {actual:F3}");
+        }
+
+        [UnityTest]
+        public IEnumerator FragmentsStayNearReleaseAcrossPhysicsSteps([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var sources = Field<SkinnedMeshRenderer[]>(model, "Limbs");
+            var animator = Field<Animator>(model, "Animator");
+            var upper = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg,
+                HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm };
+            var lower = new[] { HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg,
+                HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm };
+            var tracked = new Dictionary<Rigidbody, Vector3>();
+            for (int i = 0; i < sources.Length; i++)
+            {
+                Vector3 cut = WorldCapCenter(sources[i]);
+                Vector3 upperBefore = animator.GetBoneTransform(upper[i]).position;
+                Vector3 lowerBefore = animator.GetBoneTransform(lower[i]).position;
+                SetLoss(i + 1);
+                var body = (Rigidbody)Call(model, "GetPieceBody", i);
+                Assert.That(body, Is.Not.Null, $"cut {i}");
+                var joint = body.GetComponentInChildren<CharacterJoint>();
+                Assert.That(joint, Is.Not.Null, $"cut {i}");
+                var distal = joint.GetComponent<Rigidbody>();
+                var skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
+                CheckDistance(upperBefore, body.position, .02f, $"{name} cut {i} proximal spawn");
+                CheckDistance(lowerBefore, distal.position, .02f, $"{name} cut {i} distal spawn");
+                CheckDistance(cut, WorldCapCenter(skin), .02f, $"{name} cut {i} skin at release");
+                tracked.Add(body, body.position);
+                tracked.Add(distal, distal.position);
+                var bodies = tracked.Keys.ToArray();
+                float largestStep = 0;
+                // At the project's 50 Hz this allows 30 cm per step, including joint
+                // settling, floor contact and spin. Also watch earlier pieces on later cuts.
+                for (int tick = 1; tick <= 5; tick++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    foreach (var rb in bodies)
+                    {
+                        largestStep = Mathf.Max(largestStep, Vector3.Distance(tracked[rb], rb.position));
+                        CheckDistance(tracked[rb], rb.position, 15f * Time.fixedDeltaTime,
+                            $"{name} cut {i} {rb.name} physics step {tick}");
+                        tracked[rb] = rb.position;
+                    }
+                }
+                Vector3 after = WorldCapCenter(skin);
+                TestContext.Out.WriteLine($"{name} cut {i}: largest physics step {largestStep:F4} m, " +
+                    $"cap travel after five steps {Vector3.Distance(cut, after):F4} m");
+                CheckDistance(cut, after, .75f, $"{name} cut {i} skin after five physics steps");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RaisedArmsKeepTheirElbowWidth([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var animator = Field<Animator>(model, "Animator");
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            foreach (float phase in new[]{0f,.25f,.5f,.75f})
+            {
+                animator.Play("Hanging",0,phase);
+                animator.Update(0f);
+                Assert.That(animator.GetCurrentAnimatorStateInfo(0).shortNameHash,Is.EqualTo(Animator.StringToHash("Hanging")));
+                for (int i=2;i<4;i++)
+                {
+                    var elbow=animator.GetBoneTransform(i==2 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+                    var wrist=animator.GetBoneTransform(i==2 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                    float width=RetainedDiameter(segments[i],elbow,wrist);
+                    Assert.That(width,Is.GreaterThan(.65f),$"{name}/{elbow.name} at {phase:F2}: retained {width:P0} of its native elbow width");
+                }
+            }
+        }
+
+        // Intersect the original visible sleeve with the plane at its elbow.
+        // Follow the same opposite surface points after skinning, including UV splits.
+        static float RetainedDiameter(SkinnedMeshRenderer skin, Transform elbow, Transform wrist)
+        {
+            var mesh=skin.sharedMesh;
+            var bind=mesh.bindposes;
+            var bones=skin.bones;
+            var vertices=mesh.vertices;
+            var weights=mesh.boneWeights;
+            var posed=bones.Select((bone,i)=>bone.localToWorldMatrix*bind[i]).ToArray();
+            var rest=vertices.Select(skin.transform.TransformPoint).ToArray();
+            Vector3 Joint(Transform bone)=>skin.transform.TransformPoint(bind[Array.IndexOf(bones,bone)].inverse.MultiplyPoint3x4(Vector3.zero));
+            var center=Joint(elbow);
+            var axis=(Joint(wrist)-center).normalized;
+            var x=Vector3.Cross(axis,Mathf.Abs(axis.y)<.8f ? Vector3.up : Vector3.right).normalized;
+            var y=Vector3.Cross(axis,x);
+            Vector3 Deform(int i)
+            {
+                var w=weights[i]; var v=vertices[i];
+                return posed[w.boneIndex0].MultiplyPoint3x4(v)*w.weight0 + posed[w.boneIndex1].MultiplyPoint3x4(v)*w.weight1
+                    + posed[w.boneIndex2].MultiplyPoint3x4(v)*w.weight2 + posed[w.boneIndex3].MultiplyPoint3x4(v)*w.weight3;
+            }
+            var ring=new List<(Vector3 rest,Vector3 pose)>();
+            var triangles=mesh.triangles;
+            for(int f=0;f<triangles.Length;f+=3)
+                for(int j=0;j<3;j++){
+                    int a=triangles[f+j], b=triangles[f+(j+1)%3];
+                    float da=Vector3.Dot(rest[a]-center,axis),db=Vector3.Dot(rest[b]-center,axis);
+                    if((da<0)==(db<0))continue;
+                    float t=da/(da-db);
+                    ring.Add((Vector3.Lerp(rest[a],rest[b],t),Vector3.Lerp(Deform(a),Deform(b),t)));
+                }
+            Assert.That(ring.Count,Is.GreaterThan(5),skin.name+" has no measurable elbow ring");
+            float worst=1;
+            for(int j=0;j<8;j++){
+                float a=j*Mathf.PI/8;
+                var direction=x*Mathf.Cos(a)+y*Mathf.Sin(a);
+                var points=ring.OrderBy(p=>Vector3.Dot(p.rest,direction)).ToList();
+                var low=points[0];var high=points[points.Count-1];
+                worst=Mathf.Min(worst,Vector3.Distance(low.pose,high.pose)/Vector3.Distance(low.rest,high.rest));
+            }
+            return worst;
+        }
+
+        [UnityTest]
+        public IEnumerator WalkingDrivesBonesAndRenderedLeg([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var animator = Field<Animator>(model, "Animator");
+            Assert.That(animator.avatar && animator.avatar.isValid && animator.avatar.isHuman, Is.True);
+            Assert.That(animator.applyRootMotion, Is.False);
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; // The test scene has no camera.
+            var knee = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+            Assert.That(knee, Is.Not.Null);
+            foreach (var bone in new[] { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
+                HumanBodyBones.LeftIndexProximal, HumanBodyBones.RightIndexProximal })
+                Assert.That(animator.GetBoneTransform(bone), Is.Not.Null, bone.ToString());
+            mover.GetType().GetProperty("FreeMovement").SetValue(mover, true);
+            player.AddComponent<HumanoidMovementTestInput>().Mover = mover;
+            float deadline = Time.realtimeSinceStartup + 5f;
+            int walk = Animator.StringToHash("Walk");
+            while (animator.GetCurrentAnimatorStateInfo(0).shortNameHash != walk && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(animator.GetCurrentAnimatorStateInfo(0).shortNameHash, Is.EqualTo(walk));
+            var skin = segments[0];
+            Assert.That(Draws(skin), Is.True);
+            var mesh = new Mesh();
+            try
+            {
+                Quaternion start = knee.localRotation;
+                skin.BakeMesh(mesh);
+                var rest = mesh.vertices;
+                Assert.That(rest.Length, Is.Positive);
+                mesh.RecalculateBounds();
+                float minimumTravel = .005f * mesh.bounds.size.magnitude;
+                Assert.That(minimumTravel, Is.Positive, "Visible leg has zero extent");
+                float angle = 0, displacement = 0;
+                deadline = Time.realtimeSinceStartup + 3f;
+                while ((angle < 2f || displacement < minimumTravel) && Time.realtimeSinceStartup < deadline)
+                {
+                    yield return null;
+                    angle = Mathf.Max(angle, Quaternion.Angle(start, knee.localRotation));
+                    skin.BakeMesh(mesh);
+                    var vertices = mesh.vertices;
+                    for (int i = 0; i < vertices.Length; i++)
+                        displacement = Mathf.Max(displacement, Vector3.Distance(vertices[i], rest[i]));
+                }
+                Assert.That(angle, Is.GreaterThanOrEqualTo(2f), "Left knee remained in its initial pose");
+                Assert.That(displacement, Is.GreaterThanOrEqualTo(minimumTravel), "Visible leg skin did not follow the rig");
+            }
+            finally { Object.Destroy(mesh); }
+        }
+    }
+}
+#endif

@@ -68,3 +68,6 @@
 - 2026-11-01 검사: 안전성=PASS; 문서/규칙=FAIL; 컴파일=SKIPPED(선행 실패); 테스트=SKIPPED(자동 테스트 선택 안 함)
 
 - 2026-11-01 PR: https://github.com/gaboja-studio/POC_CURTAINCALL/pull/256 (feat/item-art-interaction → dev)
+
+- 2026-12-06. Cut2 원본 왼팔은 손 이동 0m, 팔꿈치 내각 16.9~18.3도였다. Cut2와 Cut3 오른팔 최소 내각은 18.1도였다. 왼팔은 가슴 고정에서 짧은 교대 지지로, 오른팔은 어깨 앞에서 당기도록 수정했다. 재출력 FBX 49프레임에서 왼팔 75.4~102.1도, 오른팔 67.4~130.6도. Unity 6000.3.25f1 PlayMode에서 InitialLegLossStartsProneWithoutWaitingForMovement 및 SurvivingCrawlArmsKeepElbowRoomThroughoutStroke 각 1/1 통과. 새 Meshy 단원 4종의 런타임 장착은 별도 단계다.
+- check-work 안전성·문서 규칙 통과. 배치 테스트 종료 후 연결된 Editor Pipeline 인스턴스가 없어 컴파일 조회는 ENV_BLOCKED. 동일 버전 배치 에디터에서 위 PlayMode 두 건의 결과 XML을 별도로 확인했다.

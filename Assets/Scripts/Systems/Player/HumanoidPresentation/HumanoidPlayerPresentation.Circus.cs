@@ -14,7 +14,7 @@ namespace CurtainCall.Player
         bool wasSeated;
         Vector3 lastSeatedModelPosition, launchVisualOffset;
         float launchBlend;
-        string CircusVariant(string motion) => model != null && model.Stage > 0 && model.Stage < 4 ? motion + "_Cut" + model.Stage : motion;
+        string CircusVariant(string motion) => model != null && model.MotionStage > 0 && model.MotionStage < 4 ? motion + "_Cut" + model.MotionStage : motion;
         public string CircusMotion => seatedStation != null ? CircusVariant("CannonLoaded") : circusPhase.Motion == null ? null : CircusVariant(circusPhase.Motion);
         public Vector3 LeftCarryContact { get; private set; }
         public Vector3 RightCarryContact { get; private set; }

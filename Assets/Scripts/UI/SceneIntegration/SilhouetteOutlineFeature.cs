@@ -1,4 +1,5 @@
 using UnityEngine;
+using CurtainCall.CharacterArt;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
@@ -9,39 +10,51 @@ namespace CurtainCall.UI.SceneIntegration
     /// <summary>Depth-aware exterior outlines and a fill for geometry hiding the local player.</summary>
     public sealed class SilhouetteOutlineFeature : ScriptableRendererFeature
     {
-        Material composite;
-        OutlinePass pass;
+        Material composite, ink;
+        OutlinePass pass, inkPass;
         public override void Create()
         {
             CoreUtils.Destroy(composite);
+            CoreUtils.Destroy(ink);
             var shader=Resources.Load<Shader>("SilhouetteOutline");
             if(shader!=null)composite=CoreUtils.CreateEngineMaterial(shader);
             pass=new OutlinePass(composite){renderPassEvent=RenderPassEvent.BeforeRenderingPostProcessing};
             pass.ConfigureInput(ScriptableRenderPassInput.Depth);
+            var inkShader = Resources.Load<Shader>("FixedPerformerInk");
+            if (inkShader) ink = CoreUtils.CreateEngineMaterial(inkShader);
+            inkPass = new OutlinePass(ink, true) { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing };
+            inkPass.ConfigureInput(ScriptableRenderPassInput.Depth);
         }
         public override void AddRenderPasses(ScriptableRenderer renderer,ref RenderingData data)
         {
+            var type = data.cameraData.cameraType;
+            if (ink && FixedPerformerOutline.HasInstances && (type == CameraType.Game || type == CameraType.SceneView))
+                renderer.EnqueuePass(inkPass);
             if(composite!=null&&SilhouetteOutline.ActiveCount>0&&data.cameraData.cameraType==CameraType.Game)renderer.EnqueuePass(pass);
         }
-        protected override void Dispose(bool disposing){CoreUtils.Destroy(composite);composite=null;}
+        protected override void Dispose(bool disposing){CoreUtils.Destroy(composite);CoreUtils.Destroy(ink);composite=null;ink=null;}
 
         sealed class OutlinePass : ScriptableRenderPass
         {
             readonly Material material;
-            public OutlinePass(Material material){this.material=material;}
+            readonly bool performerInk;
+            public OutlinePass(Material material, bool performerInk=false){this.material=material;this.performerInk=performerInk;}
             sealed class MaskData { public SilhouetteOutline.Draw[] draws; }
             sealed class CompositeData
             {
                 public Material material;
                 public TextureHandle mask, info, sceneDepth;
                 public Vector4 texel, bounds;
-                public bool hasExterior;
+                public bool hasExterior, performerInk;
             }
             static Vector4 ScreenBounds(SilhouetteOutline.Draw[] draws,Camera camera)
             {
                 var min=Vector2.one;var max=Vector2.zero;
+                Renderer previous = null;
                 foreach(var draw in draws)
                 {
+                    if (draw.Renderer == previous) continue;
+                    previous = draw.Renderer;
                     var b=draw.Renderer.bounds;
                     for(int corner=0;corner<8;corner++)
                     {
@@ -58,43 +71,50 @@ namespace CurtainCall.UI.SceneIntegration
             public override void RecordRenderGraph(RenderGraph graph,ContextContainer frameData)
             {
                 var camera=frameData.Get<UniversalCameraData>();
-                var draws=SilhouetteOutline.Collect(camera.camera);if(draws.Length==0)return;
+                var draws=performerInk ? FixedPerformerOutline.Collect(camera.camera) : SilhouetteOutline.Collect(camera.camera);
+                if(draws.Length==0)return;
                 var resources=frameData.Get<UniversalResourceData>();
                 if(!resources.cameraDepthTexture.IsValid())return;
                 var desc=graph.GetTextureDesc(resources.activeColorTexture);
                 desc.msaaSamples=MSAASamples.None;desc.depthBufferBits=DepthBits.None;
                 desc.colorFormat=GraphicsFormat.R16G16B16A16_SFloat;desc.clearBuffer=true;desc.clearColor=Color.clear;
-                desc.name="Silhouette union color";var mask=graph.CreateTexture(desc);
-                desc.name="Silhouette width and eye depth";var info=graph.CreateTexture(desc);
+                desc.name=performerInk ? "Performer ink / actor and eye depth" : "Silhouette union color";
+                var mask=graph.CreateTexture(desc);
+                desc.name="Silhouette width and eye depth";
+                var info=performerInk ? TextureHandle.nullHandle : graph.CreateTexture(desc);
                 var depthDesc=graph.GetTextureDesc(resources.activeDepthTexture);
                 depthDesc.name="Silhouette private depth";depthDesc.msaaSamples=MSAASamples.None;
                 depthDesc.colorFormat=GraphicsFormat.None;depthDesc.depthBufferBits=DepthBits.Depth32;depthDesc.clearBuffer=true;
                 var depth=graph.CreateTexture(depthDesc);
-                using(var builder=graph.AddRasterRenderPass<MaskData>("Silhouette / whole target mask",out var data))
+                using(var builder=graph.AddRasterRenderPass<MaskData>(performerInk ? "Performer ink / visible skins" : "Silhouette / whole target mask",out var data))
                 {
                     data.draws=draws;
                     builder.SetRenderAttachment(mask,0,AccessFlags.Write);
-                    builder.SetRenderAttachment(info,1,AccessFlags.Write);
+                    if (!performerInk) builder.SetRenderAttachment(info,1,AccessFlags.Write);
                     builder.SetRenderAttachmentDepth(depth,AccessFlags.Write);
                     builder.SetRenderFunc(static (MaskData d,RasterGraphContext context)=>
                     {
                         foreach(var draw in d.draws)if(draw.Renderer!=null&&draw.Material!=null)context.cmd.DrawRenderer(draw.Renderer,draw.Material,draw.Submesh,0);
                     });
                 }
-                using(var builder=graph.AddRasterRenderPass<CompositeData>("Silhouette / exterior contour",out var data))
+                using(var builder=graph.AddRasterRenderPass<CompositeData>(performerInk ? "Performer ink / exterior contour" : "Silhouette / exterior contour",out var data))
                 {
                     data.material=material;data.mask=mask;data.info=info;data.sceneDepth=resources.cameraDepthTexture;
-                    data.texel=new Vector4(1f/camera.cameraTargetDescriptor.width,1f/camera.cameraTargetDescriptor.height,0,0);
+                    int height = camera.cameraTargetDescriptor.height;
+                    data.texel=new Vector4(1f/camera.cameraTargetDescriptor.width,1f/height,1.45f*height/900f,0);
                     data.bounds=ScreenBounds(draws,camera.camera);
-                    data.hasExterior = System.Array.Exists(draws, draw => !draw.OccludedOnly);
-                    builder.UseTexture(mask,AccessFlags.Read);builder.UseTexture(info,AccessFlags.Read);builder.UseTexture(data.sceneDepth,AccessFlags.Read);
+                    data.performerInk = performerInk;
+                    data.hasExterior = !performerInk && System.Array.Exists(draws, draw => !draw.OccludedOnly);
+                    builder.UseTexture(mask,AccessFlags.Read);
+                    if (!performerInk) builder.UseTexture(info,AccessFlags.Read);
+                    builder.UseTexture(data.sceneDepth,AccessFlags.Read);
                     // Blending preserves the scene; no color-target sampling or read/write feedback loop.
                     builder.SetRenderAttachment(resources.activeColorTexture,0,AccessFlags.ReadWrite);
                     builder.SetRenderFunc(static (CompositeData d,RasterGraphContext context)=>
                     {
                         var properties=new MaterialPropertyBlock();
                         properties.SetTexture("_SilhouetteMask",d.mask);
-                        properties.SetTexture("_SilhouetteInfo",d.info);
+                        if (!d.performerInk) properties.SetTexture("_SilhouetteInfo",d.info);
                         properties.SetTexture("_SilhouetteSceneDepth",d.sceneDepth);
                         properties.SetVector("_SilhouetteTexel",d.texel);
                         properties.SetVector("_SilhouetteBounds",d.bounds);
