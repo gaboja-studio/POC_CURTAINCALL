@@ -23,6 +23,36 @@ namespace CurtainCall.CharacterArt.Editor
         internal static readonly string[] Labels = { "펭귄", "물개", "고양이", "원숭이" };
         const string Lining = "CutLining";
 
+        [MenuItem(Menu + "Install production outlines on four candidates")]
+        public static void InstallOutlines()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Install performer outlines in Edit Mode.");
+            var paths = FixedPerformerImport.Names.Select(name => Prefab(Candidates, name)).ToArray();
+            foreach (string path in paths)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!asset || !asset.TryGetComponent<PerformerWardrobe>(out var wardrobe) || !wardrobe.fixedCostume)
+                    throw new InvalidOperationException("Expected a fixed performer at " + path);
+            }
+            int changed = 0;
+            foreach (string path in paths)
+            {
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    if (root.TryGetComponent<FixedPerformerOutline>(out var outline) && outline.enabled) continue;
+                    if (outline) outline.enabled = true;
+                    else root.AddComponent<FixedPerformerOutline>();
+                    if (!PrefabUtility.SaveAsPrefabAsset(root, path)) throw new IOException("Failed to save " + path);
+                    changed++;
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+            SceneView.RepaintAll();
+            Debug.Log($"Fixed performer outlines installed on {paths.Length} candidates ({changed} changed).");
+        }
+
         [MenuItem(Menu + "1. Inspect imported models")]
         public static string Inspect()
         {
@@ -74,8 +104,12 @@ namespace CurtainCall.CharacterArt.Editor
 
         static Dictionary<string,SkinnedMeshRenderer> Skins(GameObject root) =>
             root.GetComponentsInChildren<SkinnedMeshRenderer>(true).ToDictionary(r => r.name);
-        static Texture2D Texture(string stem) =>
-            AssetDatabase.LoadAssetAtPath<Texture2D>(FixedPerformerImport.Game+"Textures/"+stem+".jpg");
+        static Texture2D Texture(string stem)
+        {
+            const string textures = FixedPerformerImport.Game + "Textures/";
+            var faceted = AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "Faceted/" + stem + ".png");
+            return faceted ? faceted : AssetDatabase.LoadAssetAtPath<Texture2D>(textures + stem + ".jpg");
+        }
 
         [MenuItem(Menu + "2. Build candidates and review gallery")]
         public static void Build()
@@ -265,6 +299,7 @@ namespace CurtainCall.CharacterArt.Editor
             }
             w.InitialiseDonors();
             ConfigureFingers(go,animator,model.Original);
+            go.AddComponent<FixedPerformerOutline>();
             var bounds = new Bounds();
             bool first = true;
             foreach (var vertex in proxy.vertices)

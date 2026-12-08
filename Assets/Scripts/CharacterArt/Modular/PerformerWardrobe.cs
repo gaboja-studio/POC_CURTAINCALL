@@ -258,6 +258,9 @@ namespace CurtainCall.CharacterArt
 
         internal void PaintDetached(SkinnedMeshRenderer piece, int limb)
         {
+            if (TryGetComponent<FixedPerformerOutline>(out var outline) && outline.isActiveAndEnabled &&
+                !piece.TryGetComponent<FixedPerformerOutline>(out _))
+                piece.gameObject.AddComponent<FixedPerformerOutline>();
             // Detached cloth keeps its donor's JPG and the lobby metadata at release.
             // The final submesh is the exposed cut, independent of the source's slot count.
             var snapshot = new MaterialPropertyBlock();
