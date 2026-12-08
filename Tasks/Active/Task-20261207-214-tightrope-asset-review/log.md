@@ -116,3 +116,5 @@ CC-319 · 외줄타기 에셋 비교 씬 `Assets/Scenes/Tests/MainStage/Tightrop
 - 2026-12-08 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
 
 - 2026-12-08 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+
+- 2026-12-08 PR: https://github.com/gaboja-studio/POC_CURTAINCALL/pull/496 (feat/tightrope-asset-review → dev, 초안)
