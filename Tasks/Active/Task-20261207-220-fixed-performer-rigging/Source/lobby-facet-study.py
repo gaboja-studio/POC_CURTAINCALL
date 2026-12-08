@@ -21,11 +21,11 @@ DEST = SOURCE / "Review/Lobby-facet-study/Textures"
 ACTORS = ("Cat", "Penguin", "Monkey", "Seal")
 
 
-def extract(directory):
+def extract(directory, version="cuts"):
     import bpy
 
     for actor in ACTORS:
-        bpy.ops.wm.open_mainfile(filepath=str(SOURCE / actor / f"{actor}-cuts.blend"),
+        bpy.ops.wm.open_mainfile(filepath=str(SOURCE / actor / f"{actor}-{version}.blend"),
                                  load_ui=False, use_scripts=False)
         obj = bpy.data.objects["Stage0"]
         mesh = obj.data
@@ -37,10 +37,11 @@ def extract(directory):
             if not name.endswith("_basecolor"):
                 continue
             original = ORIGINALS / (name + ".jpg")
-            image = slot.material.node_tree.nodes["Image Texture"].image
-            source = (image.packed_file.data if image.packed_file else
-                      Path(bpy.path.abspath(image.filepath)).read_bytes())
-            assert original.read_bytes() == source, f"Stage0 albedo mismatch: {name}"
+            if version == "cuts":
+                image = slot.material.node_tree.nodes["Image Texture"].image
+                source = (image.packed_file.data if image.packed_file else
+                          Path(bpy.path.abspath(image.filepath)).read_bytes())
+                assert original.read_bytes() == source, f"Stage0 albedo mismatch: {name}"
             triangles = [t for t in mesh.loop_triangles if t.material_index == index]
             faces = np.array([t.vertices[:] for t in triangles])
             loops = np.array([t.loops[:] for t in triangles])
@@ -92,15 +93,15 @@ def planes(turn, length, shapes):
     return result
 
 
-def surface_samples(mesh, size):
+def surface_samples(mesh, size, *, with_face_ids=False):
     # Sample at texel centers, keeping all surface owners of overlapped UVs.
     w,h = size
     points = mesh["points"]
     low,high = points.min(axis=0),points.max(axis=0)
     points = (points-[(low[0]+high[0])/2,(low[1]+high[1])/2,low[2]])/(high[2]-low[2])
     uv = mesh["uv"]*[w,-h]+[-.5,h-.5]
-    positions, indices = [], []
-    for face, (a,b,c) in zip(mesh["faces"],uv):
+    positions, indices, face_ids = [], [], []
+    for face_id, (face, (a,b,c)) in enumerate(zip(mesh["faces"],uv)):
         x0,y0 = np.maximum(0,np.ceil(np.minimum(np.minimum(a,b),c))).astype(int)
         x1,y1 = np.minimum([w-1,h-1],np.floor(np.maximum(np.maximum(a,b),c))).astype(int)
         den = (b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1])
@@ -114,7 +115,10 @@ def surface_samples(mesh, size):
             pa,pb,pc=points[face]
             positions.append(pc+u[rows,cols,None]*(pa-pc)+v[rows,cols,None]*(pb-pc))
             indices.append((rows+y0)*w+cols+x0)
-    return np.concatenate(indices), np.concatenate(positions)
+            if with_face_ids:
+                face_ids.append(np.full(len(rows),face_id,dtype=np.int32))
+    samples = np.concatenate(indices), np.concatenate(positions)
+    return (*samples, np.concatenate(face_ids)) if with_face_ids else samples
 
 
 def paint(actor, name, positions, rgb):
