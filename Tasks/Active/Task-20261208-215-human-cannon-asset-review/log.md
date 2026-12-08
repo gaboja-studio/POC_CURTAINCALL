@@ -23,3 +23,5 @@
 - 저장본을 다시 열어 원본 프리팹 23종 및 보조 카메라 연결을 확인했다. Play에서 모든 톱의 회전과 왕복, 관문 양쪽 이동, 플레이어 0명, 톱 충돌체 0개를 확인했다.
 
 - 2026-12-08 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+
+- 2026-12-08 PR https://github.com/gaboja-studio/POC_CURTAINCALL/pull/497 (feat/human-cannon-asset-review → dev, Draft)
