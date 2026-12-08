@@ -86,3 +86,4 @@ Cinemachine 3.1.7 카메라로 네 단원을 실제 진자 봉과 준비된 외�
 - Start에서 LAN 대기실에 들어가 프레임 780의 메인 카메라와 조명을 고정했다. 실제 플레이어 슬롯에 네 프리팹을 장착해 공통 Idle 자세에서 정면과 후면을 촬영했다. 수정 전 셰이더는 HEAD의 소스로 메모리에서 컴파일했다. 정면·후면 8쌍은 캐릭터 주위의 동일한 크롭 바깥 픽셀이 모두 일치했다. waiting-four.html에 비교표 2장과 전체 화면 16장 내장.
 - Confluence 58327651의 첫 절에 대기실 비교판과 독립 HTML을 게시했다. 다시 읽어 인라인 이미지와 HTML 첨부 링크, 두 첨부 파일의 원본 크기 일치를 확인했다.
 - 제출 검사에서 변경 범위, 문서 규칙, Unity 컴파일 및 공통 설정 검사를 통과했다. 이번 제출에서는 자동 테스트를 재실행하지 않았다. 네 단원의 모델과 비교 자료는 비공개 에셋 커밋 3af09f9d에 보관했다.
+- [비공개 에셋 PR #35](https://github.com/gaboja-studio/CURTAINCALL_PaidAssets/pull/35)를 main에 병합했고, [프로젝트 PR #499](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/499)를 dev 대상 초안으로 열었다.
