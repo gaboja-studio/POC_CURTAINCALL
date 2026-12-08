@@ -73,6 +73,12 @@ namespace CurtainCall.Player
         void Awake()
         {
             TryGetComponent(out poseWardrobe);
+            if (poseWardrobe && poseWardrobe.fixedCostume)
+            {
+                if (!TryGetComponent<FixedPerformerArmPosture>(out var arms))
+                    arms = gameObject.AddComponent<FixedPerformerArmPosture>();
+                arms.Bind(this, poseWardrobe);
+            }
             CaptureInjuryRig();
             if (Original == null || Original.rootBone == null) return;
             foreach (var bone in Original.rootBone.GetComponentsInChildren<Transform>())

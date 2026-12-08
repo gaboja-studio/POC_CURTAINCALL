@@ -22,9 +22,20 @@ namespace CurtainCall.CharacterArt
         public Joint[] joints = Array.Empty<Joint>();
         public Animator animator;
 
-        static readonly int Idle = Animator.StringToHash("Idle");
-        static readonly int Walk = Animator.StringToHash("Walk");
-        static readonly int Run = Animator.StringToHash("Run");
+        // Multipliers of the per-digit resting curl. Gather the fingers on push-off
+        // and loosen them in flight; LayerPose blends these through the clip transitions.
+        static readonly Dictionary<int, float> FreeHandCurl = new()
+        {
+            [Animator.StringToHash("Idle")] = 1f,
+            [Animator.StringToHash("Walk")] = 1.12f,
+            [Animator.StringToHash("Run")] = 1.25f,
+            [Animator.StringToHash("Crouch")] = 1.05f,
+            [Animator.StringToHash("CrouchWalk")] = 1.15f,
+            [Animator.StringToHash("JumpStart")] = 1.28f,
+            [Animator.StringToHash("JumpLoop")] = .96f,
+            [Animator.StringToHash("Fall")] = .9f,
+            [Animator.StringToHash("JumpLand")] = 1.06f
+        };
         static readonly int Carrying = Animator.StringToHash("Carrying");
         static readonly HashSet<int> Hanging = new HashSet<int> {
             Animator.StringToHash("Hanging"), Animator.StringToHash("RopeHang"),
@@ -56,8 +67,8 @@ namespace CurtainCall.CharacterArt
 
         public static HandPose GripFor(int state)
         {
-            if (state == Idle || state == Walk || state == Run)
-                return new HandPose(0, 1, state == Run ? 1.25f : state == Walk ? 1.12f : 1f);
+            if (FreeHandCurl.TryGetValue(state, out float curl))
+                return new HandPose(0, 1, curl);
             return new HandPose(Hanging.Contains(state) ? .7f : state == Carrying ? .4f : 0f, 0, 0);
         }
 

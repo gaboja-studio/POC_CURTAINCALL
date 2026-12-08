@@ -91,6 +91,9 @@ def build():
     html = html.replace("START_SUMMARY", markup.escape(gameplay["summary"]))
     html = html.replace("START_EDITING", markup.escape(gameplay["editing"]))
     html = html.replace("START_MOVIE", uri("video/mp4", (REVIEW/"start-gameplay.mp4").read_bytes()))
+    html = html.replace("CROUCH_JUMP_MOVIE", uri("video/mp4", (REVIEW/"crouch-jump.mp4").read_bytes()))
+    html = html.replace("CROUCH_STRIDE_STILL", uri("image/jpeg", (REVIEW/"four-players-stride.jpg").read_bytes()))
+    html = html.replace("CROUCH_JUMP_STILL", uri("image/jpeg", (REVIEW/"four-players-jump.jpg").read_bytes()))
     html = html.replace("START_CHAPTERS", "".join(
         f'<option value="{float(ch["time"])}">{markup.escape(ch["label"])}</option>' for ch in gameplay["chapters"]))
     stills = []

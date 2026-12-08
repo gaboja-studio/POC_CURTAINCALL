@@ -27,11 +27,19 @@ dialog{width:min(1150px,96vw);max-width:96vw;max-height:91vh;border:0;border-rad
 @media(max-width:600px){.wrap{width:calc(100% - 28px)}.mast{padding:12px 0}.brand{font-size:19px}.mast nav{font-size:12px;gap:11px}.bill h1{font-size:35px}.intro{font-size:14px}.film figcaption{font-size:12px}.cast{grid-template-columns:repeat(2,1fr);margin-bottom:20px}.cast img{width:40px;height:40px}.grid,.results{grid-template-columns:1fr;gap:14px}.grid{margin-top:20px}.injury{grid-template-columns:repeat(3,minmax(0,1fr))}.injury figcaption{font-size:12px}.joint-head h3{font-size:18px}.joint-head select{font-size:14px}.results strong{font-size:19px}.rule{margin:26px 0}main{padding-top:25px}}
 </style>
 <header><div class="wrap">
-<div class="mast"><span class="brand" lang="en">Curtain Call</span><nav aria-label="보고서 목차"><a href="#playthrough">게임 플레이</a><a href="#render-comparison">렌더링</a><a href="#moment">절단 순간</a><a href="#actors">사진</a></nav></div>
+<div class="mast"><span class="brand" lang="en">Curtain Call</span><nav aria-label="보고서 목차" style="flex-wrap:wrap"><a href="#playthrough">게임 플레이</a><a href="#crouch-jump">웅크리기·점프</a><a href="#render-comparison">렌더링</a><a href="#moment">절단 순간</a><a href="#actors">사진</a></nav></div>
 <div class="bill" id="playthrough"><div><p class="label">Start.unity · Unity 플레이 모드</p><h1>무대에 선<br> 네 단원</h1><p class="intro">START_SUMMARY</p></div><div>
 <figure class="film"><video id="start-video" controls playsinline preload="metadata" src="START_MOVIE" aria-label="Start 씬부터 진행한 실제 플레이어 영상"></video><figcaption>START_EDITING</figcaption></figure>
 <div class="chapters"><label>게임 장면 <select id="start-chapter">START_CHAPTERS</select></label></div></div></div></div></header>
 <main class="wrap"><section aria-labelledby="start-images"><h2 id="start-images">플레이 화면</h2><div class="grid">START_STILLS</div></section><hr class="rule">
+<section id="crouch-jump" aria-labelledby="crouch-jump-title">
+<div class="section-head"><h2 id="crouch-jump-title">웅크려 걷기와 점프</h2></div>
+<figure class="film"><video controls playsinline preload="metadata" src="CROUCH_JUMP_MOVIE" aria-label="고양이 단원의 웅크린 보행과 도약부터 착지까지, 정면과 측면 동시 촬영"></video><figcaption>4.4초 · Unity 로비의 실제 고양이 플레이어를 정면과 측면에서 동시에 촬영했습니다.</figcaption></figure>
+<p class="caption">웅크려 걸을 때 팔은 보폭에 맞춰 앞뒤로 움직이고 손가락은 가볍게 굽힙니다. 고양이의 왼팔이 옆으로 벌어지는 최대 각도는 45.9도에서 24.0도로 줄었습니다. 점프할 때는 도약하면서 손을 조금 더 쥐고, 공중에서 힘을 풀었다가 착지하면서 팔을 몸 앞으로 모읍니다.</p>
+<details><summary>네 단원의 보행과 점프 사진 펼치기</summary><div class="grid">
+<figure><button class="photo" data-expand="crouch-stride-still"><img id="crouch-stride-still" src="CROUCH_STRIDE_STILL" alt="네 단원의 웅크린 보행 자세 비교"></button><figcaption>웅크린 보행</figcaption></figure>
+<figure><button class="photo" data-expand="jump-still"><img id="jump-still" src="CROUCH_JUMP_STILL" alt="네 단원의 점프와 착지 자세 비교"></button><figcaption>점프와 착지</figcaption></figure></div></details>
+</section><hr class="rule">
 <section><h2>봉과 외줄의 카툰·Unlit 비교</h2>
 <div><figure class="film" id="render-comparison"><video id="grip-video" controls playsinline preload="metadata" src="GRIP_MOVIE" poster="GRIP_POSTER" aria-label="봉과 외줄의 카툰·Unlit 및 디더링 비교"></video><figcaption>위는 카툰, 아래는 Unlit. 오른쪽 열은 카메라 전체에 4×4 디더링을 적용했습니다. 장면마다 1초에 팔이 분리됩니다.</figcaption></figure>
 <div class="chapters"><label>단원과 기구 <select id="grip-select"></select></label> <label>재생 속도 <select id="grip-speed"><option value="1">1배</option><option value=".5">0.5배</option><option value=".25">0.25배</option></select></label></div></div></section><hr class="rule">

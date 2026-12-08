@@ -38,7 +38,7 @@ namespace CurtainCall.Tests.HumanoidPresentation
                 anim.Rebind();
                 actor.transform.rotation = Quaternion.Euler(0, 63, 0);
                 var transforms = actor.GetComponentsInChildren<Transform>(true);
-                foreach (string state in new[] { "Idle", "Walk", "Run" })
+                foreach (string state in new[] { "Idle", "Walk", "Run", "Crouch", "CrouchWalk", "JumpStart", "JumpLoop", "Fall", "JumpLand" })
                     foreach (float phase in new[] { 0f, .25f, .5f, .75f })
                     {
                         int hash = Animator.StringToHash(state);
@@ -70,10 +70,19 @@ namespace CurtainCall.Tests.HumanoidPresentation
                             Assert.That(curls.Average(), Is.InRange(15f, 40f), label + " relaxed curl");
                             Assert.That(curls.Skip(3).Min(), Is.GreaterThan(10f), label + " extended finger");
                             Assert.That(curls.Take(3).Max(), Is.LessThan(18f), label + " thumb opposition");
-                            Assert.That(Vector3.Dot(pad, actor.transform.right * (left ? 1 : -1)),
-                                        Is.GreaterThan(.5f), label + " inward palm");
-                            Assert.That(Vector3.Dot((thumbEnd.position - thumb.position).normalized, actor.transform.forward),
-                                        Is.GreaterThan(0), label + " forward thumb");
+                            if (state is "Idle" or "Walk" or "Run")
+                            {
+                                Assert.That(Vector3.Dot(pad, actor.transform.right * (left ? 1 : -1)),
+                                            Is.GreaterThan(.5f), label + " inward palm");
+                                Assert.That(Vector3.Dot((thumbEnd.position - thumb.position).normalized, actor.transform.forward),
+                                            Is.GreaterThan(0), label + " forward thumb");
+                            }
+                            else
+                            {
+                                var elbow = Bone(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm);
+                                Assert.That(Vector3.Angle(wrist.position - elbow.position, distal),
+                                            Is.LessThan(55f), label + " wrist folded across forearm");
+                            }
                         }
                         // Feed the identical bone sample back through the direct entry with
                         // an unrelated controller state. Five calls also exercise a paused rig.
