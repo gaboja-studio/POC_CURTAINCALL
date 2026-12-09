@@ -50,3 +50,4 @@
 ## 도식 공유와 dev 검토
 - Confluence의 기존 플랫폼 HTML과 검증본 SHA-256이 일치한다. 최종 도식, 비교 자료, 실제 코스 영상과 Task 기록을 팀 검토 대상으로 묶었다.
 - 오프라인 브라우저 검증에서 네 캐릭터의 플랫폼 116개·외줄 180개 카드, 외줄 MP4 10개와 미디어 17개의 원본 해시, 메모 저장·내보내기를 확인했다. 플랫폼·외줄 전후 그림 3장과 영상 3개, 상태 머신 그림 2장, 구조자·피구조자별 비교 영상 2개를 Review에 보관했다.
+- [dev 초안 PR #503](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/503)에 코드·검사 기록·오프라인 도식과 미디어를 제출했다. [팀 보고서](https://hrjoo122770.atlassian.net/wiki/spaces/bYmkRlnpusng/pages/61538342/Untitled+live+doc+2026-12-09+2) 게시 후 다시 읽어 중앙선 위 HTML 2개와 아래 사진 3장·영상 5개·상태도 2개의 실제 첨부 ID와 파일 크기를 확인했다.
