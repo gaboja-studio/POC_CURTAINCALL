@@ -122,6 +122,9 @@ namespace CurtainCall.Player
             if (model == next) return;
             ForgetMount();
             leftGrasp = rightGrasp = null;
+            crawlCourse = null;
+            ropeCrawlState = 0;
+            crawlLeft.glove = crawlRight.glove = null;
             if (model != null)
             {
                 if (next != null) model.ClearPieces();
@@ -192,6 +195,7 @@ namespace CurtainCall.Player
 
         void ResetTravelMotion()
         {
+            crawlCourse = null;
             RestoreHangAlignment();
             ForgetMount();
             if (model != null) model.ResetCutPose();
@@ -208,6 +212,7 @@ namespace CurtainCall.Player
 
         void Update()
         {
+            ropeCrawlState = 0;
             RestoreHangAlignment();
             IsHanging = false;
             SampleFlightVelocity();
@@ -227,6 +232,7 @@ namespace CurtainCall.Player
             }
             if (model == null) return;
             Color next = network != null ? network.OutfitColor : GameSettings.Base.Character.GetPlayerColor(0);
+            model.PlatformArmMotion = false;
             if (color != next) { color = next; model.SetColor(color); }
             model.Animator.SetLayerWeight(1, 0f);
             ClearItemLayers(model.Animator);
@@ -260,9 +266,13 @@ namespace CurtainCall.Player
             // Jump/landing/legless returns still need the grip layer. Hands are solved after animation.
             model.Animator.SetLayerWeight(1, carrying ? 1f : 0f);
             PresentCarryLayer(carrying);
-            if (canUseItemHands && PresentItemMotion(moving, inAir)) return;
+            bool itemMotion = canUseItemHands && PresentItemMotion(moving, inAir);
+            model.PlatformArmMotion = !carrying && (balance == null || !balance.IsActive)
+                && shownItem == null && (!itemMotion || itemLayerState == null);
+            if (itemMotion) return;
             if (inAir && !airborne) jumpSince = Time.time;
-            if (!inAir && airborne) landUntil = Time.time + .15f;
+            bool handLanding = condition.LostLegCount == 2 && model.UsesPlatformArms;
+            if (!inAir && airborne) landUntil = Time.time + (handLanding ? .12f : .15f);
             airborne = inAir;
             if (CarryingTrampoline(out _))
             {
@@ -282,8 +292,8 @@ namespace CurtainCall.Player
                 }
                 if (Time.time < landUntil) { model.Play(CircusVariant("FlightLand")); return; }
                 string crawl = CurtainCall.ItemArt.ItemVisualAssets.State("ItemCrawl",model.Stage);
-                if (moving && !inAir) PlayLocomotion(crawl);
-                else model.PlayLocomotion(crawl, 0f, immediate: true);
+                bool transferring = handLanding && landUntil > 0f && Time.time < landUntil + HumanoidModel.PalmTransferSeconds;
+                PlayGroundCrawl(crawl, moving && !transferring);
                 return;
             }
             if (inAir)
@@ -296,6 +306,13 @@ namespace CurtainCall.Player
             { if (moving) PlayLocomotion("CrouchWalk"); else model.Play("Crouch"); return; }
             if (moving) PlayLocomotion(balance != null && balance.IsActive ? "Tightrope" : sprinting ? "Run" : "Walk");
             else model.Play("Idle");
+        }
+
+        void PlayGroundCrawl(string motion, bool moving)
+        {
+            ropeCrawlState = Animator.StringToHash(motion);
+            if (moving) PlayLocomotion(motion);
+            else model.PlayLocomotion(motion, 0f, immediate: true);
         }
 
         /// <summary>막혀서 못 움직일 때 이동 동작의 최소 재생 배율(1 = 평소 속도).</summary>
@@ -375,6 +392,7 @@ namespace CurtainCall.Player
 
         void LateUpdate()
         {
+            ApplyRopeFooting();
             ApplyItemAlignment();
             if (ApplyRescueAlignment()) { ForgetMount(); return; }
             ApplyCircusAlignment();
@@ -384,6 +402,40 @@ namespace CurtainCall.Player
                 return;
             }
             ApplyHangPose(grip, axis, onRope);
+        }
+
+        void ApplyRopeFooting()
+        {
+            if (!model) return;
+            bool crawling = model.HasRopeCrawl && ropeCrawlState != 0 && rescueExit <= 0f;
+            if (!crawling) crawlCourse = null;
+            if (!model.HasRopeFooting && !crawling) { model.ReleaseRopeFeet(); return; }
+            bool online = network && network.IsSpawned;
+            bool flying = online && !network.IsOwner ? network.IsAirborne : mover.IsAirborne;
+            var course = balance && balance.IsActive && !balance.HasFallen && !IsHanging && !flying
+                && (!online || network.State == PlayerState.Normal) ? TightropeCourse.Current : null;
+            if (!course || !course.TryGetSupportingRope(mover, out int lane))
+            {
+                crawlCourse = null;
+                model.ReleaseRopeFeet();
+                return;
+            }
+            Vector3 start = course.GetLanePosition(lane, 0f);
+            Vector3 direction = (course.GetLanePosition(lane, 1f) - start).normalized;
+            float distance = Vector3.Dot(transform.position - start, direction);
+            if (!course.TryGetGripGeometry(lane, distance, out var rope, out var center))
+            {
+                crawlCourse = null;
+                model.ReleaseRopeFeet();
+                return;
+            }
+            bool moving = online ? network.PresentationMoving : mover.IsMoving;
+            if (crawling)
+            {
+                model.ReleaseRopeFeet();
+                ApplyRopeCrawl(course, lane, distance, direction, rope, center, moving);
+            }
+            else model.ApplyRopeFeet(course, lane, distance, rope, center, transform.forward, moving, Time.deltaTime);
         }
 
         void ApplyHangPose(Vector3 grip, Vector3 axis, bool onRope)
@@ -545,6 +597,9 @@ namespace CurtainCall.Player
         }
 
         internal static void AlignArm(Animator animator, bool left, Vector3 contact)
+            => AlignArmToContact(animator, left, contact, Vector3.zero);
+
+        static void AlignArmToContact(Animator animator, bool left, Vector3 contact, Vector3 elbowPole)
         {
             var upper = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
             var lower = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
@@ -562,7 +617,7 @@ namespace CurtainCall.Player
                 if (a < .0001f || b < .0001f || distance < .0001f) return;
                 direction /= distance;
                 distance = Mathf.Clamp(distance, Mathf.Abs(a - b) + .0001f, a + b - .0001f);
-                Vector3 bend = Vector3.ProjectOnPlane(from, direction);
+                Vector3 bend = Vector3.ProjectOnPlane(elbowPole == Vector3.zero ? from : elbowPole, direction);
                 if (bend.sqrMagnitude < .000001f) bend = Vector3.ProjectOnPlane(-animator.transform.forward, direction);
                 if (bend.sqrMagnitude < .000001f) bend = Vector3.ProjectOnPlane(animator.transform.right, direction);
                 float along = (a * a + distance * distance - b * b) / (2f * distance);

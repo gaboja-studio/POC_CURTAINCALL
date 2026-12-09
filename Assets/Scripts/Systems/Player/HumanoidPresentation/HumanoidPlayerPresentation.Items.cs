@@ -167,10 +167,10 @@ namespace CurtainCall.Player
             // The surviving right arm is the locomotion arm. Do not mask it out with
             // a standing hold pose; the crawl clip carries the item through its cycle.
             ClearItemLayers(a);
-            if(condition.LostLegCount == 2 && moving && !inAir && !action)
+            if(item != null && condition.LostLegCount == 2 && moving && !inAir && !action)
             {
                 itemLayerState=null;
-                PlayLocomotion(ItemVisualAssets.State("ItemCrawl",model.MotionStage));
+                PlayGroundCrawl(ItemVisualAssets.State("ItemCrawl",model.MotionStage), true);
                 return true;
             }
             if (motion == null) { itemLayerState = null; itemAction = null; return false; }

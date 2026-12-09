@@ -29,6 +29,17 @@ namespace CurtainCall.Player
         public int PieceCount => pieces.Count;
         public Color SurfaceColor { get; private set; } = Color.white;
         public string Motion { get; private set; }
+        internal bool PlatformArmMotion { get; set; } = true;
+        internal bool UsesPlatformArms => PlatformArmMotion && platformArms != null;
+        internal const float PalmTransferSeconds = .22f;
+        FixedPerformerPlatformArms platformArms;
+        internal bool HasRopeCrawl => platformArms != null && (LostParts & PlayerCondition.Legs) == PlayerCondition.Legs
+            && (LostParts & PlayerCondition.Arms) != PlayerCondition.Arms;
+        internal bool TryRopeCatch(bool left, Transform frame, out FixedPerformerPlatformArms.CatchPose pose)
+        {
+            pose = default;
+            return platformArms != null && platformArms.Catch(left, frame, out pose);
+        }
 
         sealed class Piece
         {
@@ -66,7 +77,21 @@ namespace CurtainCall.Player
                     if (parameter.name == LocomotionRateParameter && parameter.type == AnimatorControllerParameterType.Float)
                     { hasLocomotionRate = true; break; }
             }
+            bool supportedRest = immediate && hasLocomotionRate && UsesPlatformArms &&
+                motion.StartsWith("ItemCrawl", StringComparison.Ordinal);
+            bool settling = supportedRest && (Motion != null && Motion.StartsWith("FlightLand", StringComparison.Ordinal)
+                || Motion == motion && Animator.GetFloat(LocomotionRateParameter) != 0f);
             if (hasLocomotionRate) Animator.SetFloat(LocomotionRateParameter, float.IsFinite(rate) ? rate : 0f);
+            if (settling)
+            {
+                // Both hands are in stance at phase zero. Blend there even when
+                // stopping in the middle of the return stroke of the same clip.
+                stateHash = UnityEngine.Animator.StringToHash(motion);
+                Motion = motion;
+                Animator.speed = 1f;
+                Animator.CrossFadeInFixedTime(stateHash, PalmTransferSeconds, 0, 0f);
+                return;
+            }
             PlayState(motion, immediate && !hasLocomotionRate ? .0001f : 1f, immediate);
         }
 
@@ -78,6 +103,8 @@ namespace CurtainCall.Player
                 if (!TryGetComponent<FixedPerformerArmPosture>(out var arms))
                     arms = gameObject.AddComponent<FixedPerformerArmPosture>();
                 arms.Bind(this, poseWardrobe);
+                if (Animator && Animator.isHuman)
+                    platformArms = new FixedPerformerPlatformArms(Animator);
             }
             CaptureInjuryRig();
             if (Original == null || Original.rootBone == null) return;

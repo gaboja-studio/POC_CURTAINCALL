@@ -165,6 +165,173 @@ namespace CurtainCall.Player
         float leftRadius, rightRadius;
         bool leftGripVisible, rightGripVisible;
 
+        // Hand stations are measured in the course's lane coordinate. The shoulder
+        // supplies an anatomical offset once on entry, never the position of a planted glove.
+        const float CrawlStance = .64f;
+        int ropeCrawlState;
+        TightropeCourse crawlCourse;
+        int crawlLane;
+        BodyPart crawlLoss;
+        float crawlOrigin, crawlFacing, crawlStride, shoulderStation, lastCrawlDistance, crawlMoving;
+        float lastCrawlTravelTime;
+        bool crawlTravelling;
+
+        sealed class CrawlHand
+        {
+            public MountedHand glove;
+            public readonly HandAttachment attachment = new();
+            public bool wrapped, planted, parkAhead;
+            public Vector3 site, palm, pole;
+            public HangGripGeometry segment;
+            public BoundingSphere reach;
+        }
+        readonly CrawlHand crawlLeft = new(), crawlRight = new();
+
+        void ApplyRopeCrawl(TightropeCourse course, int lane, float distance, Vector3 laneForward,
+            HangGripGeometry rope, Vector3 center, bool moving)
+        {
+            var a = model.Animator;
+            if (!a.isActiveAndEnabled || !fingerRig || fingerRig.joints.Length != 30 ||
+                !gripWardrobe || gripWardrobe.segments?.Length != 4) { crawlCourse = null; return; }
+            for (int layer = 1; layer < a.layerCount; layer++)
+                if (a.GetLayerWeight(layer) > 0f) { crawlCourse = null; return; }
+            // A rescue, impact or item clip can still be fading out of the base layer.
+            var state = a.GetCurrentAnimatorStateInfo(0);
+            if (state.shortNameHash != ropeCrawlState ||
+                a.IsInTransition(0) && a.GetNextAnimatorStateInfo(0).shortNameHash != ropeCrawlState)
+            { crawlCourse = null; return; }
+
+            var loss = model.LostParts;
+            bool left = (loss & BodyPart.LeftArm) == 0, right = (loss & BodyPart.RightArm) == 0;
+            bool single = !left || !right;
+            var shoulder = a.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+            var elbow = a.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+            var wrist = a.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            float length = Vector3.Distance(shoulder.position, elbow.position) + Vector3.Distance(elbow.position, wrist.position);
+            var shoulders = single ? shoulder.position : (shoulder.position + a.GetBoneTransform(HumanBodyBones.RightUpperArm).position) * .5f;
+            float facing = Vector3.Dot(transform.forward, laneForward) < 0f ? -1f : 1f;
+            if (crawlCourse != course || crawlLane != lane || crawlLoss != loss || crawlFacing != facing ||
+                Mathf.Abs(distance - lastCrawlDistance) > crawlStride)
+            {
+                crawlCourse = course;
+                crawlLane = lane;
+                crawlLoss = loss;
+                crawlFacing = facing;
+                crawlOrigin = lastCrawlDistance = distance;
+                // At the course travel speed even the shortest performer needs time
+                // to take weight before releasing. The reach solve accommodates the stroke.
+                crawlStride = Mathf.Max(.64f, 1.10f * length);
+                shoulderStation = Vector3.Dot(shoulders - transform.position, laneForward);
+                crawlMoving = moving ? 1f : 0f;
+                crawlTravelling = true;
+                lastCrawlTravelTime = Time.time;
+                crawlLeft.attachment.Release();
+                crawlRight.attachment.Release();
+            }
+            if (Mathf.Abs(distance - lastCrawlDistance) > .00001f) lastCrawlTravelTime = Time.time;
+            lastCrawlDistance = distance;
+            bool travelling = moving && Time.time - lastCrawlTravelTime < .12f;
+            crawlMoving = Mathf.MoveTowards(crawlMoving, travelling ? 1f : 0f, Time.deltaTime * 8f);
+            float cycle = (distance - crawlOrigin) * facing / crawlStride;
+            float beats = single ? 1f : 2f;
+            float beat = Mathf.Repeat(cycle * beats, 1f);
+            float pull = Mathf.InverseLerp(.04f, single ? CrawlStance : .94f, beat);
+            // Redistribute one interval of visual travel into the loaded stroke.
+            // In the one-arm recovery the shoulder stays behind while the hand advances.
+            float haul = (Mathf.SmoothStep(0f, 1f, pull) - beat) * crawlStride / beats * crawlMoving;
+            Vector3 along = rope.Axis * facing;
+            Vector3 up = Vector3.ProjectOnPlane(Vector3.up, along).normalized;
+            Vector3 outside = Vector3.Cross(up, along);
+            float sideLoad = single ? (left ? -.24f : .24f) : -.07f * Mathf.Sin(2f * Mathf.PI * cycle) * crawlMoving;
+            float height = rope.RadiusAt(center, up) + length * (.59f + .06f * Mathf.Sin(Mathf.PI * pull) * crawlMoving);
+            var visual = model.transform;
+            Vector3 before = visual.localPosition;
+            visual.position += center + along * (shoulderStation * facing + haul) + up * height + outside * (sideLoad * length) - shoulders;
+
+            if (left) Plan(crawlLeft, true, 0f);
+            if (right) Plan(crawlRight, false, single ? 0f : .5f);
+            crawlTravelling = travelling;
+            // A broad costume or a sagging module can exhaust an arm's reach.
+            // Put the visual shoulders inside both reach spheres before bending either elbow.
+            Vector3 shift = Vector3.zero;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 previous = shift;
+                if (left) shift = WithinReach(shift, crawlLeft.reach);
+                if (right) shift = WithinReach(shift, crawlRight.reach);
+                if ((shift - previous).sqrMagnitude < 1e-10f) break;
+            }
+            visual.position += shift;
+            alignedModel = visual;
+            alignmentOffset = visual.localPosition - before;
+            if (left) Seat(crawlLeft, true);
+            if (right) Seat(crawlRight, false);
+
+            void Plan(CrawlHand hand, bool isLeft, float offset)
+            {
+                float stroke = cycle + offset;
+                float phase = Mathf.Repeat(stroke, 1f);
+                float swing = Mathf.InverseLerp(CrawlStance, 1f, phase);
+                // Choose the nearer station once at the stop. Both park curves meet
+                // the stroke endpoints continuously even if travel resumes in reverse.
+                if (crawlTravelling && !travelling) hand.parkAhead = swing >= .5f;
+                float parkedSwing = Mathf.Clamp01(2f * swing - (hand.parkAhead ? 0f : 1f));
+                float advance = Mathf.SmoothStep(0f, 1f, Mathf.Lerp(parkedSwing, swing, crawlMoving));
+                float station = crawlOrigin + shoulderStation +
+                    (Mathf.Floor(stroke) - offset + (single ? .5f : .39f) + advance) * crawlStride * facing;
+                if (!course.TryGetGripGeometry(lane, station, out hand.segment, out hand.site))
+                {
+                    // Reach up to an end or a cut in the visible rope.
+                    var query = course.GetLanePosition(lane, station);
+                    if (!course.TryGetHangTarget(lane, query, out float edge, out _) ||
+                        !course.TryGetGripGeometry(lane, edge, out hand.segment, out hand.site))
+                    { hand.segment = rope; hand.site = rope.Nearest(query); }
+                }
+                var shape = hand.segment;
+                var tangent = shape.Axis * facing;
+                var crest = Vector3.ProjectOnPlane(Vector3.up, tangent).normalized;
+                var side = Vector3.Cross(crest, tangent) * (isLeft ? -1f : 1f);
+                // Heel on the near side of the crest, fingertips across the braid.
+                var outward = (crest + side * .15f).normalized;
+                var skin = gripWardrobe.segments[isLeft ? 2 : 3];
+                if (hand.glove == null || hand.glove.Mesh != skin.sharedMesh)
+                {
+                    hand.glove = new MountedHand(fingerRig.joints, isLeft ? 0 : 15, skin);
+                    hand.attachment.Release();
+                    hand.wrapped = false;
+                }
+                var gloveWrist = a.GetBoneTransform(isLeft ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                float arc = Mathf.Sin(Mathf.PI * swing) * crawlMoving;
+                hand.planted = swing == 0f || crawlMoving == 0f;
+                if (!hand.planted || !hand.attachment.Restore(shape, hand.site, gloveWrist, out hand.palm, out _))
+                {
+                    float radius = shape.RadiusAt(hand.site, outward);
+                    hand.palm = hand.glove.Place(a, isLeft, hand.site, shape, outward, radius, true);
+                    if (hand.planted) hand.attachment.Attach(shape, hand.site, hand.palm, outward, gloveWrist);
+                    else hand.attachment.Release();
+                }
+                if (hand.wrapped)
+                    hand.glove.RestoreFingers(1f - Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, arc * 2f)));
+                hand.palm += (crest * .20f + side * .12f) * (length * arc);
+                hand.pole = -tangent + side * (.55f + .55f * arc) + crest * (.15f + .45f * arc);
+                hand.reach = ArmReach(a, isLeft, gloveWrist, hand.palm);
+            }
+
+            void Seat(CrawlHand hand, bool isLeft)
+            {
+                AlignArmToContact(a, isLeft, hand.palm, hand.pole);
+                hand.glove.AlignSleeveRoll();
+                if (hand.planted && !hand.attachment.Reused)
+                {
+                    hand.glove.Close(hand.segment, hand.site, refineThumbSkin: false);
+                    hand.wrapped = true;
+                }
+            }
+        }
+
+        static Vector3 WithinReach(Vector3 shift, BoundingSphere reach) =>
+            reach.position + Vector3.ClampMagnitude(shift - reach.position, reach.radius * .97f);
+
         bool ReadRope(TightropeCourse course, int lane, float distance, out Vector3 grip)
         {
             geometryCourse = course;
@@ -547,13 +714,18 @@ namespace CurtainCall.Player
                 return site + tangent * fore + outward * radial + Palm(animator, left) - middle.bone.position + gloveOffset;
             }
 
-            public void RestoreFingers()
+            public void RestoreFingers(float closure = 1f)
             {
                 for (int i = 0; i < heldFingers.Length; i++)
-                    joints[start+i].bone.SetLocalPositionAndRotation(heldFingers[i].position, heldFingers[i].rotation);
+                {
+                    var joint = joints[start+i];
+                    var rotation = closure >= 1f ? heldFingers[i].rotation
+                        : Quaternion.Slerp(joint.open, heldFingers[i].rotation, closure);
+                    joint.bone.SetLocalPositionAndRotation(heldFingers[i].position, rotation);
+                }
             }
 
-            public void Close(HangGripGeometry shape, Vector3 site)
+            public void Close(HangGripGeometry shape, Vector3 site, bool refineThumbSkin = true)
             {
                 // The thumb has a saddle joint and opposes the four flexion chains.
                 Quaternion saddle = Quaternion.identity;
@@ -616,7 +788,7 @@ namespace CurtainCall.Player
                     thumbFlex[i] = bestAngle;
                 }
                 for (int first = 3; first < 15; first += 3) WrapFinger(first, shape);
-                if (gloveOffset.sqrMagnitude > 0f)
+                if (refineThumbSkin && gloveOffset.sqrMagnitude > 0f)
                     ropeThumb?.Fit(shape, joints, start, ends[0], saddle, thumbFlex);
                 for (int i = 0; i < 3; i++)
                 {
