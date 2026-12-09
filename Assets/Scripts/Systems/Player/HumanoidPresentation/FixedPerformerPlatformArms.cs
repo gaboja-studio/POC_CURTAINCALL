@@ -6,16 +6,21 @@ namespace CurtainCall.Player
 {
     // Evaluate after finger curl and the single-leg pelvis solve. All targets use
     // the avatar's own shoulder width, arm length and anatomical palm frame.
-    internal sealed class FixedPerformerPlatformArms
+    internal sealed partial class FixedPerformerPlatformArms
     {
         enum Motion { None, Idle, Walk, Run, Crouch, CrouchWalk, Rise, Air, Fall, Land, Crawl }
 
         static readonly Dictionary<int, Motion> motions = BuildMotionMap();
         readonly Animator animator;
-        readonly Transform root, floor, leftFoot, rightFoot;
+        readonly Transform root, floor, chest, leftFoot, rightFoot;
         readonly PlayerMover mover;
         Vector3 supportPoint, supportNormal;
         Transform supportSurface;
+        Transform crawlSurface;
+        Vector3 previousBody, reachLead;
+        Arm reaching, lastReach;
+        float reachProgress, expectedSwingTravel;
+        BodyPart crawlLoss;
         readonly Arm left, right;
         readonly PerformerFingerRig fingers;
         readonly PerformerWardrobe wardrobe;
@@ -50,10 +55,13 @@ namespace CurtainCall.Player
             var slot = owner.GetComponentInParent<PlayerModelSlot>();
             floor = slot ? slot.Slot : root;
             mover = slot ? slot.GetComponent<PlayerMover>() : null;
+            chest = owner.GetBoneTransform(HumanBodyBones.Chest) ?? owner.GetBoneTransform(HumanBodyBones.Spine);
             leftFoot = owner.GetBoneTransform(HumanBodyBones.LeftFoot);
             rightFoot = owner.GetBoneTransform(HumanBodyBones.RightFoot);
             left = new Arm(owner, true);
             right = new Arm(owner, false);
+            if (left.upper && right.upper)
+                shoulderHalfWidth = .5f * Vector3.Distance(left.upper.position, right.upper.position);
             fingers = owner.GetComponent<PerformerFingerRig>();
             wardrobe = owner.GetComponent<PerformerWardrobe>();
         }
@@ -64,7 +72,7 @@ namespace CurtainCall.Player
             var next = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : state;
             float mix = animator.IsInTransition(0) ? Mathf.Clamp01(animator.GetAnimatorTransitionInfo(0).normalizedTime) : 0f;
             Apply(lost, state.shortNameHash, state.normalizedTime, next.shortNameHash, next.normalizedTime, mix,
-                floor != root && !animator.IsInTransition(0));
+                floor != root && state.shortNameHash == next.shortNameHash);
         }
 
         public void ApplySample(BodyPart lost, int state, float time) => Apply(lost, state, time, state, time, 0f, false);
@@ -101,12 +109,25 @@ namespace CurtainCall.Player
         {
             motions.TryGetValue(state, out var a);
             motions.TryGetValue(next, out var b);
-            if (a == Motion.None && b == Motion.None) return;
+            if (a == Motion.None && b == Motion.None) { ReleaseCrawl(); return; }
             for (int layer = 1; layer < animator.layerCount; ++layer)
-                if (animator.GetLayerWeight(layer) > 0f) return;
+                if (animator.GetLayerWeight(layer) > 0f) { ReleaseCrawl(); return; }
 
             int legsLost = PlayerCondition.CountLimbs(lost & PlayerCondition.Legs);
             bool singleArm = (lost & PlayerCondition.Arms) != 0;
+            if (legsLost == 0 && chest && left.Ready && right.Ready)
+            {
+                float turn = Mathf.Lerp(ShoulderTurn(a), ShoulderTurn(b), mix);
+                if (turn > 0f)
+                {
+                    float step = Mathf.Lerp(StepSwing(time, left.Length), StepSwing(nextTime, left.Length), mix);
+                    var across = Vector3.ProjectOnPlane(right.upper.position - left.upper.position, root.up);
+                    float clipTwist = Vector3.SignedAngle(root.right, across, root.up);
+                    // Turn the rib cage with the opposing arm. Retain the clip's lean and rise.
+                    float correction = Mathf.Clamp(Mathf.DeltaAngle(clipTwist, step * 7f), -15f, 15f);
+                    chest.rotation = Quaternion.AngleAxis(correction * turn, root.up) * chest.rotation;
+                }
+            }
             if (a == Motion.Crawl || b == Motion.Crawl)
             {
                 supportPoint = floor.position;
@@ -119,13 +140,30 @@ namespace CurtainCall.Player
                     supportSurface = hit.collider.transform;
                 }
             }
+            useContacts = useContacts && a == Motion.Crawl && b == Motion.Crawl && supportSurface && legsLost == 2;
+            if (useContacts) UpdateCrawlContacts(lost, time, singleArm);
+            else ReleaseCrawl();
             if ((lost & BodyPart.LeftArm) == 0) Solve(left);
             if ((lost & BodyPart.RightArm) == 0) Solve(right);
+            if (useContacts && wardrobe && wardrobe.segments != null && wardrobe.segments.Length >= 4)
+            {
+                if ((lost & BodyPart.LeftArm) == 0) FitGlove(left, 2);
+                if ((lost & BodyPart.RightArm) == 0) FitGlove(right, 3);
+            }
+
+            void FitGlove(Arm arm, int segment)
+            {
+                if (!arm.Ready || !wardrobe.segments[segment]) return;
+                Vector3 forward = Vector3.ProjectOnPlane(root.forward, supportNormal).normalized;
+                Vector3 pole = -forward + root.right * (arm.left ? -.55f : .55f);
+                Vector3 target = crawlSurface.TransformPoint(arm.crawlTarget) - supportNormal * (.027f * arm.Length);
+                arm.FitGlovePad(wardrobe.segments[segment], target, supportNormal, pole);
+            }
 
             void Solve(Arm arm)
             {
                 if (!arm.Ready) return;
-                if (mix <= 0f) Pose(arm, a, time, legsLost, singleArm, useContacts);
+                if (mix <= 0f || useContacts) Pose(arm, a, time, legsLost, singleArm, useContacts);
                 else
                 {
                     var original = arm.Read();
@@ -160,6 +198,24 @@ namespace CurtainCall.Player
         static float Curl(Motion motion) => motion == Motion.Crawl ? .065f :
             motion == Motion.Crouch ? .10f : .27f;
 
+        static float ShoulderTurn(Motion motion) => motion == Motion.Run ? .85f : motion == Motion.Walk ? .55f : 0f;
+
+        float StepSwing(float time, float length)
+        {
+            // Both standing clips start with the left arm back. Let it swing through
+            // the foot's planted interval instead of holding at either end of its travel.
+            float cycle = Mathf.Repeat(time, 1f) * (2f * Mathf.PI);
+            return Mathf.Lerp(-Mathf.Cos(cycle), FootExcursion(root.forward, length * .82f), .20f);
+        }
+
+        float FootExcursion(Vector3 axis, float scale)
+        {
+            if (!leftFoot || !rightFoot) return 0f;
+            float x = Vector3.Dot(rightFoot.position - leftFoot.position, axis) / Mathf.Max(.001f, scale);
+            // A soft bound keeps the arm moving through the long end of a stride.
+            return x / Mathf.Sqrt(1f + x * x);
+        }
+
         void Pose(Arm arm, Motion motion, float time, int legsLost, bool singleArm, bool useContacts)
         {
             if (motion == Motion.None) return;
@@ -182,6 +238,28 @@ namespace CurtainCall.Player
             if (ground && legsLost == 2) return;
             if (motion == Motion.Crouch && arm.thigh && arm.knee && wardrobe && arm.RestOnThigh(wardrobe, forward, up, outwards)) return;
 
+            if (motion == Motion.Walk || motion == Motion.Run)
+            {
+                float length = arm.Length;
+                float side = arm.left ? 1f : -1f;
+                float step = side * StepSwing(time, length);
+                float cycle = Mathf.Repeat(time, 1f) * (2f * Mathf.PI);
+                float passing = side * Mathf.Lerp(Mathf.Sin(cycle), FootExcursion(up, length * .32f), .20f);
+                bool running = motion == Motion.Run;
+                float shoulderPitch = running ? -9f + 36f * step : -4f + 23f * step;
+                // The elbow folds on the forward pass and opens on the return.
+                // Opposite-foot lift distinguishes the passes even at the same foot separation.
+                float elbowBend = running ? 44f + 14f * step - 8f * passing : 19f + 8f * step - 5f * passing;
+                float width = (running ? 9f : 7f) + 2f * passing;
+                var upper = Direction(shoulderPitch, width, up, forward, outwards);
+                var lower = Direction(shoulderPitch + elbowBend, 3f + passing, up, forward, outwards);
+                arm.Point(arm.upper, arm.elbow, upper);
+                arm.Point(arm.elbow, arm.hand, lower);
+                var fingersAlong = Quaternion.AngleAxis(4f * passing, root.right) * lower;
+                arm.FacePalm(fingersAlong, Vector3.ProjectOnPlane(-outwards - up * .42f, fingersAlong).normalized);
+                return;
+            }
+
             // Use the opposite foot's excursion, so a reversed or slowed animation
             // keeps its arm swing in phase. A stationary character still breathes with the clip.
             float stride = leftFoot && rightFoot ? Mathf.Clamp(Vector3.Dot(rightFoot.position - leftFoot.position, forward)
@@ -190,9 +268,12 @@ namespace CurtainCall.Player
             float swing, bend, spread;
             switch (motion)
             {
-                case Motion.Idle:     swing = -3f; bend = 11f; spread = 6f; break;
-                case Motion.Walk:     swing = -4f + 23f * stride; bend = 20f + 8f * stride; spread = 7f; break;
-                case Motion.Run:      swing = -12f + 38f * stride; bend = 72f + 12f * stride; spread = 9f + 2f * stride; break;
+                case Motion.Idle:
+                    float breath = Mathf.Sin(Mathf.Repeat(time, 1f) * (2f * Mathf.PI));
+                    swing = -3f + 1.4f * breath;
+                    bend = 12f - .9f * breath;
+                    spread = 6f;
+                    break;
                 case Motion.Crouch: swing = 0f; bend = 65f; spread = 7f; break;
                 case Motion.CrouchWalk:
                     // Keep the elbow behind the ribs and let the opposite step
@@ -246,7 +327,115 @@ namespace CurtainCall.Player
             return (-up * Mathf.Cos(p) + forward * Mathf.Sin(p)) * Mathf.Cos(s) + outward * Mathf.Sin(s);
         }
 
+        internal void ReleaseCrawl()
+        {
+            crawlSurface = null;
+            reaching = lastReach = null;
+        }
+
+        Vector3 OnSupport(Vector3 point, float length) =>
+            point + supportNormal * (Vector3.Dot(supportPoint - point, supportNormal) + .027f * length);
+
+        Vector3 CrawlRest(Arm arm) => OnSupport(root.TransformPoint(arm.bodyRest), arm.Length);
+
+        void UpdateCrawlContacts(BodyPart lost, float time, bool singleArm)
+        {
+            bool hasLeft = (lost & BodyPart.LeftArm) == 0 && left.Ready;
+            bool hasRight = (lost & BodyPart.RightArm) == 0 && right.Ready;
+            if (!hasLeft && !hasRight) { ReleaseCrawl(); return; }
+            Vector3 body = mover.transform.position;
+            Vector3 delta = crawlSurface ? body - crawlSurface.TransformPoint(previousBody) : Vector3.zero;
+            float length = hasLeft ? left.Length : right.Length;
+            if (!crawlSurface || lost != crawlLoss || delta.sqrMagnitude > length * length)
+            {
+                ReleaseCrawl();
+                if (hasLeft) Initialize(left);
+                if (hasRight) Initialize(right);
+                delta = Vector3.zero;
+            }
+            else if (crawlSurface != supportSurface)
+            {
+                // Crossing a collider seam preserves the world contact on the handover frame.
+                if (hasLeft) Transfer(left);
+                if (hasRight) Transfer(right);
+                reachLead = supportSurface.InverseTransformDirection(crawlSurface.TransformDirection(reachLead));
+            }
+            crawlSurface = supportSurface;
+            crawlLoss = lost;
+            previousBody = crawlSurface.InverseTransformPoint(body);
+
+            Vector3 travel = Vector3.ProjectOnPlane(delta, supportNormal);
+            Vector3 direction = travel.normalized;
+            if (reaching == null)
+            {
+                bool stepLeft = hasLeft && NeedsStep(left);
+                bool stepRight = hasRight && NeedsStep(right);
+                if (!stepLeft && !stepRight) return;
+                reaching = stepLeft && (!stepRight || lastReach != left) ? left : right;
+                reachLead = crawlSurface.InverseTransformDirection(direction);
+                reachProgress = 0f;
+            }
+
+            // Start the return at the actual loaded station. Distance drives the
+            // swing at speed; a stopped performer can still finish lowering the hand.
+            length = reaching.Length;
+            float advance = Mathf.Clamp(travel.magnitude / (.66f * length), Time.deltaTime * 3.5f, Time.deltaTime * 7f);
+            if (reachProgress == 0f)
+                expectedSwingTravel = advance > 0f ? travel.magnitude / advance : 0f;
+            reachProgress = Mathf.Min(1f, reachProgress + advance);
+            // At steady velocity aim at the touchdown station from release.
+            // Chasing today's shoulder until touchdown produces a late velocity spike.
+            float remainingTravel = expectedSwingTravel * (1f - reachProgress);
+            Vector3 directionOnFloor = Vector3.ProjectOnPlane(crawlSurface.TransformDirection(reachLead), supportNormal);
+            Vector3 destination = CrawlRest(reaching) + directionOnFloor * (.41f * length + remainingTravel);
+            float blend = Mathf.SmoothStep(0f, 1f, reachProgress);
+            float lift = Mathf.Sin(Mathf.PI * reachProgress);
+            Vector3 point = Vector3.Lerp(crawlSurface.TransformPoint(reaching.station), destination, blend)
+                + supportNormal * (.16f * length * lift * lift);
+            // After reversing, the second hand can start much farther from its
+            // next station. Give that reach extra time instead of jumping to it.
+            float maxTravel = Mathf.Max(travel.magnitude * 3f, length * 3f * Time.deltaTime);
+            Vector3 next = Vector3.MoveTowards(crawlSurface.TransformPoint(reaching.crawlTarget), point, maxTravel);
+            reaching.crawlTarget = crawlSurface.InverseTransformPoint(next);
+            if (reachProgress >= 1f && (point - next).sqrMagnitude < .00000001f)
+            {
+                reaching.station = reaching.crawlTarget;
+                lastReach = reaching;
+                reaching = null;
+            }
+
+            bool NeedsStep(Arm arm)
+            {
+                Vector3 offset = Vector3.ProjectOnPlane(CrawlRest(arm) - crawlSurface.TransformPoint(arm.station), supportNormal);
+                return Vector3.Dot(offset, direction) > .36f * arm.Length || offset.magnitude > .62f * arm.Length;
+            }
+
+            void Initialize(Arm arm)
+            {
+                Vector3 forward = Vector3.ProjectOnPlane(root.forward, supportNormal).normalized;
+                Vector3 outward = arm.left ? -root.right : root.right;
+                arm.bodyRest = root.InverseTransformPoint(arm.upper.position + arm.Length * (.10f * forward + .07f * outward));
+                Vector3 pad = SampleCrawlTarget(arm, time, singleArm, outward, forward);
+                arm.station = arm.crawlTarget = supportSurface.InverseTransformPoint(OnSupport(pad, arm.Length));
+            }
+
+            void Transfer(Arm arm)
+            {
+                arm.station = supportSurface.InverseTransformPoint(crawlSurface.TransformPoint(arm.station));
+                arm.crawlTarget = supportSurface.InverseTransformPoint(crawlSurface.TransformPoint(arm.crawlTarget));
+            }
+        }
+
         void Crawl(Arm arm, float time, bool singleArm, Vector3 outward, bool useContacts)
+        {
+            Vector3 up = supportNormal, forward = Vector3.ProjectOnPlane(root.forward, up).normalized;
+            Vector3 target = useContacts ? crawlSurface.TransformPoint(arm.crawlTarget)
+                : SampleCrawlTarget(arm, time, singleArm, outward, forward);
+            arm.FacePalm(Vector3.ProjectOnPlane(forward + outward * .14f, up).normalized, -up);
+            arm.ReachPalm(target, -forward + outward * .55f);
+        }
+
+        Vector3 SampleCrawlTarget(Arm arm, float time, bool singleArm, Vector3 outward, Vector3 forward)
         {
             float phase = Mathf.Repeat(time + (arm.left || singleArm ? 0f : .5f), 1f);
             const float stance = .64f;
@@ -255,12 +444,8 @@ namespace CurtainCall.Player
             float stroke = planted ? Mathf.Lerp(.43f, -.20f, t) : Mathf.SmoothStep(-.20f, .43f, t);
             float lift = planted ? 0f : .18f * Mathf.Sin(Mathf.PI * t);
             float length = arm.Length;
-            Vector3 up = supportNormal, forward = Vector3.ProjectOnPlane(root.forward, up).normalized;
             Vector3 target = arm.upper.position + forward * (length * stroke) + outward * (length * .07f);
-            target += up * (Vector3.Dot(supportPoint - target, up) + length * (.027f + lift));
-            if (planted && useContacts) target = arm.SupportPoint(target, up, length, phase, supportSurface);
-            arm.FacePalm(Vector3.ProjectOnPlane(forward + outward * .14f, up).normalized, -up);
-            arm.ReachPalm(target, -forward + outward * .55f);
+            return target + supportNormal * (Vector3.Dot(supportPoint - target, supportNormal) + length * (.027f + lift));
         }
 
         sealed class Arm
@@ -269,31 +454,30 @@ namespace CurtainCall.Player
             public readonly Transform upper, elbow, hand;
             public readonly Transform thigh, knee;
             readonly Transform index, middle, little;
-            Vector3 plantedAt;
-            Transform plantedSurface;
-            float lastPhase;
-            int contactFrame = -2;
+            public Vector3 bodyRest, station, crawlTarget;
+            SkinnedMeshRenderer crawlGlove;
+            Mesh crawlGloveMesh;
+            FixedPerformerSurfacePin.Vertex[] crawlPads;
             public bool Ready => upper && elbow && hand && index && middle && little;
             public Vector3 UpperDirection => (elbow.position - upper.position).normalized;
             public float Length => Vector3.Distance(upper.position, elbow.position) + Vector3.Distance(elbow.position, hand.position);
             Vector3 Distal => (middle.position - hand.position).normalized;
             Vector3 Pad => Vector3.Cross(index.position - little.position, Distal).normalized * (left ? 1 : -1);
 
-            public Vector3 SupportPoint(Vector3 target, Vector3 up, float length, float phase, Transform surface)
+            public void FitGlovePad(SkinnedMeshRenderer skin, Vector3 target, Vector3 up, Vector3 pole)
             {
-                Vector3 world = plantedSurface ? plantedSurface.TransformPoint(plantedAt) : plantedAt;
-                Vector3 offset = Vector3.ProjectOnPlane(world - target, up);
-                if (contactFrame < Time.frameCount - 1 || phase < lastPhase || surface != plantedSurface || offset.sqrMagnitude > length * length)
+                if (crawlGlove != skin || crawlGloveMesh != skin.sharedMesh)
                 {
-                    plantedSurface = surface;
-                    plantedAt = surface ? surface.InverseTransformPoint(target) : target;
-                    offset = Vector3.zero;
+                    crawlGlove = skin;
+                    crawlGloveMesh = skin.sharedMesh;
+                    crawlPads = FixedPerformerSurfacePin.BindGlovePads(skin, hand, up);
                 }
-                contactFrame = Time.frameCount;
-                lastPhase = phase;
-                // Hold against the floor as the shoulder passes. At high movement
-                // speeds the hand can yield before the limb reaches full extension.
-                return target + Vector3.ClampMagnitude(offset, length * .28f);
+                if (crawlPads.Length == 0) return;
+                float lowest = float.PositiveInfinity;
+                foreach (var point in crawlPads)
+                    lowest = Mathf.Min(lowest, Vector3.Dot(point.World() - target, up));
+                var palm = Vector3.Lerp(hand.position, middle.position, .7f);
+                ReachPalm(palm + up * (.001f - lowest), pole);
             }
 
             public Arm(Animator animator, bool left)

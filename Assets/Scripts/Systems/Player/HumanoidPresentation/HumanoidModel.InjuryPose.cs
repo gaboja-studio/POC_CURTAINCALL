@@ -97,6 +97,7 @@ namespace CurtainCall.Player
         internal void ResetCutPose()
         {
             EndMountedHang();
+            platformArms?.ReleaseCrawl();
             intactGaitFrame = -2;
             cutMotion = gaitMotion = SupportMotion.None;
         }
@@ -202,7 +203,11 @@ namespace CurtainCall.Player
             // Studio tracks can change the wardrobe mask without going through a PlayerCondition.
             BodyPart loss = poseWardrobe ? poseWardrobe.LostParts : LostParts;
             if (directSampleFrame == Time.frameCount || !Animator ||
-                !Animator.isActiveAndEnabled || !Animator.isInitialized) return;
+                !Animator.isActiveAndEnabled || !Animator.isInitialized)
+            {
+                platformArms?.ReleaseCrawl();
+                return;
+            }
             var state = Animator.IsInTransition(0) ? Animator.GetNextAnimatorStateInfo(0) : Animator.GetCurrentAnimatorStateInfo(0);
             if ((loss & PlayerCondition.Legs) == 0 && (state.shortNameHash == Walk || state.shortNameHash == Run)
                 && leftLeg.ankle && rightLeg.ankle)
@@ -216,6 +221,7 @@ namespace CurtainCall.Player
             }
             PoseForSupport(loss, SupportFor(state.shortNameHash), state.normalizedTime);
             if (PlatformArmMotion) platformArms?.ApplyController(loss);
+            else platformArms?.ReleaseCrawl();
         }
 
         /// <summary>Sample immediately after evaluating the base clip, before world grip IK or baking a skin.</summary>
@@ -266,7 +272,9 @@ namespace CurtainCall.Player
                     gaitMotion = motion;
                     phase = lastGaitPhase = Mathf.Repeat(time - gaitOrigin, 1f);
                 }
-                GroundOn(legs == BodyPart.RightLeg ? leftLeg : rightLeg, motion, phase);
+                // On the rope the same pose is applied with the planted shoe's phase.
+                if (!footCourse || motion != SupportMotion.Walk)
+                    GroundOn(legs == BodyPart.RightLeg ? leftLeg : rightLeg, motion, phase);
             }
         }
 

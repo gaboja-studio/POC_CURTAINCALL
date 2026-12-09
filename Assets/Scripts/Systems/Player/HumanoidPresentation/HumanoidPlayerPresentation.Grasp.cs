@@ -220,7 +220,7 @@ namespace CurtainCall.Player
                 crawlOrigin = lastCrawlDistance = distance;
                 // At the course travel speed even the shortest performer needs time
                 // to take weight before releasing. The reach solve accommodates the stroke.
-                crawlStride = Mathf.Max(.64f, 1.10f * length);
+                crawlStride = Mathf.Max(.64f, 1.10f * length) / Settings.GameSettings.Base.Presentation.RopeMotionTempo;
                 shoulderStation = Vector3.Dot(shoulders - transform.position, laneForward);
                 crawlMoving = moving ? 1f : 0f;
                 crawlTravelling = true;

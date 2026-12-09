@@ -212,6 +212,7 @@ namespace CurtainCall.Player
 
         void Update()
         {
+            ordinaryGroundArms = false;
             ropeCrawlState = 0;
             RestoreHangAlignment();
             IsHanging = false;
@@ -302,6 +303,7 @@ namespace CurtainCall.Player
                 return;
             }
             if (Time.time < landUntil) { model.Play("JumpLand"); return; }
+            ordinaryGroundArms = !carrying && shownItem == null && itemLayerState == null && rescueExit <= 0f;
             if (mover.IsCrouched)
             { if (moving) PlayLocomotion("CrouchWalk"); else model.Play("Crouch"); return; }
             if (moving) PlayLocomotion(balance != null && balance.IsActive ? "Tightrope" : sprinting ? "Run" : "Walk");
@@ -323,6 +325,8 @@ namespace CurtainCall.Player
             float speed = velocity.magnitude;
             if (balance != null && balance.IsActive && Vector3.Dot(velocity, transform.forward) < 0f) speed = -speed;
             float rate = speed / GameSettings.Base.Presentation.LocomotionAnimationSpeed(motion);
+            if (balance != null && balance.IsActive && (motion == "Tightrope" || ropeCrawlState != 0))
+                rate *= GameSettings.Base.Presentation.RopeMotionTempo;
             // 벽에 막혀 실제로는 못 나아가도 이동 입력 중이면 걷기·달리기 동작이 멈춘 자세로 굳지 않게 한다(2026-11-14 사용자).
             // 외줄 균형 중에는 속도·방향을 그대로 따른다(뒤로 걷기 포함).
             if (!(balance != null && balance.IsActive)) rate = Mathf.Max(rate, BlockedLocomotionRate);
@@ -392,7 +396,8 @@ namespace CurtainCall.Player
 
         void LateUpdate()
         {
-            ApplyRopeFooting();
+            bool onRopeFeet = ApplyRopeFooting();
+            if (model) model.ApplyBalanceArms(transform, onRopeFeet, ordinaryGroundArms && catchArmFrame != Time.frameCount);
             ApplyItemAlignment();
             if (ApplyRescueAlignment()) { ForgetMount(); return; }
             ApplyCircusAlignment();
@@ -404,12 +409,16 @@ namespace CurtainCall.Player
             ApplyHangPose(grip, axis, onRope);
         }
 
-        void ApplyRopeFooting()
+        bool ordinaryGroundArms;
+        int catchArmFrame = -1;
+        internal void MarkCatchArmPose() => catchArmFrame = Time.frameCount;
+
+        bool ApplyRopeFooting()
         {
-            if (!model) return;
+            if (!model) return false;
             bool crawling = model.HasRopeCrawl && ropeCrawlState != 0 && rescueExit <= 0f;
             if (!crawling) crawlCourse = null;
-            if (!model.HasRopeFooting && !crawling) { model.ReleaseRopeFeet(); return; }
+            if (!model.HasRopeFooting && !crawling) { model.ReleaseRopeFeet(); return false; }
             bool online = network && network.IsSpawned;
             bool flying = online && !network.IsOwner ? network.IsAirborne : mover.IsAirborne;
             var course = balance && balance.IsActive && !balance.HasFallen && !IsHanging && !flying
@@ -418,7 +427,7 @@ namespace CurtainCall.Player
             {
                 crawlCourse = null;
                 model.ReleaseRopeFeet();
-                return;
+                return false;
             }
             Vector3 start = course.GetLanePosition(lane, 0f);
             Vector3 direction = (course.GetLanePosition(lane, 1f) - start).normalized;
@@ -427,15 +436,17 @@ namespace CurtainCall.Player
             {
                 crawlCourse = null;
                 model.ReleaseRopeFeet();
-                return;
+                return false;
             }
             bool moving = online ? network.PresentationMoving : mover.IsMoving;
             if (crawling)
             {
                 model.ReleaseRopeFeet();
                 ApplyRopeCrawl(course, lane, distance, direction, rope, center, moving);
+                return false;
             }
-            else model.ApplyRopeFeet(course, lane, distance, rope, center, transform.forward, moving, Time.deltaTime);
+            model.ApplyRopeFeet(course, lane, distance, rope, center, transform.forward, moving, Time.deltaTime);
+            return true;
         }
 
         void ApplyHangPose(Vector3 grip, Vector3 axis, bool onRope)
