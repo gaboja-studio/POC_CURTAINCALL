@@ -1,7 +1,7 @@
 """Bake eight PNGs from the original Game JPEGs and four Stage0 meshes.
 
 From the project root, run with Python 3, Pillow, NumPy and Blender on PATH:
-    python Tasks/Active/Task-20261207-220-fixed-performer-rigging/Source/lobby-facet-study.py
+    python Tasks/Done/Task-20261207-220-fixed-performer-rigging/Source/lobby-facet-study.py
 Use --blender PATH to select the executable, or --output DIR for a separate preview.
 """
 import argparse
