@@ -5,3 +5,4 @@
 - Play Mode에서 기존 네 단원 모두 출발 데크에 접지했다. 정식 PlayerMover로 여섯 외줄에서 출발 데크부터 도착 데크까지 이동했고, 줄 사이에서는 추락 후 목재 무대에 착지했다.
 
 - 2026-12-09 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+- [PR #500](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/500)을 dev 대상으로 열고 기존 비교 씬과 같은 PM 팀에 검토를 요청했다.
