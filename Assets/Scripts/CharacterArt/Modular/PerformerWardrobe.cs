@@ -59,6 +59,8 @@ namespace CurtainCall.CharacterArt
         int outfit = -1;
         bool stains = true;
         MaterialPropertyBlock paint;
+        static readonly int FlatFacesId = Shader.PropertyToID("_FlatFaces");
+        bool flatFaces;
         public Renderer torso;
         readonly ShoulderStump[] shoulderStumps = new ShoulderStump[2];
 
@@ -207,9 +209,24 @@ namespace CurtainCall.CharacterArt
             Paint();
         }
 
+        public void SetFlatFaceLighting(bool enabled)
+        {
+            flatFaces = enabled;
+            if (TryGetComponent<FixedPerformerOutline>(out var outline))
+                outline.DrawFaceCreases = enabled;
+            var properties = new MaterialPropertyBlock();
+            foreach (var surface in GetComponentsInChildren<Renderer>(true))
+            {
+                surface.GetPropertyBlock(properties);
+                properties.SetFloat(FlatFacesId, enabled ? 1f : 0f);
+                surface.SetPropertyBlock(properties);
+            }
+        }
+
         void Paint()
         {
             paint ??= new MaterialPropertyBlock();
+            paint.SetFloat(FlatFacesId, flatFaces ? 1f : 0f);
             var catalog = PlayerAppearanceCatalog.Current;
             bool hasLook = catalog && outfit >= 0 && outfit < catalog.outfitColors.Length;
             paint.SetFloat("_Look", hasLook ? 1 : 0);
@@ -260,7 +277,7 @@ namespace CurtainCall.CharacterArt
         {
             if (TryGetComponent<FixedPerformerOutline>(out var outline) && outline.isActiveAndEnabled &&
                 !piece.TryGetComponent<FixedPerformerOutline>(out _))
-                piece.gameObject.AddComponent<FixedPerformerOutline>();
+                piece.gameObject.AddComponent<FixedPerformerOutline>().DrawFaceCreases = flatFaces;
             // Detached cloth keeps its donor's JPG and the lobby metadata at release.
             // The final submesh is the exposed cut, independent of the source's slot count.
             var snapshot = new MaterialPropertyBlock();

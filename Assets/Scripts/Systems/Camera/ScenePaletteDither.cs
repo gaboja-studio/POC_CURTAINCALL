@@ -6,13 +6,15 @@ using UnityEngine.Rendering.Universal;
 
 namespace CurtainCall
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(Camera))]
+    [ExecuteAlways, DisallowMultipleComponent, RequireComponent(typeof(Camera))]
     public sealed class ScenePaletteDither : MonoBehaviour
     {
         const int DefaultChannelSteps = 15;
         const int DefaultPixelSize = 2;
         [SerializeField, Range(3, 31)] int channelSteps = DefaultChannelSteps;
         [SerializeField, Range(1, 4)] int pixelSize = DefaultPixelSize;
+        [Tooltip("Optional scene-specific palette shader. Also previews its result in the edit-mode Game view.")]
+        [SerializeField] Shader paletteOverride;
         public bool ApplyPalette { get; set; } = true;
         Camera output;
         PalettePass pass;
@@ -20,27 +22,36 @@ namespace CurtainCall
         void OnEnable()
         {
             output = GetComponent<Camera>();
-            pass = new PalettePass();
             RenderPipelineManager.beginCameraRendering += Enqueue;
         }
 
         void OnDisable()
         {
             RenderPipelineManager.beginCameraRendering -= Enqueue;
-            pass.Dispose();
+            pass?.Dispose();
+            pass = null;
         }
 
         void Enqueue(ScriptableRenderContext context, Camera camera)
         {
-            if (camera == output && ApplyPalette) pass.Enqueue(camera, channelSteps, pixelSize);
+            if (camera != output || !ApplyPalette || (!Application.isPlaying && !paletteOverride)) return;
+            if (pass == null || pass.Override != paletteOverride)
+            {
+                pass?.Dispose();
+                pass = new PalettePass(paletteOverride);
+            }
+            pass.Enqueue(camera, channelSteps, pixelSize);
         }
 
         internal sealed class PalettePass : ScriptableRenderPass, System.IDisposable
         {
             readonly Material material;
-            public PalettePass()
+            public Shader Override { get; }
+
+            public PalettePass(Shader paletteOverride = null)
             {
-                material = CoreUtils.CreateEngineMaterial(Resources.Load<Shader>("Prefabs/Controllers/Camera/ScenePaletteDither"));
+                Override = paletteOverride;
+                material = CoreUtils.CreateEngineMaterial(paletteOverride ? paletteOverride : Resources.Load<Shader>("Prefabs/Controllers/Camera/ScenePaletteDither"));
                 renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing;
                 requiresIntermediateTexture = true;
             }

@@ -1,6 +1,10 @@
 Shader "Hidden/CurtainCall/FixedPerformerInk"
 {
-    Properties { [HideInInspector] _PerformerInkId ("Performer", Vector) = (0,0,0,0) }
+    Properties
+    {
+        [HideInInspector] _PerformerInkId ("Performer", Vector) = (0,0,0,0)
+        [HideInInspector] _CreaseActor ("Facet ink actor", Float) = 0
+    }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" }
@@ -15,9 +19,10 @@ Shader "Hidden/CurtainCall/FixedPerformerInk"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _PerformerInkId;
+                float _CreaseActor;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct Varyings { float4 positionCS : SV_POSITION; float eye : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 viewPos : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
             Varyings Vert(Attributes v)
             {
                 Varyings o;
@@ -25,10 +30,16 @@ Shader "Hidden/CurtainCall/FixedPerformerInk"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 VertexPositionInputs p = GetVertexPositionInputs(v.positionOS.xyz);
                 o.positionCS = p.positionCS;
-                o.eye = -p.positionVS.z;
+                o.viewPos = p.positionVS;
                 return o;
             }
-            float4 Frag(Varyings i) : SV_Target { return float4(_PerformerInkId.xyz, i.eye); }
+            float4 Frag(Varyings i) : SV_Target
+            {
+                if (_CreaseActor <= 0) return float4(_PerformerInkId.xyz, -i.viewPos.z);
+                float3 normal = SafeNormalize(cross(ddx(i.viewPos), ddy(i.viewPos)));
+                if (dot(normal, i.viewPos) > 0) normal = -normal;
+                return float4(-_CreaseActor, PackNormalOctQuadEncode(normal), -i.viewPos.z);
+            }
             ENDHLSL
         }
         Pass
@@ -77,24 +88,41 @@ Shader "Hidden/CurtainCall/FixedPerformerInk"
                 float4 center = SAMPLE_TEXTURE2D_X_LOD(_SilhouetteMask, sampler_PointClamp, i.uv, 0);
                 float scene = EyeDepth(i.uv);
                 float nearest = width + 1;
+                float crease = 0;
+                bool visibleFace = center.r < 0 && center.a <= scene + max(.0005, center.a * .00075);
+                float3 face = visibleFace ? UnpackNormalOctQuadEncode(center.gb) : 0;
+                float creaseWidth = clamp(width * .78, 1, 2.5);
                 [loop] for (int y = -radius; y <= radius; ++y)
                 {
                     [loop] for (int x = -radius; x <= radius; ++x)
                     {
                         float d = length(float2(x,y));
-                        if (d == 0 || d >= nearest) continue;
+                        if (d == 0 || (d >= nearest && !visibleFace)) continue;
                         float2 uv = i.uv + float2(x,y) * _SilhouetteTexel.xy;
                         if (any(uv < 0) || any(uv > 1)) continue;
                         float4 seed = SAMPLE_TEXTURE2D_X_LOD(_SilhouetteMask, sampler_PointClamp, uv, 0);
-                        if (seed.a <= 0 || (center.a > 0 && all(seed.rgb == center.rgb))) continue;
+                        if (seed.a <= 0) continue;
+                        bool sameActor = center.r < 0 ? center.r == seed.r : all(seed.rgb == center.rgb);
+                        if (center.a > 0 && sameActor)
+                        {
+                            if (visibleFace && d < creaseWidth + .5)
+                            {
+                                float3 neighbor = UnpackNormalOctQuadEncode(seed.gb);
+                                float bend = 1 - dot(face, neighbor);
+                                // Ink the receding side only, so a ridge stays thin on a small mask.
+                                if (face.z < neighbor.z && bend > .10 && seed.a <= EyeDepth(uv) + max(.0005, seed.a * .00075))
+                                    crease = max(crease, smoothstep(.10,.39,bend) * saturate(creaseWidth + .5 - d));
+                            }
+                            continue;
+                        }
                         // The source and destination must both see the seed. The small
                         // bias covers half-float mask depth and resolved depth precision.
                         float bias = max(.0005, seed.a * .00075);
                         if (seed.a > scene + bias || seed.a > EyeDepth(uv) + bias) continue;
-                        nearest = d;
+                        nearest = min(nearest, d);
                     }
                 }
-                half coverage = saturate(width + 1 - nearest);
+                half coverage = max(saturate(width + 1 - nearest), .71 * crease);
                 if (coverage <= 0) discard;
                 half3 ink = half3(.004, .003, .005);
                 #if defined(UNITY_COLORSPACE_GAMMA)
