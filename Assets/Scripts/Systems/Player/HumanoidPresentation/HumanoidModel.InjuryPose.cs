@@ -215,6 +215,7 @@ namespace CurtainCall.Player
                 intactGaitFrame = Time.frameCount;
             }
             PoseForSupport(loss, SupportFor(state.shortNameHash), state.normalizedTime);
+            if (PlatformArmMotion) platformArms?.ApplyController(loss);
         }
 
         /// <summary>Sample immediately after evaluating the base clip, before world grip IK or baking a skin.</summary>
@@ -222,7 +223,9 @@ namespace CurtainCall.Player
         {
             directSampleFrame = Time.frameCount;
             if (!Animator || !Animator.isActiveAndEnabled || !Animator.isInitialized || string.IsNullOrEmpty(baseState)) return;
-            PoseForSupport(lostParts, SupportFor(UnityEngine.Animator.StringToHash(baseState)), normalizedTime);
+            int state = UnityEngine.Animator.StringToHash(baseState);
+            PoseForSupport(lostParts, SupportFor(state), normalizedTime);
+            if (PlatformArmMotion) platformArms?.ApplySample(lostParts, state, normalizedTime);
         }
 
         void PoseForSupport(BodyPart lost, SupportMotion motion, float time)

@@ -424,6 +424,288 @@ namespace CurtainCall.Tests.HumanoidPresentation
         }
 
         [UnityTest]
+        public IEnumerator PlatformArmsFollowPostureAndSurvivingHand([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            if (name == "Seal" || name == "Monkey") floor.transform.rotation = Quaternion.Euler(-8f, 0f, 0f);
+            var animator = Field<Animator>(model, "Animator");
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            mover.GetType().GetProperty("FreeMovement").SetValue(mover, true);
+            var input = player.AddComponent<HumanoidMovementTestInput>();
+            input.Mover = mover;
+            input.Crouch = true;
+            foreach (int mask in new[] { 0, 4, 12, 13, 14 })
+            {
+                Call(condition, "SetLostParts", Enum.ToObject(Runtime("Player.BodyPart"), mask));
+                bool crawl = (mask & 12) == 12;
+                int state = Animator.StringToHash(crawl ? mask == 12 ? "ItemCrawl_Cut2" : "ItemCrawl_Cut3" : "CrouchWalk");
+                float deadline = Time.realtimeSinceStartup + 6f;
+                do { yield return null; } while ((animator.IsInTransition(0) ||
+                    animator.GetCurrentAnimatorStateInfo(0).shortNameHash != state) && Time.realtimeSinceStartup < deadline);
+                Assert.That(animator.GetCurrentAnimatorStateInfo(0).shortNameHash, Is.EqualTo(state), name + " mask " + mask);
+                float lowest = float.MaxValue;
+                for (int frame = 0; frame < 20; ++frame)
+                {
+                    yield return null;
+                    foreach (bool left in new[] { true, false })
+                    {
+                        if ((mask & (left ? 1 : 2)) != 0) continue;
+                        Transform Bone(HumanBodyBones l, HumanBodyBones r) => animator.GetBoneTransform(left ? l : r);
+                        var hand = Bone(HumanBodyBones.LeftHand, HumanBodyBones.RightHand);
+                        var middle = Bone(HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal);
+                        var radial = Bone(HumanBodyBones.LeftIndexProximal, HumanBodyBones.RightIndexProximal).position
+                                   - Bone(HumanBodyBones.LeftLittleProximal, HumanBodyBones.RightLittleProximal).position;
+                        var palm = Vector3.Cross(radial, middle.position - hand.position).normalized * (left ? 1 : -1);
+                        float facing = Vector3.Dot(palm, crawl ? floor.transform.up : Vector3.up);
+                        Assert.That(facing, Is.LessThan(crawl ? -.97f : .08f), name + " palm mask " + mask);
+                        var floorTop = floor.transform.TransformPoint(Vector3.up * .5f);
+                        float clearance = Vector3.Dot(Vector3.Lerp(hand.position, middle.position, .7f) - floorTop, floor.transform.up);
+                        lowest = Mathf.Min(lowest, clearance);
+                    }
+                }
+                if (crawl) Assert.That(lowest, Is.InRange(-.02f, .06f), name + " supporting palm");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CrouchWalkReleasesHandsAndReturnsToRest([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var animator = Field<Animator>(model, "Animator");
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            mover.GetType().GetProperty("FreeMovement").SetValue(mover, true);
+            var input = player.AddComponent<HumanoidMovementTestInput>();
+            input.Mover = mover;
+            input.Crouch = true;
+            foreach (float forward in new[] { 0f, 1f, 0f })
+            {
+                input.Forward = forward;
+                yield return new WaitForSeconds(.4f);
+                string state = forward == 0f ? "Crouch" : "CrouchWalk";
+                Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName(state), Is.True, name + "/" + state);
+                for (int frame = 0; frame < 24; ++frame)
+                {
+                    yield return null;
+                    foreach (bool left in new[] { true, false })
+                    {
+                        Transform Bone(HumanBodyBones l, HumanBodyBones r) => animator.GetBoneTransform(left ? l : r);
+                        var shoulder = Bone(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm);
+                        var elbow = Bone(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm);
+                        var hand = Bone(HumanBodyBones.LeftHand, HumanBodyBones.RightHand);
+                        var middle = Bone(HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal);
+                        var index = Bone(HumanBodyBones.LeftIndexProximal, HumanBodyBones.RightIndexProximal);
+                        var little = Bone(HumanBodyBones.LeftLittleProximal, HumanBodyBones.RightLittleProximal);
+                        var palm = Vector3.Cross(index.position - little.position, middle.position - hand.position).normalized
+                            * (left ? 1f : -1f);
+                        var centre = Vector3.Lerp(hand.position, middle.position, .68f);
+                        int side = left ? 0 : 1;
+                        float glove = FirstSurface(segments[side+2], centre, palm);
+                        float cloth = Mathf.Min(FirstSurface(segments[side], centre, palm),
+                            FirstSurface((SkinnedMeshRenderer)torso, centre, palm));
+                        Assert.That(float.IsFinite(glove), Is.True, name + " palm surface");
+                        if (forward == 0f)
+                            Assert.That(cloth - glove, Is.InRange(-.008f, .008f), name + " resting palm gap");
+                        else
+                        {
+                            Assert.That(cloth - glove, Is.GreaterThan(.012f), name + " walking palm clearance");
+                            Vector3 outward = animator.transform.right * (left ? -1f : 1f);
+                            Assert.That(Vector3.Dot(hand.position - elbow.position, outward), Is.LessThan(0f),
+                                name + " walking wrist inside elbow");
+                        }
+                        Assert.That(Vector3.Angle(elbow.position - shoulder.position, hand.position - elbow.position),
+                            Is.GreaterThan(28f), name + " folded elbow");
+                    }
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FeetMeetVisibleTightrope([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var courseObject = Object.Instantiate(Resources.Load<GameObject>(
+                "Prefabs/Objects/ETCs/TightropeArtKit/Prepared/TightropeCoursePrepared"), Vector3.up * 3f, Quaternion.identity);
+            try
+            {
+                var course = courseObject.GetComponentInChildren(Runtime("Tightrope.TightropeCourse"));
+                var start = (Vector3)Call(course, "GetLanePosition", 0, 4f);
+                var forward = ((Vector3)Call(course, "GetLanePosition", 0, 5f) - start).normalized;
+                Call(mover, "Relocate", start, Quaternion.LookRotation(forward));
+                mover.GetType().GetProperty("CourseForwardOverride").SetValue(mover, forward);
+                Call(Part("PlayerBalance"), "SetBalanceActive", true);
+                var input = player.AddComponent<HumanoidMovementTestInput>();
+                input.Mover = mover;
+                var animator = Field<Animator>(model, "Animator");
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                foreach (var step in new[] { (0f, false, 0), (1f, false, 0), (-1f, true, 0), (0f, false, 4) })
+                {
+                    input.Forward = step.Item1;
+                    input.Crouch = step.Item2;
+                    Call(condition, "SetLostParts", Enum.ToObject(Runtime("Player.BodyPart"), step.Item3));
+                    yield return new WaitForSeconds(.4f);
+                    if (step.Item3 == 4)
+                    {
+                        Call(mover, "RequestJump");
+                        float deadline = Time.time + 3f;
+                        while (!Property<bool>(mover, "IsAirborne") && Time.time < deadline) yield return null;
+                        Assert.That(Property<bool>(mover, "IsAirborne"), Is.True, name + " took off");
+                        while (Property<bool>(mover, "IsAirborne") && Time.time < deadline) yield return null;
+                        Assert.That(Property<bool>(mover, "IsAirborne"), Is.False, name + " touched down");
+                    }
+                    for (int i = 0; i < 5; i++)
+                    {
+                        yield return null;
+                        var support = new object[] { mover, 0 };
+                        Assert.That((bool)Call(course, "TryGetSupportingRope", support), Is.True, name + " physical lane");
+                        float grounded = float.PositiveInfinity;
+                        for (int side = step.Item3 == 4 ? 1 : 0; side < 2; side++)
+                        {
+                            var ankle = animator.GetBoneTransform(side == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                            float distance = (float)Call(course, "GetDistance", ankle.position);
+                            float lowest = float.PositiveInfinity;
+                            foreach (float along in new[] { -.06f, 0f, .06f, .12f })
+                            {
+                                var query = new object[] { support[1], distance + along, null, null };
+                                Assert.That((bool)Call(course, "TryGetGripGeometry", query), Is.True);
+                                var axis = Property<Vector3>(query[2], "Axis");
+                                var normal = Vector3.ProjectOnPlane(Vector3.up, axis).normalized;
+                                var center = (Vector3)query[3];
+                                var radius = (float)Call(query[2], "RadiusAt", center, normal);
+                                float hit = FirstSurface(segments[side], center - normal, normal);
+                                lowest = Mathf.Min(lowest, hit - 1f - radius);
+                            }
+                            grounded = Mathf.Min(grounded, lowest);
+                            if (step.Item1 == 0f)
+                                Assert.That(lowest, Is.InRange(-.025f, .025f), name + " resting shoe " + side);
+                        }
+                        Assert.That(grounded, Is.InRange(-.025f, .025f), name + " loaded sole");
+                    }
+                }
+                var joints = Field<System.Array>(animator.GetComponent("PerformerFingerRig"), "joints");
+                input.Crouch = false;
+                input.Forward = 1f;
+                foreach (int lost in new[] { 12, 13, 14 })
+                {
+                    Call(mover, "Relocate", start, Quaternion.LookRotation(forward));
+                    Call(condition, "SetLostParts", Enum.ToObject(Runtime("Player.BodyPart"), lost));
+                    yield return new WaitForSeconds(.4f);
+                    for (int frame = 0; frame < 12; frame++)
+                    {
+                        yield return null;
+                        for (int side = 0; side < 2; side++)
+                        {
+                            if ((lost & (1 << side)) != 0) continue;
+                            int i = side * 15 + 6;
+                            var middle = joints.GetValue(i);
+                            var wrist = Field<Transform>(middle, "bone").parent;
+                            var open = wrist.rotation * Field<Quaternion>(middle, "open");
+                            var finger = Field<Vector3>(joints.GetValue(i + 1), "bindPosition").normalized;
+                            // A small flex from the open middle finger travels toward the palmar surface.
+                            var bent = Quaternion.AngleAxis(2f, Field<Vector3>(middle, "axis")) * finger;
+                            Assert.That(Vector3.Dot(open * (bent - finger).normalized, Vector3.down),
+                                Is.GreaterThan(.93f), name + " rope palm / loss " + lost + " side " + side +
+                                " clip " + animator.GetCurrentAnimatorClipInfo(0)[0].clip.name);
+                        }
+                    }
+                }
+            }
+            finally { Object.Destroy(courseObject); }
+        }
+
+
+        [UnityTest]
+        public IEnumerator SuccessfulCatchAlignsAndReleasesEachWrist([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var animator = Field<Animator>(model, "Animator");
+            var apply = model.GetType().GetMethod("TryRopeCatch", BindingFlags.Instance | BindingFlags.NonPublic);
+            foreach (bool left in new[] { true, false })
+            {
+                Transform Bone(HumanBodyBones l, HumanBodyBones r) => animator.GetBoneTransform(left ? l : r);
+                var upper = Bone(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm);
+                var lower = Bone(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm);
+                var wrist = Bone(HumanBodyBones.LeftHand, HumanBodyBones.RightHand);
+                var middle = Bone(HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal);
+                var before = new[] { upper.localRotation, lower.localRotation, wrist.localRotation };
+                object[] args = { left, player.transform, null };
+                Assert.IsTrue((bool)apply.Invoke(model, args));
+                var forearm = wrist.position - lower.position;
+                Assert.That(Vector3.Angle(forearm, middle.position - wrist.position), Is.LessThan(8f));
+                Assert.That(Vector3.Angle(lower.position - upper.position, forearm), Is.InRange(35f, 70f));
+                args[2].GetType().GetMethod("Restore", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(args[2], null);
+                Assert.That(Quaternion.Angle(upper.localRotation, before[0]), Is.LessThan(.1f));
+                Assert.That(Quaternion.Angle(lower.localRotation, before[1]), Is.LessThan(.1f));
+                Assert.That(Quaternion.Angle(wrist.localRotation, before[2]), Is.LessThan(.1f));
+            }
+        }
+
+        // Intersect the rendered surfaces independently of the gameplay contact solver.
+        static float FirstSurface(SkinnedMeshRenderer skin, Vector3 origin, Vector3 direction)
+        {
+            var mesh = new Mesh();
+            try
+            {
+                skin.BakeMesh(mesh, true);
+                var vertices = mesh.vertices.Select(skin.transform.TransformPoint).ToArray();
+                var triangles = mesh.triangles;
+                float first = float.PositiveInfinity;
+                for (int i = 0; i < triangles.Length; i += 3)
+                {
+                    Vector3 a = vertices[triangles[i]], e = vertices[triangles[i+1]] - a, f = vertices[triangles[i+2]] - a;
+                    Vector3 h = Vector3.Cross(direction, f), q = Vector3.Cross(origin - a, e);
+                    float det = Vector3.Dot(e, h);
+                    if (Mathf.Abs(det) < 1e-10f) continue;
+                    float u = Vector3.Dot(origin - a, h) / det, v = Vector3.Dot(direction, q) / det;
+                    if (u < 0f || v < 0f || u+v > 1f) continue;
+                    float distance = Vector3.Dot(f, q) / det;
+                    if (distance >= 0f) first = Mathf.Min(first, distance);
+                }
+                return first;
+            }
+            finally { Object.Destroy(mesh); }
+        }
+
+        [UnityTest]
+        public IEnumerator LeglessLandingTransfersToSupportedCrawl([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var animator = Field<Animator>(model, "Animator");
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            mover.GetType().GetProperty("FreeMovement").SetValue(mover, true);
+            var input = player.AddComponent<HumanoidMovementTestInput>();
+            input.Mover = mover;
+            foreach (int mask in new[] { 12, 13, 14 })
+            {
+                Call(condition, "SetLostParts", Enum.ToObject(Runtime("Player.BodyPart"), mask));
+                input.Forward = mask == 13 ? 1f : 0f;
+                yield return new WaitForSeconds(.45f);
+                Call(mover, "RequestJump");
+                bool sawAir = false, impact = false, transfer = false;
+                string suffix = mask == 12 ? "_Cut2" : "_Cut3";
+                float deadline = Time.time + 3f;
+                do
+                {
+                    yield return null;
+                    string motion = (string)model.GetType().GetProperty("Motion").GetValue(model);
+                    sawAir |= motion == "TrampolineRise" + suffix || motion == "PanicFall" + suffix;
+                    impact |= sawAir && motion == "FlightLand" + suffix;
+                    transfer |= impact && animator.IsInTransition(0) &&
+                        animator.GetNextAnimatorStateInfo(0).IsName("ItemCrawl" + suffix);
+                    if (transfer && !animator.IsInTransition(0)) break;
+                } while (Time.time < deadline);
+                Assert.That(sawAir && impact && transfer, Is.True, $"{name}/{mask} air {sawAir}, impact {impact}, transfer {transfer}");
+                var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                var head = animator.GetBoneTransform(HumanBodyBones.Head);
+                Assert.That(Vector3.Dot((head.position - hips.position).normalized, animator.transform.forward),
+                    Is.GreaterThan(.6f), $"{name}/{mask} forward support");
+                input.Forward = 0f;
+                yield return new WaitForSeconds(.45f);
+                Assert.That(Mathf.Repeat(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 1f),
+                    Is.LessThan(.01f), $"{name}/{mask} stopped on the planted pose");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator WalkingDrivesBonesAndRenderedLeg([ValueSource(nameof(Candidates))] string name)
         {
             yield return Mount(name);

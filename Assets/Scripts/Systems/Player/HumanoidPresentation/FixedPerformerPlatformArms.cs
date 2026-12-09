@@ -1,0 +1,446 @@
+using System.Collections.Generic;
+using CurtainCall.CharacterArt;
+using UnityEngine;
+
+namespace CurtainCall.Player
+{
+    // Evaluate after finger curl and the single-leg pelvis solve. All targets use
+    // the avatar's own shoulder width, arm length and anatomical palm frame.
+    internal sealed class FixedPerformerPlatformArms
+    {
+        enum Motion { None, Idle, Walk, Run, Crouch, CrouchWalk, Rise, Air, Fall, Land, Crawl }
+
+        static readonly Dictionary<int, Motion> motions = BuildMotionMap();
+        readonly Animator animator;
+        readonly Transform root, floor, leftFoot, rightFoot;
+        readonly PlayerMover mover;
+        Vector3 supportPoint, supportNormal;
+        Transform supportSurface;
+        readonly Arm left, right;
+        readonly PerformerFingerRig fingers;
+        readonly PerformerWardrobe wardrobe;
+
+        static Dictionary<int, Motion> BuildMotionMap()
+        {
+            var states = new Dictionary<int, Motion>();
+            void Add(string name, Motion motion) => states.Add(Animator.StringToHash(name), motion);
+            Add("Idle", Motion.Idle);
+            Add("Walk", Motion.Walk);
+            Add("Run", Motion.Run);
+            Add("Crouch", Motion.Crouch);
+            Add("CrouchWalk", Motion.CrouchWalk);
+            Add("JumpStart", Motion.Rise);
+            Add("JumpLoop", Motion.Air);
+            Add("Fall", Motion.Fall);
+            Add("JumpLand", Motion.Land);
+            foreach (string suffix in new[] { "_Cut2", "_Cut3" })
+            {
+                Add("ItemCrawl" + suffix, Motion.Crawl);
+                Add("TrampolineRise" + suffix, Motion.Rise);
+                Add("PanicFall" + suffix, Motion.Fall);
+                Add("FlightLand" + suffix, Motion.Land);
+            }
+            return states;
+        }
+
+        public FixedPerformerPlatformArms(Animator owner)
+        {
+            animator = owner;
+            root = owner.transform;
+            var slot = owner.GetComponentInParent<PlayerModelSlot>();
+            floor = slot ? slot.Slot : root;
+            mover = slot ? slot.GetComponent<PlayerMover>() : null;
+            leftFoot = owner.GetBoneTransform(HumanBodyBones.LeftFoot);
+            rightFoot = owner.GetBoneTransform(HumanBodyBones.RightFoot);
+            left = new Arm(owner, true);
+            right = new Arm(owner, false);
+            fingers = owner.GetComponent<PerformerFingerRig>();
+            wardrobe = owner.GetComponent<PerformerWardrobe>();
+        }
+
+        public void ApplyController(BodyPart lost)
+        {
+            var state = animator.GetCurrentAnimatorStateInfo(0);
+            var next = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : state;
+            float mix = animator.IsInTransition(0) ? Mathf.Clamp01(animator.GetAnimatorTransitionInfo(0).normalizedTime) : 0f;
+            Apply(lost, state.shortNameHash, state.normalizedTime, next.shortNameHash, next.normalizedTime, mix,
+                floor != root && !animator.IsInTransition(0));
+        }
+
+        public void ApplySample(BodyPart lost, int state, float time) => Apply(lost, state, time, state, time, 0f, false);
+
+        internal struct CatchPose
+        {
+            internal Transform upper, lower, wrist;
+            internal Quaternion upperRotation, lowerRotation, wristRotation;
+            internal void Restore()
+            {
+                if (upper) upper.localRotation = upperRotation;
+                if (lower) lower.localRotation = lowerRotation;
+                if (wrist) wrist.localRotation = wristRotation;
+            }
+        }
+
+        internal bool Catch(bool isLeft, Transform frame, out CatchPose pose)
+        {
+            pose = default;
+            var arm = isLeft ? left : right;
+            if (!arm.Ready || !fingers || fingers.joints.Length != 30) return false;
+            pose = new CatchPose { upper = arm.upper, lower = arm.elbow, wrist = arm.hand,
+                upperRotation = arm.upper.localRotation, lowerRotation = arm.elbow.localRotation, wristRotation = arm.hand.localRotation };
+            var side = frame.right * (isLeft ? -1f : 1f);
+            var upperDirection = (side * .65f + frame.forward * .53f + Vector3.up * .55f).normalized;
+            var lowerDirection = (-side * .14f + frame.forward * .31f + Vector3.up).normalized;
+            arm.Point(arm.upper, arm.elbow, upperDirection);
+            arm.Point(arm.elbow, arm.hand, lowerDirection);
+            arm.FaceAnatomicalPalm(fingers, lowerDirection, -side + frame.forward * .20f);
+            return true;
+        }
+
+        void Apply(BodyPart lost, int state, float time, int next, float nextTime, float mix, bool useContacts)
+        {
+            motions.TryGetValue(state, out var a);
+            motions.TryGetValue(next, out var b);
+            if (a == Motion.None && b == Motion.None) return;
+            for (int layer = 1; layer < animator.layerCount; ++layer)
+                if (animator.GetLayerWeight(layer) > 0f) return;
+
+            int legsLost = PlayerCondition.CountLimbs(lost & PlayerCondition.Legs);
+            bool singleArm = (lost & PlayerCondition.Arms) != 0;
+            if (a == Motion.Crawl || b == Motion.Crawl)
+            {
+                supportPoint = floor.position;
+                supportNormal = root.up;
+                supportSurface = null;
+                if (mover && WalkableSupport.TryGetSupport(mover, floor.position, out var hit))
+                {
+                    supportPoint = hit.point;
+                    supportNormal = hit.normal;
+                    supportSurface = hit.collider.transform;
+                }
+            }
+            if ((lost & BodyPart.LeftArm) == 0) Solve(left);
+            if ((lost & BodyPart.RightArm) == 0) Solve(right);
+
+            void Solve(Arm arm)
+            {
+                if (!arm.Ready) return;
+                if (mix <= 0f) Pose(arm, a, time, legsLost, singleArm, useContacts);
+                else
+                {
+                    var original = arm.Read();
+                    Pose(arm, a, time, legsLost, singleArm, false);
+                    var first = arm.Read();
+                    arm.Write(original);
+                    Pose(arm, b, nextTime, legsLost, singleArm, false);
+                    arm.BlendFrom(first, mix);
+                }
+                if (!fingers || fingers.joints.Length != 30) return;
+                float weight = Mathf.Lerp(FingerWeight(a, legsLost), FingerWeight(b, legsLost), mix);
+                if (weight <= 0f) return;
+                // The loaded palm spreads against the floor. In flight the fingers
+                // gather loosely rather than inheriting a pole or panic grip.
+                float curl = Mathf.Lerp(Curl(a), Curl(b), mix);
+                int start = arm.left ? 0 : 15;
+                for (int i = start; i < start + 15; i++)
+                {
+                    var j = fingers.joints[i];
+                    if (!j.bone) continue;
+                    int digit = (i - start) / 3;
+                    float bend = j.limit * curl * (digit == 0 ? .32f : .80f + .08f * digit);
+                    var target = j.open * Quaternion.AngleAxis(bend, j.axis);
+                    j.bone.localRotation = Quaternion.Slerp(j.bone.localRotation, target, weight);
+                }
+            }
+        }
+
+        static float FingerWeight(Motion m, int legsLost) =>
+            (legsLost == 2 && m != Motion.None) || (legsLost == 0 && (m == Motion.Crouch || m == Motion.CrouchWalk)) ? 1f : 0f;
+
+        static float Curl(Motion motion) => motion == Motion.Crawl ? .065f :
+            motion == Motion.Crouch ? .10f : .27f;
+
+        void Pose(Arm arm, Motion motion, float time, int legsLost, bool singleArm, bool useContacts)
+        {
+            if (motion == Motion.None) return;
+            Vector3 up = root.up, forward = root.forward;
+            Vector3 outwards = arm.left ? -root.right : root.right;
+            if (motion == Motion.Crawl)
+            {
+                if (legsLost == 2) Crawl(arm, time, singleArm, outwards, useContacts);
+                return;
+            }
+
+            bool ground = motion <= Motion.CrouchWalk;
+            bool low = motion == Motion.Crouch || motion == Motion.CrouchWalk;
+            if (ground && legsLost == 1)
+            {
+                // The balance pose owns the entire arm swing, including the catch after a cut.
+                if (low) arm.RelaxPalm(outwards, up);
+                return;
+            }
+            if (ground && legsLost == 2) return;
+            if (motion == Motion.Crouch && arm.thigh && arm.knee && wardrobe && arm.RestOnThigh(wardrobe, forward, up, outwards)) return;
+
+            // Use the opposite foot's excursion, so a reversed or slowed animation
+            // keeps its arm swing in phase. A stationary character still breathes with the clip.
+            float stride = leftFoot && rightFoot ? Mathf.Clamp(Vector3.Dot(rightFoot.position - leftFoot.position, forward)
+                / Mathf.Max(.001f, arm.Length * .70f), -1f, 1f) : 0f;
+            if (!arm.left) stride = -stride;
+            float swing, bend, spread;
+            switch (motion)
+            {
+                case Motion.Idle:     swing = -3f; bend = 11f; spread = 6f; break;
+                case Motion.Walk:     swing = -4f + 23f * stride; bend = 20f + 8f * stride; spread = 7f; break;
+                case Motion.Run:      swing = -12f + 38f * stride; bend = 72f + 12f * stride; spread = 9f + 2f * stride; break;
+                case Motion.Crouch: swing = 0f; bend = 65f; spread = 7f; break;
+                case Motion.CrouchWalk:
+                    // Keep the elbow behind the ribs and let the opposite step
+                    // carry the hand past the hip without lifting it in front.
+                    swing = -49f + 9f * stride;
+                    bend = 137f + 3f * stride;
+                    spread = 14f;
+                    break;
+                default:
+                    // A modest lead arm, elbow first on ascent; both hands move
+                    // forward on impact. Keep the wrists below shoulder level.
+                    float lead = arm.left ? 1f : -1f;
+                    float balance = legsLost == 1 ? 8f : 0f;
+                    float progress = Mathf.SmoothStep(0f, 1f, time);
+                    if (motion == Motion.Rise) { swing = -4f + 19f * progress + 24f * lead; bend = 58f + 10f * progress + 12f * lead; spread = 13f + balance; }
+                    else if (motion == Motion.Air) { swing = 12f - 13f * progress + 18f * lead; bend = 59f - 9f * progress + 8f * lead; spread = 17f + balance; }
+                    else if (motion == Motion.Fall) { swing = 8f + 11f * progress + 8f * lead; bend = 49f - 9f * progress; spread = 19f + 5f * progress + balance; }
+                    else
+                    {
+                        float settle = Mathf.SmoothStep(0f, 1f, time);
+                        swing = Mathf.Lerp(31f, 7f, settle) + lead * 4f;
+                        bend = Mathf.Lerp(53f, 29f, settle);
+                        spread = Mathf.Lerp(18f, 10f, settle) + balance;
+                    }
+                    break;
+            }
+            // Retain a small amount of the clip's shoulder rhythm without letting
+            // its lateral elevation or supinated forearm dictate the final silhouette.
+            float pitch = Mathf.Atan2(Vector3.Dot(arm.UpperDirection, forward), -Vector3.Dot(arm.UpperDirection, up)) * Mathf.Rad2Deg;
+            swing += Mathf.Clamp(Mathf.DeltaAngle(swing, pitch), -15f, 15f) * .20f;
+            if ((motion == Motion.Idle || motion == Motion.CrouchWalk) && arm.thigh && arm.knee)
+            {
+                float side = Mathf.Max(Vector3.Dot(arm.thigh.position - arm.upper.position, outwards),
+                    Vector3.Dot(arm.knee.position - arm.upper.position, outwards));
+                bool walkingLow = motion == Motion.CrouchWalk;
+                float clearance = side / arm.Length + (walkingLow ? .32f : .24f);
+                float outerAngle = Mathf.Asin(Mathf.Clamp(clearance, 0f, walkingLow ? .48f : .40f)) * Mathf.Rad2Deg;
+                spread = Mathf.Max(spread, outerAngle);
+                if (walkingLow) spread += 4f; // Allow the fingers to clear the moving trouser cuff.
+            }
+            arm.Point(arm.upper, arm.elbow, Direction(swing, spread, up, forward, outwards));
+            // The hand tracks just inside its elbow throughout a low step.
+            float forearmSpread = motion == Motion.Idle ? spread : motion == Motion.CrouchWalk ? -4f : 3f;
+            arm.Point(arm.elbow, arm.hand, Direction(swing + bend, forearmSpread, up, forward, outwards));
+            arm.RelaxPalm(outwards, up);
+        }
+
+        static Vector3 Direction(float pitch, float spread, Vector3 up, Vector3 forward, Vector3 outward)
+        {
+            float p = pitch * Mathf.Deg2Rad, s = spread * Mathf.Deg2Rad;
+            return (-up * Mathf.Cos(p) + forward * Mathf.Sin(p)) * Mathf.Cos(s) + outward * Mathf.Sin(s);
+        }
+
+        void Crawl(Arm arm, float time, bool singleArm, Vector3 outward, bool useContacts)
+        {
+            float phase = Mathf.Repeat(time + (arm.left || singleArm ? 0f : .5f), 1f);
+            const float stance = .64f;
+            bool planted = phase < stance;
+            float t = planted ? phase / stance : (phase - stance) / (1f - stance);
+            float stroke = planted ? Mathf.Lerp(.43f, -.20f, t) : Mathf.SmoothStep(-.20f, .43f, t);
+            float lift = planted ? 0f : .18f * Mathf.Sin(Mathf.PI * t);
+            float length = arm.Length;
+            Vector3 up = supportNormal, forward = Vector3.ProjectOnPlane(root.forward, up).normalized;
+            Vector3 target = arm.upper.position + forward * (length * stroke) + outward * (length * .07f);
+            target += up * (Vector3.Dot(supportPoint - target, up) + length * (.027f + lift));
+            if (planted && useContacts) target = arm.SupportPoint(target, up, length, phase, supportSurface);
+            arm.FacePalm(Vector3.ProjectOnPlane(forward + outward * .14f, up).normalized, -up);
+            arm.ReachPalm(target, -forward + outward * .55f);
+        }
+
+        sealed class Arm
+        {
+            public readonly bool left;
+            public readonly Transform upper, elbow, hand;
+            public readonly Transform thigh, knee;
+            readonly Transform index, middle, little;
+            Vector3 plantedAt;
+            Transform plantedSurface;
+            float lastPhase;
+            int contactFrame = -2;
+            public bool Ready => upper && elbow && hand && index && middle && little;
+            public Vector3 UpperDirection => (elbow.position - upper.position).normalized;
+            public float Length => Vector3.Distance(upper.position, elbow.position) + Vector3.Distance(elbow.position, hand.position);
+            Vector3 Distal => (middle.position - hand.position).normalized;
+            Vector3 Pad => Vector3.Cross(index.position - little.position, Distal).normalized * (left ? 1 : -1);
+
+            public Vector3 SupportPoint(Vector3 target, Vector3 up, float length, float phase, Transform surface)
+            {
+                Vector3 world = plantedSurface ? plantedSurface.TransformPoint(plantedAt) : plantedAt;
+                Vector3 offset = Vector3.ProjectOnPlane(world - target, up);
+                if (contactFrame < Time.frameCount - 1 || phase < lastPhase || surface != plantedSurface || offset.sqrMagnitude > length * length)
+                {
+                    plantedSurface = surface;
+                    plantedAt = surface ? surface.InverseTransformPoint(target) : target;
+                    offset = Vector3.zero;
+                }
+                contactFrame = Time.frameCount;
+                lastPhase = phase;
+                // Hold against the floor as the shoulder passes. At high movement
+                // speeds the hand can yield before the limb reaches full extension.
+                return target + Vector3.ClampMagnitude(offset, length * .28f);
+            }
+
+            public Arm(Animator animator, bool left)
+            {
+                this.left = left;
+                Transform Bone(HumanBodyBones l, HumanBodyBones r) => animator.GetBoneTransform(left ? l : r);
+                upper = Bone(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm);
+                elbow = Bone(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm);
+                hand = Bone(HumanBodyBones.LeftHand, HumanBodyBones.RightHand);
+                thigh = Bone(HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg);
+                knee = Bone(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg);
+                index = Bone(HumanBodyBones.LeftIndexProximal, HumanBodyBones.RightIndexProximal);
+                middle = Bone(HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal);
+                little = Bone(HumanBodyBones.LeftLittleProximal, HumanBodyBones.RightLittleProximal);
+            }
+
+            public (Quaternion upper, Quaternion elbow, Quaternion hand) Read() =>
+                (upper.localRotation, elbow.localRotation, hand.localRotation);
+
+            public void Write((Quaternion upper, Quaternion elbow, Quaternion hand) pose)
+            {
+                upper.localRotation = pose.upper;
+                elbow.localRotation = pose.elbow;
+                hand.localRotation = pose.hand;
+            }
+
+            public void BlendFrom((Quaternion upper, Quaternion elbow, Quaternion hand) pose, float mix)
+            {
+                upper.localRotation = Quaternion.Slerp(pose.upper, upper.localRotation, mix);
+                elbow.localRotation = Quaternion.Slerp(pose.elbow, elbow.localRotation, mix);
+                hand.localRotation = Quaternion.Slerp(pose.hand, hand.localRotation, mix);
+            }
+
+            public void Point(Transform bone, Transform child, Vector3 direction) =>
+                bone.rotation = Quaternion.FromToRotation(child.position - bone.position, direction) * bone.rotation;
+
+            FixedPerformerLapSurface trouserLeg, trouserTop;
+            FixedPerformerSurfacePin glove, hipPin, thighPin;
+            Mesh legMesh, handMesh;
+
+            public bool RestOnThigh(PerformerWardrobe wardrobe, Vector3 forward, Vector3 up, Vector3 outward)
+            {
+                int side = left ? 0 : 1;
+                var parts = wardrobe.segments;
+                if (parts == null || parts.Length < 4 || !parts[side] || !parts[side+2]) return false;
+                if (legMesh != parts[side].sharedMesh || handMesh != parts[side+2].sharedMesh)
+                {
+                    legMesh = parts[side].sharedMesh;
+                    handMesh = parts[side+2].sharedMesh;
+                    trouserLeg = new FixedPerformerLapSurface(parts[side], thigh, knee);
+                    trouserTop = new FixedPerformerLapSurface(wardrobe.torso as SkinnedMeshRenderer, thigh, knee);
+                    var trunk = wardrobe.torso as SkinnedMeshRenderer;
+                    Vector3 front = forward + outward * .68f;
+                    // The seal's shorter trouser top meets the jacket lower on the hip.
+                    float hipHeight = wardrobe.body == PerformerBody.Moss ? -.17f : -.22f;
+                    hipPin = trunk ? FixedPerformerSurfacePin.Bind(trunk, thigh, knee, hipHeight, front) : null;
+                    thighPin = FixedPerformerSurfacePin.Bind(parts[side], thigh, knee, .40f, front);
+                    glove = FixedPerformerSurfacePin.Bind(parts[side+2], hand, middle, .68f, -up, index, little, left);
+                }
+                if (glove == null || hipPin == null || thighPin == null) return false;
+                trouserLeg.Refresh();
+                trouserTop.Refresh();
+                float length = Length;
+                var femur = knee.position - thigh.position;
+                float trail = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.05f, -.75f, Vector3.Dot(femur.normalized, up)));
+                var lap = Vector3.ProjectOnPlane(femur, up) * .20f + length * (forward * .34f + outward * .42f + up * .46f);
+                var desired = thigh.position + lap;
+                // Follow a continuous strip of cloth from the lap toward the hip
+                // when the leg trails, so the contact never jumps to the other fold.
+                Vector3 target = Vector3.Lerp(hipPin.Position(), thighPin.Position(), Mathf.Lerp(.73f, .05f, trail));
+                var normal = (desired-target).normalized;
+                float elevation = Vector3.Dot(normal, up);
+                if (elevation < .30f) normal = (normal + up * (.30f - elevation)).normalized;
+                Vector3 along = Vector3.ProjectOnPlane(forward - outward * .18f - up * (.28f + trail * 1.6f), normal).normalized;
+                if (along.sqrMagnitude < .001f) along = Vector3.ProjectOnPlane(-up, normal).normalized;
+                float Height(Vector3 point, float minimum)
+                {
+                    float top = trouserLeg.OuterHeight(point, normal, length * .19f, minimum);
+                    return trouserTop.OuterHeight(point, normal, length * .19f, top);
+                }
+                float shell = Height(target, -length * .16f);
+                if (shell > -length * .16f) target += normal * shell;
+                float span = length * .11f;
+                float tip = Height(target + along * span, -span);
+                float heel = Height(target - along * span, -span);
+                float slope = Mathf.Clamp((tip - heel) / (2f * span), -.45f, .45f);
+                Vector3 across = Vector3.Cross(along, normal);
+                along = (along + normal * slope).normalized;
+                normal = Vector3.Cross(across, along).normalized;
+                elevation = Vector3.Dot(normal, up);
+                if (elevation < .20f)
+                {
+                    normal = (normal + up * (.20f - elevation)).normalized;
+                    along = Vector3.ProjectOnPlane(along, normal).normalized;
+                }
+                FacePalm(along, -normal);
+                var centre = Vector3.Lerp(hand.position, middle.position, .7f);
+                ReachPalm(target + centre - glove.Position(), -forward + outward * .65f);
+                return true;
+            }
+
+            public void RelaxPalm(Vector3 outward, Vector3 up)
+            {
+                var along = (hand.position - elbow.position).normalized;
+                var normal = Vector3.ProjectOnPlane(-outward - up * .42f, along);
+                if (normal.sqrMagnitude > .0001f) FacePalm(along, normal.normalized);
+            }
+
+            public void FacePalm(Vector3 along, Vector3 normal)
+            {
+                OrientPalm(along, normal, Pad);
+            }
+
+            public void FaceAnatomicalPalm(PerformerFingerRig rig, Vector3 along, Vector3 normal)
+            {
+                int i = left ? 6 : 21;
+                var middleJoint = rig.joints[i];
+                // Flexion of the middle finger points into the palm on either mirrored rig.
+                var palm = hand.rotation * middleJoint.open * Vector3.Cross(middleJoint.axis, rig.joints[i + 1].bindPosition).normalized;
+                OrientPalm(along, normal, palm);
+            }
+
+            void OrientPalm(Vector3 along, Vector3 normal, Vector3 palm)
+            {
+                Quaternion target = Quaternion.LookRotation(along, normal)
+                    * Quaternion.Inverse(Quaternion.LookRotation(Distal, palm)) * hand.rotation;
+                // Share axial roll with the forearm so the cuff does not take the whole twist.
+                Vector3 axis = (hand.position - elbow.position).normalized;
+                float twist = Vector3.SignedAngle(Vector3.ProjectOnPlane(palm, axis), Vector3.ProjectOnPlane(normal, axis), axis);
+                elbow.rotation = Quaternion.AngleAxis(Mathf.Clamp(.5f * twist, -50f, 50f), axis) * elbow.rotation;
+                hand.rotation = target;
+            }
+
+            public void ReachPalm(Vector3 target, Vector3 pole)
+            {
+                Quaternion orientation = hand.rotation;
+                Vector3 wrist = target - (middle.position - hand.position) * .7f;
+                Vector3 delta = wrist - upper.position;
+                float a = Vector3.Distance(upper.position, elbow.position), b = Vector3.Distance(elbow.position, hand.position);
+                float d = Mathf.Clamp(delta.magnitude, Mathf.Abs(a - b) + .0001f, (a + b) * .995f);
+                Vector3 line = delta.normalized, bend = Vector3.ProjectOnPlane(pole, line).normalized;
+                float along = (a*a + d*d - b*b) / (2f*d);
+                Vector3 elbowDelta = line * along + bend * Mathf.Sqrt(Mathf.Max(0f, a*a - along*along));
+                Point(upper, elbow, elbowDelta);
+                Point(elbow, hand, upper.position + line*d - elbow.position);
+                hand.rotation = orientation;
+            }
+        }
+    }
+}

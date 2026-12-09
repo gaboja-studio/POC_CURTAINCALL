@@ -18,6 +18,8 @@ namespace CurtainCall.Tightrope
             public Transform Left, Right;
             public Quaternion LeftBefore, RightBefore;
             public bool LeftApplied, RightApplied;
+            public FixedPerformerPlatformArms.CatchPose LeftCatch, RightCatch;
+            public HumanoidModel Humanoid;
         }
 
         readonly Dictionary<NetworkPlayer, Pose> poses = new();
@@ -75,6 +77,16 @@ namespace CurtainCall.Tightrope
             before = Quaternion.identity;
             if (!Available(pose, arm, part)) return false;
             before = arm.localRotation;
+            if (success)
+            {
+                if (!pose.Humanoid) pose.Model.TryGetComponent(out pose.Humanoid);
+                if (pose.Humanoid && pose.Humanoid.TryRopeCatch(part == BodyPart.LeftArm, pose.Player.transform, out var bones))
+                {
+                    if (part == BodyPart.LeftArm) pose.LeftCatch = bones;
+                    else pose.RightCatch = bones;
+                    return true;
+                }
+            }
             float side = part == BodyPart.LeftArm ? -1f : 1f;
             Vector3 along = -arm.up;
             // 자식 뼈가 없는 막대형 팔은 메시의 긴 축을 팔 방향으로 사용한다.
@@ -102,6 +114,9 @@ namespace CurtainCall.Tightrope
         {
             foreach (var pose in poses.Values)
             {
+                if (pose.LeftApplied && Available(pose, pose.Left, BodyPart.LeftArm)) pose.LeftCatch.Restore();
+                if (pose.RightApplied && Available(pose, pose.Right, BodyPart.RightArm)) pose.RightCatch.Restore();
+                pose.LeftCatch = pose.RightCatch = default;
                 if (pose.LeftApplied && Available(pose, pose.Left, BodyPart.LeftArm)) pose.Left.localRotation = pose.LeftBefore;
                 if (pose.RightApplied && Available(pose, pose.Right, BodyPart.RightArm)) pose.Right.localRotation = pose.RightBefore;
                 pose.LeftApplied = pose.RightApplied = false;

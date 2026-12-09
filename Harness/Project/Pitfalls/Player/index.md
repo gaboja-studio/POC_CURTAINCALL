@@ -1,6 +1,6 @@
 # Player Pitfalls
 
-- [performer-arm-rendering.md](performer-arm-rendering.md) — 단원 재생성 후 팔이 보이지 않거나 게임 동작에서 손가락이 겹칠 때
+- [performer-arm-rendering.md](performer-arm-rendering.md) — 단원 재생성 후 팔이 보이지 않거나 손가락이 겹치거나 앉은 자세에서 손이 허벅지 위에 뜰 때
 
 - [dev-launch-before-floor.md](dev-launch-before-floor.md) — 치트 최초 공간 이동 직후 MapExit로 죽어 있거나 로딩 중 추락할 때
 
