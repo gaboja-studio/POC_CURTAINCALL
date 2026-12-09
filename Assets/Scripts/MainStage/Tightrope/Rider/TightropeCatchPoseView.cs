@@ -64,7 +64,11 @@ namespace CurtainCall.Tightrope
                 }
                 pose.LeftApplied = Apply(pose, pose.Left, BodyPart.LeftArm, success, out pose.LeftBefore);
                 pose.RightApplied = Apply(pose, pose.Right, BodyPart.RightArm, success, out pose.RightBefore);
-                if (pose.LeftApplied || pose.RightApplied) PosedPlayerCount++;
+                if (pose.LeftApplied || pose.RightApplied)
+                {
+                    PosedPlayerCount++;
+                    if (presentation) presentation.MarkCatchArmPose();
+                }
             }
         }
 

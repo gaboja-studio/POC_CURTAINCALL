@@ -424,6 +424,44 @@ namespace CurtainCall.Tests.HumanoidPresentation
         }
 
         [UnityTest]
+        public IEnumerator StandingGaitArmsSwingAndFlexThroughTheStride([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var animator = Field<Animator>(model, "Animator");
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var healthy = Enum.ToObject(Runtime("Player.BodyPart"), 0);
+            foreach (string state in new[] { "Walk", "Run" })
+            {
+                foreach (bool left in new[] { true, false })
+                {
+                    var shoulder = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                    var elbow = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+                    var wrist = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                    var flexion = new List<float>();
+                    var swings = new List<float>();
+                    for (int i = 0; i <= 48; i++)
+                    {
+                        float phase = i / 48f;
+                        animator.Play(state, 0, phase);
+                        animator.Update(0f);
+                        Call(model, "SampleInjuryPose", healthy, state, phase);
+                        var upper = (elbow.position - shoulder.position).normalized;
+                        flexion.Add(Vector3.Angle(upper, wrist.position - elbow.position));
+                        swings.Add(Vector3.Dot(upper, animator.transform.forward));
+                    }
+                    string limb = $"{name}/{state}/{wrist.name}";
+                    float sweep = swings.Max() - swings.Min();
+                    Assert.That(sweep, Is.GreaterThan(.25f), limb + " fore/aft swing");
+                    float largestStep = swings.Zip(swings.Skip(1), (a, b) => Mathf.Abs(b - a)).Max();
+                    Assert.That(largestStep, Is.LessThan(.14f * sweep), limb + " smooth reversal");
+                    Assert.That(flexion.Max(), Is.LessThan(68f), limb + " relaxed elbow");
+                    Assert.That(flexion.Max() - flexion.Min(), Is.GreaterThan(8f), limb + " elbow follows the stride");
+                    Assert.That(Mathf.Abs(swings[48] - swings[0]), Is.LessThan(.06f), limb + " continuous loop");
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PlatformArmsFollowPostureAndSurvivingHand([ValueSource(nameof(Candidates))] string name)
         {
             yield return Mount(name);
@@ -663,6 +701,118 @@ namespace CurtainCall.Tests.HumanoidPresentation
                 return first;
             }
             finally { Object.Destroy(mesh); }
+        }
+
+        [UnityTest]
+        public IEnumerator GroundCrawlPalmsHoldAndRecoverOnMovingSupport([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var animator = Field<Animator>(model, "Animator");
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var arms = model.GetType().GetField("platformArms", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(model);
+            var mesh = new Mesh();
+            var vertices = new List<Vector3>();
+            var gloveVertices = new int[2][];
+            for (int side = 0; side < 2; side++)
+            {
+                var skin = segments[side + 2];
+                var hand = animator.GetBoneTransform(side == 0 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                var bones = skin.bones;
+                var weights = skin.sharedMesh.boneWeights;
+                gloveVertices[side] = Enumerable.Range(0, weights.Length).Where(i =>
+                    bones[weights[i].boneIndex0].IsChildOf(hand)).ToArray();
+                Assert.That(gloveVertices[side], Is.Not.Empty);
+            }
+            float oldDelta = Time.captureDeltaTime;
+            try
+            {
+                Time.captureDeltaTime = 1f / 60f;
+                yield return null;
+                foreach (int mask in new[] { 12, 13, 14 })
+                {
+                    var loss = Enum.ToObject(Runtime("Player.BodyPart"), mask);
+                    Call(condition, "SetLostParts", loss);
+                    int clip = Animator.StringToHash(mask == 12 ? "ItemCrawl_Cut2" : "ItemCrawl_Cut3");
+                    animator.Play(clip, 0, 0f);
+                    animator.Update(0f);
+                    bool useRight = (mask & 1) != 0;
+                    var upper = animator.GetBoneTransform(useRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
+                    var elbow = animator.GetBoneTransform(useRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
+                    var wrist = animator.GetBoneTransform(useRight ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+                    float length = Vector3.Distance(upper.position, elbow.position) + Vector3.Distance(elbow.position, wrist.position);
+                    Assert.That(length, Is.Positive);
+                    var previous = new Vector3[2];
+                    const int movingFrames = 96;
+                    const float bodyStep = 1.95f / 60f;
+                    foreach (int sign in new[] { 1, -1 })
+                    {
+                        floor.transform.rotation = Quaternion.AngleAxis(sign < 0 ? 8f : 0f, Vector3.forward);
+                        var held = new int[2];
+                        var airborneFrames = new int[2];
+                        var awaitingPlant = new bool[2];
+                        var completed = new int[2];
+                        for (int frame = 0; frame < movingFrames + (sign < 0 ? 48 : 0); frame++)
+                        {
+                            bool moving = frame < movingFrames;
+                            var platformTravel = Vector3.right * (.035f * length);
+                            floor.transform.position += platformTravel;
+                            player.transform.position += platformTravel;
+                            if (moving) player.transform.position += Vector3.forward * (sign * bodyStep);
+                            Physics.SyncTransforms();
+                            // The clip wraps several times, independently of the controlled body displacement.
+                            animator.Play(clip, 0, moving ? Mathf.Repeat(frame * .037f, 1f) : 0f);
+                            animator.Update(0f);
+                            Call(arms, "ApplyController", loss);
+                            for (int side = 0; side < 2; side++)
+                            {
+                                if ((mask & (1 << side)) != 0) continue;
+                                var hand = animator.GetBoneTransform(side == 0 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                                var middle = animator.GetBoneTransform(side == 0 ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal);
+                                Vector3 palm = Vector3.Lerp(hand.position, middle.position, .7f) - floor.transform.position;
+                                float delta = Vector3.Distance(previous[side], palm) / length;
+                                var skin = segments[side + 2];
+                                skin.BakeMesh(mesh);
+                                mesh.GetVertices(vertices);
+                                var surface = floor.transform.TransformPoint(Vector3.up * .5f);
+                                Vector3 up = floor.transform.up;
+                                Vector3 bakeUp = Quaternion.Inverse(skin.transform.rotation) * up;
+                                float lowest = float.PositiveInfinity;
+                                foreach (int vertex in gloveVertices[side])
+                                    lowest = Mathf.Min(lowest, Vector3.Dot(vertices[vertex], bakeUp));
+                                float gap = lowest + Vector3.Dot(skin.transform.position - surface, up);
+                                previous[side] = palm;
+                                if (frame == 0 && sign > 0) continue;
+                                string label = $"{name} loss {mask} direction {sign} side {side} frame {frame}";
+                                Assert.That(delta, Is.LessThan(.04f + 4f * bodyStep / length), label + " palm snapped relative to platform");
+                                if (!moving)
+                                {
+                                    if (frame >= movingFrames + 42)
+                                    {
+                                        Assert.That(delta, Is.LessThan(.009f), label + " settled palm drift");
+                                        Assert.That(Mathf.Abs(gap), Is.LessThan(.006f), label + " settled glove clearance");
+                                    }
+                                    continue;
+                                }
+                                held[side] = delta < .009f && Mathf.Abs(gap) < .006f ? held[side] + 1 : 0;
+                                airborneFrames[side] = gap > .04f * length ? airborneFrames[side] + 1 : 0;
+                                if (airborneFrames[side] >= 4) awaitingPlant[side] = true;
+                                if (awaitingPlant[side] && held[side] >= 6)
+                                {
+                                    completed[side]++;
+                                    awaitingPlant[side] = false;
+                                }
+                            }
+                        }
+                        for (int side = 0; side < 2; side++)
+                        {
+                            if ((mask & (1 << side)) != 0) continue;
+                            string label = $"{name} loss {mask} direction {sign} side {side}";
+                            Assert.That(completed[side], Is.GreaterThanOrEqualTo(2), label + " repeated recovery followed by sustained load");
+                        }
+                    }
+                }
+            }
+            finally { Object.Destroy(mesh); Time.captureDeltaTime = oldDelta; }
         }
 
         [UnityTest]

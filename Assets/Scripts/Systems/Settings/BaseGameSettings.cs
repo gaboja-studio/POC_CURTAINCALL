@@ -677,6 +677,9 @@ namespace CurtainCall.Settings
             [SerializeField, Min(.01f)] float crouchAnimationSpeed = 1.5f;
             [InspectorName("외줄 걷기 모션 기준 속도"), Tooltip("외줄 걷기 애니메이션의 1배속 기준(m/s). 뒤로 이동하면 발동작도 뒤로 재생한다. 줄 이동·균형 규칙은 바꾸지 않는다.")]
             [SerializeField, Min(.01f)] float ropeAnimationSpeed = .5f;
+            [InspectorName("외줄 이동 동작 템포"), Tooltip("보폭과 손을 다시 잡는 간격, 이동 클립의 재생 속도를 함께 조절한다. 낮출수록 동작이 느려지며 코스 이동 속도는 유지한다.")]
+            [SerializeField, Range(.5f, 1f)] float ropeMotionTempo = .55f;
+            public float RopeMotionTempo => Mathf.Clamp(ropeMotionTempo, .5f, 1f);
             [InspectorName("기어가기 모션 기준 속도"), Tooltip("부상 후 기어가기 애니메이션의 1배속 기준(m/s). 남은 팔의 동작 속도를 실제 이동량에 맞춘다.")]
             [SerializeField, Min(.01f)] float crawlAnimationSpeed = 1.5f;
             public float LocomotionAnimationSpeed(string motion) => Mathf.Max(.01f, motion switch

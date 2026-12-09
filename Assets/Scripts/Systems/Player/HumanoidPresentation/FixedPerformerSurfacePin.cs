@@ -7,7 +7,7 @@ namespace CurtainCall.Player
     // when a limb moves. Mesh reads and the ray search happen on binding only.
     internal sealed class FixedPerformerSurfacePin
     {
-        struct Vertex
+        internal readonly struct Vertex
         {
             readonly Transform[] bones;
             readonly BoneWeight weights;
@@ -31,6 +31,38 @@ namespace CurtainCall.Player
                 if (weights.weight3 > 0f) p += bones[weights.boneIndex3].TransformPoint(d) * weights.weight3;
                 return p;
             }
+        }
+
+        // The fingers have already taken the crawl pose. Bind the low point on
+        // each glove digit and the palm once, then skin just those points per frame.
+        internal static Vertex[] BindGlovePads(SkinnedMeshRenderer skin, Transform wrist, Vector3 up)
+        {
+            var mesh = skin.sharedMesh;
+            if (!mesh || !mesh.isReadable) return Array.Empty<Vertex>();
+            var bones = skin.bones;
+            var bind = mesh.bindposes;
+            var weights = mesh.boneWeights;
+            var positions = mesh.vertices;
+            var onHand = Array.ConvertAll(bones, bone => bone && (bone == wrist || bone.IsChildOf(wrist)));
+            var lowest = new float[bones.Length];
+            var pads = new Vertex[bones.Length];
+            for (int i = 0; i < lowest.Length; ++i) lowest[i] = float.PositiveInfinity;
+            for (int i = 0; i < weights.Length; ++i)
+            {
+                var w = weights[i];
+                int bone = w.boneIndex0;
+                if (!onHand[bone]) continue;
+                var vertex = new Vertex(positions[i], w, bind, bones);
+                float height = Vector3.Dot(vertex.World() - wrist.position, up);
+                if (height >= lowest[bone]) continue;
+                lowest[bone] = height;
+                pads[bone] = vertex;
+            }
+            int count = 0;
+            for (int i = 0; i < pads.Length; ++i)
+                if (lowest[i] < float.PositiveInfinity) pads[count++] = pads[i];
+            Array.Resize(ref pads, count);
+            return pads;
         }
 
         readonly Vertex a, b, c;
