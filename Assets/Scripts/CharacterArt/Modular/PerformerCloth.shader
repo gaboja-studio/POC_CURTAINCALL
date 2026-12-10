@@ -11,6 +11,7 @@ Shader "CurtainCall/Characters/Modular cloth"
   _Outfit("Selected palette",Float)=-1
   _NativeOutfit("Original palette",Float)=-2
   [Enum(Smooth,0,Cartoon,1,Unlit,2)] _FixedToon("Character lighting",Float)=0
+  [HideInInspector] _FlatFaces("Use triangle face normals",Float)=0
   _Vest("Source hue in degrees, tolerance, minimum saturation, hem height",Vector)=(0,0,0,0)
   _LegCuts("Hip L/R, knee L/R",Vector)=(0,0,0,0)
   _ArmCuts("Shoulder L/R, elbow L/R",Vector)=(0,0,0,0)
@@ -36,7 +37,7 @@ Shader "CurtainCall/Characters/Modular cloth"
    TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
    TEXTURE2D(_MaskWoundZone); SAMPLER(sampler_MaskWoundZone);
    CBUFFER_START(UnityPerMaterial)
-   float4 _ClothColor,_Accent,_LegCuts,_ArmCuts,_Vest;float _Look,_Pattern,_Outfit,_NativeOutfit,_MaskSurface,_CutFace,_FixedToon,_SectionLayers;
+   float4 _ClothColor,_Accent,_LegCuts,_ArmCuts,_Vest;float _Look,_Pattern,_Outfit,_NativeOutfit,_MaskSurface,_CutFace,_FixedToon,_SectionLayers,_FlatFaces;
    CBUFFER_END
    float _CurtainCallCharacterLighting;
    struct In {float4 p:POSITION;float3 normal:NORMAL;float2 uv:TEXCOORD0;float4 key:TEXCOORD1;float2 hip:TEXCOORD2;float2 knee:TEXCOORD3;float2 shoulder:TEXCOORD4;float2 elbow:TEXCOORD5;};
@@ -136,6 +137,13 @@ Shader "CurtainCall/Characters/Modular cloth"
     if (lighting > 1.5)
         return half4(MixFog(base,i.fog),1);
     Light sun=GetMainLight(TransformWorldToShadowCoord(i.pos));half3 n=normalize(i.normal);
+    if (_FlatFaces > .5) {
+        // World-position derivatives follow the triangle after skinning.
+        float3 face = cross(ddx(i.pos), ddy(i.pos));
+        float lengthSquared = dot(face, face);
+        if (lengthSquared > 1e-20)
+            n = face * rsqrt(lengthSquared) * (dot(face, n) < 0 ? -1.0 : 1.0);
+    }
     half diffuse=saturate(dot(n,sun.direction));
     // Soften only the silhouette of each lighting band over roughly one screen pixel.
     if (lighting>.5) {
@@ -145,6 +153,15 @@ Shader "CurtainCall/Characters/Modular cloth"
     half3 lit=SampleSH(n)+sun.color*(diffuse*.8+.13)*sun.shadowAttenuation;
     lit=max(lit,.13);
     if (lighting>.5) lit+=LocalCartoonLighting(i,n);
+    if (_FlatFaces > .5) {
+        // A broad stage key keeps the mask and costume planes readable under overlapping spots.
+        half facing=dot(n,normalize(float3(-.62,.75,-.48)));
+        half mid=smoothstep(-.20,-.13,facing);
+        half light=smoothstep(.40,.48,facing);
+        half3 planes=lerp(half3(.39,.40,.53),half3(.87,.85,.88),mid);
+        planes=lerp(planes,half3(1.52,1.41,1.23),light);
+        lit=lit*planes;
+    }
     return half4(MixFog(base*lit,i.fog),1);
    }
    ENDHLSL

@@ -18,6 +18,9 @@ namespace CurtainCall.CharacterArt
         readonly List<Renderer> surfaces = new();
         readonly List<Material> slots = new();
         Material mask;
+        internal bool DrawFaceCreases { get; set; }
+        static readonly int CreaseActor = Shader.PropertyToID("_CreaseActor");
+        int currentCreaseId;
 
         internal static bool HasInstances => active.Count != 0;
 
@@ -44,6 +47,7 @@ namespace CurtainCall.CharacterArt
             // two players wearing the same costume. Zero eye depth denotes background.
             uint id = ++nextId;
             mask.SetVector(ActorId, new Vector4(id & 1023u, (id >> 10) & 2047u, id >> 21, 0));
+            currentCreaseId = 0;
             active.Add(this);
         }
 
@@ -59,8 +63,16 @@ namespace CurtainCall.CharacterArt
         {
             var draws = new List<SilhouetteOutline.Draw>();
             var planes = GeometryUtility.CalculateFrustumPlanes(camera);
-            foreach (var owner in active)
+            for (int index = 0; index < active.Count; index++)
             {
+                var owner = active[index];
+                // Negative mask IDs leave two channels for face normals. Half floats store 1..2048 exactly.
+                int creaseId = owner.DrawFaceCreases && index < 2048 ? index + 1 : 0;
+                if (creaseId != owner.currentCreaseId)
+                {
+                    owner.mask.SetFloat(CreaseActor, creaseId);
+                    owner.currentCreaseId = creaseId;
+                }
 #if UNITY_EDITOR
                 if (!StageUtility.IsGameObjectRenderedByCamera(owner.gameObject, camera)) continue;
 #endif
