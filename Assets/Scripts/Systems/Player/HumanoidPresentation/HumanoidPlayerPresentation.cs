@@ -195,6 +195,8 @@ namespace CurtainCall.Player
 
         void ResetTravelMotion()
         {
+            lastCarrier = null;
+            releasedAt = float.NegativeInfinity;
             crawlCourse = null;
             RestoreHangAlignment();
             ForgetMount();
@@ -212,6 +214,7 @@ namespace CurtainCall.Player
 
         void Update()
         {
+            ridingStack = false;
             ordinaryGroundArms = false;
             ropeCrawlState = 0;
             RestoreHangAlignment();
@@ -253,9 +256,13 @@ namespace CurtainCall.Player
             bool sprinting = network != null ? network.PresentationSprinting : mover.IsSprinting;
             JumpKind jump = network != null ? network.CurrentJump : mover.CurrentJump;
             var stack = PiggybackSystem.Current;
+            bool supported = false;
             if (stack != null && stack.GetBelow(network) != null && !PiggybackSystem.UsingDevice(network)
                 && stack.TryGetComponent<PiggybackFollow>(out var follow))
+            {
                 jump = follow.PresentationJump(network);
+                supported = follow.RestsOnCarrier(network);
+            }
             // Remote movement is not simulated here. Its old local mover state must not
             // override the grounded state sent by its owner.
             bool inAir = jump != JumpKind.None || ((network == null || !network.IsSpawned || network.IsOwner) && mover.IsAirborne);
@@ -271,6 +278,25 @@ namespace CurtainCall.Player
             model.PlatformArmMotion = !carrying && (balance == null || !balance.IsActive)
                 && shownItem == null && (!itemMotion || itemLayerState == null);
             if (itemMotion) return;
+            // Keep the balance arms active across the handoff to the jump clips.
+            if (inAir && !carrying && itemLayerState == null && jump != JumpKind.Fall &&
+                (lastCarrier || Time.time - releasedAt < .95f))
+            {
+                // Ease out of the balance layer instead of cutting to the airborne arms.
+                ridingStack = lastCarrier || Time.time - releasedAt < .7f;
+                ordinaryGroundArms = true;
+                model.PlatformArmMotion = false;
+            }
+            if (supported && !carrying && model.CanRideStack)
+            {
+                // A linked rider braces in place, including while the bottom player jumps.
+                airborne = false;
+                landUntil = 0f;
+                model.PlatformArmMotion = false;
+                ridingStack = itemLayerState == null;
+                model.Play("Idle");
+                return;
+            }
             if (inAir && !airborne) jumpSince = Time.time;
             bool handLanding = condition.LostLegCount == 2 && model.UsesPlatformArms;
             if (!inAir && airborne) landUntil = Time.time + (handLanding ? .12f : .15f);
@@ -335,6 +361,7 @@ namespace CurtainCall.Player
 
         bool TryHangGrip(out Vector3 grip, out Vector3 axis, out bool onRope)
         {
+            mountedPole = -1;
             surface = default;
             geometryCourse = null;
             onRope = false;
@@ -384,6 +411,7 @@ namespace CurtainCall.Player
             if (index < 0) return false;
             var pole = poles.Pole(index);
             if (pole == null) return false;
+            mountedPole = index;
             grip = poles.HangingPosition(index, network.OwnerClientId) + Vector3.up * pole.HangLength;
             axis = poles.RiderRotation(index, network.OwnerClientId) * Vector3.right;
             if (!poles.IsLower(network.OwnerClientId) && pole.TryGetGripGeometry(out surface))
@@ -397,19 +425,30 @@ namespace CurtainCall.Player
         void LateUpdate()
         {
             bool onRopeFeet = ApplyRopeFooting();
-            if (model) model.ApplyBalanceArms(transform, onRopeFeet, ordinaryGroundArms && catchArmFrame != Time.frameCount);
+            if (model) model.ApplyBalanceArms(transform, onRopeFeet || ridingStack,
+                (ordinaryGroundArms || ridingStack) && catchArmFrame != Time.frameCount);
             ApplyItemAlignment();
             if (ApplyRescueAlignment()) { ForgetMount(); return; }
             ApplyCircusAlignment();
+            SolveMountedPose();
+        }
+
+        void SolveMountedPose()
+        {
+            if (mountedFrame == Time.frameCount) return;
+            mountedFrame = Time.frameCount;
             if (!IsHanging || model == null || !model.Animator.isHuman || !TryHangGrip(out var grip, out var axis, out bool onRope))
             {
+                linkedUpper = null;
                 ForgetMount();
                 return;
             }
+            if (mountedPole >= 0 && PoseSwingPassenger(axis)) return;
+            linkedUpper = null;
             ApplyHangPose(grip, axis, onRope);
         }
 
-        bool ordinaryGroundArms;
+        bool ordinaryGroundArms, ridingStack;
         int catchArmFrame = -1;
         internal void MarkCatchArmPose() => catchArmFrame = Time.frameCount;
 

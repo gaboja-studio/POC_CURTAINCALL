@@ -704,6 +704,86 @@ namespace CurtainCall.Tests.HumanoidPresentation
         }
 
         [UnityTest]
+        public IEnumerator PiggybackSupportsFourPerformers()
+        {
+            yield return Mount(Candidates[0]);
+            var actors = new GameObject[4];
+            var riders = new Component[4];
+            var animators = new Animator[4];
+            var ride = model.GetType().GetMethod("RideStack", BindingFlags.Instance | BindingFlags.NonPublic);
+            var crown = model.GetType().GetMethod("Crown", BindingFlags.Instance | BindingFlags.NonPublic);
+            var prefab = Resources.Load<GameObject>("Prefabs/Characters/Players/Player");
+            actors[0] = player;
+            riders[0] = model;
+            try
+            {
+                for (int i = 1; i < actors.Length; i++)
+                {
+                    actors[i] = Object.Instantiate(prefab, Vector3.up * (i * 2f), Quaternion.identity);
+                    ((Behaviour)actors[i].GetComponent(Runtime("Player.PlayerController"))).enabled = false;
+                    var slot = actors[i].GetComponent(Runtime("Player.PlayerModelSlot"));
+                    string path = $"Assets/_ThirdParty/CharacterArt/FixedPerformers/Candidates/{Candidates[i]}.prefab";
+                    Call(slot, "SetModel", AssetDatabase.LoadAssetAtPath<GameObject>(path));
+                    riders[i] = Property<GameObject>(slot, "CurrentModel").GetComponent(model.GetType());
+                }
+                for (int i = 0; i < actors.Length; i++)
+                {
+                    animators[i] = Field<Animator>(riders[i], "Animator");
+                    animators[i].enabled = true;
+                    animators[i].cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                }
+                yield return null;
+
+                // Rotate the bottom player so each character takes every supported stance.
+                int[] masks = { 0, 4, 12, 13, 14, 8 };
+                for (int pass = 0; pass < masks.Length * actors.Length; pass++)
+                {
+                    int bottom = pass % actors.Length;
+                    for (int level = 0; level < actors.Length; level++)
+                    {
+                        int i = (bottom + level) % actors.Length;
+                        int mask = level == 0 ? 0 : masks[(pass / actors.Length + level - 1) % masks.Length];
+                        var loss = Enum.ToObject(Runtime("Player.BodyPart"), mask);
+                        Call(riders[i], "Apply", loss, loss, false, null);
+                        animators[i].Play("Idle", 0, .2f);
+                        animators[i].Update(0f);
+                        actors[i].transform.position = Vector3.up * (level * 1.5f);
+                        if (level == 0) continue;
+
+                        var carrier = riders[(i + actors.Length - 1) % actors.Length];
+                        var support = (Vector3)crown.Invoke(carrier, null);
+                        ride.Invoke(riders[i], new object[] { carrier, actors[i].transform, level < 3, true, 0f, false });
+                        if ((mask & 12) == 12)
+                        {
+                            var hips = animators[i].GetBoneTransform(HumanBodyBones.Hips);
+                            Vector3 delta = hips.position - support;
+                            Assert.Less(Vector3.ProjectOnPlane(delta, Vector3.up).magnitude, .015f);
+                            Assert.That(delta.y, Is.InRange(.045f, .12f));
+                            continue;
+                        }
+                        var costume = riders[i].GetComponent(wardrobe.GetType());
+                        var skins = Field<SkinnedMeshRenderer[]>(costume, "segments");
+                        for (int side = 0; side < 2; side++)
+                        {
+                            if ((mask & (4 << side)) != 0) continue;
+                            var skin = skins[side];
+                            bool pair = mask == 0;
+                            float offset = pair ? (side == 0 ? -.08f : .08f) : 0f;
+                            var origin = support + Vector3.right * offset - Vector3.up * .15f;
+                            float gap = FirstSurface(skin, origin, Vector3.up) - .15f;
+                            string label = $"{Candidates[i]} level {level+1} mask {mask} side {side}";
+                            Assert.That(gap, Is.InRange(-.045f, .035f), label);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                for (int i = 1; i < actors.Length; i++) if (actors[i]) Object.Destroy(actors[i]);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator GroundCrawlPalmsHoldAndRecoverOnMovingSupport([ValueSource(nameof(Candidates))] string name)
         {
             yield return Mount(name);

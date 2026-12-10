@@ -101,6 +101,7 @@ namespace CurtainCall.HumanCannon
         public PoleGateState State(int index) => states[index].State;
         public int OccupantCount(int index) => Valid(index) ? states[index].State.Count : 0;
         public ulong Occupant(int index, int seat) => Valid(index) ? states[index].State.OccupantAt(seat) : CannonSeatState.Nobody;
+        internal NetworkPlayer RiderAt(int index, int seat) => FindPlayer(Occupant(index, seat));
         public bool HasFreeSeat(int index) => Valid(index) && states[index].State.HasFreeSeat;
         public bool CanGrab(int index, NetworkPlayer player) => CanApproachPole(index, player);
         public Vector3 InteractionPoint(int index, NetworkPlayer player)
