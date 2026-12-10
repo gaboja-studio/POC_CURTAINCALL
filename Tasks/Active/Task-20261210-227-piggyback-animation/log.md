@@ -63,3 +63,9 @@
 - 임시 촬영 코드를 제거한 뒤 공통 그네 PlayMode 8/8 통과. 첫 탑승자의 양손 중심, 동료의 발목·허리 접촉과 반대 방향 한 손 지지를 확인했다. 동료 하차 후 전방 점프에서 출발점 오차 1cm 미만, 좌우 속도 오차 0.001m/s 이내, 착지 좌우 오차 2cm 이내를 검사했다.
 
 - 2026-12-10 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+
+## 2026-12-10 제출과 팀 검토 자료
+
+- 2dede571을 feat/piggyback-animation에 푸시하고 [PR #507](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/507)을 dev 대상으로 등록했다. PR 미리보기에서 감지한 별도 폰트 변경 2건은 커밋에서 제외했다.
+- [캐릭터 애니메이션 고도화](https://hrjoo122770.atlassian.net/wiki/spaces/bYmkRlnpusng/pages/61538342)에 오프라인 HTML 2개와 3초 요약을 추가했다. 목마는 합류·하차, 부상별 지지, 균형과 점프 전후를, 그네는 위 동료의 상태별로 아래 동료 4가지 동작을 나란히 볼 수 있다.
+- 게시한 [목마 상태도](Review/Media/piggyback-entry.png)와 [그네 상태도](Review/Media/swing-grip.png), 영상 도식 6개를 Review/Media에 보관했다. 게시 후 본문을 다시 읽어 기존 미디어 118개와 추가 14개가 연결된 것을 확인했고, HTML 2개·영상 10개·상태도 2개의 첨부 크기를 원본과 대조했다.
