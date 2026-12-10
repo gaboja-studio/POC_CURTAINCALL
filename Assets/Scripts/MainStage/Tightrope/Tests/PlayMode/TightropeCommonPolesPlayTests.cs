@@ -9,6 +9,86 @@ namespace CurtainCall.Tightrope.SystemIntegration.Tests
 {
     public sealed partial class TightropeCampaignPlayTests
     {
+        [UnityTest, Category("FixedPerformerRegression")]
+        public IEnumerator CommonPoles_LowerRiderFollowsSurvivingSupportsAtBarCenter() => CheckSwingRiders(false);
+
+        [UnityTest, Category("FixedPerformerRegression")]
+        public IEnumerator CommonPoles_LowerRiderHoldsOneHandFacingPartner() => CheckSwingRiders(true);
+
+        IEnumerator CheckSwingRiders(bool opposed)
+        {
+            yield return BeginPerformance();
+            DisableSwingHazards();
+            yield return StandOnRopeForSawTest(1, 8f);
+            var system = (Component)Static("CurtainCall.HumanCannon.HumanCannonPoleSystem", "Current");
+            var root = new GameObject("Low rope swing test");
+            var origin = (Vector3)Call(course, "GetLanePosition", 1, 8f);
+            root.transform.SetPositionAndRotation(origin + Vector3.up * 2.1f, course.transform.rotation);
+            var pole = root.AddComponent(GameType("CurtainCall.HumanCannon.HumanCannonPole"));
+            int index = (int)Call(system, "Register", pole);
+            var partner = CreatePracticeBotTestPartner(1, 8.4f, 779UL);
+            var view = GameType("CurtainCall.Player.HumanoidPlayerPresentation");
+            var state = Call(system, "State", index);
+            void Attach(Component member)
+            {
+                var action = system.GetType().GetNestedType("PoleAction", BindingFlags.NonPublic);
+                ulong owner = (ulong)Get(member, "OwnerClientId");
+                Call(system, "HandleRequest", owner, Enum.Parse(action, "PlatformGrab"), index,
+                    (uint)Get(state, "Revision"), 0, 0u, 0u, 0f, opposed && member == partner ? 1u : 0u, -1d);
+                Assert.AreEqual(index, Call(system, "HeldBy", owner));
+            }
+            var palm = view.GetMethod("Palm", BindingFlags.Static | BindingFlags.NonPublic);
+            void AssertCenteredGrip()
+            {
+                var animator = (Animator)Get(Get(player.GetComponent(view), "Model"), "Animator");
+                var left = (Vector3)palm.Invoke(null, new object[] { animator, true });
+                var right = (Vector3)palm.Invoke(null, new object[] { animator, false });
+                var bar = (Transform)Get(pole, "VisualBar");
+                var offset = Vector3.Dot((left + right) * .5f - bar.position, bar.right);
+                Assert.Less(Mathf.Abs(offset), .04f, "양손의 중심이 봉 중앙에서 벗어났다.");
+            }
+
+            try
+            {
+                SelectRescuePerformer(player, opposed ? "Seal" : "Penguin");
+                SelectRescuePerformer(partner, opposed ? "Monkey" : "Cat");
+                Attach(player);
+                yield return new WaitForEndOfFrame();
+                AssertCenteredGrip();
+                Attach(partner);
+                for (int stage = 0; stage <= 3; stage++)
+                {
+                    int lowerStage = opposed ? 3 : stage;
+                    if (stage > 0) Call(player, "ServerCut", 1);
+                    if (opposed && stage == 0) Call(partner, "ServerCut", 3);
+                    if (!opposed && stage > 0) Call(partner, "ServerCut", 1);
+                    yield return new WaitForSeconds(.45f);
+                    yield return new WaitForEndOfFrame();
+                    Assert.AreEqual(2, Get(state, "Count"));
+                    var upper = Get(player.GetComponent(view), "Model");
+                    var lower = Get(partner.GetComponent(view), "Model");
+                    Assert.AreEqual(stage, Get(upper, "Stage"));
+                    Assert.AreEqual(lowerStage, Get(lower, "Stage"));
+                    var animator = (Animator)Get(lower, "Animator");
+                    foreach (bool left in new[] { true, false })
+                    {
+                        if (left && lowerStage == 3) continue;
+                        var site = (Vector3)Call(upper, "PassengerGrip", opposed ? !left : left, lowerStage < 3);
+                        var point = (Vector3)palm.Invoke(null, new object[] { animator, left });
+                        Assert.Less(Vector3.Distance(site, point), .05f, $"Grip stage {stage}, left {left}");
+                    }
+
+                    if (stage < 3) AssertCenteredGrip();
+                }
+            }
+            finally
+            {
+                Call(system, "Deactivate", index);
+                DestroyPracticeBotTestPartner(partner);
+                UnityEngine.Object.Destroy(root);
+            }
+        }
+
         [UnityTest, Category("CommonInspectorSettings"), NUnit.Framework.Property("PoleCapacity", 4)]
         public IEnumerator CommonPoles_TrapezeAcceptsConfiguredFourRiders()
         {
@@ -40,7 +120,13 @@ namespace CurtainCall.Tightrope.SystemIntegration.Tests
                     Call(remotes[seat - 1], "SpawnWithOwnership", actor, true);
                     var remotePlayer = instance.GetComponent(GameType("CurtainCall.Network.PlayerSync.NetworkPlayer"));
                     var remoteMover = instance.GetComponent(GameType("CurtainCall.Player.PlayerMover"));
-                    Call(remoteMover, "SetStartPose", (Vector3)Call(pole, "HangingPosition", 0f, seat), course.transform.rotation, true);
+                    var position = (Vector3)Call(pole, "HangingPosition", 0f, seat);
+                    Call(remoteMover, "SetStartPose", position, course.transform.rotation, true);
+                    // Seat reach uses the latest owner sample, before interpolation.
+                    var replica = instance.GetComponent(GameType("Unity.Netcode.Components.NetworkTransform"));
+                    Call(replica, "SetStateInternal", position, course.transform.rotation, instance.transform.localScale, true);
+                    Set(replica, "InboundState", Get(replica, "OutboundState"));
+                    Call(replica, "TransformStateUpdate");
                     Physics.SyncTransforms();
                     Assert.IsTrue((bool)Call(trapeze, "CanAttachToPole", 1, remotePlayer), "설정 정원 안의 " + (seat + 1) + "번째 사람도 접근 가능");
                     var kind = common.GetType().GetNestedType("PoleAction", BindingFlags.NonPublic);

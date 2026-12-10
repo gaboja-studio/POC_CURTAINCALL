@@ -518,15 +518,27 @@ namespace CurtainCall.Player
             FixedPerformerSurfacePin glove, hipPin, thighPin;
             Mesh legMesh, handMesh;
 
+            public bool PlantPalm(SkinnedMeshRenderer skin, Vector3 target, Vector3 pole)
+            {
+                if (skin.sharedMesh != handMesh)
+                {
+                    handMesh = skin.sharedMesh;
+                    glove = FixedPerformerSurfacePin.Bind(skin, hand, middle, .68f, Vector3.down, index, little, left);
+                }
+                if (glove == null) return false;
+                var centre = Vector3.Lerp(hand.position, middle.position, .7f);
+                ReachPalm(target + centre - glove.Position(), pole);
+                return true;
+            }
+
             public bool RestOnThigh(PerformerWardrobe wardrobe, Vector3 forward, Vector3 up, Vector3 outward)
             {
                 int side = left ? 0 : 1;
                 var parts = wardrobe.segments;
                 if (parts == null || parts.Length < 4 || !parts[side] || !parts[side+2]) return false;
-                if (legMesh != parts[side].sharedMesh || handMesh != parts[side+2].sharedMesh)
+                if (legMesh != parts[side].sharedMesh)
                 {
                     legMesh = parts[side].sharedMesh;
-                    handMesh = parts[side+2].sharedMesh;
                     trouserLeg = new FixedPerformerLapSurface(parts[side], thigh, knee);
                     trouserTop = new FixedPerformerLapSurface(wardrobe.torso as SkinnedMeshRenderer, thigh, knee);
                     var trunk = wardrobe.torso as SkinnedMeshRenderer;
@@ -535,9 +547,8 @@ namespace CurtainCall.Player
                     float hipHeight = wardrobe.body == PerformerBody.Moss ? -.17f : -.22f;
                     hipPin = trunk ? FixedPerformerSurfacePin.Bind(trunk, thigh, knee, hipHeight, front) : null;
                     thighPin = FixedPerformerSurfacePin.Bind(parts[side], thigh, knee, .40f, front);
-                    glove = FixedPerformerSurfacePin.Bind(parts[side+2], hand, middle, .68f, -up, index, little, left);
                 }
-                if (glove == null || hipPin == null || thighPin == null) return false;
+                if (hipPin == null || thighPin == null) return false;
                 trouserLeg.Refresh();
                 trouserTop.Refresh();
                 float length = Length;
@@ -574,9 +585,7 @@ namespace CurtainCall.Player
                     along = Vector3.ProjectOnPlane(along, normal).normalized;
                 }
                 FacePalm(along, -normal);
-                var centre = Vector3.Lerp(hand.position, middle.position, .7f);
-                ReachPalm(target + centre - glove.Position(), -forward + outward * .65f);
-                return true;
+                return PlantPalm(parts[side+2], target, -forward + outward * .65f);
             }
 
             public void RelaxPalm(Vector3 outward, Vector3 up)

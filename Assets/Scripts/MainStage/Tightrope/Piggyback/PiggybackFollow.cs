@@ -59,6 +59,11 @@ namespace CurtainCall.Tightrope
             return Bottom(below).CurrentJump;
         }
 
+        // The whole stack can be airborne without a passenger losing contact.
+        internal bool RestsOnCarrier(NetworkPlayer player) =>
+            system && system.GetSupportingPlayer(player) && !player.IsDroppingFromSupport &&
+            (player.IsLocal ? !hopping && launchedAt < 0f : player.PiggybackHopHeight <= 0f);
+
         void Update() => UpdateCarriedAirborne(NetworkPlayer.Local);
 
         /// <summary>맨 아래의 공유된 공중 상태와 내 제자리 점프를 합친다. 둘 다 끝나야 착지 충격을 한 번 받는다.</summary>
@@ -156,11 +161,27 @@ namespace CurtainCall.Tightrope
                 {
                     var above = system.GetAbove(below);
                     if (!system.CanFollowStack(above)) break;
-                    if (above != local) PlaceOnTop(above, below, RemoteHop(above, below));
-                    else if (newBelow == below && launchedAt < 0f) PlaceOnTop(above, below, hopping ? hopHeight : 0f);
+                    if (above != local || (newBelow == below && launchedAt < 0f))
+                    {
+                        float hop = above != local ? RemoteHop(above, below) : hopping ? hopHeight : 0f;
+                        PlaceOnTop(above, below, hop);
+                        // The next rider needs this rider's final head position in the same frame.
+                        if (!above.IsDroppingFromSupport &&
+                            above.TryGetComponent(out HumanoidPlayerPresentation rider) &&
+                            below.TryGetComponent(out HumanoidPlayerPresentation carrier))
+                        {
+                            var next = system.GetAbove(above);
+                            rider.RestOnCarrier(carrier, next && RestsOnCarrier(next), hop);
+                        }
+                    }
                     below = above;
                 }
             }
+
+            // A jump release can unlink before either player's LateUpdate.
+            foreach (var player in NetworkPlayer.All)
+                if (player && !system.GetBelow(player) && player.TryGetComponent(out HumanoidPlayerPresentation view))
+                    view.FinishStackLaunch(system);
 
             if (localMover != null || newBelow != null || system.GetBelow(local) == null) UpdateLocal(local);
             UpdateCarriedAirborne(local);

@@ -35,6 +35,14 @@ namespace CurtainCall.HumanCannon.Tests
                 Call(remoteObject, "SpawnWithOwnership", 777UL, true);
                 var remote = instance.GetComponent(GameType("CurtainCall.Network.PlayerSync.NetworkPlayer"));
                 var remoteMover = instance.GetComponent(GameType("CurtainCall.Player.PlayerMover"));
+                var replica = instance.GetComponent(GameType("Unity.Netcode.Components.NetworkTransform"));
+                void PlacePassenger(Vector3 position)
+                {
+                    Call(remoteMover, "SetStartPose", position, Quaternion.identity, true);
+                    Call(replica, "SetStateInternal", position, Quaternion.identity, instance.transform.localScale, true);
+                    Put(replica, "InboundState", Get(replica, "OutboundState"));
+                    Call(replica, "TransformStateUpdate");
+                }
                 Call(mover, "SetStartPose", basePoint + Vector3.up * 3f, Quaternion.identity, true);
                 Physics.SyncTransforms();
                 yield return null;
@@ -47,7 +55,7 @@ namespace CurtainCall.HumanCannon.Tests
                 yield return null;
                 Assert.IsTrue((bool)Get(gate, "IsOpen"));
                 Vector3 upper = (Vector3)Call(poles, "HangingPosition", index, Actor);
-                Call(remoteMover, "SetStartPose", upper - Vector3.up * 1.45f, Quaternion.identity, true);
+                PlacePassenger(upper - Vector3.up * 1.45f);
                 Physics.SyncTransforms();
                 CommonPoleRequest(poles, 777UL, "PlatformGrab", index);
                 Assert.That(Call(poles, "HeldBy", 777UL), Is.EqualTo(index));
@@ -68,11 +76,15 @@ namespace CurtainCall.HumanCannon.Tests
                 CommonPoleRequest(poles, 777UL, "Release", index);
                 yield return null;
                 Assert.IsTrue((bool)Get(gate, "IsOpen"), "아래 사람만 놓으면 스위치는 유지한다.");
+                var launch = (Vector3)Call(poles, "HangingPosition", index, Actor);
                 CommonPoleRequest(poles, Actor, "Release", index);
+                Assert.Less(Vector3.Distance(player.transform.position, launch), .01f, "그네를 놓은 순간의 출발점");
+                Assert.That(((Vector3)Get(pilot, "velocity")).x, Is.EqualTo(0f).Within(.001f));
                 yield return null;
                 Assert.IsTrue((bool)Get(gate, "IsOpen"), "상단이 놓아도 톱벽은 재시작 전까지 열려 있다.");
                 Assert.IsTrue(Flying);
                 yield return WaitUntil(() => !Flying, 6, "공통 봉에서 일반 바닥으로 착지");
+                Assert.That(player.transform.position.x, Is.EqualTo(basePoint.x).Within(.02f), "전방 점프 착지의 좌우 위치");
                 AssertBody(12); // 약 6m 내려온 실제 착지이므로 공통 낙하 규칙으로 두 다리를 잃는다.
                 Assert.IsTrue((bool)Get(mover, "Simulated"));
                 Assert.IsNotNull(Get(pole, "VisualBar"));
@@ -82,7 +94,7 @@ namespace CurtainCall.HumanCannon.Tests
                 Physics.SyncTransforms(); yield return null;
                 Assert.IsTrue((bool)Call(pilot, "TryRequestNearbyPole"));
                 upper = (Vector3)Call(poles, "HangingPosition", index, Actor);
-                Call(remoteMover, "SetStartPose", upper - Vector3.up * 1.45f, Quaternion.identity, true);
+                PlacePassenger(upper - Vector3.up * 1.45f);
                 Call(system, "AbandonPole", 777UL);
                 Physics.SyncTransforms(); CommonPoleRequest(poles, 777UL, "PlatformGrab", index);
                 Assert.That(Call(poles, "OccupantCount", index), Is.EqualTo(2));

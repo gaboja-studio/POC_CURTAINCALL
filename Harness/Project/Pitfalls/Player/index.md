@@ -1,5 +1,7 @@
 # Player Pitfalls
 
+- [remote-pole-grab-position.md](remote-pole-grab-position.md) — 그네 PlayMode에서 원격 대역이 봉 바로 아래에 있어도 두 번째 탑승을 거부할 때
+
 - [performer-arm-rendering.md](performer-arm-rendering.md) — 단원 재생성 후 팔이 보이지 않거나 손가락이 겹치거나 앉은 자세에서 손이 허벅지 위에 뜰 때
 
 - [dev-launch-before-floor.md](dev-launch-before-floor.md) — 치트 최초 공간 이동 직후 MapExit로 죽어 있거나 로딩 중 추락할 때

@@ -96,7 +96,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 helper = Object.Instantiate(prefab).GetComponent(T("Unity.Netcode.NetworkObject"));
                 const ulong passenger = 786UL;
                 Call(helper, "SpawnWithOwnership", passenger, true);
-                ((Behaviour)helper.GetComponent(T("Unity.Netcode.Components.NetworkTransform"))).enabled = false;
+                var replica = (Behaviour)helper.GetComponent(T("Unity.Netcode.Components.NetworkTransform"));
                 var passengerPlayer = helper.GetComponent(T("CurtainCall.Network.PlayerSync.NetworkPlayer"));
                 var passengerMover = helper.GetComponent(T("CurtainCall.Player.PlayerMover"));
                 // 실제 접근은 줄 윗면에서 한다. 탑승 후 하단 발 좌표로 먼저 옮기면
@@ -104,6 +104,10 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 Vector3 approach = (Vector3)Call(gate, "PoleFeet", 0);
                 Vector3 hanging = (Vector3)Call(pole, "HangingPosition", 0f, 1);
                 Call(passengerMover, "SetStartPose", approach, rotation, true);
+                Invoke(replica, "SetStateInternal", approach, rotation, helper.transform.localScale, true);
+                SetPriv(replica, "InboundState", Priv(replica, "OutboundState"));
+                Invoke(replica, "TransformStateUpdate");
+                replica.enabled = false;
                 Physics.SyncTransforms();
                 Assert.IsTrue((bool)Get(passengerPlayer, "IsSpawned"));
                 Assert.AreEqual("Normal", Get(passengerPlayer, "State").ToString());
@@ -127,8 +131,8 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                     SetPriv(runtime, "Angle", 40f);
                     Call(pole, "PresentSwing", 40f);
                     Assert.That((float)Call(common, "AngleAt", index), Is.EqualTo(40f).Within(.001f));
-                    AssertCommonPoleHandPose(LocalPlayer, pole, 0);
-                    AssertCommonPoleHandPose(passengerPlayer, pole, 1);
+                    AssertCommonPoleGripFrame(LocalPlayer, pole, 0);
+                    AssertCommonPoleGripFrame(passengerPlayer, pole, 1);
                 }
                 finally
                 {
@@ -174,17 +178,18 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             }
         }
 
-        static void AssertCommonPoleHandPose(Component actor, Component pole, int seat)
+        static void AssertCommonPoleGripFrame(Component actor, Component pole, int seat)
         {
             var presentation = actor.GetComponent(T("CurtainCall.Player.HumanoidPlayerPresentation"));
             Assert.IsNotNull(presentation);
-            object[] output = { Vector3.zero, Vector3.zero };
+            object[] output = { Vector3.zero, Vector3.zero, false };
             Assert.IsTrue((bool)Invoke(presentation, "TryHangGrip", output));
+            Assert.IsFalse((bool)output[2], "봉 탑승 중에는 외줄 매달림 판정을 쓰지 않는다.");
             var bar = (Transform)Get(pole, "VisualBar");
             float spacing = (float)Get(pole, "RiderSpacing");
             Vector3 expectedGrip = bar.position - Vector3.up * (seat * spacing);
             Assert.That(Vector3.Distance((Vector3)output[0], expectedGrip), Is.LessThan(.001f),
-                seat == 0 ? "위 사람 손은 실제로 흔들린 봉에 맞춘다." : "아래 사람 손은 자신의 매달림 순서 높이에 맞춘다.");
+                "손 위치 보정 전의 기준점은 현재 봉 각도와 탑승 순서에 맞춘다.");
             var grip = (Transform)Get(pole, "Grip");
             Assert.That(Vector3.Distance((Vector3)output[1], grip.rotation * Vector3.right), Is.LessThan(.001f),
                 "손 축도 공통 봉의 실제 회전축을 사용한다.");
