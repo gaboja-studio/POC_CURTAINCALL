@@ -13,7 +13,7 @@ namespace CurtainCall.Player
         string carryMotion;
         bool wasSeated;
         Vector3 lastSeatedModelPosition, launchVisualOffset;
-        float launchBlend;
+        float launchBlend, carrySetback;
         string CircusVariant(string motion) => model != null && model.MotionStage > 0 && model.MotionStage < 4 ? motion + "_Cut" + model.MotionStage : motion;
         public string CircusMotion => seatedStation != null ? CircusVariant("CannonLoaded") : circusPhase.Motion == null ? null : CircusVariant(circusPhase.Motion);
         public Vector3 LeftCarryContact { get; private set; }
@@ -42,7 +42,7 @@ namespace CurtainCall.Player
         void ResetCircusMotion()
         {
             circusPhase.Reset(); seatedStation = null; wasSeated = false;
-            launchBlend = 0; HasCarryContacts = false; carryMotion = null;
+            launchBlend = carrySetback = 0; HasCarryContacts = false; carryMotion = null;
         }
 
         bool PresentCircusMotion(bool inAir, bool moving)
@@ -68,7 +68,8 @@ namespace CurtainCall.Player
                 }
                 wasSeated = false;
             }
-            // Pole entries keep their existing ascent presentation until their first trampoline bounce.
+            // Only a segment-zero snapshot uses Flying. A normal pole release advances
+            // the segment and joins the same ascent as a trampoline rebound.
             if (flying && flight.StationIndex == CannonFlightState.PoleEntrySource && flight.Segment == 0)
             { circusPhase.Reset(); model.Play("Flying"); return true; }
             // Landing is a presentation blend, not a movement lock. A new jump,
@@ -129,7 +130,27 @@ namespace CurtainCall.Player
                 alignedModel = root; alignmentOffset = root.localPosition - before;
                 launchBlend = Mathf.Max(0, launchBlend - Time.deltaTime / .22f);
             }
-            if (!CarryingTrampoline(out var t)) return;
+            if (circusPhase.Motion == "FlightLand") model.SettleFlightLanding();
+            if (circusPhase.Motion != null)
+            {
+                bool rebound = circusPhase.Motion == "TrampolineRise" && HumanCannonSystem.Current != null
+                    && HumanCannonSystem.Current.IsTrampolineFlight(network.OwnerClientId);
+                model.ApplyFlightArms(circusPhase.Motion, rebound);
+            }
+            bool carrying = CarryingTrampoline(out var t);
+            // Put the grip in front of the hips. Only the visual follows this offset.
+            if (model.HasTrampolinePose && (carrying || carrySetback > 0f))
+            {
+                float distance = condition.LostLegCount == 2 ? .34f : .22f;
+                carrySetback = Mathf.MoveTowards(carrySetback, carrying ? distance : 0f, 2f * Time.deltaTime);
+                var root = model.transform;
+                var before = root.localPosition;
+                root.position -= transform.forward * carrySetback;
+                alignedModel = root;
+                alignmentOffset += root.localPosition - before;
+            }
+            if (!carrying) return;
+            model.PrepareTrampolineCarry(presentationVelocity, airborne);
             // The padded bar center is 0.60m above the legacy anchor; palms rest on its top.
             // Keep the functional anchor/physics envelope unchanged; solve the visible palms instead.
             Vector3 center = t.Handle.position + t.transform.up * (.65f * t.transform.lossyScale.y);
@@ -140,8 +161,20 @@ namespace CurtainCall.Player
             float spacing = left && right ? .24f : 0f;
             LeftCarryContact = center - axis * spacing;
             RightCarryContact = center + axis * spacing;
-            if (left) AlignArm(model.Animator, true, LeftCarryContact);
-            if (right) AlignArm(model.Animator, false, RightCarryContact);
+            float CarryDrop(bool isLeft, Vector3 target)
+            {
+                var wrist = model.Animator.GetBoneTransform(isLeft ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                var reach = ArmReach(model.Animator, isLeft, wrist, target);
+                var horizontal = Vector3.ProjectOnPlane(reach.position, Vector3.up);
+                float vertical = Mathf.Sqrt(Mathf.Max(0f, reach.radius * reach.radius * .96f - horizontal.sqrMagnitude));
+                return -reach.position.y - vertical;
+            }
+            model.LowerForCarry(Mathf.Max(left ? CarryDrop(true, LeftCarryContact) : 0f,
+                right ? CarryDrop(false, RightCarryContact) : 0f));
+            Vector3 back = -transform.forward - transform.up * .55f;
+            Vector3 side = transform.right * .35f;
+            if (left) AlignArmToContact(model.Animator, true, LeftCarryContact, model.HasTrampolinePose ? back - side : Vector3.zero);
+            if (right) AlignArmToContact(model.Animator, false, RightCarryContact, model.HasTrampolinePose ? back + side : Vector3.zero);
             HasCarryContacts = left || right;
         }
     }

@@ -7,6 +7,20 @@ namespace CurtainCall.HumanCannon.Tests
 {
     public sealed partial class FinalCannonPlayTests
     {
+        // Place both ends of the grip on the flat test lane before taking ownership.
+        // Teleporting only the player afterwards can sweep the prop through obstacles
+        // and count the relocation as a fall before the first movement sample.
+        void PlaceCarryPair(Component trampoline, Quaternion facing)
+        {
+            var handle = (Transform)Get(trampoline, "Handle");
+            var feet = new Vector3(0, .01f, 57);
+            trampoline.transform.position += feet - handle.position;
+            Call(trampoline, "ResetPreviousPose");
+            Call(mover, "SetStartPose", feet, facing, true);
+            Call(player, "ResetFallTracking");
+            Physics.SyncTransforms();
+        }
+
         [UnityTest]
         public IEnumerator CarryMovement_UsesCommonCarrySpeed_AndRestoresAfterDropRestartAndExit()
         {
@@ -21,7 +35,7 @@ namespace CurtainCall.HumanCannon.Tests
             for (int i = 0; i < (int)Get(system, "StationCount"); i++)
                 Assert.AreEqual(airSpeed, Get(Call(system, "Station", i), "AirControlSpeed"));
 
-            Call(mover, "SetStartPose", handle.position, Quaternion.Euler(0, 35, 0), true);
+            PlaceCarryPair(trampoline, Quaternion.Euler(0, 35, 0));
             yield return null;
             Input(tapped: true);
             yield return WaitUntil(() => (ulong)Get(trampoline, "Carrier") == Actor, 2, "F 운반 시작");
@@ -30,12 +44,12 @@ namespace CurtainCall.HumanCannon.Tests
             SetCarryView(director, 35, 0);
             yield return new WaitForEndOfFrame();
             Quaternion facing = player.transform.rotation, deviceFacing = trampoline.transform.rotation;
-            Call(mover, "SetStartPose", new Vector3(0, 0.01f, 57), facing, true);
             var body = (CharacterController)Get(mover, "Body");
             yield return WaitUntil(() => body.isGrounded && !(bool)Get(mover, "IsAirborne"), 3, "운반 측정 전 실제 바닥 접촉");
             yield return new WaitForEndOfFrame();
             Vector3 offset = (Vector3)Get(trampoline, "Surface") - player.transform.position;
 
+            AssertBody(0);
             for (int lost = 0; lost <= 2; lost++)
             {
                 if (lost > 0) Call(player, "ServerCut", 1);
@@ -128,12 +142,11 @@ namespace CurtainCall.HumanCannon.Tests
             DisableEnhancementThreats();
             var trampoline = StaticGet("CurtainCall.HumanCannon.HumanCannonTrampoline", "Current") as Component;
             var director = StaticGet("CurtainCall.Cameras.CameraViewDirector", "Current") as Component;
-            Call(mover, "SetStartPose", ((Transform)Get(trampoline, "Handle")).position, Quaternion.identity, true);
+            PlaceCarryPair(trampoline, Quaternion.identity);
             yield return null;
             Input(tapped: true);
             yield return WaitUntil(() => (ulong)Get(trampoline, "Carrier") == Actor && (bool)Get(director, "IsFreeThirdPerson"),
                 2, "트램폴린 운반과 3인칭 시점");
-            Call(mover, "SetStartPose", new Vector3(0, .01f, 57), Quaternion.identity, true);
             yield return WaitUntil(() => ((CharacterController)Get(mover, "Body")).isGrounded && !(bool)Get(mover, "IsAirborne"),
                 3, "회전 검사 바닥 접촉");
             yield return new WaitForEndOfFrame();

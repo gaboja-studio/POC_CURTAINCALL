@@ -38,6 +38,8 @@ namespace CurtainCall.Player
             Add("JumpLoop", Motion.Air);
             Add("Fall", Motion.Fall);
             Add("JumpLand", Motion.Land);
+            // Continue the two-foot recovery when control passes back to locomotion.
+            Add("FlightLand", Motion.Idle);
             foreach (string suffix in new[] { "_Cut2", "_Cut3" })
             {
                 Add("ItemCrawl" + suffix, Motion.Crawl);
