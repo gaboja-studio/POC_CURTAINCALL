@@ -237,6 +237,8 @@ namespace CurtainCall.Player
             if (model == null) return;
             Color next = network != null ? network.OutfitColor : GameSettings.Base.Character.GetPlayerColor(0);
             model.PlatformArmMotion = false;
+            supportedItemCrawl = false;
+            if (model.HasPlatformArms) model.ItemArms.CarryWeight = 0f;
             if (color != next) { color = next; model.SetColor(color); }
             model.Animator.SetLayerWeight(1, 0f);
             ClearItemLayers(model.Animator);
@@ -269,14 +271,13 @@ namespace CurtainCall.Player
             if (PresentCircusMotion(inAir, moving)) return;
             // 운반 장치는 보통 상태의 운반자만 따라간다. 도착(탈출 성공 엔딩)처럼 보통이 아닌 상태에서는
             // 운반 소유가 늦게 풀려도 들고 달리는 자세를 쓰지 않는다(아이템 손 동작의 CanUseItemHands와 같은 기준).
-            bool carrying = network != null && network.IsSpawned && network.State == PlayerState.Normal
-                && HumanCannonCarry.Held(network.OwnerClientId) != null;
+            bool carrying = CarriedDevice() != null;
             // Jump/landing/legless returns still need the grip layer. Hands are solved after animation.
             model.Animator.SetLayerWeight(1, carrying ? 1f : 0f);
             PresentCarryLayer(carrying);
             bool itemMotion = canUseItemHands && PresentItemMotion(moving, inAir);
             model.PlatformArmMotion = !carrying && (balance == null || !balance.IsActive)
-                && shownItem == null && (!itemMotion || itemLayerState == null);
+                && (shownItem == null || Reaching || supportedItemCrawl) && (!itemMotion || itemLayerState == null);
             if (itemMotion) return;
             // Keep the balance arms active across the handoff to the jump clips.
             if (inAir && !carrying && itemLayerState == null && jump != JumpKind.Fall &&
@@ -301,7 +302,7 @@ namespace CurtainCall.Player
             bool handLanding = condition.LostLegCount == 2 && model.UsesPlatformArms;
             if (!inAir && airborne) landUntil = Time.time + (handLanding ? .12f : .15f);
             airborne = inAir;
-            if (CarryingTrampoline(out _))
+            if (carrying)
             {
                 if (inAir) { model.Play(CircusVariant("CarryJump")); return; }
                 if (Time.time < landUntil) { model.Play(CircusVariant("FlightLand")); return; }
@@ -320,6 +321,9 @@ namespace CurtainCall.Player
                 if (Time.time < landUntil) { model.Play(CircusVariant("FlightLand")); return; }
                 string crawl = CurtainCall.ItemArt.ItemVisualAssets.State("ItemCrawl",model.Stage);
                 bool transferring = handLanding && landUntil > 0f && Time.time < landUntil + HumanoidModel.PalmTransferSeconds;
+                if (supportedItemCrawl && model.UsesPlatformArms && !transferring &&
+                    condition.ArmCount == 2 && heldItemVisual)
+                    model.ItemArms.CarryWeight = CrawlCarryWeight();
                 PlayGroundCrawl(crawl, moving && !transferring);
                 return;
             }

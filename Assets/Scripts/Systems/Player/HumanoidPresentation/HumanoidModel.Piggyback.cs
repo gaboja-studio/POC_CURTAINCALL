@@ -273,17 +273,21 @@ namespace CurtainCall.Player
     {
         internal void SteadyWaist(HumanoidModel passenger, BodyPart loss, float weight)
         {
+            var leftWaist = passenger.Waist(true);
+            var rightWaist = passenger.Waist(false);
+            var waistAxis = (rightWaist - leftWaist).normalized;
             if ((loss & BodyPart.LeftArm) == 0 && left.Ready) Lift(left, 2);
             if ((loss & BodyPart.RightArm) == 0 && right.Ready) Lift(right, 3);
 
             void Lift(Arm arm, int segment)
             {
                 var initial = arm.Read();
-                var outward = arm.left ? -root.right : root.right;
-                bool leftSide = Vector3.Dot(outward, passenger.transform.right) < 0f;
-                var target = passenger.Waist(leftSide);
-                var along = (Vector3.up + root.forward * .26f).normalized;
-                var pole = outward + root.forward * .48f;
+                var shoulderSide = arm.left ? -root.right : root.right;
+                bool leftSide = Vector3.Dot(shoulderSide, waistAxis) < 0f;
+                var target = leftSide ? leftWaist : rightWaist;
+                var outward = leftSide ? -waistAxis : waistAxis;
+                var along = Vector3.ProjectOnPlane(Vector3.up + root.forward * .26f, outward).normalized;
+                var pole = shoulderSide + root.forward * .48f;
                 if (fingers && fingers.joints.Length == 30)
                 {
                     arm.FaceAnatomicalPalm(fingers, along, -outward);
@@ -298,6 +302,7 @@ namespace CurtainCall.Player
                 else arm.FacePalm(along, -outward);
                 if (!arm.PlantPalm(wardrobe.segments[segment], target, pole))
                     arm.ReachPalm(target + outward * (.06f * arm.Length), pole);
+                arm.AlignSleeve(wardrobe.segments[segment], root.forward);
                 arm.BlendFrom(initial, weight);
             }
         }

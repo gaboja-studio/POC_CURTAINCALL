@@ -116,6 +116,8 @@ namespace CurtainCall.Player
                 if (animator.GetLayerWeight(layer) > 0f) { ReleaseCrawl(); return; }
 
             int legsLost = PlayerCondition.CountLimbs(lost & PlayerCondition.Legs);
+            if (CarryWeight > 0f && (a == Motion.Crawl || b == Motion.Crawl))
+                lost |= BodyPart.RightArm;
             bool singleArm = (lost & PlayerCondition.Arms) != 0;
             if (legsLost == 0 && chest && left.Ready && right.Ready)
             {
@@ -463,6 +465,7 @@ namespace CurtainCall.Player
             public bool Ready => upper && elbow && hand && index && middle && little;
             public Vector3 UpperDirection => (elbow.position - upper.position).normalized;
             public float Length => Vector3.Distance(upper.position, elbow.position) + Vector3.Distance(elbow.position, hand.position);
+            public Vector3 PalmOffset => (middle.position - hand.position) * .7f;
             Vector3 Distal => (middle.position - hand.position).normalized;
             Vector3 Pad => Vector3.Cross(index.position - little.position, Distal).normalized * (left ? 1 : -1);
 
@@ -515,6 +518,47 @@ namespace CurtainCall.Player
 
             public void Point(Transform bone, Transform child, Vector3 direction) =>
                 bone.rotation = Quaternion.FromToRotation(child.position - bone.position, direction) * bone.rotation;
+
+            Mesh sleeveMesh;
+            Quaternion upperFrame, lowerFrame;
+            bool hasSleeveFrame;
+
+            // Pointing each bone at its goal leaves a free roll around the bone.
+            // Rebuild it from the elbow plane, independent of the underlying clip
+            // or a balance pose that ran before a passenger took the hands.
+            public void AlignSleeve(SkinnedMeshRenderer skin, Vector3 forward)
+            {
+                if (!skin || !skin.sharedMesh) return;
+                if (sleeveMesh != skin.sharedMesh)
+                {
+                    sleeveMesh = skin.sharedMesh;
+                    var bones = skin.bones;
+                    int u = System.Array.IndexOf(bones, upper);
+                    int e = System.Array.IndexOf(bones, elbow);
+                    int w = System.Array.IndexOf(bones, hand);
+                    hasSleeveFrame = u >= 0 && e >= 0 && w >= 0;
+                    if (!hasSleeveFrame) return;
+                    var bind = sleeveMesh.bindposes;
+                    var shoulder = bind[u].inverse.MultiplyPoint3x4(Vector3.zero);
+                    var joint = bind[e].inverse.MultiplyPoint3x4(Vector3.zero);
+                    var wrist = bind[w].inverse.MultiplyPoint3x4(Vector3.zero);
+                    var axis = Vector3.Cross(joint - shoulder, skin.transform.InverseTransformDirection(forward));
+                    upperFrame = Frame(u, joint - shoulder);
+                    lowerFrame = Frame(e, wrist - joint);
+
+                    Quaternion Frame(int index, Vector3 link) => Quaternion.Inverse(
+                        Quaternion.LookRotation(bind[index].MultiplyVector(link), bind[index].MultiplyVector(axis)));
+                }
+                if (!hasSleeveFrame) return;
+                var first = UpperDirection;
+                var second = (hand.position - elbow.position).normalized;
+                var hinge = Vector3.Cross(first, second);
+                if (hinge.sqrMagnitude < .0001f) return;
+                var grip = hand.rotation;
+                upper.rotation = Quaternion.LookRotation(first, hinge) * upperFrame;
+                elbow.rotation = Quaternion.LookRotation(second, hinge) * lowerFrame;
+                hand.rotation = grip;
+            }
 
             FixedPerformerLapSurface trouserLeg, trouserTop;
             FixedPerformerSurfacePin glove, hipPin, thighPin;
@@ -602,19 +646,24 @@ namespace CurtainCall.Player
                 OrientPalm(along, normal, Pad);
             }
 
-            public void FaceAnatomicalPalm(PerformerFingerRig rig, Vector3 along, Vector3 normal)
+            public void FaceAnatomicalPalm(PerformerFingerRig rig, Vector3 along, Vector3 normal, bool shareRoll = true)
             {
                 int i = left ? 6 : 21;
                 var middleJoint = rig.joints[i];
                 // Flexion of the middle finger points into the palm on either mirrored rig.
                 var palm = hand.rotation * middleJoint.open * Vector3.Cross(middleJoint.axis, rig.joints[i + 1].bindPosition).normalized;
-                OrientPalm(along, normal, palm);
+                OrientPalm(along, normal, palm, shareRoll);
             }
 
-            void OrientPalm(Vector3 along, Vector3 normal, Vector3 palm)
+            void OrientPalm(Vector3 along, Vector3 normal, Vector3 palm, bool shareRoll = true)
             {
                 Quaternion target = Quaternion.LookRotation(along, normal)
                     * Quaternion.Inverse(Quaternion.LookRotation(Distal, palm)) * hand.rotation;
+                if (!shareRoll)
+                {
+                    hand.rotation = target;
+                    return;
+                }
                 // Share axial roll with the forearm so the cuff does not take the whole twist.
                 Vector3 axis = (hand.position - elbow.position).normalized;
                 float twist = Vector3.SignedAngle(Vector3.ProjectOnPlane(palm, axis), Vector3.ProjectOnPlane(normal, axis), axis);
@@ -625,7 +674,7 @@ namespace CurtainCall.Player
             public void ReachPalm(Vector3 target, Vector3 pole)
             {
                 Quaternion orientation = hand.rotation;
-                Vector3 wrist = target - (middle.position - hand.position) * .7f;
+                Vector3 wrist = target - PalmOffset;
                 Vector3 delta = wrist - upper.position;
                 float a = Vector3.Distance(upper.position, elbow.position), b = Vector3.Distance(elbow.position, hand.position);
                 float d = Mathf.Clamp(delta.magnitude, Mathf.Abs(a - b) + .0001f, (a + b) * .995f);

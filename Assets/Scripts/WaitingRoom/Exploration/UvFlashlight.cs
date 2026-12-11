@@ -92,8 +92,7 @@ namespace CurtainCall.WaitingRoom
                 forward = (flat * Mathf.Cos(Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f))) + Vector3.up * forward.y).normalized;
             }
             var origin = chest + Vector3.ProjectOnPlane(forward, Vector3.up).normalized * .35f;
-            if(presentation!=null && presentation.HeldItemVisual!=null && presentation.HeldItemVisual.name=="RightHand_uv-lamp")
-                origin=presentation.HeldItemVisual.transform.TransformPoint(new Vector3(0,.14f,0));
+            if (presentation != null && presentation.AlignUvLamp(forward, out var emitter)) origin = emitter;
             LastOrigin = origin; LastForward = forward;
             spot.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(forward));
             spot.enabled = true;
@@ -132,7 +131,10 @@ namespace CurtainCall.WaitingRoom
                 light.enabled = on;
                 if (!on) continue;
                 var origin = p.UvOrigin; var forward = p.UvForward.sqrMagnitude > .01f ? p.UvForward.normalized : Vector3.forward;
-                light.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(forward));
+                // Follow the interpolated remote hand visually. Gameplay checks use the sender's origin.
+                var lightOrigin = p.TryGetComponent<HumanoidPlayerPresentation>(out var view)
+                    && view.AlignUvLamp(forward, out var emitter) ? emitter : origin;
+                light.transform.SetPositionAndRotation(lightOrigin, Quaternion.LookRotation(forward));
                 if (!check) continue;
                 Pursuit.PursuitDirector.Current?.IlluminatePursuers(p.gameObject, origin, forward, range, spotAngle);
                 float half = spotAngle * .5f;

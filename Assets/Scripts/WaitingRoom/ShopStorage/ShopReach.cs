@@ -169,8 +169,16 @@ namespace CurtainCall.WaitingRoom
                     }
                     accepted = allowed && CommonInteractionSelection.Category(Focused) is not
                         (CurtainCall.Settings.InteractionCategory.Locked or CurtainCall.Settings.InteractionCategory.PickupBlocked);
-                    if (allowed)
-                        reader.GetComponent<HumanoidPlayerPresentation>()?.RequestItemMotion(MotionKind(Focused), presentation.PresentationPoint, PolicyKind(Focused));
+                    if (Focused is ExplorationGate { IsSocket: true, ToolId: ItemUses.PowerBattery } socket)
+                    {
+                        if (socket.ConditionsMet && (socket.Opened || allowed))
+                        {
+                            var motion = socket.Opened ? StationGesture.RemoveCell : StationGesture.InsertCell;
+                            actor?.RequestItemMotion((int)motion, presentation.PresentationPoint, PolicyKind(Focused));
+                        }
+                    }
+                    else if (allowed && Focused is not ExplorationGate { NeedsPassword: true, Opened: false })
+                        actor?.RequestItemMotion(MotionKind(Focused), presentation.PresentationPoint, PolicyKind(Focused));
                 }
                 Focused.Interact();
                 if (accepted) Sound.SoundManager.Play(Sound.SoundSituations.InteractionAccepted);

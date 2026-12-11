@@ -401,6 +401,12 @@ namespace CurtainCall.WaitingRoom
             if (refusal != CarryRefusal.None) return Reject(player, "DROP", uid, "CARRY_" + refusal, Explain(refusal));
             CurtainCall.Telemetry.Pipeline.TelemetryRuntime.Instance?.EmitFor(FindPlayer(player),"EXPLORATION_TOOL",new(){["itemType"]=dropped.Item.ItemId,["uid"]=uid,["usesAfter"]=dropped.Item.Uses,["state"]="DROPPED",["objectPosition"]=CurtainCall.Telemetry.Pipeline.DetailLogIds.Position(point)},"HOST");
             Debug.Log($"[Carry] 내려놓음 #{dropped.Item.Uid} {dropped.Item.Name} ← {WaitingRoomShop.PlayerLabel(player)}");
+            if (string.IsNullOrEmpty(FloorPropsView.CurrentSpace))
+            {
+                var owner = FindPlayer(player);
+                if (owner != null) owner.ShowDropRpc(point, uid);
+                else FindBody(player)?.GetComponent<HumanoidPlayerPresentation>()?.ReceiveDropMotion(point, uid);
+            }
             Publish();
             return (true, WaitingRoomText.Format("carry.dropped", "{item:을} 내려놓았습니다.", ("item", dropped.Item.Name)));
         }

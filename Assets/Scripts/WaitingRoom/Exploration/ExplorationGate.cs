@@ -233,6 +233,7 @@ namespace CurtainCall.WaitingRoom
         bool panelOpenedByNetworkPlayer;
         bool panel;
         ExplorationPanel panelView;
+        HumanoidPlayerPresentation keyboardUser;
         string entered = "";
         string lastPanelMessage = "";
         int openedFrame;
@@ -311,11 +312,35 @@ namespace CurtainCall.WaitingRoom
                     if (!PanelOwnerCanUse) { ClosePanel(); return; }
                     ExplorationState.Instance?.RequestCode(targetId, value);
                 }, ClosePanel, false, monitorFeed);
+                if (NeedsPassword && !Opened)
+                {
+                    Component user = panelOpenedByNetworkPlayer ? panelOpenedBy : OfflineLocalPlayer.Reader;
+                    keyboardUser = user != null ? user.GetComponent<HumanoidPlayerPresentation>() : null;
+                    if (keyboardUser != null)
+                    {
+                        var gesture = IsTerminal ? StationGesture.Keyboard : StationGesture.Keypad;
+                        keyboardUser.RequestItemMotion((int)gesture, PresentationPoint, ShopReach.PolicyKind(this));
+                        panelView.KeyStroke = OnKeyStroke;
+                    }
+                }
             }
             else ExplorationState.Instance.RequestUse(targetId);
         }
+        void OnKeyStroke()
+        {
+            if (keyboardUser != null) keyboardUser.KeyboardInput(false);
+        }
+
+        void EndTyping()
+        {
+            if (panelView != null) panelView.KeyStroke = null;
+            if (keyboardUser != null) keyboardUser.KeyboardInput(true);
+            keyboardUser = null;
+        }
+
         void ClosePanel()
         {
+            EndTyping();
             EndLook();
             if (panel) closedAt = Time.unscaledTime;
             panel = false; feedShown = false; feedHidden = false; if (monitorCamera != null) monitorCamera.enabled = false; if (panelView != null) panelView.Hide(); if (inputBlocker != null) inputBlocker.SetOpen(false);
@@ -459,6 +484,7 @@ namespace CurtainCall.WaitingRoom
             if (feed && !feedShown && panelView != null)
             {
                 feedShown = true; feedShownAt = Time.unscaledTime; feedUntil = Time.unscaledTime + FeedTextSeconds; Play(ref chime, "KeypadRight", .3f, 880f, false);
+                EndTyping();
                 panelView.ShowFeed(Label, null, FeedStatus(), ClosePanel);
             }
             if (feedShown)

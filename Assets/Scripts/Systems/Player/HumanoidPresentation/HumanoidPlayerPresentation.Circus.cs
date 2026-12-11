@@ -84,17 +84,16 @@ namespace CurtainCall.Player
             return true;
         }
 
-        bool CarryingTrampoline(out HumanCannonTrampoline trampoline)
+        IHumanCannonCarry CarriedDevice()
         {
-            trampoline = network != null ? HumanCannonCarry.Held(network.OwnerClientId) as HumanCannonTrampoline : null;
-            return trampoline != null && network != null && network.IsSpawned && network.State == PlayerState.Normal
-                && trampoline.Carrier == network.OwnerClientId;
+            if (network == null || !network.IsSpawned || network.State != PlayerState.Normal) return null;
+            return HumanCannonCarry.Held(network.OwnerClientId);
         }
 
         void PresentCarryLayer(bool carrying)
         {
             if (!carrying) { carryMotion = null; return; }
-            string next = CarryingTrampoline(out _) ? CircusVariant("TrampolineCarry") : "Carrying";
+            string next = CircusVariant("TrampolineCarry");
             if (!model.Animator.HasState(1, Animator.StringToHash(next))) return;
             bool playing = model.Animator.GetCurrentAnimatorStateInfo(1).IsName(next)
                 || (model.Animator.IsInTransition(1) && model.Animator.GetNextAnimatorStateInfo(1).IsName(next));
@@ -137,28 +136,33 @@ namespace CurtainCall.Player
                     && HumanCannonSystem.Current.IsTrampolineFlight(network.OwnerClientId);
                 model.ApplyFlightArms(circusPhase.Motion, rebound);
             }
-            bool carrying = CarryingTrampoline(out var t);
+            var device = CarriedDevice();
             // Put the grip in front of the hips. Only the visual follows this offset.
-            if (model.HasTrampolinePose && (carrying || carrySetback > 0f))
+            if (model.HasTrampolinePose && (device != null || carrySetback > 0f))
             {
                 float distance = condition.LostLegCount == 2 ? .34f : .22f;
-                carrySetback = Mathf.MoveTowards(carrySetback, carrying ? distance : 0f, 2f * Time.deltaTime);
+                carrySetback = Mathf.MoveTowards(carrySetback, device != null ? distance : 0f, 2f * Time.deltaTime);
                 var root = model.transform;
                 var before = root.localPosition;
                 root.position -= transform.forward * carrySetback;
                 alignedModel = root;
                 alignmentOffset += root.localPosition - before;
             }
-            if (!carrying) return;
+            if (device == null) return;
             model.PrepareTrampolineCarry(presentationVelocity, airborne);
-            // The padded bar center is 0.60m above the legacy anchor; palms rest on its top.
-            // Keep the functional anchor/physics envelope unchanged; solve the visible palms instead.
-            Vector3 center = t.Handle.position + t.transform.up * (.65f * t.transform.lossyScale.y);
-            Vector3 axis = Vector3.Cross(t.transform.up, t.Surface - t.Handle.position).normalized;
+            // The portable saw's anchor is the centre of its crossbar. Only the
+            // trampoline has a raised padded rail above its movement anchor.
+            var center = device.Handle.position + device.CarryRoot.up * (.0325f * device.CarryRoot.lossyScale.y);
+            var axis = device.CarryRoot.right;
+            if (device is HumanCannonTrampoline trampoline)
+            {
+                center = trampoline.Handle.position + trampoline.transform.up * (.65f * trampoline.transform.lossyScale.y);
+                axis = Vector3.Cross(trampoline.transform.up, trampoline.Surface - trampoline.Handle.position).normalized;
+            }
             if (Vector3.Dot(axis, transform.right) < 0) axis = -axis;
             bool left = (condition.LostParts & BodyPart.LeftArm) == 0;
             bool right = (condition.LostParts & BodyPart.RightArm) == 0;
-            float spacing = left && right ? .24f : 0f;
+            float spacing = left && right ? .24f : device is HumanCannonTrampoline ? 0f : .12f;
             LeftCarryContact = center - axis * spacing;
             RightCarryContact = center + axis * spacing;
             float CarryDrop(bool isLeft, Vector3 target)
@@ -171,6 +175,23 @@ namespace CurtainCall.Player
             }
             model.LowerForCarry(Mathf.Max(left ? CarryDrop(true, LeftCarryContact) : 0f,
                 right ? CarryDrop(false, RightCarryContact) : 0f));
+            // A legless carrier hangs from the higher portable bar. Take up
+            // only the distance missing at full reach during the landing dip.
+            if (model.HasTrampolinePose && condition.LostLegCount == 2 && device is not HumanCannonTrampoline)
+            {
+                var root = model.transform;
+                var before = root.localPosition;
+                if (left) Support(true, LeftCarryContact);
+                if (right) Support(false, RightCarryContact);
+                alignmentOffset += root.localPosition - before;
+
+                void Support(bool isLeft, Vector3 contact)
+                {
+                    var wrist = model.Animator.GetBoneTransform(isLeft ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                    var reach = ArmReach(model.Animator, isLeft, wrist, contact);
+                    root.position += reach.position - Vector3.ClampMagnitude(reach.position, reach.radius * .97f);
+                }
+            }
             Vector3 back = -transform.forward - transform.up * .55f;
             Vector3 side = transform.right * .35f;
             if (left) AlignArmToContact(model.Animator, true, LeftCarryContact, model.HasTrampolinePose ? back - side : Vector3.zero);

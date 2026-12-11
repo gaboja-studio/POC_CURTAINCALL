@@ -182,6 +182,16 @@ namespace CurtainCall.Tightrope.SystemIntegration.Tests
                             label + " surviving wrists counter the roll relative to their shoulders");
                         // The whole performer rolls about the rope. Compare the hands with the
                         // performer's visible pelvis using a fixed world axis in both facings.
+                        foreach (int s in sides)
+                        {
+                            float side = s == 0 ? -1f : 1f;
+                            foreach (var pose in samples[s])
+                            {
+                                if (Vector3.Dot(pose.fromShoulder, across) * side * facing >= 0f) continue;
+                                Assert.That(Vector3.Dot(pose.fromShoulder, rail) * facing,
+                                    Is.GreaterThan(.35f * pose.length), label + " inward wrist clears the chest");
+                            }
+                        }
                         float center = sides.Average(s => Last(s).acrossHips);
                         if (sides.Length == 2)
                             Assert.That((neutral - center) * Mathf.Sign(fall), Is.GreaterThan(.04f * length),

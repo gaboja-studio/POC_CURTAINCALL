@@ -575,7 +575,8 @@ namespace CurtainCall.Tests.HumanoidPresentation
                 input.Mover = mover;
                 var animator = Field<Animator>(model, "Animator");
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                foreach (var step in new[] { (0f, false, 0), (1f, false, 0), (-1f, true, 0), (0f, false, 4) })
+                foreach (var step in new[] { (0f, false, 0), (1f, false, 0), (0f, false, 0),
+                    (-1f, true, 0), (0f, false, 0), (0f, false, 4) })
                 {
                     input.Forward = step.Item1;
                     input.Crouch = step.Item2;
@@ -595,6 +596,18 @@ namespace CurtainCall.Tests.HumanoidPresentation
                         yield return null;
                         var support = new object[] { mover, 0 };
                         Assert.That((bool)Call(course, "TryGetSupportingRope", support), Is.True, name + " physical lane");
+                        if (step.Item3 == 0)
+                        {
+                            var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                            var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                            float separation = Mathf.Abs(Vector3.Dot(left.position - right.position, forward.normalized));
+                            Assert.That(Vector3.Distance(left.position, right.position), Is.GreaterThan(.20f),
+                                name + " passing foot clearance");
+                            if (step.Item1 == 0f)
+                                Assert.That(separation, Is.InRange(.34f, .38f), name + " settled stance");
+                            else
+                                Assert.That(separation, Is.LessThan(.50f), name + " walking stride");
+                        }
                         float grounded = float.PositiveInfinity;
                         for (int side = step.Item3 == 4 ? 1 : 0; side < 2; side++)
                         {
@@ -625,11 +638,15 @@ namespace CurtainCall.Tests.HumanoidPresentation
                 foreach (int lost in new[] { 12, 13, 14 })
                 {
                     Call(mover, "Relocate", start, Quaternion.LookRotation(forward));
+                    // Each grip starts a fresh run. Accumulated sway can otherwise
+                    // replace the last grip with a fall before the sample.
+                    Call(Part("PlayerBalance"), "ResetBalance");
                     Call(condition, "SetLostParts", Enum.ToObject(Runtime("Player.BodyPart"), lost));
                     yield return new WaitForSeconds(.4f);
                     for (int frame = 0; frame < 12; frame++)
                     {
                         yield return null;
+                        Assert.IsFalse(Property<bool>(Part("PlayerBalance"), "HasFallen"), name + " grip on rope");
                         for (int side = 0; side < 2; side++)
                         {
                             if ((lost & (1 << side)) != 0) continue;
@@ -780,6 +797,137 @@ namespace CurtainCall.Tests.HumanoidPresentation
             finally
             {
                 for (int i = 1; i < actors.Length; i++) if (actors[i]) Object.Destroy(actors[i]);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StationGestureReleasesKeysAndClearsTemporaryBattery()
+        {
+            yield return Mount("Penguin");
+            var view = Part("HumanoidPlayerPresentation");
+            var point = player.transform.position + player.transform.forward * .52f + Vector3.up * .79f;
+            var animator = Field<Animator>(model, "Animator");
+            var finger = animator.GetBoneTransform(HumanBodyBones.RightIndexDistal);
+            var gesture = Runtime("Player.StationGesture");
+            void Send(string name) => Call(view, "ReceiveItemMotion", (int)Enum.Parse(gesture, name), point, false);
+            bool Visible()
+            {
+                var prop = Property<GameObject>(view, "HeldItemVisual");
+                return prop && prop.activeInHierarchy;
+            }
+
+            Send("Keyboard");
+            yield return new WaitForSeconds(1.6f);
+            float ready = finger.position.y;
+            Send("Tap");
+            Send("Release");
+            yield return new WaitForSeconds(.4f);
+            Assert.Less(finger.position.y, ready - .08f, "Closing the panel must release the typing pose.");
+
+            Send("InsertCell");
+            yield return new WaitForSeconds(.4f);
+            Assert.IsTrue(Visible());
+            yield return new WaitForSeconds(.65f);
+            Assert.IsFalse(Visible(), "The hand must open after insertion.");
+            Send("RemoveCell");
+            yield return new WaitForSeconds(.25f);
+            Assert.IsFalse(Visible());
+            yield return new WaitForSeconds(.6f);
+            Assert.IsTrue(Visible());
+            // No inventory in this fixture. Once the stow timer runs, the
+            // temporary battery must not be selected again by that timer.
+            yield return new WaitForSeconds(1.6f);
+            Assert.IsFalse(Visible());
+        }
+
+        [UnityTest]
+        public IEnumerator SelectedToolKeepsCrawlSupportWhenStopping([ValueSource(nameof(Candidates))] string name)
+        {
+            yield return Mount(name);
+            var input = player.AddComponent<HumanoidMovementTestInput>();
+            input.Mover = mover;
+            input.Forward = 0f;
+            var view = Part("HumanoidPlayerPresentation");
+            var animator = Field<Animator>(model, "Animator");
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var probe = player.AddComponent<CutReactionPoseProbe>();
+            var carryType = Runtime("WaitingRoom.PropCarry");
+            var carry = carryType.GetProperty("Instance").GetValue(null) as Component;
+            var fixture = carry ? null : new GameObject("Test inventory");
+            if (fixture) carry = fixture.AddComponent(carryType);
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var held = (IDictionary)carryType.GetField("receivedHeld", flags).GetValue(carry);
+            var selected = (IDictionary<ulong, int>)carryType.GetField("selected", flags).GetValue(carry);
+            var previous = held[0UL];
+            bool wasSelected = selected.TryGetValue(0UL, out int previousUid);
+            float delta = Time.captureDeltaTime;
+            try
+            {
+                Time.captureFramerate = 24;
+                float ground = floor.GetComponent<Collider>().bounds.max.y;
+                var listType = held.GetType().GetGenericArguments()[1];
+                var items = (IList)Activator.CreateInstance(listType);
+                items.Add(Activator.CreateInstance(listType.GetGenericArguments()[0], 777, "magician-hairpin", "머리핀", -1));
+                held[0UL] = items;
+                foreach (int mask in new[] { 12, 13, 14 })
+                {
+                    Call(condition, "SetLostParts", Enum.ToObject(Runtime("Player.BodyPart"), mask));
+                    var support = animator.GetBoneTransform(mask == 13 ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+                    var upper = animator.GetBoneTransform(mask == 13 ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
+                    yield return new WaitForSeconds(.3f);
+                    float height = float.PositiveInfinity;
+                    // At 24 fps a single-frame elbow flip rotated the upper arm
+                    // by more than 120 degrees despite stable end poses.
+                    float maxTurn = 0f;
+                    var previousArm = upper.localRotation;
+                    var previousHand = support.localRotation;
+                    probe.ReadBones = () =>
+                    {
+                        height = support.position.y - ground;
+                        maxTurn = Mathf.Max(maxTurn, Quaternion.Angle(previousArm, upper.localRotation));
+                        maxTurn = Mathf.Max(maxTurn, Quaternion.Angle(previousHand, support.localRotation));
+                        previousArm = upper.localRotation;
+                        previousHand = support.localRotation;
+                    };
+                    Vector3 Target() => player.transform.position + player.transform.forward * .48f;
+                    Call(view, "ReceiveItemMotion", 4, Target(), true);
+                    selected[0UL] = 777;
+                    yield return new WaitForSeconds(1.55f);
+                    if (mask != 12) Assert.Less(maxTurn, 60f, $"mask {mask} putting away");
+                    foreach (var step in new[] { (0f, false), (1f, false), (1f, true), (0f, false) })
+                    {
+                        input.Forward = step.Item1;
+                        input.Sprint = step.Item2;
+                        yield return new WaitForSeconds(.42f);
+                        Assert.That(Property<string>(model, "Motion"), Does.StartWith("ItemCrawl"), $"mask {mask}, {step}");
+                        Assert.IsTrue(Property<GameObject>(view, "HeldItemVisual").activeSelf);
+                        if (step.Item1 == 0f)
+                            Assert.That(height, Is.InRange(.005f, .09f), $"mask {mask} supporting wrist");
+                    }
+                    if (mask != 12)
+                    {
+                        maxTurn = 0f;
+                        Call(view, "ReceiveItemMotion", 1, Target() + Vector3.up * .24f, true);
+                        yield return new WaitForSeconds(1.5f);
+                        Assert.Less(maxTurn, 60f, $"mask {mask} using tool");
+                    }
+                    maxTurn = 0f;
+                    Call(view, "ReceiveDropMotion", Target(), 777);
+                    selected.Remove(0UL);
+                    yield return new WaitForSeconds(1f);
+                    if (mask != 12) Assert.Less(maxTurn, 60f, $"mask {mask} taking out");
+                    probe.ReadBones = null;
+                }
+            }
+            finally
+            {
+                probe.ReadBones = null;
+                Time.captureDeltaTime = delta;
+                if (previous == null) held.Remove(0UL);
+                else held[0UL] = previous;
+                if (wasSelected) selected[0UL] = previousUid;
+                else selected.Remove(0UL);
+                if (fixture) Object.Destroy(fixture);
             }
         }
 

@@ -64,18 +64,18 @@ namespace CurtainCall.ItemArt
             hand.rotation=desired*Quaternion.Inverse(frame)*hand.rotation;
         }
         // The frame is derived from the actual retargeted hand, so all four avatars share a grip.
-        public static void Attach(GameObject prop, Animator animator, string id)
+        public static void Attach(GameObject prop, Animator animator, string id, bool left = false)
         {
             if (ExplorationKeys.IsKey(id)) id = ExplorationKeys.VisualId;
             if (prop == null || animator == null || !animator.isHuman) return;
-            var hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
-            var middle = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
-            var index = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
-            var little = animator.GetBoneTransform(HumanBodyBones.RightLittleProximal);
+            var hand = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            var middle = animator.GetBoneTransform(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal);
+            var index = animator.GetBoneTransform(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
+            var little = animator.GetBoneTransform(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal);
             if (hand == null || middle == null || index == null || little == null) return;
             Vector3 fingers = (middle.position - hand.position).normalized;
             Vector3 cross = (index.position - little.position).normalized;
-            Vector3 normal = Vector3.Cross(cross, fingers).normalized;
+            Vector3 normal = Vector3.Cross(cross, fingers).normalized * (left ? -1f : 1f);
             var rotation = Quaternion.LookRotation(normal, cross);
             // The lamp housing must sit ahead of the palm, not between hand and torso.
             if(id=="uv-lamp")rotation*=Quaternion.AngleAxis(180,Vector3.up);
@@ -85,7 +85,7 @@ namespace CurtainCall.ItemArt
             float width = Vector3.Distance(index.position, little.position);
             float palmPadding = .024f + Mathf.Clamp((width-.075f)*.5f,0,.007f);
             Vector3 gripCenter = middle.position - fingers * .028f - normal * (radius + palmPadding);
-            ItemHandGrip.Apply(animator, id, gripCenter, fingers, normal, radius);
+            ItemHandGrip.Apply(animator, id, gripCenter, fingers, normal, radius, left);
             prop.transform.SetPositionAndRotation(gripCenter - rotation * Grip(id), rotation);
             prop.transform.localScale = Vector3.one;
         }

@@ -254,6 +254,14 @@ namespace CurtainCall.Player
             // A broad costume or a sagging module can exhaust an arm's reach.
             // Put the visual shoulders inside both reach spheres before bending either elbow.
             Vector3 shift = Vector3.zero;
+            if (single)
+            {
+                // End the loaded pull before the shoulder travels so far past the
+                // planted wrist that the hand has to fold backwards.
+                var reach = left ? crawlLeft.reach : crawlRight.reach;
+                float trailing = Vector3.Dot(reach.position, along);
+                shift = along * Mathf.Min(0f, trailing + .18f * length);
+            }
             for (int i = 0; i < 4; i++)
             {
                 Vector3 previous = shift;
@@ -292,7 +300,7 @@ namespace CurtainCall.Player
                 var crest = Vector3.ProjectOnPlane(Vector3.up, tangent).normalized;
                 var side = Vector3.Cross(crest, tangent) * (isLeft ? -1f : 1f);
                 // Heel on the near side of the crest, fingertips across the braid.
-                var outward = (crest + side * .15f).normalized;
+                var outward = (crest + side * .10f).normalized;
                 var skin = gripWardrobe.segments[isLeft ? 2 : 3];
                 if (hand.glove == null || hand.glove.Mesh != skin.sharedMesh)
                 {
@@ -306,7 +314,7 @@ namespace CurtainCall.Player
                 if (!hand.planted || !hand.attachment.Restore(shape, hand.site, gloveWrist, out hand.palm, out _))
                 {
                     float radius = shape.RadiusAt(hand.site, outward);
-                    hand.palm = hand.glove.Place(a, isLeft, hand.site, shape, outward, radius, true);
+                    hand.palm = hand.glove.Place(a, isLeft, hand.site, shape, outward, radius, true, tangent);
                     if (hand.planted) hand.attachment.Attach(shape, hand.site, hand.palm, outward, gloveWrist);
                     else hand.attachment.Release();
                 }
@@ -323,7 +331,7 @@ namespace CurtainCall.Player
                 hand.glove.AlignSleeveRoll();
                 if (hand.planted && !hand.attachment.Reused)
                 {
-                    hand.glove.Close(hand.segment, hand.site, refineThumbSkin: false);
+                    hand.glove.Close(hand.segment, hand.site);
                     hand.wrapped = true;
                 }
             }
@@ -687,12 +695,17 @@ namespace CurtainCall.Player
                 return rear * Mathf.Sin(toCrest) + up * Mathf.Cos(toCrest);
             }
 
-            public Vector3 Place(Animator animator, bool left, Vector3 site, HangGripGeometry shape, Vector3 outward, float radius, bool onRope)
+            public Vector3 Place(Animator animator, bool left, Vector3 site, HangGripGeometry shape,
+                Vector3 outward, float radius, bool onRope, Vector3 pullAxis = default)
             {
                 var middle = joints[start + 6];
                 var wrist = middle.bone.parent;
                 var tangent = Vector3.Cross(shape.Axis, outward).normalized;
                 if (Vector3.Dot(tangent, Vector3.up) < 0f) tangent = -tangent;
+                // Lead with the thumb along the rope. The four knuckles pass the
+                // crown diagonally, leaving the thumb on the near side during load.
+                bool pulling = pullAxis != Vector3.zero;
+                if (pulling) tangent = Vector3.Slerp(tangent, pullAxis, .30f);
                 var localFinger = middle.open * ends[6];
                 var localInward = middle.open * Vector3.Cross(middle.axis, ends[6]);
                 wrist.rotation = Quaternion.LookRotation(tangent, -outward)
@@ -700,7 +713,9 @@ namespace CurtainCall.Player
                 // Seat the shaft across the distal palm. Find the first contact with the
                 // wrist-weighted glove surface as the hand approaches along its palmar normal.
                 float pad = middle.bone.TransformVector(pads[6]).magnitude;
-                float fore = Mathf.Min(radius * .55f, Vector3.Distance(wrist.position, middle.bone.position) * .30f);
+                float palmLength = Vector3.Distance(wrist.position, middle.bone.position);
+                float fore = pulling ? Mathf.Min(radius * .82f, palmLength * .50f)
+                    : Mathf.Min(radius * .55f, palmLength * .30f);
                 float radial = float.NegativeInfinity;
                 foreach (var vertex in palmSkin)
                 {
@@ -725,7 +740,7 @@ namespace CurtainCall.Player
                 }
             }
 
-            public void Close(HangGripGeometry shape, Vector3 site, bool refineThumbSkin = true)
+            public void Close(HangGripGeometry shape, Vector3 site)
             {
                 // The thumb has a saddle joint and opposes the four flexion chains.
                 Quaternion saddle = Quaternion.identity;
@@ -788,7 +803,7 @@ namespace CurtainCall.Player
                     thumbFlex[i] = bestAngle;
                 }
                 for (int first = 3; first < 15; first += 3) WrapFinger(first, shape);
-                if (refineThumbSkin && gloveOffset.sqrMagnitude > 0f)
+                if (gloveOffset.sqrMagnitude > 0f)
                     ropeThumb?.Fit(shape, joints, start, ends[0], saddle, thumbFlex);
                 for (int i = 0; i < 3; i++)
                 {

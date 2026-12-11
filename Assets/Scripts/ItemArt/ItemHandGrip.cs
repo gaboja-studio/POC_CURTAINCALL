@@ -7,11 +7,13 @@ namespace CurtainCall.ItemArt
     // closure angles around a handle of fixed thickness. Fit once per avatar/item.
     public static class ItemHandGrip
     {
-        static readonly Dictionary<(Avatar,string),Vector3[]> fitted = new();
-        static readonly HumanBodyBones[] roots={HumanBodyBones.RightIndexProximal,HumanBodyBones.RightMiddleProximal,HumanBodyBones.RightRingProximal,HumanBodyBones.RightLittleProximal,HumanBodyBones.RightThumbProximal};
-        public static void Apply(Animator animator,string item,Vector3 center,Vector3 fingers,Vector3 normal,float radius)
+        static readonly Dictionary<(Avatar, string, bool),Vector3[]> fitted = new();
+        static readonly HumanBodyBones[] leftRoots = { HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftRingProximal, HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftThumbProximal };
+        static readonly HumanBodyBones[] rightRoots={HumanBodyBones.RightIndexProximal,HumanBodyBones.RightMiddleProximal,HumanBodyBones.RightRingProximal,HumanBodyBones.RightLittleProximal,HumanBodyBones.RightThumbProximal};
+        public static void Apply(Animator animator,string item,Vector3 center,Vector3 fingers,Vector3 normal,float radius, bool left = false)
         {
-            var key=(animator.avatar,item);
+            var roots = left ? leftRoots : rightRoots;
+            var key = (animator.avatar, item, left);
             bool fit=!fitted.TryGetValue(key,out var angles);
             if(fit)angles=new Vector3[5];
             for(int digit=0;digit<5;digit++)
@@ -26,7 +28,7 @@ namespace CurtainCall.ItemArt
                     Vector3 offset=first.position-center;
                     var origin=new Vector2(Vector3.Dot(offset,forward),Vector3.Dot(offset,-normal));
                     float l1=Vector3.Distance(first.position,second.position),l2=Vector3.Distance(second.position,third.position),l3=l2*.73f;
-                    float width=Vector3.Distance(animator.GetBoneTransform(HumanBodyBones.RightIndexProximal).position,animator.GetBoneTransform(HumanBodyBones.RightLittleProximal).position);
+                    float width=Vector3.Distance(animator.GetBoneTransform(roots[0]).position,animator.GetBoneTransform(roots[3]).position);
                     float padding=.004f+Mathf.InverseLerp(.080f,.088f,width)*.008f;
                     angles[digit]=Fit(origin,l1,l2,l3,radius+(digit==4?.011f:.008f)+padding);
                 }

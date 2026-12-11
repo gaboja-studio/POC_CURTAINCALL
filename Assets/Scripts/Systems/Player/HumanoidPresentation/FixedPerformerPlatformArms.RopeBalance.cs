@@ -98,9 +98,16 @@ namespace CurtainCall.Player
                 neutralWidth = Mathf.Max(neutralWidth, .65f * length);
                 x = Mathf.Lerp(Mathf.Clamp(x, -neutralWidth, neutralWidth), x,
                     leanWeight);
+                // Reserve reach in front of the rib cage before the wrist crosses
+                // the shoulder. Carry the elbow around the same side of the torso.
+                float side = arm.left ? -1f : 1f;
+                float inwardReach = useLeft != useRight ? .68f : .60f;
+                x = side * Mathf.Max(side * x, -inwardReach * length);
+                float wrap = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.70f, .02f, side * x / length));
                 float remaining = plan.maxReach * plan.maxReach - x * x;
                 float depthLimit = Mathf.Sqrt(Mathf.Max(0f, remaining));
-                float z = Mathf.Clamp(plan.depth, -depthLimit, depthLimit);
+                float depth = Mathf.Lerp(plan.depth, .62f * length, wrap);
+                float z = Mathf.Clamp(depth, -depthLimit, depthLimit);
                 float heightLimit = Mathf.Sqrt(Mathf.Max(0f, remaining - z * z));
                 // Use height and a little elbow flexion to fit the reachable volume.
                 // A vertical shoulder bob must not be converted into a forward wrist swing.
@@ -113,12 +120,13 @@ namespace CurtainCall.Player
                 float reach = target.magnitude;
                 var aim = target / reach;
                 float along = (upper * upper - lower * lower + reach * reach) / (2f * reach);
-                var bend = Vector3.ProjectOnPlane(-forward - Vector3.up * .25f, aim).normalized;
+                var pole = rightAxis * (side * .75f) - forward * .55f - Vector3.up * .55f;
+                var bend = Vector3.ProjectOnPlane(pole, aim).normalized;
                 var elbow = arm.upper.position + aim * along + bend * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
                 arm.Point(arm.upper, arm.elbow, elbow - arm.upper.position);
                 arm.Point(arm.elbow, arm.hand, arm.upper.position + aim * reach - arm.elbow.position);
                 var forearm = (arm.hand.position - arm.elbow.position).normalized;
-                var palmNormal = Vector3.ProjectOnPlane(-Vector3.up - forward * .18f, forearm).normalized;
+                var palmNormal = Quaternion.FromToRotation(rightAxis * side, forearm) * (-Vector3.up - forward * .18f);
                 if (fingers && fingers.joints.Length == 30)
                 {
                     arm.FaceAnatomicalPalm(fingers, forearm, palmNormal);
@@ -132,6 +140,8 @@ namespace CurtainCall.Player
                             joint.open * Quaternion.AngleAxis(flex, joint.axis), mix);
                     }
                 }
+                if (wardrobe && wardrobe.segments is { Length: >= 4 })
+                    arm.AlignSleeve(wardrobe.segments[arm.left ? 2 : 3], root.forward);
                 arm.BlendFrom(original, mix);
             }
         }
