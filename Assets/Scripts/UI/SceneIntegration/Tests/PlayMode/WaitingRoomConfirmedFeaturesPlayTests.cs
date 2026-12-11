@@ -69,6 +69,14 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             {
                 Call(mover, "SetStartPose", mark.transform.position + Vector3.forward * 1.1f + Vector3.down * 1.3f, Quaternion.LookRotation(Vector3.back));
                 yield return null;
+                // Entering the dormitory for the lamp can start a camera sequence.
+                // Hold the mouse only after controls have been returned to the player.
+                yield return new WaitForSecondsRealtime(.3f);
+                float readyBy = Time.realtimeSinceStartup + 60f;
+                while ((bool)Static("CurtainCall.Player.InputGate", "IsBlocked") && Time.realtimeSinceStartup < readyBy)
+                    yield return null;
+                Assert.IsFalse((bool)Static("CurtainCall.Player.InputGate", "IsBlocked"),
+                    T("CurtainCall.Player.InputGate").GetMethod("Describe").Invoke(null, null).ToString());
                 if (director != null) Call(director, "SetLookRotation", Quaternion.LookRotation(Vector3.back));
                 yield return new WaitForSecondsRealtime(.3f);
             }
@@ -100,7 +108,19 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 + $" cam {(Camera.main != null ? Camera.main.transform.position.ToString() + " fwd " + Camera.main.transform.forward.ToString() : "none")} player {player.transform.position} blocker {Static("CurtainCall.WaitingRoom.UvFlashlight", "LastBlocker")} open {Call(state, "IsOpen", "structure-a:uv-1")}";
             Assert.IsTrue(sawLit, "원뿔 안의 낙서를 비춘다 — " + why);
             Assert.AreEqual(true, Call(state, "IsOpen", "structure-a:uv-1"), "처음 비춘 낙서는 발견으로 기록된다");
-            Assert.IsTrue(marks.All(r => r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("UvGlow")), "형광 재질");
+            // UvMark preserves the font material on wall text and uses the glyph colour.
+            Assert.IsTrue(marks.Any(r => r.enabled), "조사할 낙서가 보여야 한다");
+            foreach (var renderer in marks)
+            {
+                Assert.IsNotNull(renderer.sharedMaterial, renderer.name);
+                if (renderer.TryGetComponent<TMPro.TMP_Text>(out var writing))
+                {
+                    Assert.IsNotEmpty(writing.text);
+                    Assert.That(writing.color.g, Is.GreaterThan(.9f), "형광 글씨의 녹색 채널");
+                    Assert.That(writing.color.b, Is.LessThan(.5f), "형광 글씨의 파란색 채널");
+                }
+                else StringAssert.StartsWith("UvGlow", renderer.sharedMaterial.name, renderer.name);
+            }
             MouseRight(false); yield return null; yield return null; yield return null;
             Assert.IsFalse((bool)Get(flashlight, "IsOn"), "입력을 놓으면 꺼진다");
             Assert.IsTrue(marks.All(r => r.gameObject.activeInHierarchy), "빛이 떠나도 5초 동안 남는다");

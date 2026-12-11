@@ -9,6 +9,36 @@ namespace CurtainCall.UI.SceneIntegration.Tests
     public sealed partial class DevStartLauncherPlayTests
     {
         [UnityTest]
+        public IEnumerator WaitingRoomDropTransfersToolFromHandToFloor()
+        {
+            yield return Launch(2, "Morning", 0, "Tightrope", "WaitingRoom");
+            var player = (Component)Static("CurtainCall.Network.PlayerSync.NetworkPlayer", "Local");
+            var view = player.GetComponent(T("CurtainCall.Player.HumanoidPlayerPresentation"));
+            var carry = Static("CurtainCall.WaitingRoom.PropCarry", "Instance");
+            ulong me = (ulong)Get(carry, "LocalClientId");
+            var point = player.transform.position + player.transform.forward * .42f;
+            Assert.AreEqual("None", Call(carry, "PlaceFound", TestHairpin(980229), point).ToString());
+            yield return null;
+            Call(view, "RequestItemMotion", 4, point + Vector3.up * .125f);
+            Call(carry, "RequestPickUp", 980229);
+            yield return new WaitForSeconds(1.6f);
+            Assert.AreEqual(980229, Get(Call(carry, "Selected", me), "Uid"), "picked up");
+            Assert.IsTrue((GameObject)Get(view, "HeldItemVisual"));
+            Call(carry, "RequestDrop");
+            yield return null;
+            var floor = GameObject.Find("FloorProp_980229_magician-hairpin");
+            Assert.IsTrue(floor);
+            Assert.AreEqual("ItemStow", Get(view, "ItemMotion"));
+            Assert.IsTrue(floor.GetComponentsInChildren<Renderer>().Any(r => r.forceRenderingOff), "hand still holds the tool");
+            yield return new WaitForSeconds(1f);
+            Assert.IsFalse((GameObject)Get(view, "HeldItemVisual"));
+            Assert.IsFalse(floor.GetComponentsInChildren<Renderer>().Any(r => r.forceRenderingOff));
+            Call(carry, "RequestPickUp", 980229);
+            yield return null;
+            Assert.AreEqual(980229, Get(Call(carry, "Selected", me), "Uid"), "picked up again");
+        }
+
+        [UnityTest]
         public IEnumerator W4_ShelfIgnoresOtherFloorAndItemsUnderShelfArePickable()
         {
             // 2026-10-31: 지하 관리실 문 앞 F가 바로 위층 소품실 선반에 보관되던 문제, 선반 밑에 버린 물건을 못 줍던 문제.

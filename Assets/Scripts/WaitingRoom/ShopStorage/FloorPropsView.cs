@@ -55,6 +55,14 @@ namespace CurtainCall.WaitingRoom
         }
         static int activeCount;
         static readonly List<FloorPropsView> views = new();
+        internal static Transform VisualForDrop(int uid)
+        {
+            foreach (var view in views)
+                if (view && view.CurrentView && view.shown.TryGetValue(uid, out var item))
+                    return item.VisualRoot;
+            return null;
+        }
+
         public static bool CanPickUp(int uid, Vector3 feet, Component actor = null)
         {
             foreach (var view in views)

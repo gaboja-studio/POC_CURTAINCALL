@@ -22,6 +22,7 @@ namespace CurtainCall.Player
         TightropeCourse footCourse;
         BodyPart ropeLegLoss;
         float ropeGaitOrigin, gaitDirection, strideLength, lastDistance, swingWeight;
+        bool leftFootAhead, wasWalking;
         internal bool HasRopeFooting => poseWardrobe && poseWardrobe.fixedCostume && hips &&
             (LostParts & PlayerCondition.Legs) != PlayerCondition.Legs;
 
@@ -119,19 +120,35 @@ namespace CurtainCall.Player
             {
                 // A hop covers most of its distance in flight. Only the loaded
                 // part of either stride must fit within the leg's reach.
-                strideLength = legLength * (hopping ? 2.9f : 1.15f) / Settings.GameSettings.Base.Presentation.RopeMotionTempo;
+                // Two shoes share a half-cycle on the braid. Limit their separation
+                // by shortening the cycle itself so a loaded shoe never has to slide.
+                float tempo = Settings.GameSettings.Base.Presentation.RopeMotionTempo;
+                strideLength = hopping ? legLength * 2.9f / tempo
+                    : legLength * Mathf.Clamp(.81f / tempo, 1.20f, 1.48f);
                 ropeLegLoss = loss;
                 gaitDirection = facing;
                 ropeGaitOrigin = distance;
                 swingWeight = 0f;
+                leftFootAhead = true;
+                wasWalking = false;
                 footLane = lane;
                 footCourse = course;
+            }
+            else if (!hopping && moving && !wasWalking && swingWeight == 0f)
+            {
+                // Resume from the settled leading foot on the same lane.
+                ropeGaitOrigin = lastDistance - (leftFootAhead ? 0f : .5f * strideLength * gaitDirection);
             }
             float cycle = strideLength;
             if (cycle < .001f) return;
             lastDistance = distance;
-            swingWeight = Mathf.MoveTowards(swingWeight, moving ? 1f : 0f, deltaTime * 8f);
             float phase = (distance - ropeGaitOrigin) * gaitDirection / cycle;
+            // Keep the leading shoe on its side of the body when settling, even
+            // if a network correction nudges a stopped player across mid-stride.
+            if (wasWalking && !moving && !hopping)
+                leftFootAhead = Mathf.Abs(Mathf.DeltaAngle(phase * 360f, 0f)) < 90f;
+            wasWalking = moving;
+            swingWeight = Mathf.MoveTowards(swingWeight, moving ? 1f : 0f, deltaTime * (moving || hopping ? 8f : 4f));
             float hopStance = legLength * 1.05f / cycle;
             if (hopping && SupportFor(Animator.GetCurrentAnimatorStateInfo(0).shortNameHash) == SupportMotion.Walk)
             {
@@ -146,8 +163,8 @@ namespace CurtainCall.Player
             if (left) Plan(leftLeg, leftShoe, 0, -1f);
             if (right) Plan(rightLeg, rightShoe, .5f, 1f);
             hips.position -= Vector3.up * lower;
-            if (left) SeatRopeShoe(leftLeg, leftShoe, forward);
-            if (right) SeatRopeShoe(rightLeg, rightShoe, forward);
+            if (left) SeatRopeShoe(leftLeg, leftShoe, forward, !hopping);
+            if (right) SeatRopeShoe(rightLeg, rightShoe, forward, !hopping);
 
             void Plan(SupportLeg limb, RopeShoe shoe, float offset, float side)
             {
@@ -158,7 +175,7 @@ namespace CurtainCall.Player
                     float flight = Mathf.InverseLerp(hopStance, 1f, t);
                     float halfStance = hopStance * cycle * .5f;
                     advance = (t < hopStance ? halfStance - t * cycle : Mathf.SmoothStep(-halfStance, halfStance, flight)) * swingWeight;
-                    arc = Mathf.Sin(Mathf.PI * flight);
+                    arc = Mathf.Sin(Mathf.PI * flight) * swingWeight;
                 }
                 else
                 {
@@ -166,10 +183,20 @@ namespace CurtainCall.Player
                     float planted = (.25f - t) * cycle;
                     float swing = Mathf.Clamp01((t - .5f) * 2f);
                     advance = planted + Mathf.SmoothStep(0f, 1f, swing) * cycle;
-                    if (swing > 0f)
-                        advance = Mathf.Lerp(planted + (swing < .5f ? 0f : cycle), advance, swingWeight);
-                    arc = Mathf.Sin(Mathf.PI * swing);
-                    arc *= arc;
+                    const float halfStance = .295f;
+                    float stance = (leftFootAhead ? -side : side) * legLength * halfStance;
+                    advance = Mathf.SmoothStep(stance, advance, swingWeight);
+                    // During starts and stops the shoes can still be abreast when
+                    // the gait has faded. Keep the passing shoe up until toes clear.
+                    arc = Mathf.Sin(Mathf.PI * swing) * swingWeight;
+                    if (t >= .5f)
+                    {
+                        // The other shoe is half a cycle ahead and stays planted.
+                        float support = Mathf.SmoothStep(-stance, (.75f - t) * cycle, swingWeight);
+                        float spacing = Mathf.Clamp01(Mathf.Abs(advance - support) / (2f * halfStance * legLength));
+                        float clearance = Mathf.Sqrt(1f - Mathf.Pow(spacing, 6f));
+                        arc = Mathf.Max(arc, clearance * (2f - clearance));
+                    }
                 }
                 float along = advance * facing;
                 var segment = rope;
@@ -179,13 +206,12 @@ namespace CurtainCall.Player
                 Vector3 tangent = segment.Axis * facing;
                 Vector3 normal = Vector3.ProjectOnPlane(Vector3.up, tangent).normalized;
                 Vector3 outside = Vector3.Cross(normal, tangent);
-                float lift = arc * swingWeight;
                 shoe.support = segment;
                 shoe.normal = normal;
-                shoe.lift = legLength * (hopping ? .24f : .13f) * lift;
+                shoe.lift = legLength * (hopping ? .24f : .16f) * arc;
                 var top = station + normal * segment.RadiusAt(station, normal);
                 var site = top + normal * shoe.lift;
-                if (left && right) site += outside * (side * legLength * .18f * lift);
+                if (left && right) site += outside * (side * legLength * .51f * arc);
                 shoe.rotation = Quaternion.LookRotation(tangent, normal) * limb.neutralRotation;
                 limb.ankle.rotation = shoe.rotation;
                 shoe.ankleTarget = site + limb.ankle.position - shoe.sole.Position();
@@ -198,8 +224,14 @@ namespace CurtainCall.Player
 
         // Heel and toe can deform differently as the knee flexes. Test the actual sole
         // after bending the leg, then seat the first point that meets a braided strand.
-        static void SeatRopeShoe(SupportLeg leg, RopeShoe shoe, Vector3 forward)
+        void SeatRopeShoe(SupportLeg leg, RopeShoe shoe, Vector3 forward, bool twoFeet)
         {
+            if (twoFeet && shoe.lift > 0f)
+            {
+                // Let the moving knee follow the shoe slightly past the supporting calf.
+                var side = Vector3.Cross(shoe.normal, forward);
+                forward += side * ((shoe == leftShoe ? -1f : 1f) * shoe.lift / LegLength(leg) * 2f);
+            }
             PlaceRopeShoe(leg, shoe, forward);
             float rise = float.NegativeInfinity;
             int highest = -1;
@@ -221,6 +253,9 @@ namespace CurtainCall.Player
                     if (neighbour != null && i != highest)
                         rise = Mathf.Max(rise, Correction((loaded + neighbour.Position()) * .5f));
                 }
+            // A passing shoe can be over the round edge or wholly off the
+            // braid. Keep its arc referenced to the crest until it sets down.
+            if (shoe.lift > 0f && twoFeet) rise = Mathf.Max(rise, -.01f);
             shoe.ankleTarget += shoe.normal * (rise + shoe.lift);
             PlaceRopeShoe(leg, shoe, forward);
 

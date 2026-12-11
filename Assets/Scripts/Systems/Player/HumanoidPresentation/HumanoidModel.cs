@@ -30,7 +30,9 @@ namespace CurtainCall.Player
         public Color SurfaceColor { get; private set; } = Color.white;
         public string Motion { get; private set; }
         internal bool PlatformArmMotion { get; set; } = true;
-        internal bool UsesPlatformArms => PlatformArmMotion && platformArms != null;
+        internal bool HasPlatformArms => platformArms != null;
+        internal FixedPerformerPlatformArms ItemArms => platformArms;
+        internal bool UsesPlatformArms => PlatformArmMotion && HasPlatformArms;
         internal const float PalmTransferSeconds = .22f;
         FixedPerformerPlatformArms platformArms;
         internal bool HasRopeCrawl => platformArms != null && (LostParts & PlayerCondition.Legs) == PlayerCondition.Legs
@@ -79,7 +81,8 @@ namespace CurtainCall.Player
             }
             bool supportedRest = immediate && hasLocomotionRate && UsesPlatformArms &&
                 motion.StartsWith("ItemCrawl", StringComparison.Ordinal);
-            bool settling = supportedRest && (Motion != null && Motion.StartsWith("FlightLand", StringComparison.Ordinal)
+            bool settling = supportedRest && (Motion != null &&
+                (Motion.StartsWith("FlightLand", StringComparison.Ordinal) || Motion.StartsWith("ItemHold", StringComparison.Ordinal))
                 || Motion == motion && Animator.GetFloat(LocomotionRateParameter) != 0f);
             if (hasLocomotionRate) Animator.SetFloat(LocomotionRateParameter, float.IsFinite(rate) ? rate : 0f);
             if (settling)

@@ -14,6 +14,7 @@ namespace CurtainCall.WaitingRoom
         TMP_Text message, codeLabel;
         Action<string> submit;
         Action close;
+        internal Action KeyStroke;
         string entered = "", word = "";
         int codeLength = 4;
         bool terminal;
@@ -198,23 +199,27 @@ namespace CurtainCall.WaitingRoom
         {
             if (key == null || key.Length != 1) return;
             if (!terminal || entry == null) { if (key[0] >= '0' && key[0] <= '9') PressDigit(key); return; }
+            KeyStroke?.Invoke();
             Report(entry.Type(key[0]));
         }
         public void PressDigit(string digit)
         {
             if (terminal) { PressKey(digit); return; }
             if (digit == null || digit.Length != 1 || digit[0] < '0' || digit[0] > '9' || entered.Length >= codeLength) return;
+            KeyStroke?.Invoke();
             entered += digit; RefreshCode();
         }
         /// <summary>단말기: 지금 입력란만 비운다(맞힌 칸은 그대로). 판정 화면이 거절하면 <see cref="ResetTerminal"/>.</summary>
         public void ClearCode()
         {
+            KeyStroke?.Invoke();
             if (terminal && entry != null) entry.ClearActive(); else { entered = ""; word = ""; }
             RefreshCode();
         }
         public void ResetTerminal() { entry?.Reset(); RefreshCode(); }
         public void Backspace()
         {
+            KeyStroke?.Invoke();
             if (terminal && entry != null) { entry.Backspace(); ShowHelp(); }
             else if (entered.Length > 0) entered = entered.Substring(0, entered.Length - 1);
             RefreshCode();
@@ -227,6 +232,7 @@ namespace CurtainCall.WaitingRoom
         }
         public void SubmitCode()
         {
+            KeyStroke?.Invoke();
             if (!terminal) { if (ExplorationPuzzleRules.IsFourDigits(entered)) submit?.Invoke(entered); return; }
             if (entry == null) return;
             if (entry.AllSolved) { submit?.Invoke(entry.Combined); return; }

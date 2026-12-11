@@ -89,12 +89,12 @@ namespace CurtainCall.Player
             platformArms.GripBar(LostParts);
         }
 
-        internal void LowerForCarry(float drop) => BendKnees(drop + .035f * jumpTuck);
+        internal void LowerForCarry(float drop) => BendKnees(Mathf.Min(.30f, drop + .035f * jumpTuck));
 
-        void BendKnees(float drop)
+        internal void BendKnees(float drop)
         {
             if (platformArms == null || !hips || drop <= 0f || (LostParts & PlayerCondition.Legs) == PlayerCondition.Legs) return;
-            var offset = Vector3.down * Mathf.Min(drop, .30f);
+            var offset = Vector3.down * drop;
             hips.position += offset;
             if ((LostParts & BodyPart.LeftLeg) == 0) Plant(leftLeg, leftShoe);
             if ((LostParts & BodyPart.RightLeg) == 0) Plant(rightLeg, rightShoe);
