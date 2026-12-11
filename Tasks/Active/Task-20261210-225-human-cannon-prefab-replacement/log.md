@@ -16,3 +16,6 @@
 - 2026-12-10 교체 전 검토 씬과 실제 인간대포 스테이지를 비교했다. 검토 씬에서는 화염분사 판이 세워져 있으며, 실제 스테이지에서는 수평으로 바닥에 매립되어 있다.
 - [1210 Confluence 작업노트](https://hrjoo122770.atlassian.net/wiki/spaces/bYmkRlnpusng/pages/65208397/1210)에 검토 씬 스크린샷과 텍스처 후속 작업을 정리했다.
 - 2026-12-10 최신 dev 86feeb1f를 반영한 뒤 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=SKIPPED(Unity CLI); 테스트=SKIPPED(자동 테스트 선택 안 함)
+- 2026-12-10 PR: https://github.com/gaboja-studio/POC_CURTAINCALL/pull/509 (resource/human-cannon-prefab-replacement → dev, 초안)
+- 후속 fix/human-cannon-review-asset-rollback에서 대포 교체만 철회했다. PR #509 병합 전 씬의 대포 인스턴스 설정을 복원하고 이번에 만든 대포 전용 파일을 제거했다. 최신 dev와 비교해 다른 씬 오브젝트는 동일하다.
+- 2026-12-10 롤백 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=SKIPPED(Unity CLI); 테스트=SKIPPED(자동 테스트 선택 안 함)

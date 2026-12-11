@@ -3105,20 +3105,12 @@ PrefabInstance:
       propertyPath: m_Name
       value: "\uC778\uAC04\uB300\uD3EC"
       objectReference: {fileID: 0}
-    - target: {fileID: 3980571308701121561, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6622466337446236969, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
       propertyPath: playOnAwake
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7052812328291486488, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
       propertyPath: playOnAwake
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7161792452204301414, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
-      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8521929621689023358, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
@@ -3165,10 +3157,7 @@ PrefabInstance:
     - {fileID: 3826028106549227791, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
     - {fileID: 6155202994131176614, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 8521929621689023358, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1655032080}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b30ded5662fb2a844b2a150663dac375, type: 3}
 --- !u!4 &424549157 stripped
@@ -12233,72 +12222,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1894916218584139862, guid: 95dd09e04e13a3f4e8fb72180892b0c5, type: 3}
   m_PrefabInstance: {fileID: 1653393196}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &1655032079
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 424549157}
-    m_Modifications:
-    - target: {fileID: 814305493676843615, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: 'm_Bones.Array.data[1]'
-      value: 
-      objectReference: {fileID: 424549158}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8792395123216339468, guid: 50bc256266b0faf459167837586b8530, type: 3}
-      propertyPath: m_Name
-      value: HumanCannonReviewModel
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 50bc256266b0faf459167837586b8530, type: 3}
---- !u!4 &1655032080 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7418862013762429525, guid: 50bc256266b0faf459167837586b8530, type: 3}
-  m_PrefabInstance: {fileID: 1655032079}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1690088338 stripped
 Transform:
