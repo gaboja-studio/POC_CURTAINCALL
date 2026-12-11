@@ -1,5 +1,10 @@
 # Log
 
+## 2026-12-11 제출
+
+- [PR #511](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/511) · `feat/lobby-motion-rope` → `dev` · 작업 커밋 `13626ddb`
+- 상태 머신 HTML과 비교 영상 13개를 포함했다. 동적 글꼴 캐시와 외부 저장소의 별도 변경은 로컬에 보존했다. 제출 도구 미리보기에서 글꼴 캐시가 미커밋 변경으로 감지되어 원격 작업 브랜치를 확인하고 GitHub CLI로 초안 PR을 등록했다.
+
 ## 2026-12-11 단말기·동력 소켓·UV 랜턴·장치 운반
 
 - [대기실 상태 머신](Review/lobby.html) · [키보드·동력 소켓·UV 랜턴](Review/lobby-stations.mp4) · [트램펄린·휴대 절단기](Review/lobby-devices.mp4)
