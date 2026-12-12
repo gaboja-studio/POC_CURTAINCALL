@@ -148,8 +148,121 @@ namespace CurtainCall.Settings
         {
             [SerializeField, InspectorName("캐릭터 셰이딩")] FixedCharacterLighting characterLighting;
             [SerializeField, InspectorName("장면 디더링")] bool sceneDither;
+            [Tooltip("장면 디더링이 켜졌을 때 메인 카메라 화면에 적용하는 저해상도·색 단계·노이즈 값. 리썰 컴퍼니·REPO 느낌(Task-231).")]
+            [SerializeField, InspectorName("화면 질감")] ScreenTextureSettings screen = new();
             public FixedCharacterLighting CharacterLighting => characterLighting;
             public bool SceneDither => sceneDither;
+            public ScreenTextureSettings ScreenTexture => screen ??= new();
+        }
+
+        /// <summary>장면 디더링 후처리의 화면 스타일(Task-231 시안). 값은 셰이더 패스 번호와 같다.</summary>
+        public enum ScreenStyle
+        {
+            [InspectorName("리썰 질감 (저해상도·색 단계)")] LowFi = 0,
+            [InspectorName("감시카메라 방송")] Broadcast = 1,
+            [InspectorName("서커스 포스터 팔레트")] Poster = 2,
+        }
+
+        /// <summary>장면 디더링 후처리의 화면 질감 값. 표시 전용이며 게임 규칙에는 영향을 주지 않는다.</summary>
+        [Serializable]
+        public sealed class ScreenTextureSettings
+        {
+            [SerializeField, InspectorName("화면 스타일")]
+            [Tooltip("리썰 질감은 저해상도와 채널별 색 단계, 감시카메라는 휜 화면·주사선·색 번짐·REC 표시, 포스터 팔레트는 정해진 색으로만 그린다. Play 중에도 바로 바뀐다.")]
+            ScreenStyle style = ScreenStyle.LowFi;
+            [SerializeField, Range(0, 1080), InspectorName("가상 세로 해상도")]
+            [Tooltip("화면을 이 세로 픽셀 수로 낮춰 보이게 한다(가로는 화면 비율에 맞춤). 0이면 픽셀화하지 않는다. 기본 400.")]
+            int virtualHeight = 400;
+            [SerializeField, Range(3, 31), InspectorName("색 단계")]
+            [Tooltip("채널마다 남길 밝기 단계 수. 작을수록 색 띠가 굵어진다. 기본 12.")]
+            int paletteSteps = 12;
+            [SerializeField, Range(0f, 1f), InspectorName("디더 세기")]
+            [Tooltip("리썰 질감에서 색 단계 사이를 메우는 4×4 점무늬의 세기. 1이면 전부, 0이면 점무늬 없이 가까운 단계로 반올림한다. 기본 1.")]
+            float ditherStrength = 1f;
+            [SerializeField, Range(0f, 1f), InspectorName("약한 디더 세기")]
+            [Tooltip("그래픽 설정의 '리썰 질감 (약한 디더)'을 고르면 쓰는 디더 세기. 기본 0.35.")]
+            float softDitherStrength = .35f;
+            [SerializeField, Range(0f, .25f), InspectorName("필름 노이즈")]
+            [Tooltip("픽셀마다 흔들리는 밝기 노이즈 세기. 0이면 끈다. 기본 0.04.")]
+            float grain = .04f;
+            [SerializeField, Range(1f, 30f), InspectorName("노이즈 갱신 속도")]
+            [Tooltip("초당 노이즈 무늬가 바뀌는 횟수. 기본 12.")]
+            float grainRate = 12f;
+            [SerializeField, Range(0f, 1f), InspectorName("비네트")]
+            [Tooltip("화면 가장자리를 어둡게 하는 정도. 0이면 끈다. 기본 0.35.")]
+            float vignette = .35f;
+            [SerializeField, InspectorName("감시카메라")] BroadcastScreenSettings broadcast = new();
+            [SerializeField, InspectorName("포스터 팔레트")] PosterScreenSettings poster = new();
+
+            public ScreenStyle Style => style;
+            public BroadcastScreenSettings Broadcast => broadcast ??= new();
+            public PosterScreenSettings Poster => poster ??= new();
+            public int VirtualHeight => Mathf.Clamp(virtualHeight, 0, 1080);
+            public int PaletteSteps => Mathf.Clamp(paletteSteps, 3, 31);
+            public float DitherStrength => Mathf.Clamp01(ditherStrength);
+            public float SoftDitherStrength => Mathf.Clamp01(softDitherStrength);
+            public float Grain => Mathf.Clamp(grain, 0f, .25f);
+            public float GrainRate => Mathf.Clamp(grainRate, 1f, 30f);
+            public float Vignette => Mathf.Clamp01(vignette);
+        }
+
+        /// <summary>감시카메라 방송 스타일 값. 가상 세로 해상도는 주사선 수로, 필름 노이즈·비네트는 공통 값을 쓴다.</summary>
+        [Serializable]
+        public sealed class BroadcastScreenSettings
+        {
+            [SerializeField, Range(0f, .3f), InspectorName("화면 휨")]
+            [Tooltip("브라운관처럼 가장자리가 휘는 정도. 휜 바깥은 검게 남는다. 기본 0.08.")]
+            float curvature = .08f;
+            [SerializeField, Range(0f, 6f), InspectorName("색 번짐(px)")]
+            [Tooltip("화면 가장자리에서 빨강·파랑이 어긋나는 최대 픽셀 수. 기본 2.")]
+            float chromaPixels = 2f;
+            [SerializeField, Range(0f, 1f), InspectorName("주사선")]
+            [Tooltip("가로줄 사이를 어둡게 하는 세기. 기본 0.3.")]
+            float scanlines = .3f;
+            [SerializeField, Range(0f, 1f), InspectorName("채도")]
+            [Tooltip("1이면 원래 색, 0이면 흑백. 기본 0.7.")]
+            float saturation = .7f;
+            [SerializeField, Range(0f, 1f), InspectorName("테이프 흔들림")]
+            [Tooltip("가끔 화면을 가로로 훑고 지나가는 줄 밀림의 세기. 0이면 끈다. 기본 0.35.")]
+            float tracking = .35f;
+            [SerializeField, InspectorName("REC 표시")]
+            [Tooltip("화면 구석에 REC·카메라 번호·시간을 띄운다. 게임 HUD 아래에 그린다.")]
+            bool overlay = true;
+
+            public float Curvature => Mathf.Clamp(curvature, 0f, .3f);
+            public float ChromaPixels => Mathf.Clamp(chromaPixels, 0f, 6f);
+            public float Scanlines => Mathf.Clamp01(scanlines);
+            public float Saturation => Mathf.Clamp01(saturation);
+            public float Tracking => Mathf.Clamp01(tracking);
+            public bool Overlay => overlay;
+        }
+
+        /// <summary>서커스 포스터 팔레트 스타일 값. 가상 세로 해상도·필름 노이즈·비네트는 공통 값을 쓴다.</summary>
+        [Serializable]
+        public sealed class PosterScreenSettings
+        {
+            public const int MaxColors = 32;
+
+            [SerializeField, InspectorName("팔레트")]
+            [Tooltip("화면을 이 색들로만 그린다(최대 32색). 길안내 청록·혈흔 빨강처럼 게임 신호 색은 남겨 둔다.")]
+            Color[] palette = DefaultPalette();
+            [SerializeField, Range(0f, 1f), InspectorName("디더 폭")]
+            [Tooltip("이웃한 두 색 사이를 점무늬로 섞는 정도. 0이면 가장 가까운 색으로만 칠한다. 기본 0.35.")]
+            float ditherSpread = .35f;
+
+            public Color[] Palette => palette is { Length: > 0 } ? palette : palette = DefaultPalette();
+            public float DitherSpread => Mathf.Clamp01(ditherSpread);
+
+            // 낡은 서커스 포스터 색: 어두운 갈색·적갈·빨강·주황·금색·크림, 청록 계열, 무대 바닥 녹색, 피부·분홍·보라.
+            static Color[] DefaultPalette() => new[]
+            {
+                Hex(0x14100E), Hex(0x3A2420), Hex(0x6E1E1E), Hex(0xB8322A), Hex(0xD9772B), Hex(0xE3B23C),
+                Hex(0xF2E3C2), Hex(0xFFF8EC), Hex(0x12403F), Hex(0x1F7A72), Hex(0x1FFFDB), Hex(0x1B2440),
+                Hex(0x4A5368), Hex(0x8A8A84), Hex(0x3E4A24), Hex(0x55702E), Hex(0x6E8A3A), Hex(0x8DA650), Hex(0xA9C25A), Hex(0xD9A07A),
+                Hex(0xC76B7E), Hex(0x5B3A63),
+            };
+
+            static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
         }
 
         [Serializable]

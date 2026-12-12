@@ -18,6 +18,18 @@ namespace CurtainCall.StartLobby
             set => PlayerPrefs.SetInt(HideNearbyCharacterKey, value ? 1 : 0);
         }
 
+        const string ScreenLookKey = "CurtainCall.Settings.ScreenLook";
+
+        /// <summary>
+        /// 이 화면의 장면 화면 스타일(Task-231). -1이면 게임 설정(BaseGameSettings 화면 질감)을 따른다.
+        /// 0 리썰 질감, 1 리썰 질감·약한 디더, 2 감시카메라 방송, 3 서커스 포스터 팔레트.
+        /// </summary>
+        public static int ScreenLook
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt(ScreenLookKey, -1), -1, 3);
+            set => PlayerPrefs.SetInt(ScreenLookKey, Mathf.Clamp(value, -1, 3));
+        }
+
         const string ShowBloodEffectKey = "CurtainCall.Settings.ShowBloodEffect";
 
         /// <summary>
