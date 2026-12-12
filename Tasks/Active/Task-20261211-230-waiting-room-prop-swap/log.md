@@ -52,3 +52,5 @@
 - 2026-12-12 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
 
 - 2026-12-12 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+
+- 2026-12-12 기준 dev 7a95d20d에서 작업 브랜치를 동기화하고 [PR #512](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/512)를 dev 대상으로 제출했다. 별도 PlayMode 검사 8건이 통과했고, 최종 check-work는 컴파일과 공통 설정까지 확인했다. 지정 팀원 검토 대기 중이다.
