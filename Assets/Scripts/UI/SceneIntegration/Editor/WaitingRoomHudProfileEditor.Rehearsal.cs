@@ -29,7 +29,8 @@ namespace CurtainCall.UI.SceneIntegration.Editor
                 Add(guide,no+" "+name+" 소개","이 구간 코스가 준비됐을 때. 첫 구간은 시작 소개가 끝난 뒤 표시합니다.","stage."+id+".guide-title","stage."+id+".intro");
                 Add(objective,no+" "+name+" 목표","구간에서 장치 조작 가이드가 뜨는 동안 오른쪽에 유지됩니다.","stage."+id+".title","stage."+id+".goal");
             }
-            Add(guide,"옆줄 건너기","첫 구간 소개가 끝난 뒤, 또는 끊어진 줄의 체크포인트에 처음 도달했을 때","lane-guide-title","lane-guide");
+            Add(guide,"끊어진 줄 소개","첫 구간 소개가 끝난 뒤","lane-guide-title","lane-guide");
+            Add(guide,"옆줄 건너기","끊어진 줄의 체크포인트에 처음 도달했을 때","lane-change-title","lane-change");
             Add(guide,"목마 상호작용","올라탈 수 있는 동료를 처음 가까이에서 찾았을 때","mount-title","mount");
             Add(guide,"추락 후 복귀","추락 후 출발대로 복귀했을 때","fall-title","fall");
             Add(guide,"무대로 이동","마지막 소구간을 마치고 무대 입구 길안내가 시작될 때","complete-title","complete");
@@ -83,14 +84,13 @@ namespace CurtainCall.UI.SceneIntegration.Editor
             Add(objective,"이수 후 목표","성공으로 리허설이 끝난 뒤 대기실에 돌아왔을 때","completed-title","complete");
             Add(vote,"공연 발견 후 확인","인간대포 공연을 처음 해금했을 때","unlocked-title","unlocked-body");
             Add(vote,"공연 선택 전 확인","인간대포를 선택하려는데 리허설 이수 기록이 없을 때","required-title","required");
-            Add(vote,"넘기기·포기 투표","인간대포 연습이 진행 중이고 종료 단계에 들어가기 전","vote-title","vote-body");
+            Add(vote,"넘기기 투표","인간대포 연습이 진행 중이고 종료 단계에 들어가기 전","vote-title","vote-body");
             Add("즉시 피드백","시작 실패","일정 확인에서 예를 눌렀지만 연습을 시작하지 못했을 때","title","unavailable");
             Add(notice,"이수 결과","참가자 전원이 최종 도착대에 도착하여 대기실에 복귀했을 때","end-title","complete");
             Add(notice,"넘기기 결과","과반수가 넘기기에 동의하여 복귀했을 때","end-title","skipped");
             Add(notice,"포기 결과","과반수가 포기에 동의하여 미이수로 복귀했을 때","end-title","abandoned");
             foreach(var (key,label,when) in new[]{("yes","연습 시작","편성 전 확인"),("no","편성표로 복귀","편성 전 확인"),
-                ("skip","넘기기","내가 넘기기에 아직 동의하지 않았을 때"),("cancel-skip","넘기기 취소","이미 넘기기에 동의했을 때"),
-                ("abandon","포기","내가 포기에 아직 동의하지 않았을 때"),("cancel-abandon","포기 취소","이미 포기에 동의했을 때")})Button(key,label,when);
+                ("skip","넘기기","내가 넘기기에 아직 동의하지 않았을 때"),("cancel-skip","넘기기 취소","이미 넘기기에 동의했을 때")})Button(key,label,when);
             return list;
         }
 
@@ -147,7 +147,7 @@ namespace CurtainCall.UI.SceneIntegration.Editor
             (string,object)[] args=key switch {
                 "rehearsal.quest.gather" or "rehearsal.quest.gathered"=>new (string,object)[]{("inside",2),("alive",3)},
                 "rehearsal.skip.body"=>new (string,object)[]{("votes",1),("required",2)},
-                "cannon-rehearsal.vote-body"=>new (string,object)[]{("skip",1),("abandon",0),("required",2)},
+                "cannon-rehearsal.vote-body"=>new (string,object)[]{("skip",1),("required",2)},
                 "rehearsal.quest.trapeze"=>new (string,object)[]{("hint","반동을 모아 다음 봉으로 도약하세요.")},
                 "rehearsal.quest.trapeze-lane" or "rehearsal.quest.trigger-hold" or "rehearsal.quest.trigger-grab"=>new (string,object)[]{("lane",2)},
                 _=>null

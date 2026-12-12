@@ -133,6 +133,11 @@ MonoBehaviour:
       \uCDE8\uD569\uB2C8\uB2E4.\n\uBAA8\uB4E0 \uB2E8\uC6D0\uC774 \uC7A0\uB4E4\uBA74
       \uB2E4\uC74C \uB0A0\uC774 \uB429\uB2C8\uB2E4."
     seconds: 0
+  - id: N06
+    role: 0
+    title: ""
+    body: ""
+    seconds: 0
   - id: S01
     role: 0
     title: 
