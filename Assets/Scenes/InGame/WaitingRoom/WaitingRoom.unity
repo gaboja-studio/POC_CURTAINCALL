@@ -49863,8 +49863,8 @@ MonoBehaviour:
   viewSize: 0.42
   viewDistance: {x: 0.35, y: 0.9}
   inspectLight: 1.2
-  viewFace: {fileID: 0}
-  viewEuler: {x: 0, y: 0, z: 0}
+  viewFace: {fileID: 1757178282}
+  viewEuler: {x: -18, y: 0, z: 0}
   rotateSpeed: 0.35
   secretMark: {fileID: 1472034533}
   secretText: 
@@ -185153,7 +185153,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7711995633560388385, guid: 11d9d7bb1710e8d468fd86cf29a4777e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.9798702
+      value: 0.9802717
       objectReference: {fileID: 0}
     - target: {fileID: 7711995633560388385, guid: 11d9d7bb1710e8d468fd86cf29a4777e, type: 3}
       propertyPath: m_LocalPosition.z
@@ -404376,7 +404376,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1315226067}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -510376,7 +510376,7 @@ MonoBehaviour:
   exitYaw: 90
   saw: {fileID: 319850300}
   standingSaw: {fileID: 2138984468}
-  fallenPosition: {x: 6.7547436, y: -0.17978215, z: 75.65}
+  fallenPosition: {x: 6.7547436, y: 0, z: 75.65}
   fallenEuler: {x: 0, y: 0, z: 0}
   wideCamera: {x: 3.4, y: 2.1, z: 71.2}
   wideLook: {x: 8.5, y: 1.7, z: 74.3}
@@ -657177,6 +657177,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7162409495767907147, guid: 8d492a20dcd02ae4bbfa2b47a100210f, type: 3}
+      propertyPath: carryHandleHeight
+      value: 0.655
+      objectReference: {fileID: 0}
+    - target: {fileID: 7162409495767907147, guid: 8d492a20dcd02ae4bbfa2b47a100210f, type: 3}
       propertyPath: 'cables.Array.data[0]'
       value: 
       objectReference: {fileID: 1987663122}
@@ -657186,7 +657190,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7253631121706421100, guid: 8d492a20dcd02ae4bbfa2b47a100210f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.17978215
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7253631121706421100, guid: 8d492a20dcd02ae4bbfa2b47a100210f, type: 3}
       propertyPath: m_LocalPosition.z
@@ -695797,6 +695801,10 @@ PrefabInstance:
     - target: {fileID: 2247578769154452414, guid: 2366c2097727e0b4da80180355cacd2a, type: 3}
       propertyPath: cables.Array.size
       value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2247578769154452414, guid: 2366c2097727e0b4da80180355cacd2a, type: 3}
+      propertyPath: carryHandleHeight
+      value: 0.655
       objectReference: {fileID: 0}
     - target: {fileID: 2247578769154452414, guid: 2366c2097727e0b4da80180355cacd2a, type: 3}
       propertyPath: 'cables.Array.data[0]'

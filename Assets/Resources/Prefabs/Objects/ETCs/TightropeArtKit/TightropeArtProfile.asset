@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2eee5763eac46e046afca9f6d7eebde6, type: 3}
   m_Name: TightropeArtProfile
   m_EditorClassIdentifier: Assembly-CSharp::CurtainCall.Tightrope.TightropeArtProfile
-  floor: {fileID: 2380734067692882306, guid: eeeae523938ff10459d2579dd708c7a8, type: 3}
+  floor: {fileID: 6220339287137431201, guid: 5c081117ab7824140950b14024116ec6, type: 3}
   rope: {fileID: 7734998178569738417, guid: 98810a76633cff4478a45a48dad77359, type: 3}
   safetyNet: {fileID: 0}
   relayRope: {fileID: 671434259430768992, guid: f25105da706f4fa4cb06177c1e78912b, type: 3}
