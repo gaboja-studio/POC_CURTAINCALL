@@ -15,6 +15,8 @@ Shader "Hidden/CurtainCall/Scene palette dither"
         float4 _ScreenTexture;
         float4 _TargetSize; // xy = target pixels
         float _GrainSeed, _ScreenTime;
+        // 0 keeps the full Bayer pattern; 1 rounds to the nearest step with no pattern.
+        float _DitherSoften;
 
         float Hash(float2 p)
         {
@@ -79,7 +81,8 @@ Shader "Hidden/CurtainCall/Scene palette dither"
                 float3 rgb = ToDisplay(color.rgb);
                 rgb *= Vignette(uv);
                 rgb += (Hash(float2(cell) + _GrainSeed * 17.31) - .5) * _ScreenTexture.z;
-                rgb = floor(saturate(rgb) * _PaletteSteps + BayerThreshold(cell)) / _PaletteSteps;
+                float threshold = lerp(BayerThreshold(cell), .5, _DitherSoften);
+                rgb = floor(saturate(rgb) * _PaletteSteps + threshold) / _PaletteSteps;
                 return half4(FromDisplay(rgb), color.a);
             }
             ENDHLSL

@@ -1,5 +1,6 @@
 using CurtainCall.Dev;
 using CurtainCall.Settings;
+using CurtainCall.StartLobby;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -57,14 +58,17 @@ namespace CurtainCall.Cameras
             if (camera.TryGetComponent<ScenePaletteDither>(out var existing) && existing.isActiveAndEnabled) return;
             // Read every frame so edits to the shared settings asset show up during Play.
             var screen = GameSettings.Base.Rendering.ScreenTexture;
+            var look = Look;
+            var style = StyleOf(look);
             palette.SetScreenTexture(camera, screen.VirtualHeight, screen.Grain, screen.GrainRate, screen.Vignette);
-            palette.Style = (int)screen.Style;
-            if (screen.Style == BaseGameSettings.ScreenStyle.Broadcast)
+            palette.SetDitherStrength(look == ScreenLook.LowFiSoftDither ? screen.SoftDitherStrength : screen.DitherStrength);
+            palette.Style = (int)style;
+            if (style == BaseGameSettings.ScreenStyle.Broadcast)
             {
                 var b = screen.Broadcast;
                 palette.SetBroadcast(b.Curvature, b.ChromaPixels, b.Scanlines, b.Saturation, b.Tracking);
             }
-            else if (screen.Style == BaseGameSettings.ScreenStyle.Poster)
+            else if (style == BaseGameSettings.ScreenStyle.Poster)
                 palette.SetPoster(screen.Poster.Palette, screen.Poster.DitherSpread);
             palette.Enqueue(camera, screen.PaletteSteps);
         }
@@ -75,10 +79,44 @@ namespace CurtainCall.Cameras
             get
             {
                 if (!Dither) return false;
-                var screen = GameSettings.Base.Rendering.ScreenTexture;
-                return screen.Style == BaseGameSettings.ScreenStyle.Broadcast && screen.Broadcast.Overlay;
+                return StyleOf(Look) == BaseGameSettings.ScreenStyle.Broadcast && GameSettings.Base.Rendering.ScreenTexture.Broadcast.Overlay;
             }
         }
+
+        /// <summary>그래픽 설정에서 고르는 화면 스타일 4종(Task-231). 값은 ClientSettings.ScreenLook에 저장한다.</summary>
+        public enum ScreenLook { LowFi = 0, LowFiSoftDither = 1, Broadcast = 2, Poster = 3 }
+
+        /// <summary>이 PC에서 고른 화면 스타일. 고른 적이 없으면 게임 설정의 화면 스타일·디더 세기를 따른다.</summary>
+        public static ScreenLook Look
+        {
+            get
+            {
+                int saved = ClientSettings.ScreenLook;
+                return saved >= 0 ? (ScreenLook)saved : DefaultLook;
+            }
+            set => ClientSettings.ScreenLook = (int)value;
+        }
+
+        public static ScreenLook DefaultLook
+        {
+            get
+            {
+                var screen = GameSettings.Base.Rendering.ScreenTexture;
+                return screen.Style switch
+                {
+                    BaseGameSettings.ScreenStyle.Broadcast => ScreenLook.Broadcast,
+                    BaseGameSettings.ScreenStyle.Poster => ScreenLook.Poster,
+                    _ => screen.DitherStrength < 1f ? ScreenLook.LowFiSoftDither : ScreenLook.LowFi,
+                };
+            }
+        }
+
+        static BaseGameSettings.ScreenStyle StyleOf(ScreenLook look) => look switch
+        {
+            ScreenLook.Broadcast => BaseGameSettings.ScreenStyle.Broadcast,
+            ScreenLook.Poster => BaseGameSettings.ScreenStyle.Poster,
+            _ => BaseGameSettings.ScreenStyle.LowFi,
+        };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Initialize()

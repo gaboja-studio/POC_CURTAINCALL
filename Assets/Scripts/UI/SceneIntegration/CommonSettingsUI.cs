@@ -50,6 +50,8 @@ namespace CurtainCall.UI.SceneIntegration
         bool preparingDraft;
         static readonly FullScreenMode[] ScreenModes = { FullScreenMode.ExclusiveFullScreen, FullScreenMode.FullScreenWindow, FullScreenMode.Windowed };
         static readonly string[] ScreenLabels = { "전체 화면", "전체 화면 창", "창 모드" };
+        // GameRenderStyle.ScreenLook 순서와 같다.
+        static readonly string[] ScreenLookLabels = { "리썰 질감", "리썰 질감 (약한 디더)", "감시카메라 방송", "서커스 포스터 팔레트" };
         /// <summary>'혈흔 연출 표시' 항목은 게임 설정이 켜져 있고 개발자 모드일 때만 보인다.</summary>
         static bool BloodSettingVisible => CurtainCall.Damage.InjuryBloodEffects.IsEnabledByGame && CurtainCall.Dev.DevMode.Enabled;
         public bool IsExtensionOpen => view != null && view.IsConfirmationOpen;
@@ -133,6 +135,8 @@ namespace CurtainCall.UI.SceneIntegration
             // 개발자 모드가 아니면 항목을 숨기고 항상 켜짐으로 둔다(0.2.0 핫픽스, ClientSettings.ShowBloodEffect).
             if (BloodSettingVisible)
                 graphics.rows.Add(Toggle("ShowBloodEffect", "혈흔 연출 표시", ClientSettings.ShowBloodEffect));
+            // 화면 스타일(Task-231): 장면 디더링이 켜져 있을 때만 화면에 보인다.
+            if (GameRenderStyle.Dither) graphics.rows.Add(Choice("ScreenLook", "화면 스타일", ((int)GameRenderStyle.Look).ToString(), ScreenLookLabels.Select((label, i) => new SettingsChoice(i.ToString(), label))));
             if (DevMode.Enabled)
             {
                 graphics.rows.Add(Toggle("DevCharacterUnlit", "캐릭터 언릿", GameRenderStyle.Unlit));
@@ -363,6 +367,7 @@ namespace CurtainCall.UI.SceneIntegration
                     values.Add(new V2Value { rowId = "FrameRate", choiceId = ClientSettings.DefaultFrameRateLimit.ToString() });
                     values.Add(new V2Value { rowId = "HideNearbyCharacter", toggle = true });
                     if (BloodSettingVisible) values.Add(new V2Value { rowId = "ShowBloodEffect", toggle = true });
+                    values.Add(new V2Value { rowId = "ScreenLook", choiceId = ((int)GameRenderStyle.DefaultLook).ToString() });
                     if (DevMode.Enabled)
                     {
                         var rendering = GameSettings.Base.Rendering;
@@ -428,6 +433,8 @@ namespace CurtainCall.UI.SceneIntegration
                 ClientSettings.SetGraphics(mode, resolution.width, resolution.height, int.Parse(values["FrameRate"].choiceId));
                 ClientSettings.HideNearbyCharacter = values["HideNearbyCharacter"].toggle;
                 if (values.TryGetValue("ShowBloodEffect", out var blood)) ClientSettings.ShowBloodEffect = blood.toggle;
+                if (values.TryGetValue("ScreenLook", out var look) && int.TryParse(look.choiceId, out int lookIndex))
+                    GameRenderStyle.Look = (GameRenderStyle.ScreenLook)lookIndex;
                 if (values.TryGetValue("WaitingRoomGuide", out var guide)) CurtainCall.WaitingRoom.WaitingRoomTutorial.Enabled = guide.toggle;
                 ClientSettings.Volume = values["volume"].number; ClientSettings.BgmVolume = values["bgmVolume"].number; ClientSettings.SfxVolume = values["sfxVolume"].number; ClientSettings.Save();
                 var voice = VoiceChat.Instance;

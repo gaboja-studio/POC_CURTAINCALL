@@ -22,6 +22,8 @@ MonoBehaviour:
       style: 0
       virtualHeight: 400
       paletteSteps: 12
+      ditherStrength: 1
+      softDitherStrength: 0.35
       grain: 0.04
       grainRate: 12
       vignette: 0.35

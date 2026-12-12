@@ -176,6 +176,12 @@ namespace CurtainCall.Settings
             [SerializeField, Range(3, 31), InspectorName("색 단계")]
             [Tooltip("채널마다 남길 밝기 단계 수. 작을수록 색 띠가 굵어진다. 기본 12.")]
             int paletteSteps = 12;
+            [SerializeField, Range(0f, 1f), InspectorName("디더 세기")]
+            [Tooltip("리썰 질감에서 색 단계 사이를 메우는 4×4 점무늬의 세기. 1이면 전부, 0이면 점무늬 없이 가까운 단계로 반올림한다. 기본 1.")]
+            float ditherStrength = 1f;
+            [SerializeField, Range(0f, 1f), InspectorName("약한 디더 세기")]
+            [Tooltip("그래픽 설정의 '리썰 질감 (약한 디더)'을 고르면 쓰는 디더 세기. 기본 0.35.")]
+            float softDitherStrength = .35f;
             [SerializeField, Range(0f, .25f), InspectorName("필름 노이즈")]
             [Tooltip("픽셀마다 흔들리는 밝기 노이즈 세기. 0이면 끈다. 기본 0.04.")]
             float grain = .04f;
@@ -193,6 +199,8 @@ namespace CurtainCall.Settings
             public PosterScreenSettings Poster => poster ??= new();
             public int VirtualHeight => Mathf.Clamp(virtualHeight, 0, 1080);
             public int PaletteSteps => Mathf.Clamp(paletteSteps, 3, 31);
+            public float DitherStrength => Mathf.Clamp01(ditherStrength);
+            public float SoftDitherStrength => Mathf.Clamp01(softDitherStrength);
             public float Grain => Mathf.Clamp(grain, 0f, .25f);
             public float GrainRate => Mathf.Clamp(grainRate, 1f, 30f);
             public float Vignette => Mathf.Clamp01(vignette);

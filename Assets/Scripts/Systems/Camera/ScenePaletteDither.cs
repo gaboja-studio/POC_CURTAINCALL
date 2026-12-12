@@ -50,6 +50,7 @@ namespace CurtainCall
             static readonly int ScreenTextureId = Shader.PropertyToID("_ScreenTexture");
             static readonly int GrainSeedId = Shader.PropertyToID("_GrainSeed");
             static readonly int TargetSizeId = Shader.PropertyToID("_TargetSize");
+            static readonly int DitherSoftenId = Shader.PropertyToID("_DitherSoften");
             static readonly int ScreenTimeId = Shader.PropertyToID("_ScreenTime");
             static readonly int BroadcastId = Shader.PropertyToID("_Broadcast");
             static readonly int Broadcast2Id = Shader.PropertyToID("_Broadcast2");
@@ -90,6 +91,12 @@ namespace CurtainCall
                 material.SetVector(TargetSizeId, new Vector4(camera.pixelWidth, camera.pixelHeight));
                 material.SetFloat(GrainSeedId, grain > 0f ? Mathf.Floor(Time.unscaledTime * grainRate) % 997f : 0f);
                 material.SetFloat(ScreenTimeId, Time.unscaledTime % 1000f);
+            }
+
+            /// <summary>Bayer dither strength for the low-fi pass: 1 full pattern, 0 nearest step without pattern.</summary>
+            public void SetDitherStrength(float strength)
+            {
+                if (material) material.SetFloat(DitherSoftenId, 1f - Mathf.Clamp01(strength));
             }
 
             /// <summary>Shader pass: 0 low-fi palette, 1 surveillance broadcast, 2 poster palette. Override shaders only have pass 0.</summary>
