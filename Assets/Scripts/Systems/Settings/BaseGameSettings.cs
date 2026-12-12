@@ -161,6 +161,7 @@ namespace CurtainCall.Settings
             [InspectorName("리썰 질감 (저해상도·색 단계)")] LowFi = 0,
             [InspectorName("감시카메라 방송")] Broadcast = 1,
             [InspectorName("서커스 포스터 팔레트")] Poster = 2,
+            [InspectorName("AI 공연 기록")] PerformanceFeed = 3,
         }
 
         /// <summary>장면 디더링 후처리의 화면 질감 값. 표시 전용이며 게임 규칙에는 영향을 주지 않는다.</summary>
@@ -168,16 +169,16 @@ namespace CurtainCall.Settings
         public sealed class ScreenTextureSettings
         {
             [SerializeField, InspectorName("화면 스타일")]
-            [Tooltip("리썰 질감은 저해상도와 채널별 색 단계, 감시카메라는 휜 화면·주사선·색 번짐·REC 표시, 포스터 팔레트는 정해진 색으로만 그린다. Play 중에도 바로 바뀐다.")]
+            [Tooltip("AI 공연 기록은 색 정보를 낮은 해상도로 묶고 명암 경계를 보존한다. 필름 노이즈 없이 고정된 미세 디더를 사용한다.")]
             ScreenStyle style = ScreenStyle.LowFi;
             [SerializeField, Range(0, 1080), InspectorName("가상 세로 해상도")]
             [Tooltip("화면을 이 세로 픽셀 수로 낮춰 보이게 한다(가로는 화면 비율에 맞춤). 0이면 픽셀화하지 않는다. 기본 400.")]
             int virtualHeight = 400;
             [SerializeField, Range(3, 31), InspectorName("색 단계")]
-            [Tooltip("채널마다 남길 밝기 단계 수. 작을수록 색 띠가 굵어진다. 기본 12.")]
+            [Tooltip("리썰 질감은 채널별로, AI 공연 기록은 이 값의 두 배로 밝기만 나눈다. 기본 12.")]
             int paletteSteps = 12;
             [SerializeField, Range(0f, 1f), InspectorName("디더 세기")]
-            [Tooltip("리썰 질감에서 색 단계 사이를 메우는 4×4 점무늬의 세기. 1이면 전부, 0이면 점무늬 없이 가까운 단계로 반올림한다. 기본 1.")]
+            [Tooltip("리썰 질감의 4×4 점무늬와 AI 공연 기록의 미세 디더 세기. 0이면 점무늬를 끈다.")]
             float ditherStrength = 1f;
             [SerializeField, Range(0f, 1f), InspectorName("약한 디더 세기")]
             [Tooltip("그래픽 설정의 '리썰 질감 (약한 디더)'을 고르면 쓰는 디더 세기. 기본 0.35.")]

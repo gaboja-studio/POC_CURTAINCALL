@@ -83,8 +83,8 @@ namespace CurtainCall.Cameras
             }
         }
 
-        /// <summary>그래픽 설정에서 고르는 화면 스타일 4종(Task-231). 값은 ClientSettings.ScreenLook에 저장한다.</summary>
-        public enum ScreenLook { LowFi = 0, LowFiSoftDither = 1, Broadcast = 2, Poster = 3 }
+        /// <summary>기존 플레이어의 선택을 보존하기 위해 저장된 번호 뒤에 새 스타일을 추가한다.</summary>
+        public enum ScreenLook { LowFi = 0, LowFiSoftDither = 1, Broadcast = 2, Poster = 3, PerformanceFeed = 4 }
 
         /// <summary>이 PC에서 고른 화면 스타일. 고른 적이 없으면 게임 설정의 화면 스타일·디더 세기를 따른다.</summary>
         public static ScreenLook Look
@@ -106,6 +106,7 @@ namespace CurtainCall.Cameras
                 {
                     BaseGameSettings.ScreenStyle.Broadcast => ScreenLook.Broadcast,
                     BaseGameSettings.ScreenStyle.Poster => ScreenLook.Poster,
+                    BaseGameSettings.ScreenStyle.PerformanceFeed => ScreenLook.PerformanceFeed,
                     _ => screen.DitherStrength < 1f ? ScreenLook.LowFiSoftDither : ScreenLook.LowFi,
                 };
             }
@@ -115,6 +116,7 @@ namespace CurtainCall.Cameras
         {
             ScreenLook.Broadcast => BaseGameSettings.ScreenStyle.Broadcast,
             ScreenLook.Poster => BaseGameSettings.ScreenStyle.Poster,
+            ScreenLook.PerformanceFeed => BaseGameSettings.ScreenStyle.PerformanceFeed,
             _ => BaseGameSettings.ScreenStyle.LowFi,
         };
 
