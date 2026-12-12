@@ -29,3 +29,4 @@
 - 2026-12-13 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=SKIPPED(Unity 변경 없음); 테스트=SKIPPED(자동 테스트 선택 안 함)
 - 상위 검사에서 제외하는 서브모듈은 별도 Unity 검사로 확인했다. 컴파일 및 공통 설정 통과. 최종 Play Mode 90/90과 Edit Mode 4/4 통과. 배터리 부착점은 본체 중앙이라 확대 시 손가락 일부가 본체와 겹쳐 보인다. 소품과 잡기 코드는 유지했다.
 - 2026-12-13 비공개 에셋 PR https://github.com/gaboja-studio/CURTAINCALL_PaidAssets/pull/36 을 main에 병합했다. 검증한 모델 커밋 4a398d57을 연결했다. dev 24d04783과 동기화 및 기존 별도 변경 10건의 해시 보존을 확인했다.
+- 2026-12-13 PR https://github.com/gaboja-studio/POC_CURTAINCALL/pull/516 (feat/performer-atelier → dev). 지정 팀원 검토 대기.
