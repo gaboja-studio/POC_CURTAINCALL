@@ -32,12 +32,14 @@ namespace CurtainCall.Cameras
             {
                 palette = new ScenePaletteDither.PalettePass();
                 RenderPipelineManager.beginCameraRendering += RenderMainCamera;
+                if (Application.isPlaying) BroadcastOverlay.Ensure();
             }
             else
             {
                 RenderPipelineManager.beginCameraRendering -= RenderMainCamera;
                 palette.Dispose();
                 palette = null;
+                BroadcastOverlay.Remove();
             }
         }
 
@@ -53,7 +55,29 @@ namespace CurtainCall.Cameras
         {
             if (camera.cameraType != CameraType.Game || camera != Camera.main) return;
             if (camera.TryGetComponent<ScenePaletteDither>(out var existing) && existing.isActiveAndEnabled) return;
-            palette.Enqueue(camera);
+            // Read every frame so edits to the shared settings asset show up during Play.
+            var screen = GameSettings.Base.Rendering.ScreenTexture;
+            palette.SetScreenTexture(camera, screen.VirtualHeight, screen.Grain, screen.GrainRate, screen.Vignette);
+            palette.Style = (int)screen.Style;
+            if (screen.Style == BaseGameSettings.ScreenStyle.Broadcast)
+            {
+                var b = screen.Broadcast;
+                palette.SetBroadcast(b.Curvature, b.ChromaPixels, b.Scanlines, b.Saturation, b.Tracking);
+            }
+            else if (screen.Style == BaseGameSettings.ScreenStyle.Poster)
+                palette.SetPoster(screen.Poster.Palette, screen.Poster.DitherSpread);
+            palette.Enqueue(camera, screen.PaletteSteps);
+        }
+
+        /// <summary>True while the broadcast REC overlay should show: scene dither on, broadcast style, overlay enabled.</summary>
+        internal static bool BroadcastOverlayWanted
+        {
+            get
+            {
+                if (!Dither) return false;
+                var screen = GameSettings.Base.Rendering.ScreenTexture;
+                return screen.Style == BaseGameSettings.ScreenStyle.Broadcast && screen.Broadcast.Overlay;
+            }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

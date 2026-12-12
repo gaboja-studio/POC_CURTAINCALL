@@ -17,7 +17,14 @@ MonoBehaviour:
     maxFps: 60
   rendering:
     characterLighting: 0
-    sceneDither: 0
+    sceneDither: 1
+    screen:
+      style: 0
+      virtualHeight: 400
+      paletteSteps: 12
+      grain: 0.04
+      grainRate: 12
+      vignette: 0.35
   session:
     maxPlayers: 4
     minPlayers: 2

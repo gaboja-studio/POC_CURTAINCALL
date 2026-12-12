@@ -62,6 +62,13 @@ namespace CurtainCall.Settings.EditorTools
                 EditorGUI.BeginChangeCheck();
                 int mode = EditorGUILayout.Popup("캐릭터 조명", lighting.enumValueIndex, LightingLabels);
                 bool enabled = EditorGUILayout.Toggle("장면 디더링", dither.boolValue);
+                var screen = settings.FindProperty("rendering.screen");
+                if (screen != null)
+                {
+                    using (new EditorGUI.DisabledScope(!enabled))
+                    using (new EditorGUI.IndentLevelScope())
+                        EditorGUILayout.PropertyField(screen, new GUIContent("화면 질감 (스타일 선택 포함)"), true);
+                }
                 if (!EditorGUI.EndChangeCheck()) return;
 
                 lighting.enumValueIndex = mode;
