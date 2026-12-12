@@ -23,16 +23,23 @@ namespace CurtainCall.WaitingRoom.Tests
             yield return null;
         }
 
+        MeshCollider Isolate(MeshCollider source)
+        {
+            Assert.IsNotNull(source.sharedMesh, source.name);
+            isolated = new GameObject("BUG024_" + source.name);
+            isolated.transform.SetPositionAndRotation(new Vector3(1000, 100, 1000), source.transform.rotation);
+            isolated.transform.localScale = source.transform.lossyScale;
+            var copy = isolated.AddComponent<MeshCollider>();
+            copy.cookingOptions = source.cookingOptions;
+            copy.convex = source.convex;
+            copy.sharedMesh = source.sharedMesh;
+            return copy;
+        }
+
         [UnityTest]
         public IEnumerator PlasticBarrel_RepeatedLandingsStayOutsideAndCanWalkAway()
         {
-            var source = room.Find("Mood/Tunnel/WallDressing/SM_Plasticbarrel").GetComponent<MeshCollider>();
-            isolated = new GameObject("BUG024_IsolatedBarrel");
-            isolated.transform.SetPositionAndRotation(new Vector3(1000, 100, 1000), source.transform.rotation);
-            isolated.transform.localScale = source.transform.lossyScale;
-            var barrel = isolated.AddComponent<MeshCollider>();
-            barrel.sharedMesh = source.sharedMesh;
-            barrel.convex = source.convex;
+            var barrel = Isolate(room.Find("Mood/Tunnel/WallDressing/SM_Plasticbarrel").GetComponent<MeshCollider>());
             floor = new GameObject("BUG024_TestFloor");
             floor.transform.position = new Vector3(1000, 99.5f, 1000);
             floor.AddComponent<BoxCollider>().size = new Vector3(6, 1, 6);
@@ -62,8 +69,12 @@ namespace CurtainCall.WaitingRoom.Tests
         [TestCase("Mood/Rooms/ExpertRoom/SM_WW2_WoodenChair_c1_LOD0")]
         public void ReachableHollowProps_HaveClosedCollisionVolume(string path)
         {
-            var collider = room.Find(path).GetComponent<MeshCollider>();
-            Assert.IsTrue(collider.convex);
+            var source = room.Find(path).GetComponent<MeshCollider>();
+            Assert.IsTrue(source.convex, path);
+            Assert.IsTrue(source.enabled, path);
+            // The legacy greybox is inactive in Layout A. Its colliders have empty bounds in the scene.
+            var collider = room.gameObject.activeInHierarchy ? source : Isolate(source);
+            Physics.SyncTransforms();
             var bounds = collider.bounds;
             Assert.IsTrue(collider.Raycast(new Ray(bounds.center + Vector3.up * (bounds.extents.y + 1), Vector3.down), out var hit, bounds.size.y + 2));
             Assert.Greater(hit.point.y, bounds.min.y + bounds.size.y * .4f, "A ray from above must hit the closed upper surface, not the bottom inside.");

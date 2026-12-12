@@ -259,8 +259,8 @@ namespace CurtainCall.WaitingRoom
                 && course.GetDistance(local.transform.position) >= Stage.CheckpointDistance)
             {
                 laneHintShown = true;
-                ShowGuide("LANE_CHANGE", WaitingRoomText.Get("rehearsal.lane-guide-title", "옆줄로 건너기"),
-                    WaitingRoomText.Get("rehearsal.lane-guide", "[{side}]로 옆줄로 건너세요. 동료가 서 있는 줄의 손잡기 범위에 착지해 보세요."), IntroSeconds);
+                ShowGuide("LANE_CHANGE", WaitingRoomText.Get("rehearsal.lane-change-title", "옆줄로 건너기"),
+                    WaitingRoomText.Get("rehearsal.lane-change", "[{side}]로 옆줄로 건너세요. 동료가 서 있는 줄의 손잡기 범위에 착지해 보세요."), IntroSeconds);
             }
             var target = PiggybackSystem.Current != null
                 ? PiggybackSystem.Current.FindMountTarget(local) : null;
