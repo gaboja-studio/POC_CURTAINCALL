@@ -9822,6 +9822,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11637,6 +11641,10 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11855,6 +11863,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12675,6 +12687,10 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
     m_RemovedGameObjects: []
@@ -12757,6 +12773,10 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -13391,6 +13411,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13468,6 +13492,10 @@ PrefabInstance:
     - target: {fileID: 4172629791780314068, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -13802,6 +13830,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14012,6 +14044,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14089,6 +14125,10 @@ PrefabInstance:
     - target: {fileID: 4172629791780314068, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -14258,6 +14298,10 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -14846,6 +14890,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -15269,6 +15317,10 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
     m_RemovedGameObjects: []
@@ -15426,6 +15478,10 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
     m_RemovedGameObjects: []
@@ -15516,6 +15572,10 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15705,6 +15765,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -15892,6 +15956,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16415,6 +16483,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -16850,6 +16922,10 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
     m_RemovedGameObjects: []
@@ -17143,6 +17219,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17212,6 +17292,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17290,6 +17374,10 @@ PrefabInstance:
     - target: {fileID: 4172629791780314068, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -17570,6 +17658,10 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17643,6 +17735,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -20089,6 +20185,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1594916765054191668, guid: d5e99ae7ac605f54190835e36bbe92f9, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 3f8915dc9eda57a408079ccf856be388, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -20713,6 +20813,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: LockPlate
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -21190,6 +21294,10 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
     m_RemovedGameObjects: []
@@ -21264,6 +21372,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -21346,6 +21458,10 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -21504,6 +21620,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -21647,6 +21767,10 @@ PrefabInstance:
     - target: {fileID: 4172629791780314068, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -21982,6 +22106,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -22063,6 +22191,10 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -22306,6 +22438,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -22646,6 +22782,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23097,6 +23237,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23253,6 +23397,10 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4238595424230077728, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23334,6 +23482,10 @@ PrefabInstance:
     - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_CastShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4238595424230077728, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23687,6 +23839,10 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4238595424230077728, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23830,6 +23986,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23982,6 +24142,10 @@ PrefabInstance:
     - target: {fileID: 4172629791780314068, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -24221,6 +24385,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -24776,6 +24944,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24931,6 +25103,10 @@ PrefabInstance:
     - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_CastShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4238595424230077728, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25103,6 +25279,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25643,6 +25823,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Door
       objectReference: {fileID: 0}
+    - target: {fileID: 4412303731140249685, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 9a7ff3bfb790f9e4bb90ebd90146dbf7, type: 2}
+    - target: {fileID: 7267847120249296841, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 12f8e90623eebd14a8e6cb3081ef1d4e, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -25712,6 +25900,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25872,6 +26064,10 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26131,6 +26327,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -26290,6 +26490,10 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}

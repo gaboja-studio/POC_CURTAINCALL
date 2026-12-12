@@ -110,6 +110,8 @@ namespace CurtainCall.WaitingRoom
                 // 실제 절단기는 실행 중 공통 크기 설정(SawScale)만큼 줄어든다. 세워 둔 모형도 같은 배율로 맞춰, 넘어진 뒤 실제 절단기로 바뀔 때 크기가 튀지 않게 한다(2026-11-15 사용자).
                 if (saw != null)
                 {
+                    // 첫 상태 동기화 전에는 세워 둔 외형만 표시한다.
+                    saw.Suppressed = true;
                     var real = saw.CarryRoot;
                     var twin = real == saw.transform ? standingSaw : standingSaw.Find(real.name) ?? standingSaw;
                     float before = Bottom(standingSaw);
