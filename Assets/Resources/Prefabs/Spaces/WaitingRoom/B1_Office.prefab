@@ -205,7 +205,7 @@ Transform:
   m_GameObject: {fileID: 276052290455359541}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.425, y: 0, z: -0.33}
+  m_LocalPosition: {x: 0, y: 0.423, z: 0.214}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4364,7 +4364,7 @@ MonoBehaviour:
   durability: 0
   blocker: {fileID: 4328688150653303741}
   hinge: {fileID: 5092595111329245223}
-  openEuler: {x: 0, y: -105, z: 0}
+  openEuler: {x: 84, y: 0, z: 0}
   hideOnOpen: []
   showOnOpen: []
   rewardItemId: 
@@ -9770,6 +9770,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -9821,10 +9829,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10933,7 +10937,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0259999949
+      value: 0.025999995
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.y
@@ -11496,7 +11500,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0259999949
+      value: 0.025999995
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.y
@@ -11581,6 +11585,10 @@ PrefabInstance:
       propertyPath: m_LocalReferencePoint.z
       value: -0.000030636787
       objectReference: {fileID: 0}
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1565707723136433690, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.03599999
@@ -11641,9 +11649,9 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
-      propertyPath: m_Mesh
-      value: 
+    - target: {fileID: 6097851542976765452, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11808,6 +11816,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -11864,10 +11880,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11888,7 +11900,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3590027183330679609, guid: 16672255aa6896c4c90ff25573c27968, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0199999977
+      value: 0.019999998
       objectReference: {fileID: 0}
     - target: {fileID: 3590027183330679609, guid: 16672255aa6896c4c90ff25573c27968, type: 3}
       propertyPath: m_LocalScale.y
@@ -11896,7 +11908,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3590027183330679609, guid: 16672255aa6896c4c90ff25573c27968, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.0199999977
+      value: 0.019999998
       objectReference: {fileID: 0}
     - target: {fileID: 3590027183330679609, guid: 16672255aa6896c4c90ff25573c27968, type: 3}
       propertyPath: m_LocalPosition.x
@@ -12244,7 +12256,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0299999937
+      value: 0.029999994
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.y
@@ -12624,6 +12636,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -12637,7 +12653,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -12679,6 +12695,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -12686,10 +12706,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -12711,6 +12727,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -12724,7 +12744,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -12766,6 +12786,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -12773,10 +12797,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -13105,7 +13125,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0259999949
+      value: 0.025999995
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.y
@@ -13355,6 +13375,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -13411,10 +13439,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13433,6 +13457,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1565707723136433690, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.03599999
@@ -13493,9 +13521,9 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
-      propertyPath: m_Mesh
-      value: 
+    - target: {fileID: 6097851542976765452, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -13778,6 +13806,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -13829,10 +13865,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13992,6 +14024,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -14044,10 +14084,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14066,6 +14102,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1565707723136433690, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.03599999
@@ -14126,9 +14166,9 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
-      propertyPath: m_Mesh
-      value: 
+    - target: {fileID: 6097851542976765452, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -14236,6 +14276,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -14249,7 +14293,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -14291,6 +14335,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -14298,10 +14346,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -14834,6 +14878,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -14889,10 +14941,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -14996,7 +15044,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8331182580381386241, guid: bdb5b4fa6f987e24d9088ad35833b03d, type: 3}
       propertyPath: m_LocalScale.z
-      value: 5.89999771
+      value: 5.8999977
       objectReference: {fileID: 0}
     - target: {fileID: 8331182580381386241, guid: bdb5b4fa6f987e24d9088ad35833b03d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15254,6 +15302,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -15267,7 +15319,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15309,6 +15361,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -15316,10 +15372,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -15415,6 +15467,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -15428,7 +15484,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15470,6 +15526,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -15477,10 +15537,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -15501,6 +15557,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -15523,7 +15583,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15565,6 +15625,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -15572,10 +15636,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15709,6 +15769,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -15764,10 +15832,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15901,6 +15965,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -15956,10 +16028,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16431,6 +16499,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -16482,10 +16558,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16859,6 +16931,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -16872,7 +16948,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -16914,6 +16990,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -16921,10 +17001,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -17163,6 +17239,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -17219,10 +17303,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17241,6 +17321,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -17293,10 +17381,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17315,6 +17399,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1565707723136433690, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.03599999
@@ -17375,9 +17463,9 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
-      propertyPath: m_Mesh
-      value: 
+    - target: {fileID: 6097851542976765452, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -17587,6 +17675,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -17608,7 +17700,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -17650,6 +17742,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -17657,10 +17753,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17680,9 +17772,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.y
@@ -17735,10 +17835,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18156,12 +18252,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 6369545890605255478}
     m_Modifications:
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.24
-      objectReference: {fileID: 0}
-    - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.24
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.z
@@ -19313,7 +19409,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8331182580381386241, guid: 23c27ac8bbd1bdf4cbf8ff9889818093, type: 3}
       propertyPath: m_LocalScale.z
-      value: 5.89999771
+      value: 5.8999977
       objectReference: {fileID: 0}
     - target: {fileID: 8331182580381386241, guid: 23c27ac8bbd1bdf4cbf8ff9889818093, type: 3}
       propertyPath: m_LocalPosition.x
@@ -19969,16 +20065,16 @@ PrefabInstance:
     m_TransformParent: {fileID: 6369545890605255478}
     m_Modifications:
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.24
-      objectReference: {fileID: 0}
-    - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.16
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.z
-      value: 2.60000014
+      value: 2.6000001
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalPosition.x
@@ -20129,6 +20225,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6628724312599115377}
     m_Modifications:
+    - target: {fileID: 1594916765054191668, guid: d5e99ae7ac605f54190835e36bbe92f9, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 3f8915dc9eda57a408079ccf856be388, type: 2}
     - target: {fileID: 5106590359036156715, guid: d5e99ae7ac605f54190835e36bbe92f9, type: 3}
       propertyPath: m_Name
       value: Body
@@ -20185,10 +20285,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1594916765054191668, guid: d5e99ae7ac605f54190835e36bbe92f9, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 4300000, guid: 3f8915dc9eda57a408079ccf856be388, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -20210,8 +20306,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 597013125863274498}
   serializedVersion: 2
-  m_LocalReferencePoint: {x: 0.000015258789, y: 0, z: 0}
-  m_Size: 1.0000007
+  m_LocalReferencePoint: {x: 0.0000076293945, y: -0.16384616, z: -0.055844843}
+  m_Size: 1.0000005
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -20240,12 +20336,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 6369545890605255478}
     m_Modifications:
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.24
+      propertyPath: m_LocalScale.x
+      value: 2.0000007
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 2.00000072
+      propertyPath: m_LocalScale.y
+      value: 0.24
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.z
@@ -20757,9 +20853,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.y
@@ -20812,10 +20916,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -21079,7 +21179,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0291999914
+      value: 0.029199991
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.y
@@ -21231,6 +21331,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -21244,7 +21348,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -21286,6 +21390,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -21293,10 +21401,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -21317,6 +21421,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -21373,10 +21485,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -21396,6 +21504,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -21409,7 +21521,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -21451,6 +21563,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -21458,10 +21574,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -21568,6 +21680,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -21619,10 +21739,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -21708,6 +21824,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1565707723136433690, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.03599999
@@ -21768,9 +21888,9 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
-      propertyPath: m_Mesh
-      value: 
+    - target: {fileID: 6097851542976765452, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -21801,7 +21921,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0299999937
+      value: 0.029999994
       objectReference: {fileID: 0}
     - target: {fileID: 4924847980901351095, guid: 29d51a64064da9541aca615cc2f9175a, type: 3}
       propertyPath: m_LocalScale.y
@@ -21970,7 +22090,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8331182580381386241, guid: 23c27ac8bbd1bdf4cbf8ff9889818093, type: 3}
       propertyPath: m_LocalScale.z
-      value: 5.89999771
+      value: 5.8999977
       objectReference: {fileID: 0}
     - target: {fileID: 8331182580381386241, guid: 23c27ac8bbd1bdf4cbf8ff9889818093, type: 3}
       propertyPath: m_LocalPosition.x
@@ -22054,6 +22174,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -22106,10 +22234,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PanelEdge
       objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -22129,6 +22253,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -22142,7 +22270,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -22184,6 +22312,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -22191,10 +22323,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
@@ -22383,9 +22511,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.y
@@ -22438,10 +22574,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -22731,6 +22863,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -22782,10 +22922,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23181,6 +23317,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -23236,10 +23380,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23335,7 +23475,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.y
@@ -23343,7 +23483,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -23393,13 +23533,17 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4238595424230077728, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_Mesh
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23421,7 +23565,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.y
@@ -23429,7 +23573,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -23479,13 +23623,17 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4238595424230077728, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_Mesh
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23777,7 +23925,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.y
@@ -23785,7 +23933,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -23835,13 +23983,17 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4238595424230077728, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_Mesh
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23862,12 +24014,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 6369545890605255478}
     m_Modifications:
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.24
-      objectReference: {fileID: 0}
-    - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.24
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.z
@@ -23935,6 +24087,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -23986,10 +24146,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -24083,6 +24239,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1565707723136433690, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.03599999
@@ -24143,9 +24303,9 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 825536929200330359, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
-      propertyPath: m_Mesh
-      value: 
+    - target: {fileID: 6097851542976765452, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 306668265131392952, guid: a0e85d588ec85fd4d975fd4f8cd48442, type: 3}
@@ -24167,12 +24327,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 6369545890605255478}
     m_Modifications:
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.24
-      objectReference: {fileID: 0}
-    - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.x
       value: 7.200001
+      objectReference: {fileID: 0}
+    - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.24
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.z
@@ -24330,9 +24490,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.y
@@ -24385,10 +24553,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -24660,7 +24824,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 589335766691032126, guid: a3689d5d6cb947946909fab4f4d43b62, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.0250000022
+      value: 0.025000002
       objectReference: {fileID: 0}
     - target: {fileID: 589335766691032126, guid: a3689d5d6cb947946909fab4f4d43b62, type: 3}
       propertyPath: m_LocalScale.z
@@ -24733,12 +24897,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 6369545890605255478}
     m_Modifications:
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.24
+      propertyPath: m_LocalScale.x
+      value: 2.8000002
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 2.80000019
+      propertyPath: m_LocalScale.y
+      value: 0.24
       objectReference: {fileID: 0}
     - target: {fileID: 491418418124566630, guid: e59d7d797c1318348929865dbbf15335, type: 3}
       propertyPath: m_LocalScale.z
@@ -24888,6 +25052,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -24943,10 +25115,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25042,7 +25210,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.y
@@ -25050,7 +25218,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 280873511795986758, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -25100,13 +25268,17 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4238595424230077728, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
       propertyPath: m_Mesh
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096391251674939286, guid: eb2a051a2b5728246b3c1995da9ed0f0, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25224,9 +25396,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.y
@@ -25279,10 +25459,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25453,7 +25629,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3590027183330679609, guid: 16672255aa6896c4c90ff25573c27968, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0199999977
+      value: 0.019999998
       objectReference: {fileID: 0}
     - target: {fileID: 3590027183330679609, guid: 16672255aa6896c4c90ff25573c27968, type: 3}
       propertyPath: m_LocalScale.y
@@ -25461,7 +25637,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3590027183330679609, guid: 16672255aa6896c4c90ff25573c27968, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.0199999977
+      value: 0.019999998
       objectReference: {fileID: 0}
     - target: {fileID: 3590027183330679609, guid: 16672255aa6896c4c90ff25573c27968, type: 3}
       propertyPath: m_LocalPosition.x
@@ -25771,21 +25947,41 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2063576425438303346, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
+      propertyPath: m_Size
+      value: 0.81500036
+      objectReference: {fileID: 0}
+    - target: {fileID: 2063576425438303346, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
+      propertyPath: m_LocalReferencePoint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2063576425438303346, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
+      propertyPath: m_LocalReferencePoint.y
+      value: 0.058
+      objectReference: {fileID: 0}
+    - target: {fileID: 2063576425438303346, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
+      propertyPath: m_LocalReferencePoint.z
+      value: -0.25875774
+      objectReference: {fileID: 0}
     - target: {fileID: 3615303818308468021, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.85
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3615303818308468021, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3615303818308468021, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.06
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3615303818308468021, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.425
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3615303818308468021, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.325
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3615303818308468021, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -25819,10 +26015,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8392883688856956489, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
-      propertyPath: m_Name
-      value: Door
-      objectReference: {fileID: 0}
     - target: {fileID: 4412303731140249685, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -25831,6 +26023,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 12f8e90623eebd14a8e6cb3081ef1d4e, type: 2}
+    - target: {fileID: 8392883688856956489, guid: 1dcc4dc16ab58d6409be2799bf00d71c, type: 3}
+      propertyPath: m_Name
+      value: Door
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -25849,6 +26045,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.011999997
@@ -25900,10 +26104,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26009,9 +26209,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0599999838
+      value: 0.059999984
       objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_LocalScale.y
@@ -26064,10 +26272,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
       propertyPath: m_Name
       value: LockPlate
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 068ac9e77e25b984c9a326a3c5eea44d, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26271,6 +26475,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
+    - target: {fileID: 2097062796577481750, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5128219737099140691, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.053999506
@@ -26326,10 +26538,6 @@ PrefabInstance:
     - target: {fileID: 7083389093636811925, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
       propertyPath: m_Name
       value: PanelEdge
-      objectReference: {fileID: 0}
-    - target: {fileID: 2860692843342316827, guid: 2d0a11b0ac5f6c248865d86a6bcee3ef, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26428,6 +26636,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 5092595111329245223}
     m_Modifications:
     - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3966149001781398827, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
@@ -26441,7 +26653,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.00599999866
+      value: 0.0059999987
       objectReference: {fileID: 0}
     - target: {fileID: 5093884939493897009, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_LocalPosition.x
@@ -26483,6 +26695,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_Name
       value: Rail
@@ -26490,10 +26706,6 @@ PrefabInstance:
     - target: {fileID: 6757475761750571057, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5736576753877329435, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
-      propertyPath: m_Mesh
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4977250606218339913, guid: d8bc005b22bf1be4cb307ecd98963935, type: 3}
