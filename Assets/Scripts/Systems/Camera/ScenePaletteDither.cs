@@ -93,13 +93,13 @@ namespace CurtainCall
                 material.SetFloat(ScreenTimeId, Time.unscaledTime % 1000f);
             }
 
-            /// <summary>Bayer dither strength for the low-fi pass: 1 full pattern, 0 nearest step without pattern.</summary>
+            /// <summary>Pattern strength for the low-fi and performance feed passes.</summary>
             public void SetDitherStrength(float strength)
             {
                 if (material) material.SetFloat(DitherSoftenId, 1f - Mathf.Clamp01(strength));
             }
 
-            /// <summary>Shader pass: 0 low-fi palette, 1 surveillance broadcast, 2 poster palette. Override shaders only have pass 0.</summary>
+            /// <summary>Pass index matches BaseGameSettings.ScreenStyle. Override shaders only have pass 0.</summary>
             public int Style
             {
                 get => style;

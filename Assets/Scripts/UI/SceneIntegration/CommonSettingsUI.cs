@@ -51,7 +51,7 @@ namespace CurtainCall.UI.SceneIntegration
         static readonly FullScreenMode[] ScreenModes = { FullScreenMode.ExclusiveFullScreen, FullScreenMode.FullScreenWindow, FullScreenMode.Windowed };
         static readonly string[] ScreenLabels = { "전체 화면", "전체 화면 창", "창 모드" };
         // GameRenderStyle.ScreenLook 순서와 같다.
-        static readonly string[] ScreenLookLabels = { "리썰 질감", "리썰 질감 (약한 디더)", "감시카메라 방송", "서커스 포스터 팔레트" };
+        static readonly string[] ScreenLookLabels = { "리썰 질감", "리썰 질감 (약한 디더)", "감시카메라 방송", "서커스 포스터 팔레트", "AI 공연 기록" };
         /// <summary>'혈흔 연출 표시' 항목은 게임 설정이 켜져 있고 개발자 모드일 때만 보인다.</summary>
         static bool BloodSettingVisible => CurtainCall.Damage.InjuryBloodEffects.IsEnabledByGame && CurtainCall.Dev.DevMode.Enabled;
         public bool IsExtensionOpen => view != null && view.IsConfirmationOpen;
