@@ -10,7 +10,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // Keep the original shop pillar and service references facing the plaza. No enclosure around it.
         static void PlaceLobbyShop(Transform target, Transform dome)
         {
-            var shop = target.Find("S03_Shop"); var pillar = shop.Find("Pillar");
+            var shop = target.FindAuthored("S03_Shop"); var pillar = shop.FindAuthored("Pillar");
             Undo.RecordObject(shop, "Face shop into the plaza");
             shop.rotation = Quaternion.identity;
             shop.position += new Vector3(4.5f, 5f, 68f) - pillar.position;
@@ -33,19 +33,19 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void RecutPropRoomEntrance(Transform target)
         {
-            var room = target.Find("S04_PropRoom"); var shell = room.Find("Shell");
+            var room = target.FindAuthored("S04_PropRoom"); var shell = room.FindAuthored("Shell");
             var reveals = shell.GetComponentsInChildren<Collider>().Where(c => c.name == "DoorReveal").ToArray();
             if (reveals.Length == 2 && Mathf.Abs(reveals.Average(c => c.bounds.center.z) - (Origin.z + PropDoorZ)) < .01f) return;
-            var mats = shell.Find("WallSurfaces").GetComponent<Renderer>().sharedMaterials;
+            var mats = shell.FindAuthored("WallSurfaces").GetComponent<Renderer>().sharedMaterials;
             // Only the generated envelope changes. Keep all furniture, handover shelf and its references.
-            Undo.DestroyObjectImmediate(shell.gameObject); BuildPropShell(room); room.Find("Shell").position += PropShift;
+            Undo.DestroyObjectImmediate(shell.gameObject); BuildPropShell(room); room.FindAuthored("Shell").position += PropShift;
             Physics.SyncTransforms();
-            room.Find("Shell/WallSurfaces").GetComponent<Renderer>().sharedMaterials = mats;
-            var factory = target.Find("FactoryFrame");
+            room.FindAuthored("Shell/WallSurfaces").GetComponent<Renderer>().sharedMaterials = mats;
+            var factory = target.FindAuthored("FactoryFrame");
             if (factory != null)
             {
                 Remove(factory, "S04_PropRoom_S04_PropRoom");
-                SteelFrame(target, room, Group(factory, "S04_PropRoom_S04_PropRoom", room.position), room.Find("Shell/WallSurfaces").GetComponent<Renderer>().bounds);
+                SteelFrame(target, room, Group(factory, "S04_PropRoom_S04_PropRoom", room.position), room.FindAuthored("Shell/WallSurfaces").GetComponent<Renderer>().bounds);
             }
         }
 
@@ -53,7 +53,7 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             foreach (var p in passages)
             {
-                var name = "Area_DomePassage_" + p.Name; var t = area.Find(name);
+                var name = "Area_DomePassage_" + p.Name; var t = area.FindAuthored(name);
                 if (t == null) { t = Group(area, name, area.position); Undo.AddComponent<BoxCollider>(t.gameObject).isTrigger = true; }
                 float a = Mathf.Min(p.T0(-p.W * .5f), p.T0(p.W * .5f));
                 float b = Mathf.Max(p.T1(-p.W * .5f), p.T1(p.W * .5f)); var m = p.At(0, (a + b) * .5f);
@@ -61,27 +61,27 @@ namespace CurtainCall.WaitingRoom.Editor
                 var box = t.GetComponent<BoxCollider>(); Undo.RecordObject(box, "Fit corridor waiting area");
                 box.center = Vector3.zero; box.size = new Vector3(p.W + .6f, 8f, b - a + .6f);
             }
-            var practice = area.Find("Area_RoundPractice");
+            var practice = area.FindAuthored("Area_RoundPractice");
             if (practice == null) { practice = Group(area, "Area_RoundPractice", area.position); Undo.AddComponent<BoxCollider>(practice.gameObject).isTrigger = true; }
             FitBox(practice, PracC.x - PracR, PracC.x + PracR, PracC.y - PracR, PracC.y + PracR, -1, 18);
         }
 
         static void PlaceDormitoryWithFittings(Transform target, Vector3 to)
         {
-            var root = target.Find("S02_Dormitory"); var delta = to - root.position;
+            var root = target.FindAuthored("S02_Dormitory"); var delta = to - root.position;
             if (delta.sqrMagnitude < 1e-6f) return;
             var oldBounds = Bounds(root); MoveFacility(root, to);
-            var frame = target.Find("FactoryFrame/S02_Dormitory_Dormitory");
+            var frame = target.FindAuthored("FactoryFrame/S02_Dormitory_Dormitory");
             if (frame != null) MoveFacility(frame, frame.position + delta);
-            var supports = target.Find("SupportFinishing");
+            var supports = target.FindAuthored("SupportFinishing");
             if (supports != null)
                 foreach (Transform t in supports)
                     if (oldBounds.Contains(t.position) && t.position.y >= 0) MoveFacility(t, t.position + delta);
             // The schedule board and its camera live outside the dorm root, although mounted on its front wall.
-            var gameplay = target.Find("S01_Lobby/Gameplay");
+            var gameplay = target.FindAuthored("S01_Lobby/Gameplay");
             foreach (var name in new[] { "ScheduleBoard", "ScheduleFrame", "ScheduleCloseUp" })
-            { var t = gameplay.Find(name); if (t != null) MoveFacility(t, t.position + delta); }
-            var area = target.Find("ExplorationTimer/WaitingRoomArea/Area_Dormitory");
+            { var t = gameplay.FindAuthored(name); if (t != null) MoveFacility(t, t.position + delta); }
+            var area = target.FindAuthored("ExplorationTimer/WaitingRoomArea/Area_Dormitory");
             if (area != null) MoveFacility(area, area.position + delta);
         }
 
@@ -89,14 +89,14 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             // Reparent the preserved originals rather than recreating them, keeping corrected ladder collision,
             // the raised 0.6m deck, rim/rail/skirt artwork, lanes and both access stairs unchanged.
-            var legacy = room.Find("LegacyRing");
+            var legacy = room.FindAuthored("LegacyRing");
             if (legacy == null)
             {
-                var arena = room.Find("Arena");
+                var arena = room.FindAuthored("Arena");
                 legacy = Group(room, "LegacyRing", W(PracRing.x, PracRing.y));
                 foreach (var name in new[] { "PracticeRing", "PracticeLanes", "CanopyAndRig", "RaisedRingAccess", "CollisionRepairs" })
                 {
-                    var t = arena.Find(name); if (t == null) throw new InvalidOperationException("Preserved ring part missing: " + name);
+                    var t = arena.FindAuthored(name); if (t == null) throw new InvalidOperationException("Preserved ring part missing: " + name);
                     Undo.SetTransformParent(t, legacy, "Restore preserved practice ring");
                     Undo.RecordObject(t.gameObject, "Enable preserved ring part"); t.gameObject.SetActive(true);
                 }

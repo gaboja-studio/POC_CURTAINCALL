@@ -38,9 +38,9 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         {
             yield return Launch(2, "Morning", 0, "Tightrope", "WaitingRoom");
             yield return new WaitForSecondsRealtime(.8f);
-            var layout = GameObject.Find("WaitingRoom_LayoutA").transform;
-            var spot = layout.Find("S02_Dormitory/Exploration_A/bed-hairpin").GetComponent(T("CurtainCall.WaitingRoom.FoundItemSpot"));
-            var bed = layout.Find("S02_Dormitory/Dormitory/Beds/Bed_B").GetComponent<Collider>().bounds;
+            var layout = Placement();
+            var spot = Placement("S02_Dormitory/Exploration_A/bed-hairpin").GetComponent(T("CurtainCall.WaitingRoom.FoundItemSpot"));
+            var bed = Placement("S02_Dormitory/Dormitory/Beds/Bed_B").GetComponent<Collider>().bounds;
             Assert.Less(spot.transform.position.x, bed.min.x);
             Assert.Less(bed.min.x - spot.transform.position.x, .15f, "Still tucked beneath the bed edge");
             var player = (Component)Static("CurtainCall.Network.PlayerSync.NetworkPlayer", "Local");
@@ -55,9 +55,9 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         public IEnumerator M2_Access_StairClosedLeavesLockPointAndKeyFRelease()
         {
             yield return Launch(2, "Morning", 0, "Tightrope", "WaitingRoom");
-            var layout = GameObject.Find("WaitingRoom_LayoutA").transform;
+            var layout = GameObject.Find("배치").transform;
             var door = Placed("stairs-door"); var blocker = door.GetComponent<BoxCollider>();
-            var assembly = layout.Find("ST_Stairwell/StairwellDoorway");
+            var assembly = Placement("ST_Stairwell/StairwellDoorway");
             foreach (string name in new[] { "LeafHingeL", "LeafHingeR" })
                 Assert.Less(Quaternion.Angle(Quaternion.identity, assembly.Find(name).localRotation), .01f);
             var leaves = assembly.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "LockedDoorLeafL" || r.name == "LockedDoorLeafR").ToArray();
@@ -69,7 +69,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             foreach (var r in layout.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled && r.gameObject.activeInHierarchy && r.name == "SteelLedger" && Mathf.Abs(r.bounds.center.y + 2.8f) < .02f && Mathf.Abs(r.bounds.center.z - 101.85f) < .2f))
                 Assert.IsTrue(r.bounds.max.x <= 3.5f || r.bounds.min.x >= 12.499f, "No active wall ledger across the stair entrance: " + r.transform.parent.name + " " + r.bounds);
             // 위층 계단 디딤판 위 1.9m 안에 지붕 보가 지나가지 않는다.
-            var stairwell = layout.Find("ST_Stairwell");
+            var stairwell = Placement("ST_Stairwell");
             foreach (var tread in stairwell.GetComponentsInChildren<Renderer>().Where(r => r.name == "Tread"))
             {
                 var head = new Bounds(tread.bounds.center + Vector3.up * 1f, new Vector3(tread.bounds.size.x - .05f, 1.8f, tread.bounds.size.z - .3f));

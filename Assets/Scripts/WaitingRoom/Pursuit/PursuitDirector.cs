@@ -58,6 +58,7 @@ namespace CurtainCall.WaitingRoom.Pursuit
         public float Elapsed { get; private set; } = -1;
         public static PursuitDirector Current { get; private set; }
         readonly List<PursuitActor> actors = new();
+        Transform actorRoot;
         readonly Dictionary<ulong, Victim> victims = new();
         readonly List<GameObject> candidates = new();
         CampaignRun run;
@@ -141,7 +142,12 @@ namespace CurtainCall.WaitingRoom.Pursuit
         }
         void Spawn(GameObject prefab, Transform point, PursuitRoom room, PursuitPlacement placement)
         {
-            var go = Instantiate(prefab, point.position, point.rotation, transform);
+            if (actorRoot == null)
+            {
+                actorRoot = new GameObject("추격자").transform;
+                actorRoot.SetParent(transform, false);
+            }
+            var go = Instantiate(prefab, point.position, point.rotation, actorRoot);
             if (placement != null) go.transform.localScale *= placement.SizeScale;
             go.name = $"Pursuer_{actors.Count:00}_{room.name}";
             var actor = go.GetComponent<PursuitActor>() ?? go.AddComponent<PursuitActor>();

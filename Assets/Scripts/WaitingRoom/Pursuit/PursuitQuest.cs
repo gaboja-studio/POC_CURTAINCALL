@@ -176,8 +176,8 @@ namespace CurtainCall.WaitingRoom.Pursuit
             {
                 if (Time.unscaledTime < findAt) return;
                 findAt = Time.unscaledTime + FindInterval;
-                var go = GameObject.Find(EscapeEntranceArea);
-                escapeArea = go != null ? go.GetComponent<BoxCollider>() : null;
+                if (ExplorationTimerZones.Current != null)
+                    escapeArea = ExplorationTimerZones.Current.FindZone(EscapeEntranceArea);
                 if (escapeArea == null) return;
             }
             if (NetworkPlayer.All.Count > 0)

@@ -29,8 +29,8 @@ namespace CurtainCall.WaitingRoom.Editor
         // corners looked through the roofless approach to the sky. Fill the spandrels on the lobby face and roof the run.
         static int SealStageApproach(Transform target, Transform g)
         {
-            var stage = target.Find("FacilityConnections/StageProcessionalRoute"); if (stage == null) return 0;
-            var vault = stage.Find("OriginalVaultApproach/Vault").GetComponent<MeshFilter>();
+            var stage = target.FindAuthored("FacilityConnections/StageProcessionalRoute"); if (stage == null) return 0;
+            var vault = stage.FindAuthored("OriginalVaultApproach/Vault").GetComponent<MeshFilter>();
             var vb = vault.GetComponent<Renderer>().bounds; float x = vb.min.x, top = vb.max.y;
             var profile = EndProfile(vault, x); var mesh = new MeshBuilder("LA_StageApproachSpandrel", 1);
             for (int k = 0; k < profile.Length - 1; k++)
@@ -39,7 +39,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 foreach (var face in new[] { x - .03f, x + .03f })
                     mesh.Quad(0, new Vector3(face, la, a.z), new Vector3(face, h, a.z), new Vector3(face, h, b.z), new Vector3(face, lb, b.z), face < x ? Vector3.left : Vector3.right, 3);
             }
-            var header = target.Find("FacilityConnections/LogisticsFrontages/StagePortalHeader");
+            var header = target.FindAuthored("FacilityConnections/LogisticsFrontages/StagePortalHeader");
             var material = header != null ? header.GetComponent<Renderer>().sharedMaterial : Mat("LA_WallRust");
             MeshObject(g, "StageApproachSpandrel", Vector3.zero, SaveMesh(mesh.Build()), material);
             var walls = stage.Cast<Transform>().Where(t => t.name == "ApproachWall").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
@@ -51,9 +51,9 @@ namespace CurtainCall.WaitingRoom.Editor
         // The lift car is 3.7m tall inside a 13m lobby; the follow camera sat above its roof with nothing around it.
         static int EncloseLiftShaft(Transform target, Transform g)
         {
-            var roof = target.Find("S08_ElevatorHall/FreightLift/CarRoof"); if (roof == null) return 0;
+            var roof = target.FindAuthored("S08_ElevatorHall/FreightLift/CarRoof"); if (roof == null) return 0;
             // Built in the lift's own frame: the dome turns the lift to face the plaza. It rises to the lobby roof, or the dome drum.
-            var lift = roof.parent; var lobbyRoof = target.Find("S01_Lobby/Overhead/Roof_East");
+            var lift = roof.parent; var lobbyRoof = target.FindAuthored("S01_Lobby/Overhead/Roof_East");
             float y1 = lobbyRoof != null && lobbyRoof.gameObject.activeInHierarchy ? lobbyRoof.GetComponent<Renderer>().bounds.max.y : DomeWallH + .3f;
             Vector3 c = roof.localPosition, s = roof.localScale; float y0 = roof.position.y - s.y * .5f, h = y1 - y0;
             float x0 = c.x - s.x * .5f - .1f, x1 = c.x + s.x * .5f + .2f, z0 = c.z - s.z * .5f - .2f, z1 = c.z + s.z * .5f + .2f;
@@ -70,7 +70,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // opened to the outside at the lobby's south-west corner. Cap the edge without touching the retained frontages.
         static int CapInfillSlot(Transform target, Transform g)
         {
-            var lobby = target.Find("FacilityConnections/LogisticsFrontages/LobbySouthInfill"); var cargo = target.Find("FacilityConnections/LogisticsFrontages/LogisticsNorthInfill");
+            var lobby = target.FindAuthored("FacilityConnections/LogisticsFrontages/LobbySouthInfill"); var cargo = target.FindAuthored("FacilityConnections/LogisticsFrontages/LogisticsNorthInfill");
             if (lobby == null || cargo == null || !lobby.gameObject.activeInHierarchy) return 0; // the dome replaced that lobby wall
             var a = lobby.GetComponent<Renderer>().bounds; var b = cargo.GetComponent<Renderer>().bounds;
             float z0 = Mathf.Min(a.min.z, b.min.z), z1 = Mathf.Max(a.max.z, b.max.z), h = Mathf.Max(a.max.y, b.max.y);

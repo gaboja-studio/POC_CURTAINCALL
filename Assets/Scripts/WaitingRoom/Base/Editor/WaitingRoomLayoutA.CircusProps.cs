@@ -126,7 +126,7 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             foreach (var set in target.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("CanvasOnCrate")).ToArray())
             {
-                MuteFacility(set.Find("WallClothesline"));
+                MuteFacility(set.FindAuthored("WallClothesline"));
                 var cloth = set.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith("SM_MET_TangledCloth")); if (cloth == null) continue;
                 var cb = Bounds(cloth);
                 var crate = set.parent.GetComponentsInChildren<Renderer>().Where(r => r.name.Contains("Crate") && !r.transform.IsChildOf(set))
@@ -153,11 +153,11 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void JunkStorageProps(Transform target, Transform g)
         {
-            var room = target.Find("S05_JunkStorage"); if (room == null) return;
-            var sheets = room.Find("UnderSheets");
+            var room = target.FindAuthored("S05_JunkStorage"); if (room == null) return;
+            var sheets = room.FindAuthored("UnderSheets");
             // Primitive stand-ins with a real asset now: the sheeted cannon, costume trunks and luggage bundles.
             MuteNamed(sheets, "CannonBarrel", "CannonMuzzle", "CannonCarriage", "CarriageWheel", "DustSheet", "DustSheetFold", "DustSheetHem");
-            MuteNamed(room.Find("Archive"), "CostumeTrunk", "EastCrateLuggage");
+            MuteNamed(room.FindAuthored("Archive"), "CostumeTrunk", "EastCrateLuggage");
             var p = NewPlacer(target, g, Rect.MinMaxRect(27.5f, 84.3f, 42.1f, 103.9f), 0, room);
             p.KeepOut.Add(Rect.MinMaxRect(27f, 87f, 31f, 91.6f)); p.KeepOut.Add(Rect.MinMaxRect(27f, 96.8f, 31f, 101.2f)); // both doors from the pipe zone
             p.KeepOut.Add(Rect.MinMaxRect(30.5f, 88.4f, 41.5f, 90.2f)); // cross aisle to the east bays
@@ -189,7 +189,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void PropRoomProps(Transform target, Transform g)
         {
-            var room = target.Find("S04_PropRoom"); if (room == null) return;
+            var room = target.FindAuthored("S04_PropRoom"); if (room == null) return;
             var off = new Vector2(room.position.x - PropRoot0.x, room.position.z - PropRoot0.z);
             var p = NewPlacer(target, g, new Rect(Rect.MinMaxRect(6.6f, 56f, 17.9f, 65.4f).position + off, new Vector2(11.3f, 9.4f)), 0, room); p.Offset = off;
             p.Keep(Rect.MinMaxRect(6.4f, 59.1f, 9.6f, 63.5f));   // inside the doorway (west wall, 04)
@@ -212,12 +212,12 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void StageGearProps(Transform target, Transform g)
         {
-            var hall = target.Find("S11_StageGear"); if (hall == null) return;
-            var zone = hall.Find("Zone11");
+            var hall = target.FindAuthored("S11_StageGear"); if (hall == null) return;
+            var zone = hall.FindAuthored("Zone11");
             // Tripod lamps were primitives; stand real floodlights where they were.
             var lampSpots = zone.Cast<Transform>().Where(t => t.name == "LampPost").Select(t => t.position).ToArray();
             MuteNamed(zone, "LampLeg", "LampPost", "StageLampBody");
-            var p = NewPlacer(target, g, Rect.MinMaxRect(-21.6f, 22.4f, 1.2f, 55.2f), 0, hall, target.Find("S12_CargoBay"), target.Find("FacilityConnections"));
+            var p = NewPlacer(target, g, Rect.MinMaxRect(-21.6f, 22.4f, 1.2f, 55.2f), 0, hall, target.FindAuthored("S12_CargoBay"), target.FindAuthored("FacilityConnections"));
             // Keep the performance-object spawn rings, the lobby doorways and the long cross aisle clear.
             foreach (var c in zone.Cast<Transform>().Where(t => t.name.EndsWith("_Mark")))
             { var b = c.GetComponent<Renderer>().bounds; p.KeepOut.Add(Rect.MinMaxRect(b.min.x - 1f, b.min.z - 1f, b.max.x + 1f, b.max.z + 1f)); }
@@ -257,7 +257,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static int StockRack(Transform rack, Transform g)
         {
             MuteNamed(rack, "Pallet", "WrappedLoad", "CartonLoad", "CrateLoad");
-            var assembledRack = rack.Find("EmptyPalletRack");
+            var assembledRack = rack.FindAuthored("EmptyPalletRack");
             var frame = assembledRack != null ? assembledRack : rack;
             var uprights = frame.Cast<Transform>().Where(t => t.name == "Upright").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
             var beams = frame.Cast<Transform>().Where(t => t.name == "Beam").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
@@ -387,8 +387,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void CargoBayProps(Transform target, Transform g)
         {
-            var bay = target.Find("S12_CargoBay"); if (bay == null) return;
-            var p = NewPlacer(target, g, Rect.MinMaxRect(1.5f, 22.4f, 27.6f, 55.2f), 0, bay, target.Find("S11_StageGear"), target.Find("FacilityConnections"));
+            var bay = target.FindAuthored("S12_CargoBay"); if (bay == null) return;
+            var p = NewPlacer(target, g, Rect.MinMaxRect(1.5f, 22.4f, 27.6f, 55.2f), 0, bay, target.FindAuthored("S11_StageGear"), target.FindAuthored("FacilityConnections"));
             int filled = 0;
             foreach (var rack in bay.GetComponentsInChildren<Transform>().Where(t => t.name == "PalletRack").ToArray()) filled += StockRack(rack, Group(g, "RackStock", Origin));
             CircusLog.Add("rack slots stocked " + filled);

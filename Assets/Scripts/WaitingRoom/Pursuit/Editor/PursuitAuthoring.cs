@@ -122,17 +122,17 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         public const string PlacementGroup = "PursuitPlacements";
         public static Transform PlacementParent(PursuitRoom room)
         {
-            var layout = room.gameObject.scene.GetRootGameObjects().FirstOrDefault(g => g.name == "WaitingRoom_LayoutA");
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(room.gameObject.scene)?.gameObject;
             if (layout == null) return room.transform;
-            var space = layout.transform.Find(room.name == "Lobby" ? "S01_Lobby" : room.name);
-            if (space == null || !PrefabUtility.IsAnyPrefabInstanceRoot(space.gameObject)) space = layout.transform.Find("FacilityConnections");
+            var space = layout.transform.FindAuthored(room.name == "Lobby" ? "S01_Lobby" : room.name);
+            if (space == null || !PrefabUtility.IsAnyPrefabInstanceRoot(space.gameObject)) space = layout.transform.FindAuthored("FacilityConnections");
             if (space == null || !PrefabUtility.IsAnyPrefabInstanceRoot(space.gameObject)) return room.transform;
-            var group = space.Find(PlacementGroup);
+            var group = space.FindAuthored(PlacementGroup);
             if (group != null) return group;
             group = new GameObject(PlacementGroup).transform;
             group.SetParent(space, false);
             ApplyToPrefab(group);
-            return space.Find(PlacementGroup);
+            return space.FindAuthored(PlacementGroup);
         }
 
         // 배치 창은 드래그 중에도 Dirty를 부르므로 프리팹 저장은 편집이 멈춘 뒤 한 번에 한다.

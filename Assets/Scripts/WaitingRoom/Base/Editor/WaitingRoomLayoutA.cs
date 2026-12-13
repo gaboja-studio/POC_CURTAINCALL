@@ -16,10 +16,11 @@ namespace CurtainCall.WaitingRoom.Editor
     // Task-075 Layout A: builds the bird's-eye plan "대기실 공간 구조 A" as an abandoned factory hall that once housed a circus.
     // Tone follows Task-060 Layout/global.md: darkness by default, warm bulb pools only at functional points,
     // dark walls and pipes, rusted broken concrete, a faded tent as the only saturated element.
-    // The preserved WaitingRoomGreybox is only read and copied. Only generated LayoutA roots are replaced.
+    // The archived WaitingRoomGreybox is only read and copied.
     public static partial class WaitingRoomLayoutA
     {
         const string ScenePath = "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity";
+        const string SourcePrefabPath = "Assets/Scenes/Tests/WaitingRoom/Base/Prefabs/WaitingRoomGreybox.prefab";
         const string AssetDir = "Assets/Scenes/Tests/WaitingRoom/Base/LayoutA";
         const string FactoryPrefabs = "Assets/_ThirdParty/LeartesStudios/AbandonedFactory/HDRP/Art/Prefabs/";
         const string FactoryTextures = "Assets/_ThirdParty/LeartesStudios/AbandonedFactory/HDRP/Art/Textures/";
@@ -117,14 +118,14 @@ namespace CurtainCall.WaitingRoom.Editor
                 BuildLighting(Group(lobby, "Lighting", Origin));
                 BuildLobbyGameplay(lobby);
                 Group(lobby, "LoungeReservation", W(0, -9.3f)); // Stage 5 builds the lounge here.
-                if (target.Find("S04_PropRoom") != null) OpenPortal(target, "04"); // rooms already built keep their doorway open
-                if (target.Find("S02_Dormitory") != null) OpenPortal(target, "02");
-                if (target.Find("S06_StageCorridor") != null) OpenPortal(target, "06");
-                if (target.Find("S09_PracticeRoom") != null) OpenPortal(target, "09");
-                if (target.Find("WC_WestCorridor") != null) OpenPortal(target, "WC");
-                if (target.Find("S08_ElevatorHall") != null) OpenPortal(target, "08");
-                if (target.Find("S11_StageGear") != null) OpenPortal(target, "11");
-                if (target.Find("S12_CargoBay") != null) OpenPortal(target, "12");
+                if (target.FindAuthored("S04_PropRoom") != null) OpenPortal(target, "04"); // rooms already built keep their doorway open
+                if (target.FindAuthored("S02_Dormitory") != null) OpenPortal(target, "02");
+                if (target.FindAuthored("S06_StageCorridor") != null) OpenPortal(target, "06");
+                if (target.FindAuthored("S09_PracticeRoom") != null) OpenPortal(target, "09");
+                if (target.FindAuthored("WC_WestCorridor") != null) OpenPortal(target, "WC");
+                if (target.FindAuthored("S08_ElevatorHall") != null) OpenPortal(target, "08");
+                if (target.FindAuthored("S11_StageGear") != null) OpenPortal(target, "11");
+                if (target.FindAuthored("S12_CargoBay") != null) OpenPortal(target, "12");
                 int remapped = RemapReferences(lobby);
                 int outer = RemapExistingReferences(scene, lobby);
                 Physics.SyncTransforms();
@@ -140,7 +141,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildShop()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: copy shop pillar");
             try
@@ -164,8 +165,8 @@ namespace CurtainCall.WaitingRoom.Editor
                 PlaceCopy("Mood/InteriorArt/StorageTrunk_0", extras, W(ShopPillar.x - 1.6f, ShopPillar.y - 1.4f), 80f); // south-west of the pillar, clear of the stair foot
                 PlaceFactory("SM_Woodpallet_1", extras, W(ShopPillar.x - 1.3f, ShopPillar.y - 2.2f), 8);
                 // The pillar runs on up to the hall roof (2026-10-27): the same steel continues from its old 10 m top, banded at the joints.
-                var pillarBounds = Footprint(shop.Find("Pillar"));
-                var pillarMat = shop.Find("Pillar").GetComponentInChildren<Renderer>().sharedMaterial;
+                var pillarBounds = Footprint(shop.FindAuthored("Pillar"));
+                var pillarMat = shop.FindAuthored("Pillar").GetComponentInChildren<Renderer>().sharedMaterial;
                 Box(extras, "PillarToRoof", new Vector3(pillarBounds.center.x, (pillarBounds.max.y + WallHeight) * .5f, pillarBounds.center.z), new Vector3(pillarBounds.size.x, WallHeight - pillarBounds.max.y, pillarBounds.size.z), pillarMat);
                 foreach (var y in new[] { pillarBounds.max.y, TrussY - .6f, WallHeight - .25f })
                     Box(extras, "PillarBand", new Vector3(pillarBounds.center.x, y, pillarBounds.center.z), new Vector3(pillarBounds.size.x + .12f, .2f, pillarBounds.size.z + .12f), Mat("LA_Bronze"));
@@ -187,7 +188,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildPropRoom()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build prop room");
             try
@@ -262,7 +263,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildDormitory()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build dormitory and restroom");
             try
@@ -360,7 +361,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 // Breakable wall into the pipe zone (plan: restroom - breakable wall - pipe zone - 05), left broken open for now
                 // (2026-10-27); the breaking itself comes later. Until the pipe zone is built the hole is closed off.
                 BrokenWall(rest, new Vector2(RestX1, BreachZ), Vector3.forward, Vector3.left, BreachWidth, Mat("LA_TealTile"));
-                if (target.Find("P05_PipeZone") == null)
+                if (target.FindAuthored("P05_PipeZone") == null)
                     TempClosure(Group(rest, "BreachClosure", rest.position), new Vector2(RestX1, BreachZ), Vector3.forward, Vector3.left, BreachWidth, "배관 구역");
                 OpenPortal(target, "02");
                 int remapped = RemapReferences(root);
@@ -376,8 +377,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void ValidateDormitory(Transform root)
         {
-            var portal = root.parent.Find("S01_Lobby/FutureConnections/Portal_02");
-            if (portal != null && portal.Find("TemporaryClosure") != null) throw new InvalidOperationException("Dormitory portal still closed");
+            var portal = root.parent.FindAuthored("S01_Lobby/FutureConnections/Portal_02");
+            if (portal != null && portal.FindAuthored("TemporaryClosure") != null) throw new InvalidOperationException("Dormitory portal still closed");
             if (root.GetComponentsInChildren<Component>(true).Any(c => c == null)) throw new InvalidOperationException("Missing script in dormitory");
             if (!Physics.Raycast(W(DormDoorX, LobbyN + .25f, 1f), Vector3.down, out var hit, 2f) || Mathf.Abs(hit.point.y) > .01f)
                 throw new InvalidOperationException("No floor under the dormitory doorway");
@@ -403,7 +404,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildStageRoute()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build stage corridor and entrance");
             try
@@ -456,7 +457,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 foreach (var path in new[] { "Mood/VisibilityLighting/Corridor_Near", "Mood/VisibilityLighting/Corridor_Middle", "Mood/VisibilityLighting/Corridor_Far",
                              "Mood/VisibilityLighting/StageEntrance", "Mood/Lights/StageEntrance_RedSpill", "Mood/LightingPass/Spot_StageCurtain", "S06_StageCorridor_Temp/Label" })
                     Route(Required(path), "Lighting");
-                FaceStageSign(art.Find("WallDressing/Sign_무대 →"));
+                FaceStageSign(art.FindAuthored("WallDressing/Sign_무대 →"));
                 var vaultSource = Required("Mood/Tunnel/Vault");
                 var vault = Copy(vaultSource, art);
                 vault.localScale = Vector3.Scale(vault.localScale, new Vector3((CorX1 - CorX0) / 42f, 1, 1));
@@ -490,7 +491,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 BuildNightShutter(corridor);
                 OpenPortal(target, "06");
                 BuildWaitingRoomArea(target);
-                int remapped = RemapReferences(corridor) + RemapReferences(stage) + RemapReferences(target.Find("ExplorationTimer"));
+                int remapped = RemapReferences(corridor) + RemapReferences(stage) + RemapReferences(target.FindAuthored("ExplorationTimer"));
                 var gather = stage.GetComponentInChildren<StageEntranceGather>();
                 gather.ApplyArea(); // lays the floor border strips around the moved box
                 int outer = RemapExistingReferences(scene, corridor) + RemapExistingReferences(scene, stage) + Connect<WaitingRoomUiBinding>(scene, "gather", gather);
@@ -523,7 +524,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildElevatorHall()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build elevator hall");
             try
@@ -609,13 +610,13 @@ namespace CurtainCall.WaitingRoom.Editor
             var shift = new Vector3(BoothX0 - 10.2f, 0, BoothDoorZ - 6.5f); // original curtain at (10.2, 6.5)
             var gameplay = Copy(Required("WaitingRoomGameplay/S08_ExpertRoom"), booth);
             gameplay.position += shift;
-            Object.DestroyImmediate(gameplay.Find("Floor").gameObject); // the hall has its own floor
+            Object.DestroyImmediate(gameplay.FindAuthored("Floor").gameObject); // the hall has its own floor
             var curtain = Copy(Required("Mood/Curtains/Curtain_ExpertRoom"), booth);
             curtain.position += shift;
             // Sofa and table: the original room was 8 m deep, the booth 4 m, so they move closer to the curtain.
             foreach (var (name, visual, nx, nz) in new[] { ("Sofa", "WaitingSofa", HallX1 - .7f, 6.6f), ("Table", "CoffeeTable", 23.9f, 8.4f) })
             {
-                MoveCenter(gameplay.Find(name), nx, nz);
+                MoveCenter(gameplay.FindAuthored(name), nx, nz);
                 MoveCenter(Copy(Required("Mood/Furnishings/ExpertRoom/" + visual), booth), nx, nz);
             }
             // Partitions: dark wood below, crimson velvet above, a low ceiling; the curtain opening stays clear.
@@ -647,8 +648,8 @@ namespace CurtainCall.WaitingRoom.Editor
             if (inside.x < W(BoothX0, 0).x + .3f || inside.z > W(0, BoothZ1).z - .3f) throw new InvalidOperationException("Expert inside point is not in the booth");
             foreach (var labels in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<WaitingRoomWorldLabels>(true)))
                 if (new SerializedObject(labels).FindProperty("expert").objectReferenceValue != views[0]) throw new InvalidOperationException("World labels do not point at the moved expert room");
-            var portal = hall.parent.Find("S01_Lobby/FutureConnections/Portal_08");
-            if (portal != null && portal.Find("TemporaryClosure") != null) throw new InvalidOperationException("08 portal still closed");
+            var portal = hall.parent.FindAuthored("S01_Lobby/FutureConnections/Portal_08");
+            if (portal != null && portal.FindAuthored("TemporaryClosure") != null) throw new InvalidOperationException("08 portal still closed");
             if (hall.GetComponentsInChildren<Component>(true).Any(c => c == null)) throw new InvalidOperationException("Missing script in elevator hall");
             foreach (var (p, what) in new[] { (inside, "expert inside"), (((Component)so.FindProperty("outside").objectReferenceValue).transform.position, "expert outside") })
                 CheckStanding(new Vector3(p.x, .1f, p.z), hall.parent, what);
@@ -669,7 +670,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildStorageWing()
         {
             var (scene, target) = Begin();
-            if (target.Find("S02_Dormitory") == null) throw new InvalidOperationException("Build the dormitory first.");
+            if (target.FindAuthored("S02_Dormitory") == null) throw new InvalidOperationException("Build the dormitory first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build pipe zone and waste storage");
             try
@@ -721,7 +722,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 }
 
                 // The restroom's broken wall now leads somewhere: drop its temporary closure.
-                var closure = target.Find("S02_Dormitory/Restroom/BreachClosure");
+                var closure = target.FindAuthored("S02_Dormitory/Restroom/BreachClosure");
                 if (closure != null) Undo.DestroyObjectImmediate(closure.gameObject);
                 int remapped = RemapReferences(pipes) + RemapReferences(store);
                 Physics.SyncTransforms();
@@ -836,7 +837,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static void ValidateStorageWing(Transform pipes, Transform store)
         {
             var root = pipes.parent;
-            if (root.Find("S02_Dormitory/Restroom/BreachClosure") != null) throw new InvalidOperationException("Restroom breach still closed");
+            if (root.FindAuthored("S02_Dormitory/Restroom/BreachClosure") != null) throw new InvalidOperationException("Restroom breach still closed");
             if (pipes.GetComponentsInChildren<Component>(true).Concat(store.GetComponentsInChildren<Component>(true)).Any(c => c == null)) throw new InvalidOperationException("Missing script in storage wing");
             foreach (var (x, z, what) in new[] { (RestX1 - .8f, BreachZ, "restroom side of the breach"), (RestX1 + .25f, BreachZ, "in the breach"), (PipeX0 + 1f, BreachZ, "pipe zone entry"),
                          (23f, 19.3f, "pipe zone crossing"), (PipeX1 - .8f, PipeDoorZ, "pipe zone south opening"), (StoreX0 + 1f, PipeDoorZ, "storage entry"), (34.5f, 19.8f, "storage aisle"), (39.6f, 20f, "storage east"),
@@ -846,7 +847,7 @@ namespace CurtainCall.WaitingRoom.Editor
             // Only one way in: the storage room has no door but the pipe zone's.
             foreach (var r in store.GetComponentsInChildren<Renderer>())
                 if (r.bounds.min.x < W(StoreX0 - .2f, 0).x || r.bounds.max.x > W(StoreX1 + .1f, 0).x || r.bounds.max.z > W(0, StoreZ1 + .1f).z || r.bounds.min.z < W(0, StoreZ0 - .1f).z)
-                    if (!r.transform.IsChildOf(store.Find("Shell"))) throw new InvalidOperationException("Outside the storage room: " + r.name);
+                    if (!r.transform.IsChildOf(store.FindAuthored("Shell"))) throw new InvalidOperationException("Outside the storage room: " + r.name);
             if (pipes.GetComponentsInChildren<Light>().Length + store.GetComponentsInChildren<Light>().Length > 8) throw new InvalidOperationException("Too many storage wing lights");
         }
 
@@ -893,7 +894,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void OpenClosure(Transform target, string path)
         {
-            var t = target.Find(path);
+            var t = target.FindAuthored(path);
             if (t != null) Undo.DestroyObjectImmediate(t.gameObject);
         }
 
@@ -918,7 +919,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildWorkshop()
         {
             var (scene, target) = Begin();
-            if (target.Find("WC_WestCorridor") == null || target.Find("S09_PracticeRoom") == null) throw new InvalidOperationException("Build the west corridor and the practice room first.");
+            if (target.FindAuthored("WC_WestCorridor") == null || target.FindAuthored("S09_PracticeRoom") == null) throw new InvalidOperationException("Build the west corridor and the practice room first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build workshop");
             try
@@ -986,7 +987,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildStageGear()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build logistics hall (11, 12)");
             try
@@ -1318,7 +1319,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildBasement()
         {
             var (scene, target) = Begin();
-            if (target.Find("WC_WestCorridor") == null) throw new InvalidOperationException("Build the west corridor first.");
+            if (target.FindAuthored("WC_WestCorridor") == null) throw new InvalidOperationException("Build the west corridor first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build stairwell and B1");
             try
@@ -1352,12 +1353,12 @@ namespace CurtainCall.WaitingRoom.Editor
 
                 OpenClosure(target, "WC_WestCorridor/Connections/Closure_계단 (B1)");
                 int remapped = 0;
-                foreach (var n in new[] { "ST_Stairwell", "B1_MachineRoom", "B1_OfficeLink", "B1_Office", "B1_ChangingRoom", "B1_EscapeCorridor", "B1_EscapeEntrance" }) remapped += RemapReferences(target.Find(n));
+                foreach (var n in new[] { "ST_Stairwell", "B1_MachineRoom", "B1_OfficeLink", "B1_Office", "B1_ChangingRoom", "B1_EscapeCorridor", "B1_EscapeEntrance" }) remapped += RemapReferences(target.FindAuthored(n));
                 Physics.SyncTransforms();
                 AssertUnchanged(original);
                 ValidateBasement(target);
                 Finish(scene, undo, "stage-08-basement-copy-manifest.md", "8단계 계단·B1 복제·배치 목록", st, remapped, 0);
-                int lights = new[] { "ST_Stairwell", "B1_MachineRoom", "B1_Office", "B1_ChangingRoom", "B1_EscapeEntrance" }.Sum(n => target.Find(n).GetComponentsInChildren<Light>().Length);
+                int lights = new[] { "ST_Stairwell", "B1_MachineRoom", "B1_Office", "B1_ChangingRoom", "B1_EscapeEntrance" }.Sum(n => target.FindAuthored(n).GetComponentsInChildren<Light>().Length);
                 return $"Stairwell and B1 built; lights={lights}";
             }
             catch { LevelY = 0; Undo.RevertAllDownToGroup(undo); throw; }
@@ -1650,7 +1651,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 if (blockers.Length > 0) throw new InvalidOperationException($"Blocked {what}: {string.Join(",", blockers.Select(b => b.name))}");
             }
             if (!Physics.Raycast(W(-19.3f, -8f, B1Level + 1.2f), Vector3.back, 2f, ~0, QueryTriggerInteraction.Ignore)) throw new InvalidOperationException("Escape door is open");
-            if (target.Find("WC_WestCorridor/Connections/Closure_계단 (B1)") != null) throw new InvalidOperationException("Stairs door still closed");
+            if (target.FindAuthored("WC_WestCorridor/Connections/Closure_계단 (B1)") != null) throw new InvalidOperationException("Stairs door still closed");
         }
 
         // Stage 5 lounge (plan LG, inside the lobby south of the spawn): a half-open rest corner. A faded curtain screen on the
@@ -1662,7 +1663,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildLounge()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build lounge");
             try
@@ -1728,7 +1729,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildWestCorridor()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build west corridor");
             try
@@ -1742,8 +1743,8 @@ namespace CurtainCall.WaitingRoom.Editor
                 floorCollider.AddComponent<BoxCollider>().size = new Vector3(-LobbyW + .1f - WcX0 + .1f, .2f, WcZ1 - WcZ0 + .2f);
 
                 var connections = Group(root, "Connections", root.position);
-                if (target.Find("ST_Stairwell") == null) TempClosure(connections, new Vector2(WcX0, WcDoorZ), Vector3.forward, Vector3.right, WcDoorWidth, "계단 (B1)");
-                if (target.Find("S10_Workshop") == null) TempClosure(connections, new Vector2(WcNorthDoorX, WcZ1), Vector3.right, Vector3.back, 2.8f, "10 작업실");
+                if (target.FindAuthored("ST_Stairwell") == null) TempClosure(connections, new Vector2(WcX0, WcDoorZ), Vector3.forward, Vector3.right, WcDoorWidth, "계단 (B1)");
+                if (target.FindAuthored("S10_Workshop") == null) TempClosure(connections, new Vector2(WcNorthDoorX, WcZ1), Vector3.right, Vector3.back, 2.8f, "10 작업실");
 
                 // A plain service passage: pipes overhead, a few drums and crates against the south wall, two dim caged lamps.
                 var dressing = Group(root, "Dressing", root.position);
@@ -1776,9 +1777,9 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void ValidateWestCorridor(Transform root)
         {
-            var portal = root.parent.Find("S01_Lobby/FutureConnections/Portal_WC");
-            if (portal == null || portal.Find("TemporaryClosure") != null) throw new InvalidOperationException("Lobby west corridor portal missing or closed");
-            if (root.parent.Find("S01_Lobby/FutureConnections/Portal_13") != null || root.parent.Find("S01_Lobby/FutureConnections/Portal_10") != null)
+            var portal = root.parent.FindAuthored("S01_Lobby/FutureConnections/Portal_WC");
+            if (portal == null || portal.FindAuthored("TemporaryClosure") != null) throw new InvalidOperationException("Lobby west corridor portal missing or closed");
+            if (root.parent.FindAuthored("S01_Lobby/FutureConnections/Portal_13") != null || root.parent.FindAuthored("S01_Lobby/FutureConnections/Portal_10") != null)
                 throw new InvalidOperationException("Old lobby west doors still present; rebuild the lobby");
             if (root.GetComponentsInChildren<Component>(true).Any(c => c == null)) throw new InvalidOperationException("Missing script in west corridor");
             if (!Physics.Raycast(W(-LobbyW - .25f, WcDoorZ, 1f), Vector3.down, out var hit, 2f) || Mathf.Abs(hit.point.y) > .01f)
@@ -1786,8 +1787,8 @@ namespace CurtainCall.WaitingRoom.Editor
             foreach (var (x, z, what) in new[] { (-LobbyW - .25f, WcDoorZ, "corridor doorway"), (WcX1 - 1f, WcDoorZ, "corridor east"), (-21.5f, WcDoorZ, "corridor middle"), (WcX0 + 1.2f, WcDoorZ, "corridor west end") })
                 CheckStanding(W(x, z, .1f), root.parent, what);
             // Both doors into unbuilt rooms stay shut.
-            if (root.parent.Find("ST_Stairwell") == null && !Physics.Raycast(W(WcX0 + 1.2f, WcDoorZ, 1f), Vector3.left, 2f)) throw new InvalidOperationException("Stairs door is open into nothing");
-            if (root.parent.Find("S10_Workshop") == null && !Physics.Raycast(W(WcNorthDoorX, WcZ1 - 1f, 1f), Vector3.forward, 2f)) throw new InvalidOperationException("Workshop door is open into nothing");
+            if (root.parent.FindAuthored("ST_Stairwell") == null && !Physics.Raycast(W(WcX0 + 1.2f, WcDoorZ, 1f), Vector3.left, 2f)) throw new InvalidOperationException("Stairs door is open into nothing");
+            if (root.parent.FindAuthored("S10_Workshop") == null && !Physics.Raycast(W(WcNorthDoorX, WcZ1 - 1f, 1f), Vector3.forward, 2f)) throw new InvalidOperationException("Workshop door is open into nothing");
             if (root.GetComponentsInChildren<Light>().Length > 3) throw new InvalidOperationException("Too many west corridor lights");
         }
 
@@ -1810,7 +1811,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string BuildPracticeRoom()
         {
             var (scene, target) = Begin();
-            if (target.Find("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
+            if (target.FindAuthored("S01_Lobby") == null) throw new InvalidOperationException("Build the lobby first.");
             var original = Snapshot(source);
             int undo = StartUndo("Layout A: build practice arena");
             try
@@ -1860,7 +1861,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 new[] { (3, PracDoorX, PracDoorWidth, .5f), (1, PracDoorX, PracDoorWidth, .5f), (0, PracWestDoorZ, WsDoorWidth, .1f) }, westThickness: .1f);
             FloorCollider(corr, CorrX0, CorrX1, CorrZ0 - .5f, PracZ0);
             var connections = Group(corr, "Connections", corr.position);
-            if (target.Find("S10_Workshop") == null) TempClosure(connections, new Vector2(CorrX0, PracWestDoorZ), Vector3.forward, Vector3.right, WsDoorWidth, "10 작업실");
+            if (target.FindAuthored("S10_Workshop") == null) TempClosure(connections, new Vector2(CorrX0, PracWestDoorZ), Vector3.forward, Vector3.right, WsDoorWidth, "10 작업실");
             var g = Group(corr, "Dressing", corr.position);
             PipeRun(g, new(CorrX0 + .3f, CorrZ0 + .2f), new(CorrX0 + .3f, PracZ0 - .2f), CorrHeight - 1f, .2f);
             PipeRun(g, new(CorrX1 - .3f, CorrZ0 + .2f), new(CorrX1 - .3f, PracZ0 - .2f), CorrHeight - 1.5f, .14f);
@@ -2236,8 +2237,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void ValidatePracticeRoom(Transform room)
         {
-            var portal = room.parent.Find("S01_Lobby/FutureConnections/Portal_09");
-            if (portal != null && portal.Find("TemporaryClosure") != null) throw new InvalidOperationException("Practice corridor portal still closed");
+            var portal = room.parent.FindAuthored("S01_Lobby/FutureConnections/Portal_09");
+            if (portal != null && portal.FindAuthored("TemporaryClosure") != null) throw new InvalidOperationException("Practice corridor portal still closed");
             if (room.GetComponentsInChildren<Component>(true).Any(c => c == null)) throw new InvalidOperationException("Missing script in practice arena");
             if (!Physics.Raycast(W(PracDoorX, LobbyN + .25f, 1f), Vector3.down, out var hit, 2f) || Mathf.Abs(hit.point.y) > .01f)
                 throw new InvalidOperationException("No floor under the practice corridor doorway");
@@ -2257,12 +2258,12 @@ namespace CurtainCall.WaitingRoom.Editor
             if (flight.Length > 0) throw new InvalidOperationException("Cannon lane blocked: " + string.Join(",", flight.Select(h => h.name)));
             if (TowerEastX - TowerWestX < 12f || CannonLanding.y - CannonLaunch.y < 12f) throw new InvalidOperationException("Practice lanes too short");
             if (room.GetComponentsInChildren<Light>().Length > 10) throw new InvalidOperationException("Too many practice arena lights");
-            var arena = room.Find("Arena");
+            var arena = room.FindAuthored("Arena");
             foreach (var r in arena.GetComponentsInChildren<Renderer>())
                 if (r.bounds.min.x < W(PracX0 - .05f, 0).x || r.bounds.max.x > W(PracX1 + .05f, 0).x || r.bounds.max.z > W(0, PracZ1 + .05f).z || r.bounds.min.z < W(0, PracZ0 - .6f).z || r.bounds.max.y > PracHeight + .3f)
-                    if (!r.transform.IsChildOf(arena.Find("Shell")) && !r.transform.IsChildOf(arena.Find("Overhead")))
+                    if (!r.transform.IsChildOf(arena.FindAuthored("Shell")) && !r.transform.IsChildOf(arena.FindAuthored("Overhead")))
                         throw new InvalidOperationException("Outside the practice arena: " + r.name);
-            if (room.parent.Find("S10_Workshop") == null && !Physics.Raycast(W(CorrX0 + .9f, PracWestDoorZ, 1f), Vector3.left, 2f)) throw new InvalidOperationException("Corridor - 10 opening is open into nothing");
+            if (room.parent.FindAuthored("S10_Workshop") == null && !Physics.Raycast(W(CorrX0 + .9f, PracWestDoorZ, 1f), Vector3.left, 2f)) throw new InvalidOperationException("Corridor - 10 opening is open into nothing");
         }
 
         // Flat annulus (or disc when inner = 0) in the XZ plane around the local origin.
@@ -2304,7 +2305,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static void ValidateLounge(Transform lounge)
         {
             if (lounge.GetComponentsInChildren<Component>(true).Any(c => c == null)) throw new InvalidOperationException("Missing script in lounge");
-            var spawn = lounge.parent.Find("S01_Lobby/Gameplay/SpawnPoints");
+            var spawn = lounge.parent.FindAuthored("S01_Lobby/Gameplay/SpawnPoints");
             foreach (Transform p in spawn) if (p.name.StartsWith("Spawn_")) CheckStanding(p.position, lounge.parent, "spawn " + p.name);
             foreach (var (x, z, what) in new[] { (0f, -7.4f, "lounge front"), (-1.1f, -8.5f, "west chair side"), (1.1f, -8.5f, "east chair side"), (0f, LobbyS + .8f, "behind the corner"), (-4f, -9.3f, "west of the screen"), (4f, -9.3f, "east of the screen") })
                 CheckStanding(W(x, z, .1f), lounge.parent, what);
@@ -2316,22 +2317,22 @@ namespace CurtainCall.WaitingRoom.Editor
         static void BuildNightShutter(Transform corridor)
         {
             var night = Copy(Required("NightSchedule"), corridor);
-            Object.DestroyImmediate(night.Find("ScheduleCloseUp").gameObject); // the lobby already owns the schedule close-up
-            var door = night.Find("WaitingRoomShutter");
-            var shutter = door.Find("Shutter");
+            Object.DestroyImmediate(night.FindAuthored("ScheduleCloseUp").gameObject); // the lobby already owns the schedule close-up
+            var door = night.FindAuthored("WaitingRoomShutter");
+            var shutter = door.FindAuthored("Shutter");
             var widen = new Vector3(1, DoorHeight / 3f, RouteDoorWidth / 3.33f); // old opening 3.33 x 3 m
             door.rotation = Quaternion.Euler(0, 180, 0) * door.rotation;
             door.localScale = Vector3.Scale(door.localScale, widen);
             float plane = CorX0 + .25f;
             door.position += W(plane, RouteDoorZ) - new Vector3(shutter.position.x, 0, shutter.position.z);
-            foreach (var t in new[] { door.Find("Sign_잠김"), door.Find("WarningLamp") })
+            foreach (var t in new[] { door.FindAuthored("Sign_잠김"), door.FindAuthored("WarningLamp") })
             {
                 t.localScale = Vector3.Scale(t.localScale, new Vector3(1 / widen.x, 1 / widen.y, 1 / widen.z));
                 t.rotation = Quaternion.Euler(0, 180, 0) * t.rotation;
             }
-            var sign = door.Find("Sign_잠김");
+            var sign = door.FindAuthored("Sign_잠김");
             sign.position = new Vector3(2 * W(plane, 0).x - sign.position.x, sign.position.y, sign.position.z); // mirrored to the lobby face of the shutter
-            var lamp = door.Find("WarningLamp");
+            var lamp = door.FindAuthored("WarningLamp");
             lamp.position = new Vector3(W(LobbyW - .2f, 0).x, DoorHeight + .75f, lamp.position.z); // above the marquee, on the lobby wall
         }
 
@@ -2349,8 +2350,8 @@ namespace CurtainCall.WaitingRoom.Editor
             {
                 ("Area_Lobby", -LobbyW, NotchX, LobbyS, LobbyN, true),
                 ("Area_LobbyEast", NotchX, LobbyW, NotchZ, LobbyN, true),
-                ("Area_Dormitory", DormX0, RestX1, LobbyN, DormZ1, target.Find("S02_Dormitory") != null),
-                ("Area_PropRoom", NotchX, PropX1, PropZ0, NotchZ, target.Find("S04_PropRoom") != null),
+                ("Area_Dormitory", DormX0, RestX1, LobbyN, DormZ1, target.FindAuthored("S02_Dormitory") != null),
+                ("Area_PropRoom", NotchX, PropX1, PropZ0, NotchZ, target.FindAuthored("S04_PropRoom") != null),
             };
             for (int i = 0; i < 4; i++)
             {
@@ -2394,17 +2395,17 @@ namespace CurtainCall.WaitingRoom.Editor
             Physics.SyncTransforms();
             if (!sealedDoor) throw new InvalidOperationException("Closed night shutter does not seal the 06 door");
 
-            var watch = Active<WaitingRoomExitWatch>(corridor.parent.Find("ExplorationTimer"));
+            var watch = Active<WaitingRoomExitWatch>(corridor.parent.FindAuthored("ExplorationTimer"));
             var areas = watch.GetComponentsInChildren<BoxCollider>();
             bool Inside(float x, float z) => areas.Any(a => a.enabled && a.bounds.Contains(W(x, z, .6f)));
             foreach (var (x, z, inside, what) in new[] { (.5f, -5.6f, true, "spawn"), (12f, 8f, true, "lobby east"), (LobbyW - .3f, RouteDoorZ, true, "lobby side of 06 door"),
                          (CorX0 + 1f, RouteDoorZ, false, "corridor"), (40f, RouteDoorZ, false, "stage entrance") })
                 if (Inside(x, z) != inside) throw new InvalidOperationException($"Exit watch wrong at {what}");
-            if (corridor.parent.Find("S02_Dormitory") != null && !Inside(DormDoorX, 18f)) throw new InvalidOperationException("Exit watch misses the dormitory");
-            if (corridor.parent.Find("S04_PropRoom") != null && !Inside(13.3f, -7.3f)) throw new InvalidOperationException("Exit watch misses the prop room");
+            if (corridor.parent.FindAuthored("S02_Dormitory") != null && !Inside(DormDoorX, 18f)) throw new InvalidOperationException("Exit watch misses the dormitory");
+            if (corridor.parent.FindAuthored("S04_PropRoom") != null && !Inside(13.3f, -7.3f)) throw new InvalidOperationException("Exit watch misses the prop room");
 
-            var portal = corridor.parent.Find("S01_Lobby/FutureConnections/Portal_06");
-            if (portal != null && portal.Find("TemporaryClosure") != null) throw new InvalidOperationException("06 portal still closed");
+            var portal = corridor.parent.FindAuthored("S01_Lobby/FutureConnections/Portal_06");
+            if (portal != null && portal.FindAuthored("TemporaryClosure") != null) throw new InvalidOperationException("06 portal still closed");
             if (corridor.GetComponentsInChildren<Component>(true).Concat(stage.GetComponentsInChildren<Component>(true)).Any(c => c == null)) throw new InvalidOperationException("Missing script in stage route");
             if (!Physics.Raycast(W(LobbyW + .25f, RouteDoorZ, 1f), Vector3.down, out var hit, 2f) || Mathf.Abs(hit.point.y) > .01f)
                 throw new InvalidOperationException("No floor under the 06 doorway");
@@ -2586,11 +2587,11 @@ namespace CurtainCall.WaitingRoom.Editor
         // A built room opens its lobby portal: the temporary curtain and shutter go, the sign stays.
         static void OpenPortal(Transform target, string id)
         {
-            var portal = target.Find("S01_Lobby/FutureConnections/Portal_" + id);
+            var portal = target.FindAuthored("S01_Lobby/FutureConnections/Portal_" + id);
             if (portal == null) return;
             foreach (var n in new[] { "TemporaryClosure", "RollerShutter" })
             {
-                var t = portal.Find(n);
+                var t = portal.FindAuthored(n);
                 if (t != null) Undo.DestroyObjectImmediate(t.gameObject);
             }
         }
@@ -2602,8 +2603,8 @@ namespace CurtainCall.WaitingRoom.Editor
             foreach (var labels in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<WaitingRoomWorldLabels>(true)))
                 if (new SerializedObject(labels).FindProperty("shelf").objectReferenceValue != shelves[0])
                     throw new InvalidOperationException("World labels do not point at the copied handover shelf");
-            var portal = room.parent.Find("S01_Lobby/FutureConnections/Portal_04");
-            if (portal != null && portal.Find("TemporaryClosure") != null) throw new InvalidOperationException("Prop room portal still closed");
+            var portal = room.parent.FindAuthored("S01_Lobby/FutureConnections/Portal_04");
+            if (portal != null && portal.FindAuthored("TemporaryClosure") != null) throw new InvalidOperationException("Prop room portal still closed");
             if (room.GetComponentsInChildren<Component>(true).Any(c => c == null)) throw new InvalidOperationException("Missing script in prop room");
             if (!Physics.Raycast(W(NotchX + .25f, PropDoorZ, 1f), Vector3.down, out var gapHit, 2f) || Mathf.Abs(gapHit.point.y) > .01f)
                 throw new InvalidOperationException("No floor under the prop room doorway");
@@ -2637,7 +2638,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static List<string> AuditDoorways(Transform target)
         {
             var doors = new List<(string name, Vector2 at, Vector2 along, Vector2 inward, float width, float inside, float outside, float y)>();
-            bool Active(string path) => target.Find(path) is Transform t && t.gameObject.activeInHierarchy;
+            bool Active(string path) => target.FindAuthored(path) is Transform t && t.gameObject.activeInHierarchy;
             bool dome = Active("S01_Lobby/Dome");
             if (!dome)
                 foreach (var wall in Walls)
@@ -2645,8 +2646,8 @@ namespace CurtainCall.WaitingRoom.Editor
                     var u = (wall.b - wall.a).normalized;
                     foreach (var d in wall.doors)
                     {
-                        var portal = target.Find("S01_Lobby/FutureConnections/Portal_" + d.Id);
-                        bool open = portal != null && portal.Find("TemporaryClosure") == null;
+                        var portal = target.FindAuthored("S01_Lobby/FutureConnections/Portal_" + d.Id);
+                        bool open = portal != null && portal.FindAuthored("TemporaryClosure") == null;
                         doors.Add(("lobby " + d.Id, wall.a + u * d.At, u, wall.inward, d.Width, .05f, open ? .55f : -1f, 0f));
                     }
                 }
@@ -2724,15 +2725,15 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string Validate()
         {
             var scene = SceneManager.GetActiveScene();
-            source = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoomGreybox").transform;
-            var target = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
+            source = LoadGreyboxSource();
+            var target = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
             Physics.SyncTransforms();
-            if (target.Find("Frame8Layout") != null) return ValidateFrame8(target);
-            ValidateLobby(target.Find("S01_Lobby"));
-            var shop = target.Find("S03_Shop");
+            if (target.FindAuthored("Frame8Layout") != null) return ValidateFrame8(target);
+            ValidateLobby(target.FindAuthored("S01_Lobby"));
+            var shop = target.FindAuthored("S03_Shop");
             if (shop != null) ValidateShop(scene, shop);
-            var corridor = target.Find("S06_StageCorridor");
-            if (corridor != null) ValidateStageRoute(scene, corridor, target.Find("S07_StageEntrance"));
+            var corridor = target.FindAuthored("S06_StageCorridor");
+            if (corridor != null) ValidateStageRoute(scene, corridor, target.FindAuthored("S07_StageEntrance"));
             // No glazing or daylight anywhere indoors (the restroom's ceiling light panels are fittings, not windows).
             var glass = target.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(r => r.name != "CeilingPanel" && r.sharedMaterials.Any(m => m != null && m.name.Contains("Skylight")));
             if (glass != null) throw new InvalidOperationException("Window still open to the sky: " + AnimationUtility.CalculateTransformPath(glass.transform, null));
@@ -3405,15 +3406,15 @@ namespace CurtainCall.WaitingRoom.Editor
             for (int i = 0; i < 4; i++)
             {
                 var pos = W(xs[i], -5.6f, .1f);
-                spawn.Find("Spawn_" + (i + 1)).position = pos;
-                spawn.Find("SpawnMark_" + (i + 1)).position = pos + Vector3.up * .01f;
+                spawn.FindAuthored("Spawn_" + (i + 1)).position = pos;
+                spawn.FindAuthored("SpawnMark_" + (i + 1)).position = pos + Vector3.up * .01f;
             }
             // Schedule board and its close-up camera move together onto the north wall, between the drapes.
             var board = Copy(Required("WaitingRoomGameplay/ScheduleBoard"), gameplay);
             var closeUp = Copy(Required("NightSchedule/ScheduleCloseUp"), gameplay);
             var delta = W(0, LobbyN - .1f, 1.9f) - Required("WaitingRoomGameplay/ScheduleBoard/Board").position;
             board.position += delta; closeUp.position += delta;
-            Box(gameplay, "ScheduleFrame", board.Find("Board").position + Vector3.forward * .04f, new Vector3(2.7f, 1.7f, .05f), Mat("LA_Bronze"));
+            Box(gameplay, "ScheduleFrame", board.FindAuthored("Board").position + Vector3.forward * .04f, new Vector3(2.7f, 1.7f, .05f), Mat("LA_Bronze"));
         }
 
         // ---------- validation ----------
@@ -3428,7 +3429,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var providers = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<PlayerSpawnPoints>()).Where(p => p.gameObject.activeInHierarchy).ToArray();
             if (providers.Length != 1 || scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<WaitingRoomSpawn>()).Count(p => p.gameObject.activeInHierarchy) != 1)
                 throw new InvalidOperationException("Expected one active spawn provider: " + string.Join(", ", providers.Select(p => AnimationUtility.CalculateTransformPath(p.transform, null))));
-            var spawn = lobby.Find("Gameplay/SpawnPoints").GetComponent<PlayerSpawnPoints>();
+            var spawn = lobby.FindAuthored("Gameplay/SpawnPoints").GetComponent<PlayerSpawnPoints>();
             var points = new SerializedObject(spawn).FindProperty("points");
             if (points.arraySize != 4) throw new InvalidOperationException("Expected four spawn references");
             for (int i = 0; i < 4; i++)
@@ -3437,10 +3438,10 @@ namespace CurtainCall.WaitingRoom.Editor
                     throw new InvalidOperationException("Spawn still references original");
                 CheckStanding(p.position, lobby.parent, "spawn " + p.name);
             }
-            foreach (Transform portal in lobby.Find("FutureConnections"))
-                if (portal.gameObject.activeInHierarchy) CheckStanding(portal.Find("Approach").position, lobby.parent, "approach " + portal.name);
+            foreach (Transform portal in lobby.FindAuthored("FutureConnections"))
+                if (portal.gameObject.activeInHierarchy) CheckStanding(portal.FindAuthored("Approach").position, lobby.parent, "approach " + portal.name);
             // Second level (rectangular lobby only; the dome has none): decks, bridge and stair flights walkable, torn bridge end barred.
-            if (lobby.Find("Structure") is Transform mezz && mezz.gameObject.activeInHierarchy)
+            if (lobby.FindAuthored("Structure") is Transform mezz && mezz.gameObject.activeInHierarchy)
             {
                 foreach (var (x, z, what) in new[] { (-8.5f, 12.4f, "north deck"), (-13.1f, 8f, "west deck"), (-8.6f, BridgeZ, "bridge"), ((StairX0 + StairX1) * .5f, StairZ0 + 2f, "stair flight") })
                     if (!Physics.Raycast(W(x, z, MezzY + 2f), Vector3.down, out var deckHit, MezzY + 2f, ~0, QueryTriggerInteraction.Ignore) || deckHit.point.y < .5f)
@@ -3460,7 +3461,7 @@ namespace CurtainCall.WaitingRoom.Editor
             foreach (var labels in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<WaitingRoomWorldLabels>(true)))
                 if (new SerializedObject(labels).FindProperty("delivery").objectReferenceValue != slots[0])
                     throw new InvalidOperationException("World labels do not point at the copied delivery slot");
-            var pillar = shop.Find("Pillar");
+            var pillar = shop.FindAuthored("Pillar");
             if (pillar == null || pillar.lossyScale != Required("S03_Shop/Pillar").lossyScale) throw new InvalidOperationException("Pillar must stay as the original");
             // Follow the occupied pillar face when the service alcove is turned towards the plaza.
             var offset = phones[0].transform.position - pillar.position;
@@ -3487,7 +3488,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string Capture(string name, Vector3 position, Vector3 lookAt, bool overhead, float size = 16f)
         {
-            var root = GameObject.Find("WaitingRoom_LayoutA").transform;
+            var root = CurtainCall.Settings.WaitingRoomScenes.FindLayout().transform;
             var hidden = new List<GameObject>();
             if (overhead)
                 foreach (var t in root.GetComponentsInChildren<Transform>())
@@ -3913,12 +3914,12 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             var scene = SceneManager.GetActiveScene();
             if (scene.path != ScenePath || EditorApplication.isPlaying) throw new InvalidOperationException("Open WaitingRoom in Edit mode.");
-            source = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoomGreybox").transform;
+            source = LoadGreyboxSource();
             if (source.gameObject.activeSelf) throw new InvalidOperationException("Original Greybox must stay inactive.");
             Copies.Clear(); Manifest.Clear(); Materials.Clear(); LevelY = 0;
             random = new System.Random(75);
-            var target = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
-            if (!allowFrame8 && target.Find("Frame8Layout") != null) throw new InvalidOperationException("Frame8 layout: use BuildFrame8Layout; old coordinate generators would change preserved rooms.");
+            var target = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
+            if (!allowFrame8 && target.FindAuthored("Frame8Layout") != null) throw new InvalidOperationException("Frame8 layout: use BuildFrame8Layout; old coordinate generators would change preserved rooms.");
             return (scene, target);
         }
 
@@ -3934,7 +3935,7 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             // Fit against the whole active layout, including expanded rooms and basement floors.
             // Keeping the old Greybox volume makes those spaces fall back to a fixed camera.
-            var layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA");
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject;
             ApplyFacilityRevision(scene, layout.transform);
             CurtainCall.WaitingRoom.EditorTools.WaitingRoomLayoutFitter.FitMouseLookZone(scene, layout.transform);
             Undo.CollapseUndoOperations(undo);
@@ -3942,14 +3943,14 @@ namespace CurtainCall.WaitingRoom.Editor
             AssetDatabase.SaveAssets();
             File.WriteAllLines(Path.Combine(ReportDir, manifestFile), new[]
             {
-                "# " + title, "", "원본: WaitingRoomGreybox(비활성 보존). 생성 도구: WaitingRoomLayoutA.", "",
+                "# " + title, "", "원본: WaitingRoomGreybox 프리팹. 생성 도구: WaitingRoomLayoutA.", "",
                 $"오브젝트: {root.GetComponentsInChildren<Transform>(true).Length}, 내부 참조 재연결: {remapped}, 바깥 참조 재연결: {outer}", "",
             }.Concat(Manifest.Distinct()));
         }
 
         static void Remove(Transform target, string name)
         {
-            var old = target.Find(name);
+            var old = target.FindAuthored(name);
             if (old == null) return;
             // Nothing outside a generated room may point into it, otherwise rebuilding would break a link.
             foreach (var root in old.gameObject.scene.GetRootGameObjects())
@@ -3967,7 +3968,14 @@ namespace CurtainCall.WaitingRoom.Editor
             Undo.DestroyObjectImmediate(old.gameObject);
         }
 
-        static Transform Required(string path) => source.Find(path) ?? throw new InvalidOperationException("Missing original: " + path);
+        static Transform LoadGreyboxSource()
+        {
+            var greybox = AssetDatabase.LoadAssetAtPath<GameObject>(SourcePrefabPath);
+            if (greybox == null) throw new InvalidOperationException("Missing Greybox source prefab: " + SourcePrefabPath);
+            return greybox.transform;
+        }
+
+        static Transform Required(string path) => source.FindAuthored(path) ?? throw new InvalidOperationException("Missing original: " + path);
 
         static Transform Group(Transform parent, string name, Vector3 position)
         {

@@ -98,9 +98,9 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string FixStairwellRisers() => RunPass("Stairwell risers clear of landing", target =>
         {
-            var st = target.Find("ST_Stairwell"); var landing = st.Find("MidLanding");
+            var st = target.FindAuthored("ST_Stairwell"); var landing = st.FindAuthored("MidLanding");
             var lb = landing.GetComponent<Renderer>().bounds;
-            var risers = st.Find("EnvironmentDetail/Stairwell");
+            var risers = st.FindAuthored("EnvironmentDetail/Stairwell");
             if (!Physics.Raycast(lb.center + Vector3.up, Vector3.right, out var wall, 6, ~0, QueryTriggerInteraction.Ignore)) throw new InvalidOperationException("No shaft wall");
             if (lb.max.x < wall.point.x - .2f) throw new InvalidOperationException("Landing already trimmed");
             // The risers keep to a 0.32 m chase against the wall; the landing stops at its edge.
@@ -137,8 +137,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string FixDormFloatingProps() => RunPass("Dormitory floating boxes settle", target =>
         {
-            var dorm = target.Find("S02_Dormitory/Dormitory");
-            var all = target.Find("S02_Dormitory").GetComponentsInChildren<Renderer>().Where(r => r.gameObject.activeInHierarchy).ToArray();
+            var dorm = target.FindAuthored("S02_Dormitory/Dormitory");
+            var all = target.FindAuthored("S02_Dormitory").GetComponentsInChildren<Renderer>().Where(r => r.gameObject.activeInHierarchy).ToArray();
             var boxy = new System.Text.RegularExpressions.Regex("(?i)box|crate|carton|case|trunk|linen|parcel");
             var moved = new List<string>();
             // Only loose boxes: clothes on bunks, vents and cabinet parts are meant to sit where they are.
@@ -162,12 +162,12 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string FurnishDormLife() => RunPass("Dormitory wardrobes, desks and chairs", target =>
         {
-            var root = target.Find("S02_Dormitory"); var dorm = root.Find("Dormitory");
+            var root = target.FindAuthored("S02_Dormitory"); var dorm = root.FindAuthored("Dormitory");
             Remove(dorm, "LivedIn");
-            var room = VisibleBounds(root.Find("Skin_Dormitory")); room.Expand(new Vector3(-.3f, 0, -.3f));
+            var room = VisibleBounds(root.FindAuthored("Skin_Dormitory")); room.Expand(new Vector3(-.3f, 0, -.3f));
             var g = Group(dorm, "LivedIn", room.center);
             var placer = new WallPlacer(room, 0, target.GetComponentsInChildren<Renderer>());
-            var beds = dorm.Find("Beds").Cast<Transform>().Where(t => t.name.StartsWith("Bed_")).Select(t => VisibleBounds(t).center).ToArray();
+            var beds = dorm.FindAuthored("Beds").Cast<Transform>().Where(t => t.name.StartsWith("Bed_")).Select(t => VisibleBounds(t).center).ToArray();
             var rng = new System.Random(2026); float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             int wardrobes = 0, desks = 0;
             // Wardrobes beside bunks: one stands open with costumes hanging inside.
@@ -280,8 +280,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string DensifyPipeZone() => RunPass("Pipe zone pipework", target =>
         {
-            var zone = target.Find("P05_PipeZone"); Remove(zone, "DensePipework");
-            var shell = VisibleBounds(zone.Find("Shell"));
+            var zone = target.FindAuthored("P05_PipeZone"); Remove(zone, "DensePipework");
+            var shell = VisibleBounds(zone.FindAuthored("Shell"));
             float floor = FloorAt(shell.center, 2), ceiling = shell.max.y;
             // Walls either side of the long (x) axis, measured at walking height and up high.
             float midZ = shell.center.z;
@@ -366,15 +366,15 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string RaiseRestroomBreachPassage() => RunPass("Restroom breach passage height", target =>
         {
-            var p = target.Find("S01_Lobby/Frame8Lobby/Passage_F8_PipeCrawl");
-            var reveal = target.Find("S02_Dormitory/Restroom/Shell/WallStructure").Cast<Transform>().Where(t => t.name == "DoorReveal").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
+            var p = target.FindAuthored("S01_Lobby/Frame8Lobby/Passage_F8_PipeCrawl");
+            var reveal = target.FindAuthored("S02_Dormitory/Restroom/Shell/WallStructure").Cast<Transform>().Where(t => t.name == "DoorReveal").Select(t => t.GetComponent<Renderer>().bounds).ToArray();
             float h = reveal.Max(b => b.max.y) + .1f;
-            var roof = p.Find("PassageRoof"); float old = roof.GetComponent<Renderer>().bounds.min.y;
+            var roof = p.FindAuthored("PassageRoof"); float old = roof.GetComponent<Renderer>().bounds.min.y;
             if (old >= h - .05f) throw new InvalidOperationException("Passage already raised");
             float k = h / old;
             foreach (var w in p.Cast<Transform>().Where(t => t.name == "PassageWall")) { Undo.RecordObject(w, "Raise wall"); w.localScale = new Vector3(w.localScale.x, h, w.localScale.z); w.position = new Vector3(w.position.x, h * .5f, w.position.z); }
             Undo.RecordObject(roof, "Raise roof"); roof.position += Vector3.up * (h - old);
-            var shell = p.Find("PassageFloorCeiling"); Undo.RecordObject(shell, "Raise ceiling"); shell.localScale = new Vector3(shell.localScale.x, shell.localScale.y * k, shell.localScale.z);
+            var shell = p.FindAuthored("PassageFloorCeiling"); Undo.RecordObject(shell, "Raise ceiling"); shell.localScale = new Vector3(shell.localScale.x, shell.localScale.y * k, shell.localScale.z);
             return $"Passage under the restroom breach raised {old:F2} → {h:F2} m";
         });
 
@@ -384,7 +384,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string RebuildCorridorCurtains() => RunPass("Corridor velvet curtains", target =>
         {
-            var route = target.Find("S06_StageCorridor/StageProcessionalRoute"); var composition = route.Find("GreyboxComposition");
+            var route = target.FindAuthored("S06_StageCorridor/StageProcessionalRoute"); var composition = route.FindAuthored("GreyboxComposition");
             Remove(route, "CorridorVelvetCurtains");
             if (AssetDatabase.LoadMainAssetAtPath(CorridorClothMeshPath) != null) AssetDatabase.DeleteAsset(CorridorClothMeshPath);
             var g = Group(route, "CorridorVelvetCurtains", route.position); g.rotation = Quaternion.identity;
@@ -432,7 +432,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string FurnishStageGearStore() => RunPass("Stage gear store circus equipment", target =>
         {
-            var gear = target.Find("S11_StageGear"); var zone = gear.Find("Zone11");
+            var gear = target.FindAuthored("S11_StageGear"); var zone = gear.FindAuthored("Zone11");
             Remove(gear, "CircusEquipment");
             var room = VisibleBounds(zone); room.Expand(new Vector3(-.2f, 0, -.2f));
             // Probe from just above the slab: rigging and banners hang over the middle of the hall.
@@ -441,7 +441,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var placer = new WallPlacer(room, floor, target.GetComponentsInChildren<Renderer>());
             foreach (var cand in zone.Cast<Transform>().Where(t => t.name.StartsWith("PerformanceObjectCandidate_") && !t.name.Contains("_Mark") && !t.name.Contains("_Cross")))
             { var b = VisibleBounds(cand); placer.KeepOut.Add((b.center, Mathf.Max(b.extents.x, b.extents.z) + 1.6f)); }
-            Vector3 Anchor(string name) { var t = zone.Find(name); return t != null ? VisibleBounds(t).center : room.center; }
+            Vector3 Anchor(string name) { var t = zone.FindAuthored(name); return t != null ? VisibleBounds(t).center : room.center; }
             var placed = new List<string>(); var missed = new List<string>();
             void Place(string label, Vector3 anchor, Vector2 size, float h, Func<Vector3, float, Transform> build)
             {

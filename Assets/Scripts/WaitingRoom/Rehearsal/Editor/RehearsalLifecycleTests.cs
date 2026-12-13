@@ -290,6 +290,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
                 Set(run, "state", campaign.Snapshot);
             }
             var gate = Make(NightDoorLock.RehearsalPassageName).AddComponent<NightDoorLock>();
+            gate.SetGateId(NightDoorLock.RehearsalPassageName);
             var bars = Make("Practice gate bars").transform;
             bars.SetParent(gate.transform, false); bars.localPosition = Vector3.up * 3.4f;
             var collider = bars.gameObject.AddComponent<BoxCollider>();

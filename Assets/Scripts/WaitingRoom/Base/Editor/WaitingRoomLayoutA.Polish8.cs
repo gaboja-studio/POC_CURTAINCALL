@@ -18,11 +18,11 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string SealCurtainBayRooms() => RunPass("Sealed rooms behind the stage passage curtains", target =>
         {
-            var corridor = target.Find("S06_StageCorridor"); var route = corridor.Find("StageProcessionalRoute");
-            var velvets = route.Find("CorridorVelvetCurtains").Cast<Transform>().Where(t => t.GetComponent("CurtainController") != null).ToArray();
-            var comp = route.Find("GreyboxComposition");
-            var walls = new[] { comp.Find("W_06_South/Seg0"), comp.Find("W_06_North_08_South/Seg0") };
-            var rooms = comp.Find("CurtainRooms");
+            var corridor = target.FindAuthored("S06_StageCorridor"); var route = corridor.FindAuthored("StageProcessionalRoute");
+            var velvets = route.FindAuthored("CorridorVelvetCurtains").Cast<Transform>().Where(t => t.GetComponent("CurtainController") != null).ToArray();
+            var comp = route.FindAuthored("GreyboxComposition");
+            var walls = new[] { comp.FindAuthored("W_06_South/Seg0"), comp.FindAuthored("W_06_North_08_South/Seg0") };
+            var rooms = comp.FindAuthored("CurtainRooms");
             var black = rooms.GetComponentsInChildren<Renderer>(true).First(r => r.name == "DarkRoom").sharedMaterial;
 
             Remove(corridor, "CurtainBayRooms");
@@ -203,8 +203,8 @@ namespace CurtainCall.WaitingRoom.Editor
         // mirror per sink now, flat on the wall (face x 11.65), between the basin top (1.08) and the band (2.08).
         public static string FitRestroomMirrors() => RunPass("Restroom mirrors one per sink", target =>
         {
-            var fixtures = target.Find("S02_Dormitory/Restroom/Fixtures") ?? throw new InvalidOperationException("Restroom fixtures missing");
-            var group = fixtures.Find("SinkMirrors"); var old = group.Find("Mirror");
+            var fixtures = target.FindAuthored("S02_Dormitory/Restroom/Fixtures") ?? throw new InvalidOperationException("Restroom fixtures missing");
+            var group = fixtures.FindAuthored("SinkMirrors"); var old = group.FindAuthored("Mirror");
             var glass = old.GetComponent<Renderer>().sharedMaterial; Material frame = Mat("V4_Iron_Dark");
             Undo.RecordObject(old.gameObject, "Retire long mirror"); old.gameObject.SetActive(false);
             foreach (Transform t in group.Cast<Transform>().Where(t => t.name.StartsWith("SinkMirror_")).ToArray()) Undo.DestroyObjectImmediate(t.gameObject);

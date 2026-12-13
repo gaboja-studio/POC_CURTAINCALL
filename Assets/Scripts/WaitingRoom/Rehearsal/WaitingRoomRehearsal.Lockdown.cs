@@ -18,13 +18,12 @@ namespace CurtainCall.WaitingRoom
     {
         /// <summary>무대 입구 통로 셔터(<see cref="NightDoorLock"/>) 이름.</summary>
         const string StageShutterName = "NightSchedule";
-        const string LayoutRootName = "WaitingRoom_LayoutA";
         const string PracticeAreaName = "Area_S09_PracticeRoom";
         double monitorStarted = -1d;
         BoxCollider corridorApproach, corridorPassage;
 
         /// <summary>최종본 배치(2026-11-12): 무대 입구 통로가 로비 북쪽, 작업실·소품실이 남쪽인 씬. 편집 도구가 남긴 표식으로 구분한다.</summary>
-        static bool FinalLayout { get { var layout = GameObject.Find(LayoutRootName); return layout != null && layout.transform.Find("FinalLayout_Swap") != null; } }
+        static bool FinalLayout => WaitingRoomScenes.FindLayout()?.IsFinalLayout == true;
         static (string name, Vector3 from, Vector3 to)[] LockdownOpenings => FinalLayout ? FinalLockdownOpenings : StructureALockdownOpenings;
         /// <summary>최종본: 남쪽 작업실·소품실 전실 입구, 북동쪽 홀, 동쪽 숙소.</summary>
         static readonly (string name, Vector3 from, Vector3 to)[] FinalLockdownOpenings =
@@ -126,7 +125,7 @@ namespace CurtainCall.WaitingRoom
         void EnsureLockdownProps()
         {
             if (lockdownRoot != null) return;
-            var layout = GameObject.Find(LayoutRootName);
+            var layout = WaitingRoomScenes.FindLayout();
             if (layout == null) return;
             lockdownRoot = new GameObject("RehearsalLockdown (runtime)").transform;
             lockdownRoot.SetParent(layout.transform, true);
@@ -137,11 +136,10 @@ namespace CurtainCall.WaitingRoom
                 var renderer = gate.GetComponentInChildren<Renderer>();
                 if (renderer != null && iron == null) iron = renderer.sharedMaterial;
             }
-            var screenBezel = GameObject.Find("MonitorBezel");
-            if (screenBezel != null && screenBezel.TryGetComponent(out Renderer bezelRenderer)) bezel = bezelRenderer.sharedMaterial;
+            if (layout.MonitorBezel != null) bezel = layout.MonitorBezel.sharedMaterial;
             foreach (var (name, from, to) in LockdownOpenings)
                 lockdownGates.Add(RehearsalLockdownGate.Create(lockdownRoot, name, from, to, iron, HeldThroughTutorial(name), LobbyCenter));
-            FindSealedAreas(layout.transform);
+            FindSealedAreas(layout);
             // 실제 벽·천장에 붙인다(허공에 띄우지 않는다). 붙일 면을 못 찾으면 만들지 않는다.
             // 모니터 연출을 맡는 물체가 씬에 있으면(최종본) 그쪽이 모니터를 만들고 켠다. 리허설 단계가 끝난 뒤에도 얼굴이 나와야 하기 때문이다(2026-11-14 사용자).
             if (LobbyMonitorDirector.Instance == null)
@@ -151,16 +149,12 @@ namespace CurtainCall.WaitingRoom
                 var corridor = PlaceCorridorMonitor(bezel);
                 if (corridor != null) monitors.Add(corridor);
             }
-            var area = GameObject.Find(PracticeAreaName);
-            var collider = area != null ? area.GetComponent<Collider>() : null;
+            var collider = layout.PracticeArea;
             practiceAreaFound = collider != null;
             if (practiceAreaFound) practiceArea = collider.bounds;
-            practiceExit = layout.transform.Find("NightMaintenance/PracticeGate");
-            var passage = GameObject.Find("Passage_F8_Practice");
-            practicePassage = passage != null && passage.scene == layout.scene
-                ? passage.transform.Find("FloorCollider")?.GetComponent<BoxCollider>() : null;
-            practicePassageRoof = practicePassage != null
-                ? passage.transform.Find("PassageRoof")?.GetComponent<Collider>() : null;
+            practiceExit = layout.PracticeGate;
+            practicePassage = layout.PracticePassage;
+            practicePassageRoof = layout.PracticePassageRoof;
         }
 
         // ── 닫힌 구역에 남은 사람 내보내기(2026-11-15 사용자) ──
@@ -171,19 +165,19 @@ namespace CurtainCall.WaitingRoom
         /// <summary>철창 하나가 막는 구역: 구역 상자들 + 철창 자리(그 너머만 구역 안으로 본다. 통로 상자가 로비와 겹치기 때문이다).</summary>
         readonly List<(bool practice, bool held, Vector3 gate, Vector3 outward, List<BoxCollider> zones)> sealedAreas = new();
 
-        void FindSealedAreas(Transform layout)
+        void FindSealedAreas(WaitingRoomLayout layout)
         {
             sealedAreas.Clear();
             var timer = FindFirstObjectByType<ExplorationTimerZones>();
             if (timer == null) return;
             var all = timer.Zones;
-            BoxCollider lobby = System.Array.Find(all, z => z.name == "Lobby");
+            BoxCollider lobby = System.Array.Find(all, z => timer.ZoneId(z) == "Lobby");
             if (lobby == null) return;
             Vector3 lobbyCenter = lobby.bounds.center;
             void Add(bool practice, bool held, Vector3 gate, Vector3 normal, string[] names)
             {
                 var zones = new List<BoxCollider>();
-                foreach (var zone in all) if (System.Array.IndexOf(names, zone.name) >= 0) zones.Add(zone);
+                foreach (var zone in all) if (System.Array.IndexOf(names, timer.ZoneId(zone)) >= 0) zones.Add(zone);
                 if (zones.Count == 0) return;
                 normal.y = 0f; normal.Normalize();
                 // 로비 반대쪽이 구역 안이다.
@@ -196,7 +190,7 @@ namespace CurtainCall.WaitingRoom
                 Add(false, HeldThroughTutorial(name), (from + to) * .5f, Vector3.Cross(to - from, Vector3.up),
                     name == "LockdownGate_Dormitory" ? DormZones : name == "LockdownGate_ShopHall" ? ShopHallZones : PropZones);
             }
-            var practiceGate = layout.Find("NightMaintenance/" + NightDoorLock.RehearsalPassageName);
+            var practiceGate = layout.PracticeGate;
             if (practiceGate != null) Add(true, true, practiceGate.position, practiceGate.forward, PracticeZones);
         }
 
@@ -331,8 +325,12 @@ namespace CurtainCall.WaitingRoom
             if (!completed || monitors.Count == 0) return;
             if (HasAuthority && monitorStarted < 0d)
             {
-                if (corridorApproach == null) corridorApproach = GameObject.Find("Zone_StageApproach")?.GetComponent<BoxCollider>();
-                if (corridorPassage == null) corridorPassage = GameObject.Find("Zone_StagePassage")?.GetComponent<BoxCollider>();
+                var layout = corridorApproach == null || corridorPassage == null ? WaitingRoomScenes.FindLayout() : null;
+                if (layout != null)
+                {
+                    corridorApproach = layout.StageApproach;
+                    corridorPassage = layout.StagePassage;
+                }
                 foreach (var player in NetworkPlayer.All)
                 {
                     if (player == null || !player.IsSpawned || player.State != PlayerState.Normal) continue;

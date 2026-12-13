@@ -72,6 +72,7 @@ namespace CurtainCall.SpaceLink.Tests
             yield return null;
             Assert.IsTrue((bool)Call(campaign, "StartOfflineRun"));
             Assert.IsTrue((bool)Call(campaign, "EndIntro"));
+            if (Phase == "Rehearsal") Assert.IsTrue((bool)Call(campaign, "EndRehearsal"));
             director = GameType("CurtainCall.SpaceLink.SpaceLinkDirector").GetMethod("EnsureExists").Invoke(null, null) as Component;
             yield return null;
             Assert.AreEqual("Performance", Phase);
@@ -79,6 +80,8 @@ namespace CurtainCall.SpaceLink.Tests
         }
 
         static Type GameType(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
+        static Transform Placement(string path = "") => (Transform)GameType("CurtainCall.WaitingRoom.WaitingRoomAuthoringPath")
+            .GetMethod("FindInWaitingRoom").Invoke(null, new object[] { path });
         static object Get(object target, string name) => target.GetType().GetProperty(name) is PropertyInfo p ? p.GetValue(target) : target.GetType().GetField(name).GetValue(target);
         // 같은 이름의 오버로드(예: SetSetlist·Set)는 인수 개수로 고른다.
         static object Call(object target, string name, params object[] args) => target.GetType().GetMethods()
@@ -178,21 +181,22 @@ namespace CurtainCall.SpaceLink.Tests
             Assert.AreEqual("WaitingRoom", Active);
             var scene = SceneManager.GetActiveScene();
             Assert.IsFalse(scene.GetRootGameObjects().Any(g => g.name == "WaitingRoom" || g.name == "대기실"));
-            Assert.IsTrue(scene.GetRootGameObjects().Single(g => g.name == "WaitingRoomGreybox").activeSelf);
-            Assert.IsFalse(scene.GetRootGameObjects().Single(g => g.name == "WaitingRoomTestPanels").activeSelf);
+            var layout = Placement().gameObject;
+            Assert.IsTrue(layout.activeInHierarchy);
+            Assert.IsFalse(scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
+                .Any(t => t.name == "WaitingRoomTestPanels" || t.name == "PlaySetup"));
             Assert.AreEqual("Running", Get(State, "Timer").ToString(), "M2: 쉬는 시간 시작부터 흐른다");
             var spawnType = GameType("CurtainCall.Network.PlayerSync.PlayerSpawnPoints");
             Assert.AreEqual(1, Object.FindObjectsByType(spawnType, FindObjectsSortMode.None).Length);
+            var spawnPoints = Placement("S01_Lobby/Gameplay/SpawnPoints").GetComponent(spawnType);
             for (int slot = 0; slot < 4; slot++)
             {
                 object[] pose = { slot, 3f, Vector3.zero, Quaternion.identity };
                 spawnType.GetMethod("GetPose").Invoke(null, pose);
-                var position = (Vector3)pose[2];
-                var greybox = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoomGreybox").transform;
-                var localPosition = greybox.InverseTransformPoint(position);
-                Assert.That(localPosition.x, Is.InRange(-10f, 10f));
-                Assert.That(localPosition.z, Is.InRange(-10f, 10f));
-                Assert.Greater(localPosition.y, 0, "실제 그레이박스 로비 스폰을 쓴다");
+                object[] authoredPose = { slot, Vector3.zero, Quaternion.identity };
+                Assert.IsTrue((bool)spawnType.GetMethod("TryGetSlotPose").Invoke(spawnPoints, authoredPose));
+                Assert.That(Vector3.Distance((Vector3)authoredPose[1], (Vector3)pose[2]), Is.LessThan(.01f),
+                    "실제 로비의 슬롯별 스폰 위치를 쓴다");
             }
             var watch = Object.FindAnyObjectByType(GameType("CurtainCall.WaitingRoom.WaitingRoomExitWatch")) as Component;
             Place(first, new Vector3(-2, .1f, 67));
@@ -314,7 +318,7 @@ namespace CurtainCall.SpaceLink.Tests
             yield return OpenPhysicalRoom();
             var actor = Actor("의자 통행 검사", new Vector3(5.8f, .08f, 63.2f));
             yield return Signal("EndPerformance");
-            var chair = GameObject.Find("WaitingRoomGreybox/Mood/Tunnel/WallDressing/SM_WW2_WoodenChair_c1_LOD0");
+            var chair = Placement("S06_StageCorridor/StageProcessionalRoute/GreyboxComposition/Tunnel/WallDressing/SM_WW2_WoodenChair_c1_LOD0")?.gameObject;
             Assert.IsNotNull(chair);
             Assert.IsFalse(chair.GetComponent<MeshCollider>().enabled);
             var proxy = chair.GetComponent<BoxCollider>();

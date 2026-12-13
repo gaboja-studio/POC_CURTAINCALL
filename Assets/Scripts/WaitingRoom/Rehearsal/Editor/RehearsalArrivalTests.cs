@@ -414,6 +414,8 @@ namespace CurtainCall.WaitingRoom.EditorTools
             var decorations = Make("DomeSuspension"); decorations.transform.SetParent(ring.transform);
             var floor = Make("PracticeRing"); floor.transform.SetParent(ring.transform);
             var floorCollider = floor.AddComponent<BoxCollider>();
+            var bindings = room.AddComponent<WaitingRoomLayout>();
+            Set(bindings, "cannonPracticeProps", new[] { canopy, decorations });
             Set(cannon, "room", room.transform);
 
             Call(cannon, "HidePracticeProps");
@@ -452,6 +454,9 @@ namespace CurtainCall.WaitingRoom.EditorTools
             boundary.SetActive(originallyActive);
             var legacy = Make("LegacyRing"); legacy.transform.SetParent(room.transform);
             var practiceLanes = Make("PracticeLanes"); practiceLanes.transform.SetParent(legacy.transform);
+            var bindings = room.AddComponent<WaitingRoomLayout>();
+            Set(bindings, "ringBoundary", boundary);
+            Set(bindings, "ropePracticeProps", new[] { practiceLanes });
             Set(rehearsal, "ringRoom", room.transform);
             Call(rehearsal, "HideRingProps", true);
             Call(rehearsal, "SetRingBoundaryHidden", true);
@@ -482,10 +487,11 @@ namespace CurtainCall.WaitingRoom.EditorTools
             {
                 var room = WaitingRoomScenes.FindPracticeRoom(scene);
                 Assert.IsNotNull(room, "Use the physical practice room in the saved scene.");
-                var deck = room.Find("LegacyRing/PracticeRing/DeckCollider")?.GetComponent<Collider>();
-                var boundary = room.Find("RoundArena/Frame8Boundary/WallColliders");
+                var bindings = WaitingRoomScenes.FindLayout(scene);
+                var deck = bindings.RingDeck;
+                var boundary = bindings.RingWalls;
                 Assert.IsNotNull(deck);
-                Assert.IsNotNull(room.Find("Corridor/FloorCollider")?.GetComponent<Collider>());
+                Assert.IsNotNull(bindings.PracticeEntryFloor);
                 Assert.IsNotNull(boundary);
                 var bounds = deck.bounds;
                 var center = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);

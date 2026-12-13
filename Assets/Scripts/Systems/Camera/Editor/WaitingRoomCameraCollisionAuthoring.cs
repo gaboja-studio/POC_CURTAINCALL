@@ -37,9 +37,7 @@ namespace CurtainCall.Cameras.Editor
             "RustPanelS", "RustPanelN", "RustPanelTop", "SealWall", "Lintel", "ReturnWall", "RoofCap", "Roof"
         };
 
-        public static MeshFilter[] Collect(Scene scene) => scene.GetRootGameObjects()
-            .Where(root => root.name == "WaitingRoom_LayoutA" || root.name == "BasementEscapeConnection")
-            .SelectMany(root => root.GetComponentsInChildren<MeshFilter>(true))
+        public static MeshFilter[] Collect(Scene scene) => (WaitingRoomScenes.FindLayout(scene)?.GetComponentsInChildren<MeshFilter>(true) ?? Array.Empty<MeshFilter>())
             .Where(IsArchitecture).ToArray();
 
         static bool IsArchitecture(MeshFilter filter)

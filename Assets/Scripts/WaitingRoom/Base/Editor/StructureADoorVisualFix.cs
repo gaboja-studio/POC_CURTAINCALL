@@ -18,16 +18,16 @@ namespace CurtainCall.WaitingRoom.Editor
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || scene.isDirty || !scene.path.EndsWith("/WaitingRoom.unity"))
                 throw new InvalidOperationException("Saved WaitingRoom EditMode required.");
-            var layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Fix door visuals and stair girder");
             try
             {
-                Lists(layout.Find("B1_EscapeEntrance/Exploration_A/escapeDoor"), layout.Find("B1_EscapeEntrance/SealedDoor"));
-                Lists(layout.Find("ST_Stairwell/Exploration_A/stairsDoor"), layout.Find("ST_Stairwell/StairwellDoorway"));
+                Lists(layout.FindAuthored("B1_EscapeEntrance/Exploration_A/escapeDoor"), layout.FindAuthored("B1_EscapeEntrance/SealedDoor"));
+                Lists(layout.FindAuthored("ST_Stairwell/Exploration_A/stairsDoor"), layout.FindAuthored("ST_Stairwell/StairwellDoorway"));
 
                 // 위층 계단(z104.6~107.05) 머리 위 0.7m를 지나던 지붕 보를 비행 사이 가림벽(z104.5)까지만 남긴다.
                 const float guardZ = 104.5f;
-                var girders = layout.Find("ST_Stairwell/ST_Stairwell_B1Level").GetComponentsInChildren<Renderer>(true)
+                var girders = layout.FindAuthored("ST_Stairwell/ST_Stairwell_B1Level").GetComponentsInChildren<Renderer>(true)
                     .Where(r => r.name.StartsWith("RoofGirder") && Mathf.Abs(r.bounds.center.x - 8.24f) < .2f && r.bounds.max.z > guardZ + .01f).ToArray();
                 foreach (var girder in girders)
                 {
@@ -47,20 +47,20 @@ namespace CurtainCall.WaitingRoom.Editor
         // 정답이면 숨겨진 문이 옆으로 밀려 탈출 복도가 열리고, 복도 끝 탈출로 문 양옆 열쇠 구멍에서 두 명이 동시에 F.
         static void EscapeSetup(Transform layout)
         {
-            var group = layout.Find("B1_EscapeEntrance/Exploration_A"); var gate = group.Find("escapeDoor");
-            var assembly = layout.Find("B1_EscapeEntrance/SealedDoor"); var frame = assembly.Find("DoorFrame").GetComponent<Renderer>();
-            var fb = frame.bounds; var iron = frame.sharedMaterial; var brass = assembly.Find("LockWheel").GetComponent<Renderer>().sharedMaterial;
+            var group = layout.FindAuthored("B1_EscapeEntrance/Exploration_A"); var gate = group.FindAuthored("escapeDoor");
+            var assembly = layout.FindAuthored("B1_EscapeEntrance/SealedDoor"); var frame = assembly.FindAuthored("DoorFrame").GetComponent<Renderer>();
+            var fb = frame.bounds; var iron = frame.sharedMaterial; var brass = assembly.FindAuthored("LockWheel").GetComponent<Renderer>().sharedMaterial;
             float floor = gate.position.y;
 
             // 1차 배치(탈출로 문 자리의 벽 판·배관함)를 걷어 낸다. 탈출로 문은 숨은 문 너머라 처음부터 보인다.
-            foreach (var old in new[] { "HiddenPanel", "EscapePipeBox" }) if (group.Find(old) != null) Undo.DestroyObjectImmediate(group.Find(old).gameObject);
-            MachineSetup(layout, iron, assembly.Find("DoorRib").GetComponent<Renderer>().sharedMaterial, assembly);
+            foreach (var old in new[] { "HiddenPanel", "EscapePipeBox" }) if (group.FindAuthored(old) != null) Undo.DestroyObjectImmediate(group.FindAuthored(old).gameObject);
+            MachineSetup(layout, iron, assembly.FindAuthored("DoorRib").GetComponent<Renderer>().sharedMaterial, assembly);
 
             // 문틀 양쪽 기둥 앞, 손 높이 1.15m. 정답 뒤 문과 함께 드러난다.
             var slots = new[] { ("KeySlot_L", fb.min.z + .15f), ("KeySlot_R", fb.max.z - .15f) }.Select(s =>
             {
-                var slot = gate.Find(s.Item1);
-                if (slot != null && slot.Find("Lamp") != null) return slot;
+                var slot = gate.FindAuthored(s.Item1);
+                if (slot != null && slot.FindAuthored("Lamp") != null) return slot;
                 if (slot != null) Undo.DestroyObjectImmediate(slot.gameObject);
                 slot = new GameObject(s.Item1).transform; Undo.RegisterCreatedObjectUndo(slot.gameObject, "Add key slot");
                 slot.SetParent(gate, false); slot.SetPositionAndRotation(new Vector3(fb.max.x + .02f, floor + 1.15f, s.Item2), Quaternion.identity);
@@ -73,7 +73,7 @@ namespace CurtainCall.WaitingRoom.Editor
             }).ToArray();
 
             // 사슬 자물쇠 장식은 열쇠 구멍으로 대체한다. 리벳·관찰창은 문짝과 함께 숨긴다.
-            var detail = layout.Find("ST_Stairwell/EnvironmentDetail/SealedExit");
+            var detail = layout.FindAuthored("ST_Stairwell/EnvironmentDetail/SealedExit");
             string[] chain = { "HaspPlate", "HaspStaple", "PadlockBody", "Shackle", "ChainLink", "WallEye" };
             foreach (var r in detail.GetComponentsInChildren<Renderer>(true).Where(r => chain.Contains(r.name)))
             { Undo.RecordObject(r.gameObject, "Replace chain lock with key slots"); r.gameObject.SetActive(false); }
@@ -89,7 +89,7 @@ namespace CurtainCall.WaitingRoom.Editor
         }
         static void MachineSetup(Transform layout, Material iron, Material rusty, Transform keypadOwner)
         {
-            var group = layout.Find("B1_MachineRoom/Exploration_A"); var door = group.Find("machineDoor");
+            var group = layout.FindAuthored("B1_MachineRoom/Exploration_A"); var door = group.FindAuthored("machineDoor");
             var gate = door.GetComponent<ExplorationGate>(); var doorway = door.GetComponent<BoxCollider>().bounds; float floor = door.position.y;
             // 기계실 쪽 벽면(x)과 문 양옆 기둥. 기둥은 열리기 전 숨겨 벽만 보이게 한다.
             if (!Physics.Raycast(new Vector3(door.position.x + 3f, floor + .5f, doorway.min.z - 1f), Vector3.left, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore))
@@ -108,9 +108,9 @@ namespace CurtainCall.WaitingRoom.Editor
                 if (Mathf.Abs(localX.x) > .9f) scale.x *= ratio; else if (Mathf.Abs(localX.z) > .9f) scale.z *= ratio; else throw new InvalidOperationException("Unexpected sill orientation.");
                 t.localScale = scale; t.position += Vector3.right * ((b.min.x + face) * .5f - b.center.x);
             }
-            var wall = layout.Find("B1_MachineRoom").GetComponentsInChildren<MeshRenderer>(true).First(r => r.name == "WallSurfaces" && r.gameObject.activeInHierarchy && Mathf.Abs(r.bounds.min.x - face) < .05f && r.bounds.min.y <= floor + .01f);
+            var wall = layout.FindAuthored("B1_MachineRoom").GetComponentsInChildren<MeshRenderer>(true).First(r => r.name == "WallSurfaces" && r.gameObject.activeInHierarchy && Mathf.Abs(r.bounds.min.x - face) < .05f && r.bounds.min.y <= floor + .01f);
 
-            if (group.Find("HiddenPanel") == null)
+            if (group.FindAuthored("HiddenPanel") == null)
             {
                 var panel = WallPanel(group, wall, new Vector3(face + .01f, floor, (z0 + z1) * .5f), z0, z1, floor, top);
                 var slide = new SerializedObject(Undo.AddComponent<ExplorationSlide>(panel.gameObject));
@@ -126,9 +126,9 @@ namespace CurtainCall.WaitingRoom.Editor
             // 문 테두리(기둥)는 저장 상태부터 꺼 두어 편집 화면에서도 벽만 보이게 한다. 열리면 showOnOpen이 켠다.
             foreach (var r in reveals.Where(r => r.gameObject.activeSelf)) { Undo.RecordObject(r.gameObject, "Hide hidden-door jambs"); r.gameObject.SetActive(false); }
             // 벽을 따라가는 강철 띠가 문 자리에서 끊겨 문이 드러난다. 끊긴 구간을 이어 둔다(2.4m 높이, 충돌 없음).
-            if (group.Find("HiddenDoorLedger") == null)
+            if (group.FindAuthored("HiddenDoorLedger") == null)
             {
-                var ledgers = layout.Find("B1_MachineRoom").GetComponentsInChildren<Renderer>(true).Where(r => r.name == "SteelLedger" && r.gameObject.activeInHierarchy
+                var ledgers = layout.FindAuthored("B1_MachineRoom").GetComponentsInChildren<Renderer>(true).Where(r => r.name == "SteelLedger" && r.gameObject.activeInHierarchy
                     && Mathf.Abs(r.bounds.max.x - face) < .2f && r.bounds.max.z > z0 - 12f && r.bounds.min.z < z1 + 12f).ToArray();
                 var left = ledgers.Where(r => r.bounds.max.z <= z0 + .05f).OrderByDescending(r => r.bounds.max.z).FirstOrDefault();
                 var right = ledgers.Where(r => r.bounds.min.z >= z1 - .05f).OrderBy(r => r.bounds.min.z).FirstOrDefault();
@@ -140,7 +140,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 }
             }
             // 문이 열리면 이어 둔 강철 띠도 사라진다(2026-10-30: 문 자리를 가로지르는 파편으로 남던 문제).
-            var bridge = group.Find("HiddenDoorLedger");
+            var bridge = group.FindAuthored("HiddenDoorLedger");
             if (bridge != null) { var gso = new SerializedObject(door.GetComponent<ExplorationGate>()); Add(gso.FindProperty("hideOnOpen"), new Object[] { bridge.gameObject }); gso.ApplyModifiedProperties(); }
             // 문 오른쪽 빈 벽 앞 배관함.
             PipeBox(group, face, z1 + .2f, z1 + 1.35f, floor, iron, rusty, keypadOwner, layout.GetComponentsInChildren<ExplorationGate>(true).Single(g => g.name == "passwordPad").transform);
@@ -150,7 +150,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static void PipeBox(Transform group, float wallX, float z0, float z1, float floor, Material iron, Material rusty, Transform keypadOwner, Transform pad)
         {
             float zc = (z0 + z1) * .5f, top = floor + 1.9f, depth = .42f;
-            if (group.Find("PipeBox") is Transform built) { Lid(built, wallX, z0, z1, floor, top, depth, iron); return; }
+            if (group.FindAuthored("PipeBox") is Transform built) { Lid(built, wallX, z0, z1, floor, top, depth, iron); return; }
             var root = new GameObject("PipeBox").transform; Undo.RegisterCreatedObjectUndo(root.gameObject, "Add pipe box");
             root.SetParent(group, false); root.SetPositionAndRotation(new Vector3(wallX, floor, zc), Quaternion.Euler(0, 90, 0)); // 로컬 z = 방 안쪽
             // 함 몸체: 위·양옆·바닥 턱은 막고 앞은 배관으로 가린다.
@@ -195,9 +195,9 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             var so = new SerializedObject(root.GetComponent<BreakableWall>()); var list = so.FindProperty("pieces");
             var pieces = Enumerable.Range(0, list.arraySize).Select(i => list.GetArrayElementAtIndex(i).objectReferenceValue as Transform).Where(t => t != null).ToList();
-            var lid = root.Find("BoxLid");
+            var lid = root.FindAuthored("BoxLid");
             if (lid != null) { pieces.Remove(lid); Undo.DestroyObjectImmediate(lid.gameObject); }
-            if (root.Find("GratingBar") == null)
+            if (root.FindAuthored("GratingBar") == null)
             {
                 float x = wallX + depth + .015f, y0 = floor + .1f, y1 = top - .04f, yc = (y0 + y1) * .5f, zc = (z0 + z1) * .5f;
                 foreach (var (z, h) in new[] { (z0 + .02f, y1 - y0), (z1 - .02f, y1 - y0) }) pieces.Add(Cube(root, "GratingBar", new Vector3(x, yc, z), new Vector3(.03f, h, .04f), iron));

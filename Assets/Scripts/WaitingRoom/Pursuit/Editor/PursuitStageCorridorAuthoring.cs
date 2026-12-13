@@ -12,10 +12,10 @@ namespace CurtainCall.WaitingRoom.Pursuit.Editor
         {
             var director = Object.FindFirstObjectByType<PursuitDirector>();
             var zones = Object.FindFirstObjectByType<ExplorationTimerZones>();
-            var corridor = GameObject.Find("WaitingRoom_LayoutA/S06_StageCorridor");
+            var corridor = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.StageCorridor?.gameObject;
             if (director == null || zones == null || corridor == null) throw new System.InvalidOperationException("Open the integrated WaitingRoom scene.");
             if (director.Rooms.Any(r => r != null && r.name == "S06_StageCorridor")) return;
-            var floor = corridor.transform.Find("StageProcessionalRoute/GreyboxComposition/Floor").GetComponent<Collider>().bounds;
+            var floor = corridor.transform.FindAuthored("StageProcessionalRoute/GreyboxComposition/Floor").GetComponent<Collider>().bounds;
             // Include the approach from the lobby, ending at the actual performance curtain.
             float entry = corridor.transform.position.z;
             var min = floor.min; var max = floor.max;

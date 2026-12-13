@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using CurtainCall.Network.PlayerSync;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
@@ -51,10 +52,12 @@ namespace CurtainCall.WaitingRoom.Editor
             if (EditorApplication.isPlaying != runtime || scene.path != "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity" || (!runtime && scene.isDirty))
                 throw new InvalidOperationException("Open saved WaitingRoom in Edit Mode.");
             originalDirty = scene.isDirty;
-            layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
-            start = runtime && CurtainCall.Network.PlayerSync.NetworkPlayer.Local != null
-                ? CurtainCall.Network.PlayerSync.NetworkPlayer.Local.transform.position
-                : scene.GetRootGameObjects().Single(g => g.name == "PlaySetup").GetComponentInChildren<CharacterController>(true).transform.position;
+            layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
+            var player = runtime ? NetworkPlayer.Local : null;
+            if (player != null)
+                start = player.transform.position;
+            else if (!layout.GetComponentsInChildren<PlayerSpawnPoints>().Single().TryGetSlotPose(0, out start, out _))
+                throw new InvalidOperationException("WaitingRoom spawn slot 0 is missing.");
             rows.Clear(); removable = new HashSet<Component>();
             foreach (var component in layout.GetComponentsInChildren<MonoBehaviour>(true))
             {

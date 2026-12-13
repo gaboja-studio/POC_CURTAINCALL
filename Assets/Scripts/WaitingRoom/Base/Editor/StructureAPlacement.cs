@@ -29,10 +29,10 @@ namespace CurtainCall.WaitingRoom.Editor
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || scene.path != ScenePath || scene.isDirty)
                 throw new InvalidOperationException("WaitingRoom must be open, stopped and saved before installing.");
-            layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
-            if (layout.Find(Marker) != null) return "Already installed; existing placement was preserved.";
+            layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
+            if (layout.FindAuthored(Marker) != null) return "Already installed; existing placement was preserved.";
             foreach (var name in new[] { "S02_Dormitory/Restroom", "S10_Workshop", "S05_JunkStorage", "P05_PipeZone", "S12_CargoBay", "S11_StageGear", "LG_Lounge", "ST_Stairwell", "B1_Office", "B1_MachineRoom", "B1_EscapeEntrance" })
-                if (layout.Find(name) == null) throw new InvalidOperationException("Missing room: " + name);
+                if (layout.FindAuthored(name) == null) throw new InvalidOperationException("Missing room: " + name);
             var oldSpots = layout.GetComponentsInChildren<FoundItemSpot>(true);
             var crowbar = oldSpots.Single(s => s.MakeItem(1).ItemId == ItemUses.StakePuller);
             var hairpin = oldSpots.Single(s => s.MakeItem(1).ItemId == ItemUses.MagicianHairpin);
@@ -40,8 +40,8 @@ namespace CurtainCall.WaitingRoom.Editor
             var oldUv = layout.GetComponentsInChildren<UvMark>(true).Single();
             var oldNote = layout.GetComponentsInChildren<ClueInspectable>(true).Single();
             var oldTrunk = layout.GetComponentsInChildren<ToolTarget>(true).Single(t => t.ToolId == ItemUses.MagicianHairpin);
-            var stair = layout.Find("ST_Stairwell/StairwellDoorway");
-            var sealedDoor = layout.Find("B1_EscapeEntrance/SealedDoor");
+            var stair = layout.FindAuthored("ST_Stairwell/StairwellDoorway");
+            var sealedDoor = layout.FindAuthored("B1_EscapeEntrance/SealedDoor");
             if (stair == null || sealedDoor == null) throw new InvalidOperationException("Measured door assemblies missing");
             metal = Material("LA_SteelPlate"); wood = Material("LA_WallRust"); paper = Material("LA_WallConcrete"); gold = Material("V4_RustyMetal");
             refs.Clear(); manifest.Clear(); groups.Clear();
@@ -137,7 +137,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static Transform Group(string room)
         {
             if (groups.TryGetValue(room, out var found)) return found;
-            var parent = layout.Find(room); var group = New(parent, "Exploration_A", parent.position); groups[room] = group; return group;
+            var parent = layout.FindAuthored(room); var group = New(parent, "Exploration_A", parent.position); groups[room] = group; return group;
         }
         static Transform New(Transform parent, string name, Vector3 point)
         { var g = new GameObject(name); Undo.RegisterCreatedObjectUndo(g, "Place exploration object"); g.transform.SetParent(parent, false); g.transform.position = point; return g.transform; }
@@ -166,7 +166,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var gate = Gate(room, field, "낡은 상자", at, ExplorationGateKind.Breakable, new Vector3(.85f, .75f, .75f));
             Set(gate, "toolId", ItemUses.StakePuller); Set(gate, "requiredHits", 1);
             var drops = Undo.AddComponent<ExplorationDrops>(gate.gameObject); drops.ConfigurePending();
-            Shape(gate.transform.Find("Visual"), "Band", Vector3.zero, new Vector3(1.04f, .12f, 1.04f), metal);
+            Shape(gate.transform.FindAuthored("Visual"), "Band", Vector3.zero, new Vector3(1.04f, .12f, 1.04f), metal);
         }
         static ToolTarget Tool(string room, string field, string label, Vector3 at, bool tall = false, ToolTargetKind kind = ToolTargetKind.HairpinLock)
         {
@@ -195,7 +195,7 @@ namespace CurtainCall.WaitingRoom.Editor
             gate.transform.rotation = Quaternion.identity; // Sizes are measured in world doorway axes, not the rotated room axes.
             // Existing door leaves must also release their collision; frames stay in place.
             var leaves = existing.GetComponentsInChildren<Renderer>(true).Where(r => r.name.Contains("Door") && !r.name.Contains("Frame") && !r.name.Contains("Label") && !r.name.Contains("Latch")).Select(r => r.gameObject).Distinct().ToArray();
-            var proxy = new Object[] { gate.transform.Find("Visual").gameObject };
+            var proxy = new Object[] { gate.transform.FindAuthored("Visual").gameObject };
             // 공개 전에는 문틀·키패드 외 묶음 전체를 숨기고, 열린 뒤에는 문짝·자물쇠만 치운다.
             var hidden = existing.GetComponentsInChildren<Renderer>(true).Where(r => !r.name.Contains("Frame") && !r.name.StartsWith("Keypad")).Select(r => r.gameObject).Distinct().Cast<Object>().Concat(proxy).ToArray();
             var opened = existing.GetComponentsInChildren<Renderer>(true).Where(r => OpensAway(r.transform, existing)).Select(r => r.gameObject).Distinct().Cast<Object>().Concat(proxy).ToArray();

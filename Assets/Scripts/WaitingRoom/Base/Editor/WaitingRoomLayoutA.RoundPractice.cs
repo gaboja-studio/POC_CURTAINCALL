@@ -19,8 +19,8 @@ namespace CurtainCall.WaitingRoom.Editor
             var (scene, target) = Begin(); var original = Snapshot(source); int undo = StartUndo("Round practice hall");
             try
             {
-                var room = target.Find("S09_PracticeRoom");
-                MuteFacility(room.Find("Arena")); MuteFacility(room.Find("Corridor"));
+                var room = target.FindAuthored("S09_PracticeRoom");
+                MuteFacility(room.FindAuthored("Arena")); MuteFacility(room.FindAuthored("Corridor"));
                 Remove(room, "RoundArena"); var g = Group(room, "RoundArena", new Vector3(PracC.x, 0, PracC.y));
                 var entry = LobbyPassages().Single(p => p.Name == "Practice");
                 BuildRoundHall(g, "LA_PracticeHall", PracC, PracR, PracWallH, PracTopH, new List<Passage> { entry }, 20, true);

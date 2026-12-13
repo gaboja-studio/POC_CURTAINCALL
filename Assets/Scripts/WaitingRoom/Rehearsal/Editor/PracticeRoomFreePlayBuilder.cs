@@ -50,24 +50,24 @@ namespace CurtainCall.WaitingRoom
             if (room == null) throw new System.InvalidOperationException("대기실 씬(연습실)을 열고 실행하세요.");
             FillRoomWithRing(room);
             Physics.SyncTransforms();
-            var deck = room.Find("LegacyRing/PracticeRing/DeckCollider").GetComponent<Collider>().bounds;
+            var deck = room.FindAuthored("LegacyRing/PracticeRing/DeckCollider").GetComponent<Collider>().bounds;
             center = new Vector3(deck.center.x, deck.max.y, deck.center.z);
 
             // 옛 연습 소품을 지우기 전에 기둥 재질만 빌린다(에셋일 때).
-            var lanes = room.Find("LegacyRing/PracticeLanes");
-            var post = lanes != null ? lanes.Find("TowerPost") : null;
+            var lanes = room.FindAuthored("LegacyRing/PracticeLanes");
+            var post = lanes != null ? lanes.FindAuthored("TowerPost") : null;
             var borrowed = post != null ? post.GetComponent<Renderer>()?.sharedMaterial : null;
             if (borrowed != null && AssetDatabase.Contains(borrowed)) supportMaterial = borrowed;
-            var old = room.Find(RootName);
+            var old = room.FindAuthored(RootName);
             if (old != null)
             {
-                var oldSupports = old.Find("RopesAndSwings/Supports");
+                var oldSupports = old.FindAuthored("RopesAndSwings/Supports");
                 if (supportMaterial == null && oldSupports != null) supportMaterial = oldSupports.GetComponentInChildren<Renderer>(true)?.sharedMaterial;
                 Object.DestroyImmediate(old.gameObject);
             }
             foreach (string path in new[] { "LegacyRing/PracticeLanes", "LegacyRing/CollisionRepairs" })
             {
-                var prop = room.Find(path);
+                var prop = room.FindAuthored(path);
                 if (prop != null) Object.DestroyImmediate(prop.gameObject);
             }
             // 장식 대포·트램펄린을 가리키던 "연습실로 옮겨진 기물" 목록을 비운다.
@@ -151,10 +151,10 @@ namespace CurtainCall.WaitingRoom
         {
             foreach (string path in new[] { "RoundArena/RingSeating", "RoundArena/Stand" })
             {
-                var seats = room.Find(path);
+                var seats = room.FindAuthored(path);
                 if (seats != null) Object.DestroyImmediate(seats.gameObject);
             }
-            var ring = room.Find("LegacyRing/PracticeRing");
+            var ring = room.FindAuthored("LegacyRing/PracticeRing");
             float grow = RoomRadius / OriginalRingRadius;
             for (int i = ring.childCount - 1; i >= 0; i--)
             {
@@ -164,11 +164,11 @@ namespace CurtainCall.WaitingRoom
                 else if (part.name == "StarFloor" || part.name == "WoodenRim") part.localScale = new Vector3(2.5f * grow, 1f, 2.5f * grow);
                 else Object.DestroyImmediate(part.gameObject);
             }
-            var deck = ring.Find("DeckCollider");
+            var deck = ring.FindAuthored("DeckCollider");
             var middle = new Vector3(deck.position.x, 0f, deck.position.z);
 
             // 입구 계단: 통로 축(링 가운데 → 연습실 문)을 따라 벽 바로 밖에 둔다.
-            var access = room.Find("LegacyRing/RaisedRingAccess");
+            var access = room.FindAuthored("LegacyRing/RaisedRingAccess");
             var gate = GameObject.Find(NightDoorLock.RehearsalPassageName);
             if (access != null && gate != null)
             {
@@ -189,11 +189,11 @@ namespace CurtainCall.WaitingRoom
                     if (step == 1) shift = at - part.position;
                     part.position = at;
                 }
-                var ramp = access.Find("RingStairCollision_Entry");
+                var ramp = access.FindAuthored("RingStairCollision_Entry");
                 if (ramp != null) ramp.position += shift;
             }
             // 관객석 통로(바닥 높이 0)에 서 있던 추격 배치물은 넓어진 바닥 위로 올린다.
-            var placements = room.Find("PursuitPlacements");
+            var placements = room.FindAuthored("PursuitPlacements");
             float top = deck.GetComponent<Collider>().bounds.max.y;
             if (placements != null)
                 foreach (Transform placed in placements)
@@ -239,7 +239,7 @@ namespace CurtainCall.WaitingRoom
             {
                 // 2026-11-14 사용자: 공연에 쓰는 대포를 그대로 가져온다(포신 연출·공연 기물 그림 포함). 공연 코스 사본의 대포를 복제한다.
                 var performance = AssetDatabase.LoadAssetAtPath<GameObject>(CannonKit + "RehearsalCourseFromPerformance.prefab");
-                var source = performance != null ? performance.transform.Find("Cannon_1") : null;
+                var source = performance != null ? performance.transform.FindAuthored("Cannon_1") : null;
                 var cannon = source != null ? Object.Instantiate(source.gameObject, parent) : (GameObject)PrefabUtility.InstantiatePrefab(stationPrefab, parent);
                 cannon.SetActive(true);
                 cannon.name = "Cannon_" + (i + 1);

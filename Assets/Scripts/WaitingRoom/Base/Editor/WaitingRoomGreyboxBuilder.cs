@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CurtainCall.Network.PlayerSync;
+using CurtainCall.Settings;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -188,6 +189,9 @@ namespace CurtainCall.WaitingRoom.EditorTools
         /// <summary>씬의 기존 그레이박스를 지우고 다시 만든다.</summary>
         public static GameObject Build(Scene scene)
         {
+            if (WaitingRoomScenes.IsWaitingRoom(scene))
+                throw new System.InvalidOperationException("Build the legacy Greybox in a test scene.");
+
             foreach (var old in scene.GetRootGameObjects())
                 if (old.name == RootName) Undo.DestroyObjectImmediate(old);
 

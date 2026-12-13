@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using CurtainCall.WaitingRoom.Pursuit;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -14,7 +15,6 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
     /// </summary>
     public static partial class FinalLayoutBuilder
     {
-        const string LayoutPath = "WaitingRoom_LayoutA";
         const string SwapMarker = "FinalLayout_Swap";
         // 로비 원형 벽 중심(WaitingRoomLayoutA.DomeC)과 반지름(Frame8LobbyR).
         internal static readonly Vector2 DomeC = new(-6f, 77.4f);
@@ -38,9 +38,9 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string SwapStageAndCraftRooms()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
             if (layout == null) return "WaitingRoom 씬을 여세요.";
-            if (layout.Find(SwapMarker) != null) return "이미 옮겼습니다.";
+            if (layout.FindAuthored(SwapMarker) != null) return "이미 옮겼습니다.";
             var scene = layout.gameObject.scene;
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: swap stage corridor and craft rooms");
             var notes = new List<string>();
@@ -48,7 +48,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             // 무대 입구 통로: 반 바퀴 회전 (x, z) → (2cx - x, 2cz - z).
             var stagePivot = new Vector3(DomeC.x + StageShiftX * .5f, 0, DomeC.y);
             foreach (var name in new[] { "S06_StageCorridor", "S07_StageEntrance", "SecurityCctv/Cctv_무대 통로" })
-                Rigid(layout.Find(name), stagePivot, stagePivot, 180f);
+                Rigid(layout.FindAuthored(name), stagePivot, stagePivot, 180f);
             notes.Add("무대 입구 통로 → 북쪽");
 
             // 작업실: 동남쪽 모서리가 새 자리의 북동쪽 모서리로(문이 동쪽). 소품실: 서남쪽 모서리가 북서쪽 모서리로(문이 서쪽).
@@ -61,9 +61,9 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             int muted = 0;
             foreach (var path in new[] { "FacilityConnections/Passage_F8_PropRoom", "FacilityConnections/Passage_F8_Stage",
                          "S01_Lobby/Frame8Lobby/AbandonedFactory/WorkshopBranch", "S01_Lobby/Frame8Lobby/AbandonedFactory/FactoryPipes_F8_PropRoom" })
-                muted += Mute(layout.Find(path));
+                muted += Mute(layout.FindAuthored(path));
             var south = Rect.MinMaxRect(WorkshopTo.xMin - 2f, 40f, PropTo.xMax + 1f, 63f);
-            var lobby = layout.Find("S01_Lobby");
+            var lobby = layout.FindAuthored("S01_Lobby");
             bool InSouth(Renderer r) { var c = r.bounds.center; return c.y > -1f && south.Contains(new Vector2(c.x, c.z)); }
             foreach (var r in lobby.GetComponentsInChildren<Renderer>(false))
             {
@@ -76,7 +76,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             notes.Add($"옛 연결 통로·로비 남쪽 장식 {muted}개 끔");
 
             // 시설 전체를 감싸는 어두운 바깥 상자는 북쪽으로 길어진 통로 끝(z 169)을 덮도록 늘린다.
-            foreach (var shell in layout.Find("ExteriorEnclosure").GetComponentsInChildren<MeshFilter>(true).Where(m => m.name == "DarkOuterShell"))
+            foreach (var shell in layout.FindAuthored("ExteriorEnclosure").GetComponentsInChildren<MeshFilter>(true).Where(m => m.name == "DarkOuterShell"))
             {
                 var b = shell.GetComponent<Renderer>().bounds; float want = 176f;
                 if (b.max.z >= want) continue;
@@ -96,11 +96,11 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         static int MoveRoom(Transform layout, UnityEngine.SceneManagement.Scene scene, string room, Rect footprint, Vector3 from, Vector3 to, float yaw)
         {
-            Rigid(layout.Find(room), from, to, yaw);
+            Rigid(layout.FindAuthored(room), from, to, yaw);
             int count = 0;
-            var area = layout.Find("ExplorationTimer/Frame8Areas/Area_" + room);
+            var area = layout.FindAuthored("ExplorationTimer/Frame8Areas/Area_" + room);
             if (area != null) { Rigid(area, from, to, yaw); count++; }
-            var pursuit = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "PursuitSystem")?.transform.Find(room);
+            var pursuit = FindPursuitRoom(scene, room);
             if (pursuit != null) foreach (Transform point in pursuit) { Rigid(point, from, to, yaw); count++; }
             // 사용자가 씬에 직접 놓은 기물(씬 루트)도 방과 함께 간다.
             var grown = Rect.MinMaxRect(footprint.xMin - .3f, footprint.yMin - .3f, footprint.xMax + .3f, footprint.yMax + .3f);
@@ -112,6 +112,13 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                 Rigid(root.transform, from, to, yaw); count++;
             }
             return count;
+        }
+
+        static Transform FindPursuitRoom(UnityEngine.SceneManagement.Scene scene, string room)
+        {
+            return scene.GetRootGameObjects()
+                .Select(root => root.GetComponentInChildren<PursuitDirector>(true))
+                .FirstOrDefault(director => director != null)?.transform.FindAuthored(room);
         }
 
         // from 점을 to로 옮기면서 y축으로 yaw만큼 돌린다.

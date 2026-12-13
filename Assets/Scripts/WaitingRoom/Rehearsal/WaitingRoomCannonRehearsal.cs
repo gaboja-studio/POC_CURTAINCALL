@@ -191,19 +191,14 @@ namespace CurtainCall.WaitingRoom
             if (room != null) return true;
             room = WaitingRoomScenes.FindPracticeRoom();
             if (room == null) return false;
-            roomFloor = room.Find("LegacyRing/PracticeRing/DeckCollider")?.GetComponent<Collider>();
-            var entry = room.Find("Corridor/FloorCollider")?.GetComponent<Collider>();
+            var layout = room.GetComponentInParent<WaitingRoomLayout>(true);
+            roomFloor = layout?.RingDeck;
+            var entry = layout?.PracticeEntryFloor;
             if (roomFloor == null || entry == null) { room = null; return false; }
             origin = new Vector3(roomFloor.bounds.center.x, roomFloor.bounds.max.y, roomFloor.bounds.center.z);
             entrance = new Vector3(entry.bounds.center.x, entry.bounds.max.y, entry.bounds.center.z);
             return true;
         }
-
-        static readonly string[] CannonPracticeHiddenPaths =
-        {
-            "LegacyRing/PracticeLanes", "LegacyRing/CollisionRepairs",
-            "LegacyRing/DomeSuspension"
-        };
 
         void HidePracticeProps()
         {
@@ -213,15 +208,9 @@ namespace CurtainCall.WaitingRoom
                 light.enabled = false;
                 steadyLights.Add(light);
             }
-            foreach (string path in CannonPracticeHiddenPaths)
-            {
-                var prop = room.Find(path);
-                if (prop != null) HidePracticeProp(prop.gameObject);
-            }
-            var canopyRig = room.Find("LegacyRing/CanopyAndRig");
-            if (canopyRig != null)
-                foreach (Transform prop in canopyRig)
-                    if (prop.GetComponentInChildren<Light>(true) == null) HidePracticeProp(prop.gameObject);
+            var layout = WaitingRoomScenes.FindLayout(room.gameObject.scene);
+            if (layout != null)
+                foreach (var prop in layout.CannonPracticeProps) HidePracticeProp(prop);
             foreach (var discovery in FindObjectsByType<PerformancePropDiscovery>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (discovery.TrickId == CampaignSnapshot.HumanCannonId)
                     foreach (var prop in discovery.PracticeProps)

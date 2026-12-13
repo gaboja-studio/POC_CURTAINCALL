@@ -40,8 +40,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string ClearLobbyMezzanineDoors() => RunPass("Lobby gallery off the cargo passage", target =>
         {
-            var lobby = target.Find("S01_Lobby"); var g = lobby.Find("LobbyMezzanine") ?? throw new InvalidOperationException("LobbyMezzanine missing");
-            var floorB = lobby.Find("Frame8Lobby/RoundFloor").GetComponent<Renderer>().bounds; var hub = new Vector3(floorB.center.x, floorB.max.y, floorB.center.z);
+            var lobby = target.FindAuthored("S01_Lobby"); var g = lobby.FindAuthored("LobbyMezzanine") ?? throw new InvalidOperationException("LobbyMezzanine missing");
+            var floorB = lobby.FindAuthored("Frame8Lobby/RoundFloor").GetComponent<Renderer>().bounds; var hub = new Vector3(floorB.center.x, floorB.max.y, floorB.center.z);
             float wallR = floorB.extents.x - .05f; const float W = 2.8f, deckY = 4.6f; float innerR = wallR - W;
             Vector3 Dir(float deg) => Quaternion.Euler(0, -deg, 0) * Vector3.right;
             float AngleOf(Vector3 p) { var v = p - hub; float a = Mathf.Atan2(v.z, v.x) * Mathf.Rad2Deg; return a < 0 ? a + 360 : a; }
@@ -49,11 +49,11 @@ namespace CurtainCall.WaitingRoom.Editor
             const float A0 = 228f, Step = 8f;
 
             // Turn the whole gallery (decks, pipes, collapsed steel) so its first segment starts at A0.
-            var deck0 = g.Find("Lobby0_Deck_0"); float turn = (A0 + Step * .5f) - AngleOf(deck0.position);
+            var deck0 = g.FindAuthored("Lobby0_Deck_0"); float turn = (A0 + Step * .5f) - AngleOf(deck0.position);
             Undo.RecordObject(g, "Turn gallery"); g.RotateAround(hub, Vector3.up, -turn);
 
             // The old straight stair would reach 32° along the wall, into a doorway either way; replace it.
-            foreach (var n in new[] { "LobbyMezzanineStair", "StairLanding" }) { var t = g.Find(n); if (t != null) Undo.DestroyObjectImmediate(t.gameObject); }
+            foreach (var n in new[] { "LobbyMezzanineStair", "StairLanding" }) { var t = g.FindAuthored(n); if (t != null) Undo.DestroyObjectImmediate(t.gameObject); }
 
             // Columns at the gallery's ends (start of the first deck, end of the last standing one), clear of the stair.
             var cols = g.Cast<Transform>().Where(t => t.name == "Column").OrderBy(t => AngleOf(t.position)).ToArray();
@@ -91,7 +91,7 @@ namespace CurtainCall.WaitingRoom.Editor
             FlatGuard(s, "LandingGuard", new Vector3(0, rise, zN + .03f), new Vector3(landW, 0, .06f));
 
             // Deck segment 0 has no rail; close the gaps either side of where the upper flight arrives.
-            var segLen = deck0.Find("DeckPlate").localScale.x;
+            var segLen = deck0.FindAuthored("DeckPlate").localScale.x;
             foreach (float side in new[] { -1f, 1f })
             {
                 float a = .7f, b = segLen * .5f, cx = side * (a + b) * .5f, len = b - a; float z = W * .5f - .05f;
@@ -102,7 +102,7 @@ namespace CurtainCall.WaitingRoom.Editor
             }
 
             // Leaning I-beam: from the second deck's edge down onto the floor below the broken end, away from both doors.
-            var beam = g.Find("Lobby_CollapsedSteel/LeaningIBeam");
+            var beam = g.FindAuthored("Lobby_CollapsedSteel/LeaningIBeam");
             if (beam != null)
             {
                 var top = hub + Dir(A0 + Step * 2 - .5f) * (innerR + .1f) + Vector3.up * (deckY - .1f);
@@ -144,9 +144,9 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string ScheduleOnStagePostBoard() => RunPass("Schedule board on a wooden post board", target =>
         {
-            var lobby = target.Find("S01_Lobby"); var gameplay = lobby.Find("Gameplay");
-            Transform Find(string n) => target.Find("S02_Dormitory/" + n) ?? gameplay.Find(n) ?? throw new InvalidOperationException(n + " missing");
-            Transform root = Find("ScheduleBoard"), frame = Find("ScheduleFrame"), cam = Find("ScheduleCloseUp"); var board = root.Find("Board");
+            var lobby = target.FindAuthored("S01_Lobby"); var gameplay = lobby.FindAuthored("Gameplay");
+            Transform Find(string n) => target.FindAuthored("S02_Dormitory/" + n) ?? gameplay.FindAuthored(n) ?? throw new InvalidOperationException(n + " missing");
+            Transform root = Find("ScheduleBoard"), frame = Find("ScheduleFrame"), cam = Find("ScheduleCloseUp"); var board = root.FindAuthored("Board");
             Material wood = Mat("V4_Wood_Old"), dark = Mat("Wood_Dark"), sign = Mat("V4_Sign_Wood"), iron = Mat("V4_Iron_Dark"), rust = Mat("V4_RustyMetal");
 
             // Facing people walking from the lobby centre towards the passage.
@@ -222,7 +222,7 @@ namespace CurtainCall.WaitingRoom.Editor
             { AddRampGuards(ramp, ramp.GetComponent<BoxCollider>().size.x * .5f); ramps++; }
 
             // Kept lobby stair: a guard on one side only, 1.2 m tall. Both sides now, at jump height, on flights and landing.
-            var kept = target.Find("S01_Lobby/Frame8RetainedFactory/SteelStair"); int keptGuards = 0;
+            var kept = target.FindAuthored("S01_Lobby/Frame8RetainedFactory/SteelStair"); int keptGuards = 0;
             if (kept != null)
             {
                 foreach (var old in kept.Cast<Transform>().Where(t => t.name is "FlightGuard" or "RailGuard").ToArray()) Undo.DestroyObjectImmediate(old.gameObject);
@@ -239,7 +239,7 @@ namespace CurtainCall.WaitingRoom.Editor
                         keptGuards++;
                     }
                 }
-                var landing = kept.Find("Landing");
+                var landing = kept.FindAuthored("Landing");
                 if (landing != null)
                 {
                     float top = landing.localPosition.y + landing.localScale.y * .5f, hw = landing.localScale.x * .5f;

@@ -16,7 +16,6 @@ namespace CurtainCall.WaitingRoom
         /// <summary>런타임 철창 이름. <see cref="NightDoorLock"/>가 이 이름으로 잠김 규칙을 고른다.</summary>
         public const string GateName = "StageCorridorGate";
         const string RootName = "StageCorridorClosure (runtime)";
-        static readonly string[] CorridorRooms = { "S06_StageCorridor", "S07_StageEntrance" };
 
         // 최종본 로비 북쪽 입구(FinalLayoutBuilder.Lobby: StageX0·StageX1·StageMouthZ). 양쪽 ReturnWall 안쪽 면 사이, 입구 끝(z 91.65)~벽 끝(z 91.9).
         const float MouthX0 = -14.43f, MouthX1 = -4.97f, GateZ = 91.75f;
@@ -33,18 +32,19 @@ namespace CurtainCall.WaitingRoom
         public static bool BlocksStage(CampaignSnapshot state) => gate != null && gate.isActiveAndEnabled && IsClosed(state);
 
         /// <summary>최종본 배치(통로가 로비 북쪽)인가. 편집 도구가 남긴 표식으로 구분한다.</summary>
-        public static bool IsFinalLayout(Transform layout) => layout != null && layout.Find("FinalLayout_Swap") != null;
+        public static bool IsFinalLayout(Transform layout) =>
+            layout != null && layout.TryGetComponent<WaitingRoomLayout>(out var bindings) && bindings.IsFinalLayout;
 
         /// <summary>무대 입구 통로·공연 스테이지 입구의 조명. 최종본 배치가 아니면 빈 목록.</summary>
         public static Light[] CorridorLights(Transform layout)
         {
             if (!IsFinalLayout(layout)) return System.Array.Empty<Light>();
+            var bindings = layout.GetComponent<WaitingRoomLayout>();
             var lights = new List<Light>();
-            foreach (var room in CorridorRooms)
+            foreach (var room in new[] { bindings.StageCorridor, bindings.StageEntrance })
             {
-                var t = layout.Find(room);
-                if (t == null) continue;
-                foreach (var light in t.GetComponentsInChildren<Light>(true))
+                if (room == null) continue;
+                foreach (var light in room.GetComponentsInChildren<Light>(true))
                     if (light.type != LightType.Directional) lights.Add(light);
             }
             return lights.ToArray();
@@ -53,10 +53,9 @@ namespace CurtainCall.WaitingRoom
         /// <summary>최종본 배치면 로비 → 통로 입구에 밤 철창을 세운다(한 번만). 모양·재질은 기존 밤 정비 철창과 같다.</summary>
         public static NightDoorLock InstallGate(Transform nightRoot)
         {
-            var layout = nightRoot != null ? nightRoot.parent : null;
-            if (!IsFinalLayout(layout)) return null;
-            var existing = layout.Find(RootName);
-            if (existing != null) return gate = existing.GetComponentInChildren<NightDoorLock>(true);
+            var layout = nightRoot != null ? WaitingRoomScenes.FindLayout(nightRoot.gameObject.scene) : null;
+            if (layout == null || !layout.IsFinalLayout) return null;
+            if (gate != null && gate.gameObject.scene == layout.gameObject.scene) return gate;
 
             var prefab = Resources.Load<GameObject>(GateResource);
             var template = prefab != null ? prefab.GetComponent<NightDoorLock>() : null;
@@ -66,13 +65,13 @@ namespace CurtainCall.WaitingRoom
                 return null;
             }
 
-            // 문 이름으로 잠김 규칙을 선택하므로 첫 OnEnable 전에 배치 이름과 위치를 지정한다.
             var root = new GameObject(RootName);
             root.SetActive(false);
-            root.transform.SetParent(layout, false);
+            root.transform.SetParent(layout.StageCorridor != null ? layout.StageCorridor : layout.transform, false);
             root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             gate = Object.Instantiate(template, root.transform, false);
             gate.name = GateName;
+            gate.SetGateId(GateName);
             gate.transform.SetPositionAndRotation(new Vector3((MouthX0 + MouthX1) * .5f, 0f, GateZ), Quaternion.identity);
             root.SetActive(true);
             return gate;

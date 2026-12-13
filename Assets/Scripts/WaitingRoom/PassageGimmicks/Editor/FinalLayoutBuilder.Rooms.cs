@@ -30,15 +30,15 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string BuildNewRooms()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
-            if (layout == null || layout.Find(SwapMarker) == null) return "1단계(방 이동)를 먼저 실행하세요.";
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
+            if (layout == null || layout.FindAuthored(SwapMarker) == null) return "1단계(방 이동)를 먼저 실행하세요.";
             var scene = layout.gameObject.scene;
             Material M(string n) => AssetDatabase.LoadAssetAtPath<Material>(AssetFolder + n + ".mat");
             mFloor = M("LA_FloorConcrete"); mWall = M("LA_WallConcrete"); mRust = M("LA_WallCementRust"); mCeil = M("LA_ConcreteRough");
             mTile = M("LA_TealTileDark"); mSteel = M("LA_SteelPlate"); mBulb = M("LA_Bulb"); mRustPatina = M("LA_RustPatina");
             if (new[] { mFloor, mWall, mRust, mCeil, mTile, mSteel, mBulb, mRustPatina }.Any(m => m == null)) return "재질을 찾지 못했습니다.";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: new rooms");
-            var old = layout.Find(RootName + "/NewRooms"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/NewRooms"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "NewRooms");
             roomMeshes.Clear();
             var notes = new List<string>();
@@ -83,25 +83,25 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
             // ---- 가구(기존 방 물건 복제) ----
             int props = 0;
-            var dorm = layout.Find("S02_Dormitory/Dormitory");
+            var dorm = layout.FindAuthored("S02_Dormitory/Dormitory");
             float bx = -18.2f;
-            foreach (var bed in new[] { "Bed_A", "Bed_B", "Bed_C", "Bed_D" }) { props += Clone(dorm.Find("Beds/" + bed), live, new Vector2(bx, 43.6f), 0f, alignNorth: LiveZ1 - .15f); bx += 4.1f; }
-            props += Clone(dorm.Find("Beds/FadedTwoDoorLockers"), live, new Vector2(LiveX1 - .7f, 42.5f), 0f);
-            props += Clone(dorm.Find("Beds/FadedTwoDoorLockers (1)"), live, new Vector2(LiveX1 - .7f, 41.4f), 0f);
-            props += Clone(dorm.Find("Beds/DarkWoodWardrobe"), live, new Vector2(-6.5f, 38f), 180f);
-            props += Clone(dorm.Find("Beds/FootTrunk_0"), live, new Vector2(-16.5f, 40.6f), 20f);
-            props += Clone(dorm.Find("Beds/FootTrunk_2"), live, new Vector2(-8.4f, 40.9f), -35f);
-            props += Clone(dorm.Find("Living/WornEntryRug"), live, new Vector2(-10f, 40.6f), 90f);
-            props += Clone(dorm.Find("Living/WestPersonalDresser"), live, new Vector2(-1.2f, 37.6f), 180f);
-            var prop = layout.Find("S04_PropRoom");
-            props += Clone(prop.Find("ShelfZone/NorthShelf_West"), live, new Vector2(1.1f, 32.2f), 180f);
-            props += Clone(prop.Find("ShelfZone/NorthShelf_East"), live, new Vector2(1.1f, 34.9f), 180f);
-            props += Clone(prop.Find("CostumeZone/WestActiveCostumes_0"), live, new Vector2(-7.9f, 32.3f), -90f);
-            props += Clone(prop.Find("CostumeZone/CostumeCupboard"), live, new Vector2(-4.6f, 31.2f), -90f);
+            foreach (var bed in new[] { "Bed_A", "Bed_B", "Bed_C", "Bed_D" }) { props += Clone(dorm.FindAuthored("Beds/" + bed), live, new Vector2(bx, 43.6f), 0f, alignNorth: LiveZ1 - .15f); bx += 4.1f; }
+            props += Clone(dorm.FindAuthored("Beds/FadedTwoDoorLockers"), live, new Vector2(LiveX1 - .7f, 42.5f), 0f);
+            props += Clone(dorm.FindAuthored("Beds/FadedTwoDoorLockers (1)"), live, new Vector2(LiveX1 - .7f, 41.4f), 0f);
+            props += Clone(dorm.FindAuthored("Beds/DarkWoodWardrobe"), live, new Vector2(-6.5f, 38f), 180f);
+            props += Clone(dorm.FindAuthored("Beds/FootTrunk_0"), live, new Vector2(-16.5f, 40.6f), 20f);
+            props += Clone(dorm.FindAuthored("Beds/FootTrunk_2"), live, new Vector2(-8.4f, 40.9f), -35f);
+            props += Clone(dorm.FindAuthored("Living/WornEntryRug"), live, new Vector2(-10f, 40.6f), 90f);
+            props += Clone(dorm.FindAuthored("Living/WestPersonalDresser"), live, new Vector2(-1.2f, 37.6f), 180f);
+            var prop = layout.FindAuthored("S04_PropRoom");
+            props += Clone(prop.FindAuthored("ShelfZone/NorthShelf_West"), live, new Vector2(1.1f, 32.2f), 180f);
+            props += Clone(prop.FindAuthored("ShelfZone/NorthShelf_East"), live, new Vector2(1.1f, 34.9f), 180f);
+            props += Clone(prop.FindAuthored("CostumeZone/WestActiveCostumes_0"), live, new Vector2(-7.9f, 32.3f), -90f);
+            props += Clone(prop.FindAuthored("CostumeZone/CostumeCupboard"), live, new Vector2(-4.6f, 31.2f), -90f);
             notes.Add($"복제 가구 {props + washroom}개");
 
             // ---- 기존 벽에 문 내기(이 씬만) ----
-            var link = layout.Find("FacilityConnections/PipeJunkLink/Shell");
+            var link = layout.FindAuthored("FacilityConnections/PipeJunkLink/Shell");
             notes.Add(OpenLinkEnd(link, cor));
             SaveRoomMeshes();
 
@@ -111,7 +111,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             Area(layout, "Area_N3_Storage", new Vector3((StoreX0 + StoreX1) * .5f, 4.6f, (StoreZ0 + StoreZ1) * .5f), new Vector3(StoreX1 - StoreX0 + .6f, 10.4f, StoreZ1 - StoreZ0 + .8f));
             // 기계실 입구(숙소 환풍구 아래 비계 계단 통로): 구역이 없어 타이머가 멈췄다(2026-11-13 사용자).
             Area(layout, "Area_N4_MachineEntry", new Vector3(25.85f, -.25f, 75.1f), new Vector3(4.6f, 10.2f, 7.4f));
-            var zones = layout.Find("ExplorationTimer").GetComponentInChildren<ExplorationTimerZones>(true);
+            var zones = layout.FindAuthored("ExplorationTimer").GetComponentInChildren<ExplorationTimerZones>(true);
             if (zones != null)
             {
                 var so = new SerializedObject(zones); var list = so.FindProperty("runningZones");
@@ -133,7 +133,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         {
             const float planeX = 13.85f, z0 = 46.35f, z1 = 50.35f, top = 4.2f;
             const string copyPath = AssetFolder + "LA_Frame8PipeLinkWalls_Final.asset";
-            var filter = link.Find("WallSurfaces").GetComponent<MeshFilter>();
+            var filter = link.FindAuthored("WallSurfaces").GetComponent<MeshFilter>();
             var source = AssetDatabase.LoadAssetAtPath<Mesh>(AssetFolder + "LA_Frame8PipeLinkWalls.asset");
             if (source == null) return "배관 연결 통로 벽 메시를 찾지 못했습니다.";
             var copy = Object.Instantiate(source); copy.name = "LA_Frame8PipeLinkWalls_Final";
@@ -153,7 +153,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             Undo.RecordObject(filter, "Open link end"); filter.sharedMesh = copy; PrefabUtility.RecordPrefabInstancePropertyModifications(filter);
             var hole = new Bounds(new Vector3(planeX - .2f, top * .5f, (z0 + z1) * .5f), new Vector3(1.6f, top, z1 - z0));
             int solids = 0;
-            foreach (var t in link.Find("WallStructure").Cast<Transform>().ToArray())
+            foreach (var t in link.FindAuthored("WallStructure").Cast<Transform>().ToArray())
             {
                 if (!t.gameObject.activeSelf || t.name.EndsWith("_VentCut")) continue;
                 var box = t.GetComponent<BoxCollider>(); var r = t.GetComponent<Renderer>();
@@ -227,8 +227,8 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         static void Area(Transform layout, string name, Vector3 center, Vector3 size)
         {
-            var areas = layout.Find("ExplorationTimer/Frame8Areas"); var template = areas.Find("Area_P05_PipeZone");
-            var t = areas.Find(name);
+            var areas = layout.FindAuthored("ExplorationTimer/Frame8Areas"); var template = areas.FindAuthored("Area_P05_PipeZone");
+            var t = areas.FindAuthored(name);
             if (t == null) { t = Object.Instantiate(template.gameObject, areas).transform; t.name = name; Undo.RegisterCreatedObjectUndo(t.gameObject, "New area"); }
             t.SetPositionAndRotation(center, Quaternion.identity); t.localScale = Vector3.one;
             var box = t.GetComponent<BoxCollider>(); box.center = Vector3.zero; box.size = size;

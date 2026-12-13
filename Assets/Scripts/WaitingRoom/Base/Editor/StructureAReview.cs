@@ -17,7 +17,7 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || scene.path != ScenePath) throw new InvalidOperationException("Open WaitingRoom in EditMode.");
-            return scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
+            return CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
         }
         static float[] V(Vector3 p) => new[] { p.x, p.y, p.z };
         static string PathOf(Transform t, Transform root) => AnimationUtility.CalculateTransformPath(t, root);
@@ -27,8 +27,8 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             var layout = Layout();
             if (SceneManager.GetActiveScene().isDirty) throw new InvalidOperationException("Save current edits first.");
-            var lobby = layout.Find("S01_Lobby");
-            var group = lobby.Find("DebugExplorationSupplies");
+            var lobby = layout.FindAuthored("S01_Lobby");
+            var group = lobby.FindAuthored("DebugExplorationSupplies");
             if (group == null)
             {
                 var go = new GameObject("DebugExplorationSupplies");
@@ -39,7 +39,7 @@ namespace CurtainCall.WaitingRoom.Editor
             for (int row = 0; row < 3; row++) for (int col = 0; col < 4; col++)
             {
                 string id = "debug-lobby-" + kinds[row] + "-" + (col + 1);
-                var child = group.Find(id);
+                var child = group.FindAuthored(id);
                 if (child == null)
                 {
                     var go = new GameObject(id); Undo.RegisterCreatedObjectUndo(go, "Add debug supply");
@@ -63,8 +63,8 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             var root = Layout();
             if (SceneManager.GetActiveScene().isDirty) throw new InvalidOperationException("Save current edits first.");
-            var shell = root.Find("S04_PropRoom/Shell");
-            var part = shell.Find("DoorwayFloorInfill");
+            var shell = root.FindAuthored("S04_PropRoom/Shell");
+            var part = shell.FindAuthored("DoorwayFloorInfill");
             if (part == null)
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -76,7 +76,7 @@ namespace CurtainCall.WaitingRoom.Editor
             Undo.RecordObject(part, "Fit doorway floor surface");
             part.rotation = Quaternion.identity; part.position = new Vector3(-8.2f, -.05f, 95.65f); part.localScale = new Vector3(3.4f, .1f, .5f);
             var renderer = part.GetComponent<Renderer>(); Undo.RecordObject(renderer, "Reuse prop room floor finish");
-            renderer.sharedMaterial = shell.Find("Floor_BrokenConcrete").GetComponent<Renderer>().sharedMaterial;
+            renderer.sharedMaterial = shell.FindAuthored("Floor_BrokenConcrete").GetComponent<Renderer>().sharedMaterial;
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene()); EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
             Debug.Log("Prop room doorway: filled visible floor gap z95.4–95.9, existing continuous collision retained.");
         }
@@ -89,7 +89,7 @@ namespace CurtainCall.WaitingRoom.Editor
             {
                 scene = ScenePath,
                 exportedAt = DateTimeOffset.Now.ToString("o"),
-                rooms = root.Cast<Transform>().Where(t => t.name.StartsWith("S") || t.name.StartsWith("B1_") || t.name.StartsWith("LG_") || t.name.StartsWith("P05") || t.name.StartsWith("WC_")).Select(t => new { name = t.name, p = V(t.position) }).ToArray(),
+                rooms = root.AuthoredChildren().Where(t => t.key.StartsWith("S") || t.key.StartsWith("B1_") || t.key.StartsWith("LG_") || t.key.StartsWith("P05") || t.key.StartsWith("WC_")).Select(t => new { name = t.key, p = V(t.target.position) }).ToArray(),
                 colliders = root.GetComponentsInChildren<Collider>(true).Where(c => c.enabled && c.gameObject.activeInHierarchy && !c.isTrigger).Select(c => new { path = PathOf(c.transform, root), type = c.GetType().Name, p = V(c.bounds.center), size = V(c.bounds.size) }).ToArray(),
                 renderers = root.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled && r.gameObject.activeInHierarchy).Select(r => new { path = PathOf(r.transform, root), p = V(r.bounds.center), size = V(r.bounds.size) }).ToArray(),
                 targets = root.GetComponentsInChildren<MonoBehaviour>(true).Where(c => c is IExplorationTarget).Select(c => { var target = (IExplorationTarget)c; return new { id = target.TargetId, type = c.GetType().Name, path = PathOf(c.transform, root), p = V(c.transform.position), active = c.gameObject.activeInHierarchy }; }).ToArray(),

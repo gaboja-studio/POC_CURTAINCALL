@@ -14,4 +14,4 @@
 - [pursuit-performance.md](pursuit-performance.md) — 초기화 분산·준비 시점·첫 씬 로드/반복 로드·통합 상태+위치 대역폭을 측정할 때
 - [pursuit-capture-contact.md](pursuit-capture-contact.md) — 피했는데 잡힘·피해자 접촉 보고·호스트 검증·지연/중복/초기화 회귀를 수정할 때
 
-- [object-placement-editor.md](object-placement-editor.md) — 독립 오브젝트 배치 도구와 연결 위치 이동을 확인할 때
+- [object-placement-editor.md](object-placement-editor.md) — 오브젝트 배치 도구, 연결 위치 이동과 정식 씬 계층을 확인할 때

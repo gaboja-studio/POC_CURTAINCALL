@@ -25,14 +25,14 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string ConnectLobby()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
-            if (layout == null || layout.Find(SwapMarker) == null) return "1단계(방 이동)를 먼저 실행하세요.";
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
+            if (layout == null || layout.FindAuthored(SwapMarker) == null) return "1단계(방 이동)를 먼저 실행하세요.";
             var scene = layout.gameObject.scene;
-            var lobby = layout.Find("S01_Lobby/Frame8Lobby");
-            var drum = lobby.Find("DrumWall"); var floorMat = lobby.Find("RoundFloor").GetComponent<Renderer>().sharedMaterial;
+            var lobby = layout.FindAuthored("S01_Lobby/Frame8Lobby");
+            var drum = lobby.FindAuthored("DrumWall"); var floorMat = lobby.FindAuthored("RoundFloor").GetComponent<Renderer>().sharedMaterial;
             var wallMats = drum.GetComponent<Renderer>().sharedMaterials; var wallMat = wallMats[0];
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: lobby openings");
-            var old = layout.Find(RootName + "/LobbyConnections"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/LobbyConnections"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "LobbyConnections");
             lobbyMeshes.Clear();
             bool North(Vector3 c) => c.z > DomeC.y && c.x > StageX0 - .02f && c.x < StageX1 + .02f;
@@ -59,7 +59,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
             // 벽 충돌체와 구멍을 가로지르는 벽 장식을 끈다.
             int muted = 0;
-            foreach (Transform c in lobby.Find("WallColliders"))
+            foreach (Transform c in lobby.FindAuthored("WallColliders"))
             {
                 var b = c.GetComponent<Collider>().bounds;
                 if (North(b.center) || Door(new Vector3(b.center.x, b.min.y, b.center.z), DoorH)) muted += Mute(c);
@@ -105,7 +105,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             float mid = (CraftSouthZ + arc0) * .5f;
             FitPassage(layout, scene, "F8_PropRoom", Rect.MinMaxRect(VestibuleX0, mid, VestibuleX1, arc1 + .6f));
             FitPassage(layout, scene, "WorkshopBranch", Rect.MinMaxRect(VestibuleX0, CraftSouthZ, VestibuleX1, mid));
-            var gate = layout.Find("NightMaintenance/WorkshopGate");
+            var gate = layout.FindAuthored("NightMaintenance/WorkshopGate");
             if (gate != null)
             {
                 // 작업실 문(전실 서벽, 방 북벽에서 3.47m 남쪽)에 세운다. 철창 살은 원래부터 남북으로 늘어서 있다.
@@ -115,7 +115,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             }
             // 통로가 들어선 자리 위에 남은 깃발 줄을 끈다.
             var corridor = Rect.MinMaxRect(-19f, StageMouthZ, -.4f, 172f);
-            foreach (Transform t in layout.Find("SupportFinishing"))
+            foreach (Transform t in layout.FindAuthored("SupportFinishing"))
             {
                 var rs = t.GetComponentsInChildren<Renderer>(false); if (rs.Length == 0) continue;
                 var c = Bounds(t).center; if (corridor.Contains(new Vector2(c.x, c.z))) muted += Mute(t);
@@ -187,7 +187,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         internal static Transform Child(Transform parent, string name)
         {
-            var t = parent.Find(name); if (t != null) return t;
+            var t = parent.FindAuthored(name); if (t != null) return t;
             var go = new GameObject(name); Undo.RegisterCreatedObjectUndo(go, "Final layout");
             go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); go.transform.localScale = Vector3.one;
             return go.transform;
@@ -212,14 +212,14 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // 옛 연결 통로의 탐색 영역 상자와 추격 방 지점(같은 이름)을 새 자리(x·z 범위)로 옮긴다.
         static void FitPassage(Transform layout, UnityEngine.SceneManagement.Scene scene, string name, Rect to)
         {
-            var area = layout.Find("ExplorationTimer/Frame8Areas/" + name);
+            var area = layout.FindAuthored("ExplorationTimer/Frame8Areas/" + name);
             if (area != null)
             {
                 var box = area.GetComponent<BoxCollider>(); Undo.RecordObject(area, "Fit passage area"); Undo.RecordObject(box, "Fit passage area");
                 area.SetPositionAndRotation(new Vector3(to.center.x, 3f, to.center.y), Quaternion.identity);
                 var s = area.lossyScale; box.center = Vector3.zero; box.size = new Vector3((to.width + .4f) / s.x, 8f / s.y, to.height / s.z);
             }
-            var room = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "PursuitSystem")?.transform.Find(name);
+            var room = FindPursuitRoom(scene, name);
             if (room == null) return;
             int i = 0;
             foreach (Transform point in room)

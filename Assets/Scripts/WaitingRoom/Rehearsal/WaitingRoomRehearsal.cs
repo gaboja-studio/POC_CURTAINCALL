@@ -26,10 +26,6 @@ namespace CurtainCall.WaitingRoom
         const string RequestMessage = "CurtainCall.Rehearsal.Request";
         /// <summary>코스가 링 바닥에서 떠 있는 높이(m). 줄에서 떨어지면 바닥까지 내려와 추락으로 판정된다(추락 깊이 1m).</summary>
         const float CourseHeight = 2.5f;
-        const string RingDeckPath = "LegacyRing/PracticeRing/DeckCollider";
-        const string RingBoundaryPath = "RoundArena/Frame8Boundary";
-        /// <summary>연습실 링에 원래 있던 연습 소품(탑·사다리·트램펄린·대포·그물·옛 줄)과 사다리 뒤 막이. 리허설 동안 숨긴다(사용자 요청 2026-11-02·04).</summary>
-        static readonly string[] RingPropPaths = { "LegacyRing/PracticeLanes", "LegacyRing/CollisionRepairs" };
         static readonly Vector3 FallbackRingCenter = new(-20f, .6f, 128.5f);
 
         enum Operation : byte { Sync, Vote, Placed, SkipVote }
@@ -245,8 +241,7 @@ namespace CurtainCall.WaitingRoom
             ringFound = false;
             ringRoom = WaitingRoomScenes.FindPracticeRoom();
             if (ringRoom == null) return false;
-            var deck = ringRoom.Find(RingDeckPath);
-            var collider = deck != null ? deck.GetComponent<Collider>() : null;
+            var collider = ringRoom.GetComponentInParent<WaitingRoomLayout>(true)?.RingDeck;
             if (collider != null)
             {
                 var b = collider.bounds;
@@ -270,13 +265,13 @@ namespace CurtainCall.WaitingRoom
                 hiddenRingProps.Clear();
                 return;
             }
-            if (ringRoom == null) return;
-            foreach (string path in RingPropPaths)
+            var layout = ringRoom != null ? ringRoom.GetComponentInParent<WaitingRoomLayout>(true) : null;
+            if (layout == null) return;
+            foreach (var prop in layout.RopePracticeProps)
             {
-                var prop = ringRoom.Find(path);
-                if (prop == null || !prop.gameObject.activeSelf) continue;
-                prop.gameObject.SetActive(false);
-                hiddenRingProps.Add(prop.gameObject);
+                if (prop == null || !prop.activeSelf) continue;
+                prop.SetActive(false);
+                hiddenRingProps.Add(prop);
             }
         }
 
@@ -291,9 +286,9 @@ namespace CurtainCall.WaitingRoom
                 return;
             }
             if (hiddenRingBoundary != null || ringRoom == null) return;
-            var boundary = ringRoom.Find(RingBoundaryPath);
-            if (boundary == null || !boundary.gameObject.activeSelf) return;
-            hiddenRingBoundary = boundary.gameObject;
+            var boundary = ringRoom.GetComponentInParent<WaitingRoomLayout>(true)?.RingBoundary;
+            if (boundary == null || !boundary.activeSelf) return;
+            hiddenRingBoundary = boundary;
             hiddenRingBoundary.SetActive(false);
         }
 
@@ -328,7 +323,7 @@ namespace CurtainCall.WaitingRoom
             course = courseRoot.GetComponent<TightropeCourse>();
             string courseJson = s.CourseJson;
             var courseShape = TightropeSettings.CourseSettings.FromJson(courseJson);
-            var boundary = ringRoom != null ? ringRoom.Find(RingBoundaryPath + "/WallColliders") : null;
+            var boundary = ringRoom != null ? ringRoom.GetComponentInParent<WaitingRoomLayout>(true)?.RingWalls : null;
             course.FinishPlatformScale = RehearsalPlatformLayout.FitFinishScale(courseShape, courseRoot.transform, ringCenter, boundary, 2f);
             course.ImportShape(courseJson);
             course.SetLocked(true, "리허설 단계 배치");

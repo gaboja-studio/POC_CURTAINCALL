@@ -59,9 +59,8 @@ namespace CurtainCall.WaitingRoom
             if (watching == null) watching = Resources.Load<Texture>("WaitingRoom/Monitor/ringmaster-watching");
             if (bored == null) bored = Resources.Load<Texture>("WaitingRoom/Monitor/ringmaster-bored");
             if (gone == null) gone = Resources.Load<Texture>("WaitingRoom/Monitor/ringmaster-gone");
-            Material bezel = null;
-            var screenBezel = GameObject.Find("MonitorBezel");
-            if (screenBezel != null && screenBezel.TryGetComponent(out Renderer renderer)) bezel = renderer.sharedMaterial;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(gameObject.scene);
+            Material bezel = layout != null && layout.MonitorBezel != null ? layout.MonitorBezel.sharedMaterial : null;
             // 실제 천장에 매단다(허공에 띄우지 않는다). 천장을 못 찾거나 너무 낮으면 만들지 않는다.
             if (Physics.Raycast(floorPoint + Vector3.up * 1.5f, Vector3.up, out var ceiling, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
@@ -72,8 +71,11 @@ namespace CurtainCall.WaitingRoom
                 else Debug.LogWarning("[Monitor] 천장이 낮아 대기실 모니터를 달지 않습니다.");
             }
             else Debug.LogWarning("[Monitor] 천장을 찾지 못해 대기실 모니터를 달지 않습니다.");
-            approach = GameObject.Find("Zone_StageApproach")?.GetComponent<BoxCollider>();
-            passage = GameObject.Find("Zone_StagePassage")?.GetComponent<BoxCollider>();
+            if (layout != null)
+            {
+                approach = layout.StageApproach;
+                passage = layout.StagePassage;
+            }
         }
 
         void Update()

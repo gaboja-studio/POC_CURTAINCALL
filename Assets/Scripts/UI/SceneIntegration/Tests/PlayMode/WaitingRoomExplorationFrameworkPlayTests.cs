@@ -61,7 +61,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         // Canonical IDs also exist in the saved map now. Isolated route fixtures own those IDs during their tests.
         static void DisablePlacedRoutesForFixture()
         {
-            var root = GameObject.Find("WaitingRoom_LayoutA"); if (root == null) return;
+            var root = Placement()?.gameObject; if (root == null) return;
             foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (component == null) continue;

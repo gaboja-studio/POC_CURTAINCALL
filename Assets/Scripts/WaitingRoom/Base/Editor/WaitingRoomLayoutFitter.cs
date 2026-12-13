@@ -264,7 +264,10 @@ namespace CurtainCall.WaitingRoom.EditorTools
         /// <summary>넓힌 방까지 대기실 전체 마우스 시점 구역을 늘린다(ExpertServiceSceneBuilder와 같은 기준).</summary>
         public static void FitMouseLookZone(Scene scene, Transform greybox)
         {
-            var zone = scene.GetRootGameObjects().FirstOrDefault(g => g.name == MouseLookName);
+            var roots = scene.GetRootGameObjects();
+            var zone = roots.FirstOrDefault(g => g.name == MouseLookName)
+                ?? roots.FirstOrDefault(g => g.name == "게임 시스템")?.transform
+                    .Find($"의료 지원/{MouseLookName}")?.gameObject;
             if (zone == null || !zone.TryGetComponent<BoxCollider>(out var box)) return;
             var bounds = new Bounds(greybox.position, Vector3.zero);
             foreach (var renderer in greybox.GetComponentsInChildren<Renderer>())

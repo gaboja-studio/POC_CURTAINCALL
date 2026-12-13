@@ -17,8 +17,8 @@ namespace CurtainCall.WaitingRoom.Editor
             var (scene, target) = Begin(); var original = Snapshot(source); int undo = StartUndo("Expand dormitory");
             try
             {
-                var root = target.Find("S02_Dormitory"); var dorm = root.Find("Dormitory");
-                var shell = dorm.Find("Shell"); var old = Bounds(shell);
+                var root = target.FindAuthored("S02_Dormitory"); var dorm = root.FindAuthored("Dormitory");
+                var shell = dorm.FindAuthored("Shell"); var old = Bounds(shell);
                 // The dome relayout may have moved the whole dorm block; every plan coordinate below follows it.
                 var shift = root.position - DormRoot0;
                 bool already = old.min.x - shift.x < DormX0 - 1f;
@@ -27,22 +27,22 @@ namespace CurtainCall.WaitingRoom.Editor
                 float restX1 = W(RestX1, 0).x + shift.x, lobbyN = W(0, LobbyN).z + shift.z;
                 if (!already) SpreadDormFurniture(dorm, ox0, ox1, oz0, oz1, nx0, nx1, nz0, nz1);
                 // The boarded skylight hung 0.8 m under the ceiling and came apart when spread; indoors there is no glazing anyway.
-                MuteFacility(dorm.Find("Skylight"));
-                MuteNamed(dorm.Find("Living"), "OldWallStud"); // replaced by the steel frame; spread off the wall they stood on
+                MuteFacility(dorm.FindAuthored("Skylight"));
+                MuteNamed(dorm.FindAuthored("Living"), "OldWallStud"); // replaced by the steel frame; spread off the wall they stood on
 
                 Undo.DestroyObjectImmediate(shell.gameObject);
                 RoomShell(dorm, "LA_Dorm", DormWideX0, DormX1, DormZ0, DormDeepZ1, DormHeight, 2.2f, Mat("LA_FloorConcrete"), Mat("LA_WallConcrete"), Mat("LA_WallRust"),
                     new[] { (2, RestDoorZ, RestDoorWidth, .1f), (3, DormDoorX, DormDoorWidth, .5f) }, eastThickness: .1f);
-                dorm.Find("Shell").position += shift;
-                var floor = root.Find("FloorCollider"); var box = floor.GetComponent<BoxCollider>(); Undo.RecordObject(floor, "Dorm floor"); Undo.RecordObject(box, "Dorm floor");
+                dorm.FindAuthored("Shell").position += shift;
+                var floor = root.FindAuthored("FloorCollider"); var box = floor.GetComponent<BoxCollider>(); Undo.RecordObject(floor, "Dorm floor"); Undo.RecordObject(box, "Dorm floor");
                 floor.position = new Vector3((nx0 + restX1) * .5f, -.1f, (lobbyN - .1f + nz1) * .5f);
                 box.size = new Vector3(restX1 - nx0 + .2f, .2f, nz1 - lobbyN + .1f);
                 // Camera zone and the exploration-area box follow the room.
-                FitBox(dorm.Find("Zone_Dormitory"), nx0 + .1f, nx1 - .1f, nz0 + .1f, nz1 - .1f, 0, 6);
-                var area = target.Find("ExplorationTimer/WaitingRoomArea/Area_Dormitory");
+                FitBox(dorm.FindAuthored("Zone_Dormitory"), nx0 + .1f, nx1 - .1f, nz0 + .1f, nz1 - .1f, 0, 6);
+                var area = target.FindAuthored("ExplorationTimer/WaitingRoomArea/Area_Dormitory");
                 if (area != null) FitBox(area, nx0, restX1 + .2f, lobbyN, nz1, -1, 7);
                 // The practice corridor bench poked 1.2 m through its wall into the strip the dorm now uses.
-                var bench = target.Find("S09_PracticeRoom/Corridor/Dressing/SM_Prop_Plank_Bench_01");
+                var bench = target.FindAuthored("S09_PracticeRoom/Corridor/Dressing/SM_Prop_Plank_Bench_01");
                 if (bench != null && bench.gameObject.activeInHierarchy) { var bb = Bounds(bench); if (bb.max.x > W(CorrX1, 0).x - .1f) MoveFacility(bench, bench.position + Vector3.left * (bb.max.x - (W(CorrX1, 0).x - .15f))); }
                 Physics.SyncTransforms(); AssertUnchanged(original);
                 Undo.CollapseUndoOperations(undo); EditorSceneManager.MarkSceneDirty(scene); AssetDatabase.SaveAssets();
@@ -69,7 +69,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 return b0 + (v - a0) * (b1 - b0) / (a1 - a0);
             }
             Vector3 Target(Bounds b) => new(Map(b.center.x, ox0, ox1, nx0, nx1, b.min.x, b.max.x), b.center.y, Map(b.center.z, oz0, oz1, nz0, nz1, b.min.z, b.max.z));
-            var beds = dorm.Find("Beds");
+            var beds = dorm.FindAuthored("Beds");
             var bedFrames = beds.Cast<Transform>().Where(t => t.name.StartsWith("Bed_")).ToArray();
             var shift = new Dictionary<Transform, Vector3>();
             foreach (var bed in bedFrames) { var b = Bounds(bed); shift[bed] = Target(b) - b.center; }
@@ -83,7 +83,7 @@ namespace CurtainCall.WaitingRoom.Editor
             }
             foreach (var group in new[] { "Living", "Skylight" })
             {
-                var g = dorm.Find(group); if (g == null) continue;
+                var g = dorm.FindAuthored(group); if (g == null) continue;
                 foreach (Transform t in g.Cast<Transform>().ToArray())
                 {
                     if (t.GetComponentsInChildren<Renderer>().Length == 0) { MoveFacility(t, Target(new Bounds(t.position, Vector3.zero)) - Vector3.zero); continue; }
@@ -91,7 +91,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 }
             }
             foreach (var t in dorm.Cast<Transform>().Where(t => t.name == "RustStain").ToArray()) { var b = Bounds(t); MoveFacility(t, t.position + (Target(b) - b.center)); }
-            MuteFacility(dorm.Find("Living/PersonalClothesline"));
+            MuteFacility(dorm.FindAuthored("Living/PersonalClothesline"));
             foreach (var clothes in beds.Cast<Transform>().Where(t => t.name.StartsWith("PersonalClothes_")))
             {
                 var cb = Bounds(clothes); var bed = bedFrames.OrderBy(f => Vector2.Distance(new Vector2(Bounds(f).center.x, Bounds(f).center.z), new Vector2(cb.center.x, cb.center.z))).First();

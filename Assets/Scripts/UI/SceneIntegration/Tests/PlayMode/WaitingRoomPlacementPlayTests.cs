@@ -78,7 +78,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         {
             var carry = Static("CurtainCall.WaitingRoom.PropCarry", "Instance");
             var spot = Object.FindObjectsByType(T("CurtainCall.WaitingRoom.FoundItemSpot"), FindObjectsSortMode.None).Cast<Component>()
-                .First(s => s.transform.IsChildOf(GameObject.Find("WaitingRoom_LayoutA").transform.Find(room))
+                .First(s => s.transform.IsChildOf(Placement(room))
                     && (objectName == null || s.name == objectName)
                     && (string)Get(Call(s, "MakeItem", (int)Field(State, "Generation")), "ItemId") == item);
             NearPlaced(spot, 0); yield return new WaitForSecondsRealtime(.2f);
@@ -97,15 +97,15 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         {
             yield return Launch(2, "Morning", 0, "Tightrope", "WaitingRoom");
             var state = Static("CurtainCall.WaitingRoom.ExplorationState", "Instance");
-            var layout = GameObject.Find("WaitingRoom_LayoutA").transform;
-            var sealedDoor = layout.Find("B1_EscapeEntrance/SealedDoor");
+            var layout = Placement();
+            var sealedDoor = Placement("B1_EscapeEntrance/SealedDoor");
             yield return null;
             // 탈출로 문은 숨은 문 너머라 처음부터 보인다.
             Assert.AreEqual(true, Get(Placed("escape-door"), "Visible")); Assert.IsTrue(sealedDoor.Find("EscapeDoor").gameObject.activeInHierarchy);
             // 기계실 숨겨진 문: 벽과 같은 판이 문 자리를 덮고, 직접 F할 수 없다.
             var machine = Placed("machine-hidden-door"); var machineBlock = machine.GetComponent<BoxCollider>();
             Assert.AreEqual(false, Get(machine, "Opened")); Assert.IsTrue(machineBlock.enabled); Assert.AreEqual(false, Get(machine, "IsAvailable"), "No F on the hidden door itself");
-            var hiddenPanel = layout.Find("B1_MachineRoom/Exploration_A/HiddenPanel"); var panelClosed = hiddenPanel.position;
+            var hiddenPanel = Placement("B1_MachineRoom/Exploration_A/HiddenPanel"); var panelClosed = hiddenPanel.position;
             var panelBounds = hiddenPanel.GetComponent<Renderer>().bounds;
             Assert.Less(Mathf.Abs(panelBounds.center.z - machineBlock.bounds.center.z), .05f, "Panel covers the doorway");
             Assert.Less(panelBounds.size.x, .03f, "Flush with the wall, not a protruding door");

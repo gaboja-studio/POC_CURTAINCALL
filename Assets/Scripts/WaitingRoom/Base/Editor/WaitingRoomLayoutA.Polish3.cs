@@ -37,11 +37,11 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string PowerDownStorageMonitors() => RunPass("Storage monitors powered off", target =>
         {
-            var g = target.Find("S05_JunkStorage/AbandonedResearchStorage") ?? throw new InvalidOperationException("Storage dressing missing");
+            var g = target.FindAuthored("S05_JunkStorage/AbandonedResearchStorage") ?? throw new InvalidOperationException("Storage dressing missing");
             int rebuilt = 0;
             // The stencilled heading above the screens goes with the screen text.
             foreach (var label in g.Cast<Transform>().Where(t => t.name.StartsWith("Label_ARCHIVE")).ToArray()) { Undo.DestroyObjectImmediate(label.gameObject); rebuilt++; }
-            var wall = g.Find("LargeMonitoringScreen");
+            var wall = g.FindAuthored("LargeMonitoringScreen");
             if (wall != null)
             {
                 var lp = wall.localPosition; Undo.DestroyObjectImmediate(wall.gameObject);
@@ -225,7 +225,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string RealisticMascotHeads() => RunPass("Realistic mascot heads", target =>
         {
-            var display = target.Find("S05_JunkStorage").GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "RetiredTroupeDisplay") ?? throw new InvalidOperationException("Exhibit missing");
+            var display = target.FindAuthored("S05_JunkStorage").GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "RetiredTroupeDisplay") ?? throw new InvalidOperationException("Exhibit missing");
             var made = new List<string>();
             foreach (var figure in display.Cast<Transform>().Where(t => t.name.Contains("_Missing")))
             {
@@ -252,7 +252,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string FallenSpawnLamp() => RunPass("Fallen lamp glowing at the spawn", target =>
         {
-            var lobby = target.Find("S01_Lobby"); var spawns = lobby.Find("Gameplay/SpawnPoints").Cast<Transform>().Where(t => t.name.StartsWith("Spawn_")).ToArray();
+            var lobby = target.FindAuthored("S01_Lobby"); var spawns = lobby.FindAuthored("Gameplay/SpawnPoints").Cast<Transform>().Where(t => t.name.StartsWith("Spawn_")).ToArray();
             var centre = spawns.Aggregate(Vector3.zero, (a, t) => a + t.position) / spawns.Length; var facing = spawns[0].forward; facing.y = 0; facing.Normalize();
             Remove(lobby, "FallenSpawnLamp");
             var at = new Vector3(centre.x, FloorAt(centre, 1), centre.z) + facing * 2.4f;

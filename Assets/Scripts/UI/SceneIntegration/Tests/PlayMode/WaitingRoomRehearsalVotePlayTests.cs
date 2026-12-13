@@ -62,7 +62,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 Physics.SyncTransforms();
                 Assert.AreEqual(6f, course.transform.Find("Generated/FinishPlatform").GetComponent<Collider>().bounds.size.z, .01f);
                 Assert.AreEqual(Get(Get(Static("CurtainCall.Settings.GameSettings", "Tightrope"), "Course"), "SideMargin"), Get(shape, "SideMargin"), "실제 공연 발판 폭을 복사한다");
-                var room = GameObject.Find("S09_PracticeRoom").transform;
+                var room = Placement("S09_PracticeRoom");
                 Assert.IsFalse(room.Find("LegacyRing/PracticeLanes").gameObject.activeSelf, "리허설 중 링의 옛 연습 소품을 숨긴다");
                 Assert.IsFalse(room.Find("LegacyRing/CollisionRepairs").gameObject.activeSelf, "사다리 뒤 막이도 숨긴다");
 

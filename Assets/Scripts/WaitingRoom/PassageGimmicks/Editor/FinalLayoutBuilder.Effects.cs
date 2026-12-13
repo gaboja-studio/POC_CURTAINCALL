@@ -28,12 +28,12 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string BuildEffects()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
             if (layout == null) return "WaitingRoom 씬을 여세요.";
             var material = AssetDatabase.LoadAssetAtPath<Material>(DustMaterial);
             if (material == null) return "먼지 재질을 찾지 못했습니다.";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: effects");
-            var old = layout.Find(RootName + "/Effects"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/Effects"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "Effects");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Effects");
             Physics.SyncTransforms();

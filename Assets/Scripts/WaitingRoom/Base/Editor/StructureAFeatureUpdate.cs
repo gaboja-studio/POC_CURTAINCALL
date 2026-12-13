@@ -27,7 +27,7 @@ namespace CurtainCall.WaitingRoom.Editor
             if (EditorApplication.isPlaying || scene.isDirty || !scene.path.EndsWith("/WaitingRoom.unity"))
                 throw new InvalidOperationException("Saved WaitingRoom EditMode required.");
             StructureADoorVisualFix.Apply(); // 배관함 철창 포함. 저장까지 한다.
-            var layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Install confirmed features");
             try
             {
@@ -43,32 +43,32 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static string Timer(Transform layout)
         {
-            var timer = layout.Find("ExplorationTimer");
+            var timer = layout.FindAuthored("ExplorationTimer");
             var zones = timer.GetComponent<ExplorationTimerZones>() ?? Undo.AddComponent<ExplorationTimerZones>(timer.gameObject);
-            var so = new SerializedObject(zones); so.FindProperty("areas").objectReferenceValue = timer.Find("Frame8Areas"); so.ApplyModifiedProperties();
+            var so = new SerializedObject(zones); so.FindProperty("areas").objectReferenceValue = timer.FindAuthored("Frame8Areas"); so.ApplyModifiedProperties();
             return "- timer zones on ExplorationTimer/Frame8Areas\n";
         }
 
         static string Uv(Transform layout)
         {
-            var registry = layout.Find("StructureAExploration");
+            var registry = layout.FindAuthored("StructureAExploration");
             if (registry.GetComponent<UvFlashlight>() == null) Undo.AddComponent<UvFlashlight>(registry.gameObject);
             foreach (var mark in layout.GetComponentsInChildren<UvMark>(true))
             { var so = new SerializedObject(mark); so.FindProperty("reach").floatValue = 10f; so.ApplyModifiedProperties(); }
 
             // 로비의 더미 UV(디버그 4·시험 1) 제거, 장비형 UV 4개는 숙소 침대 사이 통로(사용자 2026-11-04).
-            var lobby = layout.Find("S01_Lobby"); int removed = 0;
+            var lobby = layout.FindAuthored("S01_Lobby"); int removed = 0;
             foreach (var spot in lobby.GetComponentsInChildren<FoundItemSpot>(true).Where(s => s.name == "Spot_uv-lamp" || s.name.StartsWith("debug-lobby-uv-lamp")).ToArray())
             { Undo.DestroyObjectImmediate(spot.gameObject); removed++; }
             var used = layout.GetComponentsInChildren<FoundItemSpot>(true).Select(s => new SerializedObject(s).FindProperty("uidOffset").intValue)
                 .Concat(layout.GetComponentsInChildren<ExplorationGate>(true).Select(g => g.RewardUidOffset))
                 .Concat(layout.GetComponentsInChildren<ToolTarget>(true).Select(t => t.RewardUidOffset)).ToHashSet();
-            var dormitory = layout.Find("S02_Dormitory");
-            var group = dormitory.Find("DormitoryUvSpots") ?? New(dormitory, "DormitoryUvSpots", dormitory.position);
+            var dormitory = layout.FindAuthored("S02_Dormitory");
+            var group = dormitory.FindAuthored("DormitoryUvSpots") ?? New(dormitory, "DormitoryUvSpots", dormitory.position);
             for (int i = 0; i < 4; i++)
             {
                 string id = "dormitory-uv-lamp-" + (i + 1);
-                var child = group.Find(id);
+                var child = group.FindAuthored(id);
                 if (child == null)
                 {
                     if (used.Contains(DormitoryUvOffsets[i])) throw new InvalidOperationException("UID offset in use: " + DormitoryUvOffsets[i]);
@@ -95,7 +95,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static string Practice(Transform layout)
         {
-            var room = layout.Find("S09_PracticeRoom");
+            var room = layout.FindAuthored("S09_PracticeRoom");
             // 서커스 조명: 링·스테이션 스포트를 빨강·호박·파랑·흰색으로 돌리고 더 밝게.
             var palette = new[] { new Color(1f, .32f, .28f), new Color(1f, .78f, .32f), new Color(.38f, .58f, 1f), new Color(1f, .97f, .9f) };
             int i = 0, lights = 0;
@@ -111,7 +111,7 @@ namespace CurtainCall.WaitingRoom.Editor
             // 벽면 대형 모니터: 서쪽 둥근 벽 안쪽, 연습실 내부를 비춘다.
             // 2026-11-02 사용자: 2배 크기, 리허설 코스(줄 높이 약 3.1m)에 가리지 않게 화면 아래 3.9m~위 12m(벽 높이), 벽 안쪽 25m.
             var center = new Vector3(-48.5f, 0f, 112f); const float radius = 26.5f;
-            var monitor = room.Find("PracticeMonitor");
+            var monitor = room.FindAuthored("PracticeMonitor");
             if (monitor == null)
             {
                 monitor = New(room, "PracticeMonitor", center + Vector3.left * (radius - 1.5f) + Vector3.up * 7.95f);

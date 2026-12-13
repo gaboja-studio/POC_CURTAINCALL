@@ -77,13 +77,13 @@ namespace CurtainCall.WaitingRoom.Editor
             var (scene, target) = Begin(); var original = Snapshot(source); int undo = StartUndo("Round domed lobby");
             try
             {
-                var lobby = target.Find("S01_Lobby");
+                var lobby = target.FindAuthored("S01_Lobby");
                 RelayoutAroundDome(target);
                 Physics.SyncTransforms();
                 RecutPropRoomEntrance(target);
-                MoveFacility(lobby.Find("Gameplay/SpawnPoints"), new Vector3(-6f, .1f, 74f));
-                foreach (var n in new[] { "Shell", "Overhead", "Structure", "FutureConnections" }) MuteFacility(lobby.Find(n));
-                var frontage = target.Find("FacilityConnections/LogisticsFrontages");
+                MoveFacility(lobby.FindAuthored("Gameplay/SpawnPoints"), new Vector3(-6f, .1f, 74f));
+                foreach (var n in new[] { "Shell", "Overhead", "Structure", "FutureConnections" }) MuteFacility(lobby.FindAuthored(n));
+                var frontage = target.FindAuthored("FacilityConnections/LogisticsFrontages");
                 foreach (var t in frontage.Cast<Transform>().Where(t => t.name is "LobbyEastInfill" or "ExpertOriginalHeader" or "LobbySouthInfill").ToArray()) MuteFacility(t);
                 Remove(lobby, "Dome"); var g = Group(lobby, "Dome", W(0, 0));
                 var passages = LobbyPassages();
@@ -94,7 +94,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 var dorm = Rect.MinMaxRect(-17.6f, 80.3f, 5.8f, 92.1f);
                 foreach (var group in new[] { "Dressing", "FloorWear", "Lighting" })
                 {
-                    var gr = lobby.Find(group); if (gr == null) continue;
+                    var gr = lobby.FindAuthored(group); if (gr == null) continue;
                     foreach (Transform t in gr.Cast<Transform>().ToArray())
                     {
                         var rs = t.GetComponentsInChildren<Renderer>(); Vector3 c = rs.Length > 0 ? Bounds(t).center : t.position;
@@ -104,7 +104,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 }
                 // Room shells were only ever seen from inside (single-sided walls, ceiling facing down). Inside the dome the
                 // dorm and restroom are seen from the plaza and from a high camera, so give them outer faces and a roof.
-                foreach (var path in new[] { "S02_Dormitory/Dormitory", "S02_Dormitory/Restroom" }) SkinRoomExterior(target.Find(path), Group(g, "Skin_" + path.Split('/')[1], g.position));
+                foreach (var path in new[] { "S02_Dormitory/Dormitory", "S02_Dormitory/Restroom" }) SkinRoomExterior(target.FindAuthored(path), Group(g, "Skin_" + path.Split('/')[1], g.position));
                 PlaceLobbyShop(target, g);
                 // The dorm door faces the plaza; its sign replaces the old lobby portal sign. The schedule board already hangs on that wall.
                 FacilityLabel(g, "숙소 · 화장실", new Vector3(DormDoorX + DormShift.x, 4.75f, W(0, DormZ0).z + DormShift.z - .56f), Quaternion.identity, .06f);
@@ -116,13 +116,13 @@ namespace CurtainCall.WaitingRoom.Editor
                     TrimCord(CagedLamp(g, new Vector3(p.x, 6.8f, p.y), 1.6f, WhiteLight), DomeHeightAt((p - DomeC).magnitude, DomeR, DomeWallH, DomeTopH));
                 }
                 Point(g, "PlazaKey", new Vector3(DomeC.x, 11f, DomeC.y - 6f), WhiteLight, 3.5f, 26f, LightShadows.Soft);
-                var area = target.Find("ExplorationTimer/WaitingRoomArea");
+                var area = target.FindAuthored("ExplorationTimer/WaitingRoomArea");
                 if (area != null)
                 {
-                    FitBox(area.Find("Area_Lobby"), DomeC.x - DomeR, DomeC.x + DomeR, DomeC.y - DomeR, DomeC.y + DomeR, -1, 7);
-                    MuteFacility(area.Find("Area_LobbyEast"));
+                    FitBox(area.FindAuthored("Area_Lobby"), DomeC.x - DomeR, DomeC.x + DomeR, DomeC.y - DomeR, DomeC.y + DomeR, -1, 7);
+                    MuteFacility(area.FindAuthored("Area_LobbyEast"));
                     FitPassageWaitingAreas(area, passages);
-                    var prop = target.Find("S04_PropRoom/Shell/WallSurfaces"); if (prop != null) { var b = prop.GetComponent<Renderer>().bounds; FitBox(area.Find("Area_PropRoom"), b.min.x, b.max.x, b.min.z, b.max.z, -1, 7); }
+                    var prop = target.FindAuthored("S04_PropRoom/Shell/WallSurfaces"); if (prop != null) { var b = prop.GetComponent<Renderer>().bounds; FitBox(area.FindAuthored("Area_PropRoom"), b.min.x, b.max.x, b.min.z, b.max.z, -1, 7); }
                 }
                 Physics.SyncTransforms(); AssertUnchanged(original);
                 Undo.CollapseUndoOperations(undo); EditorSceneManager.MarkSceneDirty(scene); AssetDatabase.SaveAssets();
@@ -136,8 +136,8 @@ namespace CurtainCall.WaitingRoom.Editor
         static void SkinRoomExterior(Transform room, Transform g)
         {
             if (room == null || !room.gameObject.activeInHierarchy) return;
-            var inner = room.Find("Shell/WallSurfaces").GetComponent<Renderer>().bounds;
-            foreach (var c in room.Find("Shell").GetComponentsInChildren<Collider>().Where(c => c.name is "WallCollider" or "DoorHeaderCollider"))
+            var inner = room.FindAuthored("Shell/WallSurfaces").GetComponent<Renderer>().bounds;
+            foreach (var c in room.FindAuthored("Shell").GetComponentsInChildren<Collider>().Where(c => c.name is "WallCollider" or "DoorHeaderCollider"))
             {
                 var b = c.bounds; var min = b.min; var max = b.max;
                 if (Mathf.Abs(max.x - inner.min.x) < .05f) max.x -= .02f; if (Mathf.Abs(min.x - inner.max.x) < .05f) min.x += .02f;
@@ -158,22 +158,22 @@ namespace CurtainCall.WaitingRoom.Editor
         // Rooms that the drum now covers move out (prop room, workshop) or in (dorm block, lounge); the lift turns to face the plaza.
         static void RelayoutAroundDome(Transform target)
         {
-            void Place(string path, Vector3 to) { var t = target.Find(path); if (t != null && (t.position - to).sqrMagnitude > 1e-6f) MoveFacility(t, to); }
+            void Place(string path, Vector3 to) { var t = target.FindAuthored(path); if (t != null && (t.position - to).sqrMagnitude > 1e-6f) MoveFacility(t, to); }
             PlaceDormitoryWithFittings(target, DormRoot0 + DormShift);
             Place("S04_PropRoom", PropRoot0 + PropShift);
             Place("S10_Workshop", WorkshopRoot0 + WorkshopShift);
             Place("LG_Lounge", LoungeRoot0 + LoungeShift);
-            var lift = target.Find("S08_ElevatorHall/FreightLift");
+            var lift = target.FindAuthored("S08_ElevatorHall/FreightLift");
             if (lift != null)
             {
                 Undo.RecordObject(lift, "Place lift inside lobby service bank"); lift.SetPositionAndRotation(new Vector3(8f, 0, 78.1f), Quaternion.identity);
             }
             // The rectangular lobby's own corridors are replaced by the dome's short passages.
-            MuteFacility(target.Find("WC_WestCorridor"));
-            MuteFacility(target.Find("S09_PracticeRoom/Corridor"));
-            MuteFacility(target.Find("S09_PracticeRoom/Arena"));
+            MuteFacility(target.FindAuthored("WC_WestCorridor"));
+            MuteFacility(target.FindAuthored("S09_PracticeRoom/Corridor"));
+            MuteFacility(target.FindAuthored("S09_PracticeRoom/Arena"));
             // The workshop's old door onto the west corridor now opens onto nothing: close it.
-            var ws = target.Find("S10_Workshop"); Remove(ws, "DomeClosures"); var close = Group(ws, "DomeClosures", ws.position);
+            var ws = target.FindAuthored("S10_Workshop"); Remove(ws, "DomeClosures"); var close = Group(ws, "DomeClosures", ws.position);
             var south = ws.GetComponentsInChildren<Collider>().Where(c => c.name == "DoorReveal" && c.bounds.center.z < ws.position.z - 3f).Select(c => c.bounds).ToArray();
             if (south.Length == 2) { var b = south[0]; b.Encapsulate(south[1]); Box(close, "SealedDoorway", b.center, new Vector3(b.size.x, b.size.y, .3f), Mat("LA_WallConcrete"), true); }
             // Only the schedule board stays on the old north wall line, which is now the dorm's south wall face.

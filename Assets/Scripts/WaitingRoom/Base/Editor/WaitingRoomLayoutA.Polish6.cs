@@ -26,7 +26,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string RefitSecurityOffice() => RunPass("Security office refit", target =>
         {
-            var office = target.Find("B1_Office"); var old = office.Find("Office");
+            var office = target.FindAuthored("B1_Office"); var old = office.FindAuthored("Office");
             var room = Group(office, "SecurityRoom", new Vector3((SecX0 + SecX1) * .5f, SecFloor, (SecZ0 + SecZ1) * .5f));
             int cleared = 0;
             foreach (Transform t in old.Cast<Transform>().ToArray())
@@ -277,7 +277,7 @@ namespace CurtainCall.WaitingRoom.Editor
             }
             // The flat greybox gauge panel on the north wall gives way to a work shelf and a tall steel cabinet.
             int panel = 0;
-            foreach (Transform t in room.parent.Find("Office")) if (t.name is "ControlWall" or "Gauge") { Undo.RecordObject(t.gameObject, "Clear panel"); t.gameObject.SetActive(false); panel++; }
+            foreach (Transform t in room.parent.FindAuthored("Office")) if (t.name is "ControlWall" or "Gauge") { Undo.RecordObject(t.gameObject, "Clear panel"); t.gameObject.SetActive(false); panel++; }
             var work = PutPrefab(g, Apo + "Props/SM_Prop_WorkShelf_01", new Vector3(-9.05f, SecFloor, SecZ1 - .35f), 180);
             stocked += StockShelf(g, work);
             var tall = Group(g, "SteelCabinet", new Vector3(-7.5f, SecFloor, SecZ1)); tall.rotation = Quaternion.LookRotation(Vector3.back);

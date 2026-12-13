@@ -84,25 +84,25 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string ReplaceDisplayCostumes()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
-            var display = layout != null ? layout.Find("S05_JunkStorage/AbandonedResearchStorage/RetiredTroupeDisplay") : null;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
+            var display = layout != null ? layout.FindAuthored("S05_JunkStorage/AbandonedResearchStorage/RetiredTroupeDisplay") : null;
             if (display == null) return "WaitingRoom 씬의 전시대를 찾지 못했습니다.";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: display costumes");
             foreach (var folder in new[] { CostumeFolder })
                 if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(folder).Replace('\\', '/'), System.IO.Path.GetFileName(folder));
-            var iron = display.Find("DisplayBoundaryPost")?.GetComponentInChildren<Renderer>()?.sharedMaterial;
+            var iron = display.FindAuthored("DisplayBoundaryPost")?.GetComponentInChildren<Renderer>()?.sharedMaterial;
             var clueRoot = Child(Child(layout, RootName), "Objects");
             // 옛 조사 대상(광대 자리 하나)과 지난 실행 결과를 지운다.
             foreach (var holderName in new[] { "OldCostume" }.Concat(Costumes.Select(c => "OldCostume_" + c.model)))
-                if (clueRoot.Find(holderName) is Transform stale) Undo.DestroyObjectImmediate(stale.gameObject);
+                if (clueRoot.FindAuthored(holderName) is Transform stale) Undo.DestroyObjectImmediate(stale.gameObject);
             var notes = new List<string>(); costumeDone.Clear();
             foreach (var entry in Costumes)
             {
-                var exhibit = display.Find(entry.exhibit);
+                var exhibit = display.FindAuthored(entry.exhibit);
                 var prefab = Resources.Load<GameObject>($"Prefabs/Characters/Players/Models/{entry.model}/{entry.model}");
                 if (exhibit == null || prefab == null) { notes.Add(entry.exhibit + ": 찾지 못함"); continue; }
                 foreach (var childName in new[] { CostumeChild, StandChild })
-                    if (exhibit.Find(childName) is Transform old) Undo.DestroyObjectImmediate(old.gameObject);
+                    if (exhibit.FindAuthored(childName) is Transform old) Undo.DestroyObjectImmediate(old.gameObject);
                 // 옛 도형 인형 옷이 차지하던 자리(꺼 둔 것도 메시로 잰다).
                 Bounds? spot = null;
                 foreach (var r in exhibit.GetComponentsInChildren<MeshRenderer>(true))

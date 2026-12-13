@@ -16,20 +16,20 @@ namespace CurtainCall.WaitingRoom.Editor
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || scene.isDirty || !scene.path.EndsWith("/WaitingRoom.unity"))
                 throw new InvalidOperationException("Saved WaitingRoom EditMode required.");
-            var layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Fix bed pickup and stair access");
             try
             {
-                var bed = layout.Find("S02_Dormitory/Dormitory/Beds/Bed_B").GetComponent<Collider>().bounds;
-                var hairpin = layout.Find("S02_Dormitory/Exploration_A/bed-hairpin");
+                var bed = layout.FindAuthored("S02_Dormitory/Dormitory/Beds/Bed_B").GetComponent<Collider>().bounds;
+                var hairpin = layout.FindAuthored("S02_Dormitory/Exploration_A/bed-hairpin");
                 Undo.RecordObject(hairpin, "Expose bed hairpin edge");
                 hairpin.position = new Vector3(bed.min.x - .08f, .04f, bed.center.z);
 
                 // Two wall ledgers cross the descending flight. Keep only the portion outside its east guard.
-                EnsureSideLedger(layout.Find("ST_Stairwell/B1Level/Shell/WallStructure"), new Vector3(.35f, -2.8f, 101.93f), 1.1f);
-                EnsureSideLedger(layout.Find("B1_MachineRoom/DeepPlant/UpperShell/Shell/WallStructure"), new Vector3(-1.45f, -2.8f, 101.77f), 4.7f);
+                EnsureSideLedger(layout.FindAuthored("ST_Stairwell/B1Level/Shell/WallStructure"), new Vector3(.35f, -2.8f, 101.93f), 1.1f);
+                EnsureSideLedger(layout.FindAuthored("B1_MachineRoom/DeepPlant/UpperShell/Shell/WallStructure"), new Vector3(-1.45f, -2.8f, 101.77f), 4.7f);
                 var ledgers = layout.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled && r.gameObject.activeInHierarchy && r.name == "SteelLedger"
-                    && (r.transform.IsChildOf(layout.Find("ST_Stairwell/B1Level")) || r.transform.IsChildOf(layout.Find("B1_MachineRoom/DeepPlant/UpperShell")))
+                    && (r.transform.IsChildOf(layout.FindAuthored("ST_Stairwell/B1Level")) || r.transform.IsChildOf(layout.FindAuthored("B1_MachineRoom/DeepPlant/UpperShell")))
                     && Mathf.Abs(r.bounds.center.y + 2.8f) < .02f && Mathf.Abs(r.bounds.center.z - 101.85f) < .2f).ToArray();
                 foreach (var ledger in ledgers)
                 {
@@ -45,28 +45,28 @@ namespace CurtainCall.WaitingRoom.Editor
                     t.localScale = scale; t.position += Vector3.right * ((clearToX + b.max.x) * .5f - b.center.x);
                 }
 
-                var assembly = layout.Find("ST_Stairwell/StairwellDoorway");
+                var assembly = layout.FindAuthored("ST_Stairwell/StairwellDoorway");
                 foreach (var name in new[] { "LeafHingeL", "LeafHingeR" })
                 {
-                    var hinge = assembly.Find(name); Undo.RecordObject(hinge, "Close locked stair door"); hinge.localRotation = Quaternion.identity;
+                    var hinge = assembly.FindAuthored(name); Undo.RecordObject(hinge, "Close locked stair door"); hinge.localRotation = Quaternion.identity;
                 }
                 Physics.SyncTransforms();
                 var leaves = assembly.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "LockedDoorLeafL" || r.name == "LockedDoorLeafR").ToArray();
                 var bounds = leaves[0].bounds; foreach (var leaf in leaves.Skip(1)) bounds.Encapsulate(leaf.bounds);
-                var gate = layout.Find("ST_Stairwell/Exploration_A/stairsDoor");
+                var gate = layout.FindAuthored("ST_Stairwell/Exploration_A/stairsDoor");
                 Undo.RecordObject(gate, "Align stair gate to closed leaves");
                 gate.SetPositionAndRotation(new Vector3(bounds.center.x, .0f, bounds.center.z), Quaternion.identity);
                 var blocker = gate.GetComponent<BoxCollider>(); Undo.RecordObject(blocker, "Fit closed door collision");
                 blocker.center = gate.InverseTransformPoint(bounds.center); blocker.size = bounds.size; blocker.enabled = true;
-                var visual = gate.Find("Visual"); Undo.RecordObject(visual, "Fit hidden door panel");
+                var visual = gate.FindAuthored("Visual"); Undo.RecordObject(visual, "Fit hidden door panel");
                 visual.position = bounds.center; visual.rotation = Quaternion.identity; visual.localScale = Vector3.Max(bounds.size - Vector3.one * .02f, Vector3.one * .01f);
                 foreach (var name in new[] { "OutlineProxy_Front", "OutlineProxy_Back" })
                 {
-                    var proxy = gate.Find(name); Undo.RecordObject(proxy, "Align outline to closed door");
+                    var proxy = gate.FindAuthored(name); Undo.RecordObject(proxy, "Align outline to closed door");
                     proxy.position = new Vector3(bounds.center.x, bounds.center.y, name.EndsWith("Front") ? bounds.max.z + .008f : bounds.min.z - .008f);
                     proxy.rotation = Quaternion.identity; proxy.localScale = new Vector3(bounds.size.x + .02f, bounds.size.y + .02f, .004f);
                 }
-                var anchor = gate.Find("InteractionPoint");
+                var anchor = gate.FindAuthored("InteractionPoint");
                 if (anchor == null)
                 {
                     var go = new GameObject("InteractionPoint"); Undo.RegisterCreatedObjectUndo(go, "Add stair lock interaction point");
@@ -76,7 +76,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 anchor.position = new Vector3(bounds.center.x, 1.1f, bounds.min.z - .08f);
                 var so = new SerializedObject(gate.GetComponent<ExplorationGate>());
                 so.FindProperty("interactionPoint").objectReferenceValue = anchor; so.ApplyModifiedProperties();
-                var hardware = assembly.Find("DoorLockPoint"); Undo.RecordObject(hardware, "Place lock on closed seam");
+                var hardware = assembly.FindAuthored("DoorLockPoint"); Undo.RecordObject(hardware, "Place lock on closed seam");
                 hardware.position = anchor.position;
                 Physics.SyncTransforms(); Undo.CollapseUndoOperations(undo);
                 EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);

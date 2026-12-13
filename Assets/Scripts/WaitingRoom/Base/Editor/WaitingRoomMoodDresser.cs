@@ -1110,7 +1110,9 @@ namespace CurtainCall.WaitingRoom.EditorTools
             // ⑦ 공연 입구: 금색 프로시니엄(현재 대형 커튼 폭 7.7m에 맞춤) / 대기실 문 쪽: 붉은 밸런스
             var curtains = tunnel.Find("커튼");
             Place(p, "StageProscenium", new[] { curtains?.Find("무대_프로시니엄") }, new Vector3(WaitingRoomTunnelLayout.TunnelEnd - 0.7f, 6.3f * 0.8f / 2f, 0f), scale: new Vector3(1f, 0.8f, 7.7f / 5.4f)); // 높이 6.3m × 0.8, 바닥에 닿게
-            Place(p, "LobbyDoorValance", new[] { curtains?.Find("Rail"), curtains?.Find("Valance"), curtains?.Find("Fringe") }, new Vector3(10.45f, float.NaN, 0f), scale: new Vector3(1f, 1f, 3.6f / 6f));
+            var lobbyValance = new[] { curtains?.Find("Rail"), curtains?.Find("Valance"), curtains?.Find("Fringe") };
+            if (lobbyValance.Any(part => part != null))
+                Place(p, "LobbyDoorValance", lobbyValance, new Vector3(10.45f, float.NaN, 0f), scale: new Vector3(1f, 1f, 3.6f / 6f));
         }
 
         static void RibPart(Transform parent, string name, Vector3 position, Vector3 size, float tiltX, Material material)

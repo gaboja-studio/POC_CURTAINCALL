@@ -20,8 +20,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.IsNotNull(director);
             Assert.AreEqual(-1, Get(director, "CurrentStageIndex"), "Rehearsal must not start a chase.");
             Assert.IsFalse((bool)Call(director, "DebugExpireTimer"));
-            var monitor = SceneManager.GetSceneByName("WaitingRoom").GetRootGameObjects()
-                .SelectMany(r => r.GetComponentsInChildren<Transform>(true)).Single(t => t.name == "PracticeMonitor");
+            var monitor = Placement("S09_PracticeRoom/PracticeMonitor");
             Assert.AreEqual(new Vector3(14.4f, 8.1f, 1), monitor.Find("Screen").localScale);
             for (int stage = 0; stage < 5; stage++) {
                 yield return WaitStage(stage, 10f);
@@ -73,8 +72,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Component Gate() => SceneManager.GetSceneByName("WaitingRoom").GetRootGameObjects()
                 .SelectMany(r => r.GetComponentsInChildren(T("CurtainCall.WaitingRoom.NightDoorLock"), true))
                 .Single(c => c.name == (string)closure.GetField("GateName").GetValue(null));
-            Light[] CorridorLights() => (Light[])closure.GetMethod("CorridorLights").Invoke(null, new object[] {
-                SceneManager.GetSceneByName("WaitingRoom").GetRootGameObjects().Single(r => r.name == "WaitingRoom_LayoutA").transform });
+            Light[] CorridorLights() => (Light[])closure.GetMethod("CorridorLights").Invoke(null, new object[] { Placement() });
             // 로비 쪽(입구 앞)에서 통로 안쪽으로 사람 높이에서 쏜다.
             bool Blocked() => Physics.Raycast(new Vector3(-9.7f, 1f, 89.8f), Vector3.forward, out var hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 && hit.collider.name == "GateCollision";

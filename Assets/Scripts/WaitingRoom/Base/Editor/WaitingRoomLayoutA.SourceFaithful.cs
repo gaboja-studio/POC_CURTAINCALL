@@ -15,8 +15,8 @@ namespace CurtainCall.WaitingRoom.Editor
             int undo=StartUndo("Restore source stage composition and raised ring");
             try
             {
-                var facility=target.Find(FacilityName)??Group(target,FacilityName,Origin);
-                var old=facility.Find("StageProcessionalRoute");if(old!=null)Undo.DestroyObjectImmediate(old.gameObject);
+                var facility=target.FindAuthored(FacilityName)??Group(target,FacilityName,Origin);
+                var old=facility.FindAuthored("StageProcessionalRoute");if(old!=null)Undo.DestroyObjectImmediate(old.gameObject);
                 LevelY=0;
                 SourceFaithfulStageRoute(target,Group(facility,"StageProcessionalRoute",Origin));
                 RepairPracticeCollision(target);
@@ -31,10 +31,10 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void SourceFaithfulStageRoute(Transform target,Transform g)
         {
-            var route=target.Find("S06_StageCorridor");var stage=target.Find("S07_StageEntrance");
+            var route=target.FindAuthored("S06_StageCorridor");var stage=target.FindAuthored("S07_StageEntrance");
             if(route==null||stage==null)return;
-            foreach(var n in new[]{"Shell","TunnelArt","FloorCollider","Zone_Corridor"})MuteFacility(route.Find(n));
-            foreach(var n in new[]{"Shell","StageArt","Zone_StageEntrance"})MuteFacility(stage.Find(n));
+            foreach(var n in new[]{"Shell","TunnelArt","FloorCollider","Zone_Corridor"})MuteFacility(route.FindAuthored(n));
+            foreach(var n in new[]{"Shell","StageArt","Zone_StageEntrance"})MuteFacility(stage.FindAuthored(n));
             // 새 통로가 이전 통로 구역을 대체하므로 카메라 시점 구역도 실제 통로에 맞춘다.
             var approachView = Copy(Required("CameraZones/Zone_Corridor"), g, "Zone_StageApproach", false);
             approachView.SetPositionAndRotation(W((14.7f + ShowStart) * .5f, .5f, 4.6f), Quaternion.identity);
@@ -64,7 +64,7 @@ namespace CurtainCall.WaitingRoom.Editor
             }
             composition.localScale=new Vector3(sx,sy,sz);composition.position=W(ShowStart,.5f);
             foreach(var light in composition.GetComponentsInChildren<Light>(true)){light.range*=sz;light.intensity*=sz*sz;}
-            var vault=composition.Find("Tunnel/Vault");
+            var vault=composition.FindAuthored("Tunnel/Vault");
             if(vault.GetComponent<MeshCollider>()==null)vault.gameObject.AddComponent<MeshCollider>().sharedMesh=vault.GetComponent<MeshFilter>().sharedMesh;
 
             // Same original vault/wall/floor materials on the shorter approach. It is a transition, not a new theatre facade.
@@ -111,15 +111,15 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void RaisedPracticeRing(Transform arena)
         {
-            const float top=.6f;var ring=arena.Find("PracticeRing");if(ring==null)return;
+            const float top=.6f;var ring=arena.FindAuthored("PracticeRing");if(ring==null)return;
             Undo.RecordObject(ring,"Raise original ring");ring.position=W(PracRing.x,PracRing.y,top-PracRingDeck);
-            var deck=ring.Find("DeckCollider");Undo.RecordObject(deck,"Fit raised deck collision");deck.position=W(PracRing.x,PracRing.y,top*.5f);deck.localScale=new Vector3(PracRingRadius*2,top*.5f,PracRingRadius*2);
+            var deck=ring.FindAuthored("DeckCollider");Undo.RecordObject(deck,"Fit raised deck collision");deck.position=W(PracRing.x,PracRing.y,top*.5f);deck.localScale=new Vector3(PracRingRadius*2,top*.5f,PracRingRadius*2);
             foreach(var skirt in ring.Cast<Transform>().Where(t=>t.name=="HarlequinSkirt"))
             {
                 Undo.RecordObject(skirt,"Extend existing skirt");var at=skirt.position;at.y=top*.5f;skirt.position=at;var scale=skirt.localScale;scale.y=top;skirt.localScale=scale;
             }
-            var lanes=arena.Find("PracticeLanes");
-            if(lanes.Find("FittingsAtRaisedDeck")==null)
+            var lanes=arena.FindAuthored("PracticeLanes");
+            if(lanes.FindAuthored("FittingsAtRaisedDeck")==null)
             {
                 var names=new[]{"CannonPlatform","CannonRail","WheelChock","LandingMat","NetPost","NetStrand","NetTopBar","FloorTape","CannonLaunch","CannonLanding"};
                 foreach(Transform t in lanes)if(names.Contains(t.name))
@@ -128,7 +128,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 }
                 Group(lanes,"FittingsAtRaisedDeck",W(PracRing.x,PracRing.y,top));
             }
-            var platform=lanes.Find("CannonPlatform");
+            var platform=lanes.FindAuthored("CannonPlatform");
             if(platform!=null&&platform.GetComponent<BoxCollider>()==null)Undo.AddComponent<BoxCollider>(platform.gameObject);
             Remove(arena,"RaisedRingAccess");var g=Group(arena,"RaisedRingAccess",arena.position);
             foreach(var west in new[]{false,true})

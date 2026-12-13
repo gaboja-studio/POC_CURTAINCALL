@@ -10,9 +10,9 @@ namespace CurtainCall.WaitingRoom.Editor
     {
         static void CompactLobbyElevator(Transform target)
         {
-            var hall=target.Find("S08_ElevatorHall");if(hall==null)return;
-            MuteFacility(target.Find("S01_Lobby/FutureConnections/Portal_08/DestinationSign"));
-            var lift=hall.Find("FreightLift");if(lift==null)return;
+            var hall=target.FindAuthored("S08_ElevatorHall");if(hall==null)return;
+            MuteFacility(target.FindAuthored("S01_Lobby/FutureConnections/Portal_08/DestinationSign"));
+            var lift=hall.FindAuthored("FreightLift");if(lift==null)return;
             var view=hall.GetComponentInChildren<ExpertRoomView>(true);
             if(view==null)throw new InvalidOperationException("Missing expert service view");
             // Retain the service instance referenced by the UI while removing the hall and booth.
@@ -21,7 +21,7 @@ namespace CurtainCall.WaitingRoom.Editor
             foreach(Transform t in view.transform)MuteFacility(t);
             Undo.RecordObject(lift,"Place lift directly against lobby");lift.position=W(LobbyW+.12f,HallDoorZ);
             foreach(Transform t in lift)if(t.name=="GateBar"||t.name=="GateLattice"||t.name=="LiftSign")MuteFacility(t);
-            var old=lift.Find("LobbyServiceFittings");if(old!=null)Undo.DestroyObjectImmediate(old.gameObject);
+            var old=lift.FindAuthored("LobbyServiceFittings");if(old!=null)Undo.DestroyObjectImmediate(old.gameObject);
             var g=Group(lift,"LobbyServiceFittings",W(LobbyW+.12f,HallDoorZ));
             Box(g,"Threshold",W(LobbyW+.1f,HallDoorZ,-.03f),new Vector3(.7f,.08f,3.5f),Mat("LA_SteelPlate"),true);
             Box(g,"UpperInfill",W(LobbyW+.12f,HallDoorZ,3.95f),new Vector3(.2f,.7f,3.65f),Mat("V4_Iron_Dark"),true);
@@ -44,7 +44,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var so=new SerializedObject(view);
             so.FindProperty("curtainLeft").objectReferenceValue=left;so.FindProperty("curtainRight").objectReferenceValue=right;
             so.FindProperty("inside").objectReferenceValue=inside;so.FindProperty("outside").objectReferenceValue=outside;
-            so.FindProperty("glow").objectReferenceValue=g.Find("ServiceGlow").GetComponent<Light>();
+            so.FindProperty("glow").objectReferenceValue=g.FindAuthored("ServiceGlow").GetComponent<Light>();
             so.FindProperty("sign").objectReferenceValue=g.GetComponentsInChildren<TextMesh>().Single();
             so.FindProperty("bunched").floatValue=1;so.FindProperty("slide").floatValue=1.5f;so.ApplyModifiedProperties();
             Connect<WaitingRoomWorldLabels>(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),"expert",view);
@@ -52,9 +52,9 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void RepairPracticeCollision(Transform target)
         {
-            var arena=target.Find("S09_PracticeRoom/Arena");if(arena==null)return;
+            var arena=target.FindAuthored("S09_PracticeRoom/Arena");if(arena==null)return;
             RaisedPracticeRing(arena);
-            foreach(var ladder in arena.Find("PracticeLanes").Cast<Transform>().Where(t=>t.name=="SM_Ladder1"))
+            foreach(var ladder in arena.FindAuthored("PracticeLanes").Cast<Transform>().Where(t=>t.name=="SM_Ladder1"))
                 foreach(var c in ladder.GetComponentsInChildren<Collider>(true)){Undo.RecordObject(c,"Remove oversized ladder collider");c.enabled=false;}
             Remove(arena,"CollisionRepairs");var g=Group(arena,"CollisionRepairs",arena.position);
             foreach(var x in new[]{TowerWestX,TowerEastX})Box(g,"LadderBackstop",W(x,PracRing.y-1.04f,1.8f),new Vector3(.82f,3.6f,.12f),Mat("V4_Iron_Dark"),true);
@@ -62,8 +62,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void ConcealedMachinePlant(Transform target)
         {
-            var room=target.Find("B1_MachineRoom");if(room==null)return;
-            foreach(var n in new[]{"PitLevel","CatwalkLevel","FloorCollider"})MuteFacility(room.Find(n));
+            var room=target.FindAuthored("B1_MachineRoom");if(room==null)return;
+            foreach(var n in new[]{"PitLevel","CatwalkLevel","FloorCollider"})MuteFacility(room.FindAuthored(n));
             foreach(var text in room.GetComponentsInChildren<TextMesh>(true))MuteFacility(text.transform);
             foreach(var t in room.GetComponentsInChildren<Transform>(true).Where(t=>t.name=="ManifoldSignBoard"))MuteFacility(t);
             Remove(room,"DeepPlant");var g=Group(room,"DeepPlant",room.position);float keep=LevelY;
@@ -78,7 +78,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 // Reach the unmarked exit from the lower plant, behind an offset equipment screen.
                 foreach(var n in new[]{"B1_EscapeCorridor","B1_EscapeEntrance"})
                 {
-                    var t=target.Find(n);Undo.RecordObject(t,"Lower hidden escape approach");var at=t.position;at.y=PitLevel;t.position=at;
+                    var t=target.FindAuthored(n);Undo.RecordObject(t,"Lower hidden escape approach");var at=t.position;at.y=PitLevel;t.position=at;
                     foreach(var text in t.GetComponentsInChildren<TextMesh>(true))MuteFacility(text.transform);
                 }
                 LevelY=PitLevel;var plant=Group(g,"EquipmentBays",room.position);
@@ -123,7 +123,7 @@ namespace CurtainCall.WaitingRoom.Editor
                     Bulb(plant,W(v.Item1,v.Item2,5.2f));Point(plant,"MaintenancePool",W(v.Item1,v.Item2,4.8f),new Color(1,.63f,.31f),4,11);
                 }
                 Point(plant,"ReturnAisleLamp",W(-19f,1.8f,2.5f),new Color(1,.6f,.3f),1.5f,4);
-                foreach(var l in target.Find("B1_EscapeEntrance").GetComponentsInChildren<Light>(true)){Undo.RecordObject(l,"Subdue hidden escape light");l.intensity=l.name=="WarningBeacon"?.15f:.5f;}
+                foreach(var l in target.FindAuthored("B1_EscapeEntrance").GetComponentsInChildren<Light>(true)){Undo.RecordObject(l,"Subdue hidden escape light");l.intensity=l.name=="WarningBeacon"?.15f:.5f;}
             }
             finally{LevelY=keep;}
         }

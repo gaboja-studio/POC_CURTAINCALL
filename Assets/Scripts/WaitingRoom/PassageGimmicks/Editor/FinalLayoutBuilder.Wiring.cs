@@ -16,9 +16,9 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string BuildMachineWiring()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
             if (layout == null) return "WaitingRoom 씬을 여세요.";
-            var old = layout.Find(RootName + "/MachineWiring");
+            var old = layout.FindAuthored(RootName + "/MachineWiring");
             if (old == null) return "녹슨 벽·숨은 배선 없음(이미 지워짐).";
             Undo.DestroyObjectImmediate(old.gameObject);
             EditorSceneManager.MarkSceneDirty(layout.gameObject.scene);

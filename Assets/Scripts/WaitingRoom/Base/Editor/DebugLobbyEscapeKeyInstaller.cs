@@ -18,7 +18,7 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || scene.path != ScenePath) throw new InvalidOperationException("Open WaitingRoom in EditMode.");
-            var lobby = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform.Find("S01_Lobby");
+            var lobby = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform.FindAuthored("S01_Lobby");
             var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             // 디버그 돈 기물(-4.2, 0, 74.4) 뒤로 한 줄. 디버그 보급품(x -8~-5.3, z 74.4~76.2) 오른쪽.
             Place(lobby, 1, new Vector3(-4.2f, 0f, 75.3f), material);
@@ -31,7 +31,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static void Place(Transform lobby, int number, Vector3 position, Material material)
         {
             string name = "DebugLobbyEscapeKey" + number;
-            var root = lobby.Find(name);
+            var root = lobby.FindAuthored(name);
             if (root == null)
             {
                 var go = new GameObject(name);
@@ -53,7 +53,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void Part(Transform root, string name, Vector3 position, Vector3 scale, Material material)
         {
-            var part = root.Find(name);
+            var part = root.FindAuthored(name);
             if (part == null)
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);

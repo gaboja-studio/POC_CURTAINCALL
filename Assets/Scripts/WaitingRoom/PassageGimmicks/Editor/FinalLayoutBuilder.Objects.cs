@@ -24,10 +24,10 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string PlaceClueObjects()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
             if (layout == null) return "WaitingRoom 씬을 여세요.";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: clue objects");
-            var old = layout.Find(RootName + "/Objects"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/Objects"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "Objects");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Objects");
             Physics.SyncTransforms();
@@ -110,11 +110,13 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                 // 네 장 모두 보상이 없던 캐비넷·상자·서랍 안(2026-11-14 사용자). 열면 그 앞 바닥에 드러난다(지도 단서와 같은 방식).
                 // 1: 숙소 캐비넷 1, 2: 폐기물 보관소 자물쇠 트렁크, 3: 화물 적재 장소 잠긴 상자 2, 4: 서랍(물체 이름은 managementDrawer 그대로, 2026-11-14 사용자 요청으로 이전 세대 공연자 숙소 소품 방 남쪽 벽 앞으로 옮김).
                 int placed = 0;
-                foreach (var (n, path) in new[] { (1, "S02_Dormitory/Exploration_A/emptyCabinet"), (2, "S05_JunkStorage/TrialPadlockedTrunk"),
-                    (3, "S12_CargoBay/Exploration_A/lockedBox2"), (4, "B1_Office/Exploration_A/managementDrawer") })
+                foreach (var (n, id) in new[] { (1, StructureAContainerRoute.EmptyCabinet), (2, StructureAKeyRoute.LockedBox1),
+                    (3, StructureAContainerRoute.LockedBox2), (4, StructureAKeyRoute.ManagementDrawer) })
                 {
-                    var box = layout.Find(path); var target = box != null ? box.GetComponent<ToolTarget>() : null;
-                    if (target == null) { notes.Add($"낱장 {n}: {path} 없음"); continue; }
+                    var target = layout.GetComponentsInChildren<ToolTarget>(true)
+                        .FirstOrDefault(tool => tool.isActiveAndEnabled && tool.TargetId == id);
+                    if (target == null) { notes.Add($"낱장 {n}: {id} 없음"); continue; }
+                    var box = target.transform;
                     var at = FrontFloor(box, .7f);
                     var page = Page(n, at, box.eulerAngles.y + 15f);
                     Apply(new SerializedObject(page.GetComponent<ClueInspectable>()), "availableAfter", target.TargetId);
@@ -132,9 +134,9 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             // 캐비넷이 열리면 오버뷰(FinalLayout/Objects/KeycardReveal, ClueDropReveal)가 먼저 뜨고, 닫으면 바닥에 떨어진다.
             // 그래서 캐비넷의 직접 보상은 비워 둔다. KeycardReveal은 씬에서 직접 만든 것이라 이 단계가 지우면 다시 만들어야 한다.
             {
-                var cabinet = layout.Find("S11_StageGear/Exploration_A/cabinet3"); var target = cabinet != null ? cabinet.GetComponent<ToolTarget>() : null;
+                var cabinet = layout.FindAuthored("S11_StageGear/Exploration_A/cabinet3"); var target = cabinet != null ? cabinet.GetComponent<ToolTarget>() : null;
                 if (target == null) notes.Add("캐비넷 3 없음");
-                else if (root.Find("KeycardReveal") == null) notes.Add("키 카드: KeycardReveal이 없습니다(오버뷰·낙하 연출을 다시 만들어야 합니다)");
+                else if (root.FindAuthored("KeycardReveal") == null) notes.Add("키 카드: KeycardReveal이 없습니다(오버뷰·낙하 연출을 다시 만들어야 합니다)");
             }
 
             // ---- 상자 보상 비율(하나만 나오는 낡은 상자 전부) ----

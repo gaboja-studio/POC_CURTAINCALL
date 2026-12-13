@@ -61,7 +61,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string RelocateLoungeToMachineSpot() => RunPass("Lounge to the dormitory side", target =>
         {
-            var lobby = target.Find("S01_Lobby"); var factory = lobby.Find("Frame8Lobby/AbandonedFactory");
+            var lobby = target.FindAuthored("S01_Lobby"); var factory = lobby.FindAuthored("Frame8Lobby/AbandonedFactory");
             var machine = factory.Cast<Transform>().FirstOrDefault(t => t.name == "SM_Machinery_03" && t.gameObject.activeSelf) ?? throw new InvalidOperationException("Machine already gone");
             var mb = VisibleBounds(machine);
             Undo.RecordObject(machine.gameObject, "Remove machine"); machine.gameObject.SetActive(false);
@@ -69,11 +69,11 @@ namespace CurtainCall.WaitingRoom.Editor
             foreach (var t in lobby.GetComponentsInChildren<Transform>().Where(t => t != machine && (t.name.Contains("OFFLINE") || (t.GetComponent<TextMesh>() != null && t.GetComponent<TextMesh>().text == "OFFLINE"))).ToArray())
                 if (mb.SqrDistance(t.position) < 1.5f) { Undo.RecordObject(t.gameObject, "Remove machine label"); t.gameObject.SetActive(false); extra++; }
 
-            var lounge = target.Find("LG_Lounge"); var lb = VisibleBounds(lounge);
-            var floor = lobby.Find("Frame8Lobby/RoundFloor").GetComponent<Renderer>().bounds; var hub = new Vector3(floor.center.x, 0, floor.center.z); float domeR = floor.extents.x - .6f;
-            var dorm = VisibleBounds(lobby.Find("Frame8Lobby/Passage_F8_Dorm"));
-            var tent = VisibleBounds(lobby.Find("ShabbyChristmasTent/SlumpedConeTent")); tent.Expand(new Vector3(2.6f, 0, 2.6f)); // cone plus the props around its hem
-            var lamp = lobby.Find("FallenSpawnLamp"); var lampB = lamp != null ? VisibleBounds(lamp) : new Bounds(); lampB.Expand(1.2f);
+            var lounge = target.FindAuthored("LG_Lounge"); var lb = VisibleBounds(lounge);
+            var floor = lobby.FindAuthored("Frame8Lobby/RoundFloor").GetComponent<Renderer>().bounds; var hub = new Vector3(floor.center.x, 0, floor.center.z); float domeR = floor.extents.x - .6f;
+            var dorm = VisibleBounds(lobby.FindAuthored("Frame8Lobby/Passage_F8_Dorm"));
+            var tent = VisibleBounds(lobby.FindAuthored("ShabbyChristmasTent/SlumpedConeTent")); tent.Expand(new Vector3(2.6f, 0, 2.6f)); // cone plus the props around its hem
+            var lamp = lobby.FindAuthored("FallenSpawnLamp"); var lampB = lamp != null ? VisibleBounds(lamp) : new Bounds(); lampB.Expand(1.2f);
             // Path to the dormitory: a 3 m lane from the hall centre to the passage mouth stays clear.
             Vector3 mouth = new Vector3(dorm.min.x, 0, dorm.center.z);
             bool BlocksDorm(Bounds b) { for (int i = 0; i <= 20; i++) { var p = Vector3.Lerp(hub, mouth, i / 20f); var q = new Bounds(new Vector3(p.x, .5f, p.z), new Vector3(3, 1, 3)); if (q.Intersects(b)) return true; } return false; }
@@ -134,7 +134,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string StairwellDoorFrame() => RunPass("Stairwell door frame", target =>
         {
-            var st = target.Find("ST_Stairwell");
+            var st = target.FindAuthored("ST_Stairwell");
             var reveals = target.GetComponentsInChildren<Transform>().Where(t => t.name == "DoorReveal" && Mathf.Abs(t.position.z - 101.8f) < .3f && t.position.x > 2 && t.position.x < 8).Select(t => t.GetComponent<Renderer>().bounds).Where(b => b.max.y > 2).OrderBy(b => b.center.x).ToArray();
             if (reveals.Length < 2) throw new InvalidOperationException("Stairwell opening not found");
             float xL = reveals[0].max.x, xR = reveals[1].min.x, z = reveals[0].center.z, top = reveals[0].max.y, w = xR - xL;
@@ -283,9 +283,9 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string LogisticsMezzanine() => RunPass("Logistics hall mezzanine", target =>
         {
-            var hall = target.Find("S11_StageGear/LogisticsHall"); var hb = VisibleBounds(hall);
-            Remove(target.Find("S11_StageGear"), "HallMezzanine");
-            var g = Group(target.Find("S11_StageGear"), "HallMezzanine", hb.center); g.rotation = Quaternion.identity;
+            var hall = target.FindAuthored("S11_StageGear/LogisticsHall"); var hb = VisibleBounds(hall);
+            Remove(target.FindAuthored("S11_StageGear"), "HallMezzanine");
+            var g = Group(target.FindAuthored("S11_StageGear"), "HallMezzanine", hb.center); g.rotation = Quaternion.identity;
             var rng = new System.Random(4500);
             float zS = Physics.Raycast(new Vector3(-43, 6, 40), Vector3.back, out var hs, 30, ~0, QueryTriggerInteraction.Ignore) ? hs.point.z : 28.39f;
             float xE = Physics.Raycast(new Vector3(-43, 6, 40), Vector3.right, out var he, 30, ~0, QueryTriggerInteraction.Ignore) ? he.point.x : -26.99f;
@@ -352,7 +352,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string DensifyStageGearStore() => RunPass("Stage gear store density", target =>
         {
-            var gear = target.Find("S11_StageGear"); var zone = gear.Find("Zone11");
+            var gear = target.FindAuthored("S11_StageGear"); var zone = gear.FindAuthored("Zone11");
             Remove(gear, "StoreClutter");
             var room = VisibleBounds(zone); room.Expand(new Vector3(-.2f, 0, -.2f)); room.max = new Vector3(room.max.x, room.max.y, Mathf.Min(room.max.z, 53.4f));
             float floor = FloorAt(new Vector3(room.center.x, room.min.y + .3f, room.center.z), .5f);
@@ -362,7 +362,7 @@ namespace CurtainCall.WaitingRoom.Editor
             { var b = VisibleBounds(cand); placer.KeepOut.Add((b.center, Mathf.Max(b.extents.x, b.extents.z) + 1.4f)); }
             // Walkways: from both west doors across the store, and the stair foot.
             for (float x = room.min.x; x < room.max.x; x += 1.5f) { placer.KeepOut.Add((new Vector3(x, 0, 44f), 1.3f)); }
-            var stair = gear.Find("HallMezzanine/MezzanineStair"); if (stair != null) { var sb = VisibleBounds(stair); placer.KeepOut.Add((sb.center, Mathf.Max(sb.extents.x, sb.extents.z) + 1.2f)); placer.KeepOut.Add((stair.position - stair.forward * 1.2f, 1.6f)); }
+            var stair = gear.FindAuthored("HallMezzanine/MezzanineStair"); if (stair != null) { var sb = VisibleBounds(stair); placer.KeepOut.Add((sb.center, Mathf.Max(sb.extents.x, sb.extents.z) + 1.2f)); placer.KeepOut.Add((stair.position - stair.forward * 1.2f, 1.6f)); }
             var rng = new System.Random(1111); float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             var placed = new List<string>();
             bool FreeSpot(Vector3 near, Vector2 size, float h, out Vector3 at, out float yaw)
@@ -431,8 +431,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string LobbyMezzanine() => RunPass("Lobby mezzanine in an empty wall arc", target =>
         {
-            var lobby = target.Find("S01_Lobby"); Remove(lobby, "LobbyMezzanine");
-            var floorB = lobby.Find("Frame8Lobby/RoundFloor").GetComponent<Renderer>().bounds; var hub = new Vector3(floorB.center.x, floorB.max.y, floorB.center.z);
+            var lobby = target.FindAuthored("S01_Lobby"); Remove(lobby, "LobbyMezzanine");
+            var floorB = lobby.FindAuthored("Frame8Lobby/RoundFloor").GetComponent<Renderer>().bounds; var hub = new Vector3(floorB.center.x, floorB.max.y, floorB.center.z);
             // Wall radius and openings, measured at walking height every 3°.
             // The round floor reaches the drum wall; a ray could stop on the existing stair instead.
             float wallR = floorB.extents.x - .05f;
@@ -449,8 +449,8 @@ namespace CurtainCall.WaitingRoom.Editor
             const float W = 2.8f, deckY = 4.6f;
             float innerR = wallR - W;
             var taken = new List<Bounds>();
-            foreach (var path in new[] { "Frame8RetainedFactory", "Frame8Lobby/AbandonedFactory", "AbandonedFactoryDressing", "ShabbyChristmasTent", "FallenSpawnLamp" }) { var t = lobby.Find(path); if (t != null) foreach (var r in t.GetComponentsInChildren<Renderer>()) if (r.bounds.size.y > 1.2f && r.bounds.size.magnitude < 12) taken.Add(r.bounds); }
-            var lounge = target.Find("LG_Lounge"); if (lounge != null) taken.Add(VisibleBounds(lounge));
+            foreach (var path in new[] { "Frame8RetainedFactory", "Frame8Lobby/AbandonedFactory", "AbandonedFactoryDressing", "ShabbyChristmasTent", "FallenSpawnLamp" }) { var t = lobby.FindAuthored(path); if (t != null) foreach (var r in t.GetComponentsInChildren<Renderer>()) if (r.bounds.size.y > 1.2f && r.bounds.size.magnitude < 12) taken.Add(r.bounds); }
+            var lounge = target.FindAuthored("LG_Lounge"); if (lounge != null) taken.Add(VisibleBounds(lounge));
             for (int i = 0; i < 120; i++)
             {
                 if (!solid[i]) continue; var d = Quaternion.Euler(0, -i * 3, 0) * Vector3.right;

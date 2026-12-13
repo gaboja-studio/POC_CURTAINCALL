@@ -54,7 +54,7 @@ namespace CurtainCall.WaitingRoom.Editor
             {
                 string id = GlobalObjectId.GetGlobalObjectIdSlow(l).ToString();
                 if (!baseline.TryGetValue(id, out var b)) baseline[id] = b = l.intensity;
-                bool route = new[] { "FacilityConnections/StageProcessionalRoute", "S06_StageCorridor", "S07_StageEntrance" }.Any(p => target.Find(p) is Transform r && l.transform.IsChildOf(r));
+                bool route = new[] { "FacilityConnections/StageProcessionalRoute", "S06_StageCorridor", "S07_StageEntrance" }.Any(p => target.FindAuthored(p) is Transform r && l.transform.IsChildOf(r));
                 Undo.RecordObject(l, "Lift light"); l.intensity = b * all * (route ? stageRoute : 1f);
                 // White working light everywhere; only strongly coloured signal lights (red spill, LED, beacons) keep their colour.
                 Color.RGBToHSV(l.color, out _, out var sat, out _);
@@ -89,7 +89,7 @@ namespace CurtainCall.WaitingRoom.Editor
             int n = 0;
             foreach (var room in new[] { "WC_WestCorridor", "S09_PracticeRoom/Corridor", "B1_OfficeLink", "B1_EscapeCorridor", "B1_EscapeEntrance", "ST_Stairwell" })
             {
-                var r = target.Find(room); if (r == null) continue;
+                var r = target.FindAuthored(room); if (r == null) continue;
                 foreach (var surface in r.GetComponentsInChildren<MeshRenderer>().Where(m => m.name == "WallSurfaces"))
                 {
                     var mats = surface.sharedMaterials.Select(m => m == null ? m : m.name is "LA_CinderPainted" ? Mat("LA_WallConcrete") : m.name is "LA_WallRust" or "LA_CinderBare" ? CinderMaterial(false) : m).ToArray();
@@ -353,7 +353,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void SealedExitDetail(Transform g, Transform target)
         {
-            var door = target.Find("B1_EscapeEntrance/SealedDoor/EscapeDoor"); if (door == null) return;
+            var door = target.FindAuthored("B1_EscapeEntrance/SealedDoor/EscapeDoor"); if (door == null) return;
             var b = door.GetComponent<Renderer>().bounds; float face = b.max.z + .006f;
             var rivet = Mat("V4_Iron_Dark");
             for (float x = b.min.x + .1f; x <= b.max.x - .09f; x += .2f)

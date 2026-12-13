@@ -21,10 +21,10 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string BuildExplorationLearning()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
             if (layout == null) return "WaitingRoom 씬을 여세요.";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: exploration learning");
-            var old = layout.Find(RootName + "/Learning"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/Learning"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "Learning");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Learning");
             Physics.SyncTransforms();
@@ -192,8 +192,8 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                 cso.FindProperty("requiredHits").intValue = 1; cso.FindProperty("bareHandHits").intValue = 3;
                 var needs = cso.FindProperty("requiredTargets"); needs.arraySize = 1; needs.GetArrayElementAtIndex(0).stringValue = CraftPipeBoxId;
                 cso.FindProperty("revealTarget").stringValue = CraftPipeBoxId;
-                cso.FindProperty("interactionPoint").objectReferenceValue = cp; Refs(cso.FindProperty("hideOnOpen"), cv.Find("Live").gameObject);
-                Refs(cso.FindProperty("showOnOpen"), circuit.Find("Broken").gameObject);
+                cso.FindProperty("interactionPoint").objectReferenceValue = cp; Refs(cso.FindProperty("hideOnOpen"), cv.FindAuthored("Live").gameObject);
+                Refs(cso.FindProperty("showOnOpen"), circuit.FindAuthored("Broken").gameObject);
                 Refs(cso.FindProperty("hiddenVisuals"), cv.gameObject);
                 cso.ApplyModifiedPropertiesWithoutUndo();
                 notes.Add($"전실 전기 문 z {z:F1}, 소켓 ({wallX:F1}, {sz:F1}), 배관함·회로 ({bx:F1}, {bz:F1})");
@@ -201,14 +201,14 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
             // (2) 기계실 입구 문: 기존 셔터(위로 올라감)를 같은 푸른 문으로 바꾸고 소켓을 새 규칙으로 바꾼다. 입구 앞 배터리는 없앤다.
             {
-                var group = layout.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "PowerSocket" && t.Find("Shutter") != null);
-                var socketGate = group != null ? group.Find("Socket")?.GetComponent<ExplorationGate>() : null;
+                var group = layout.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "PowerSocket" && t.FindAuthored("Shutter") != null);
+                var socketGate = group != null ? group.FindAuthored("Socket")?.GetComponent<ExplorationGate>() : null;
                 if (socketGate == null) notes.Add("기계실 입구: 소켓을 찾지 못했습니다");
                 else
                 {
                     var so = new SerializedObject(socketGate); so.FindProperty("socket").boolValue = true; so.ApplyModifiedProperties(); PrefabUtility.RecordPrefabInstancePropertyModifications(socketGate);
-                    if (group.Find("BatterySpot") is Transform spare && spare.gameObject.activeSelf) { Undo.RecordObject(spare.gameObject, "Remove spare battery"); spare.gameObject.SetActive(false); }
-                    var shutter = group.Find("Shutter"); var leaves = shutter.Find("RustDoor");
+                    if (group.FindAuthored("BatterySpot") is Transform spare && spare.gameObject.activeSelf) { Undo.RecordObject(spare.gameObject, "Remove spare battery"); spare.gameObject.SetActive(false); }
+                    var shutter = group.FindAuthored("Shutter"); var leaves = shutter.FindAuthored("RustDoor");
                     var lamps = new List<Renderer>(); int painted = 0;
                     foreach (var stale in shutter.Cast<Transform>().Where(t => t.name == "PowerDoorDress").ToArray()) Undo.DestroyObjectImmediate(stale.gameObject);
                     var dress = Child(shutter, "PowerDoorDress"); dress.position = Vector3.zero;
@@ -236,11 +236,11 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // gatePath의 문(x면에 선 문)에 푸른 문짝을 세운다. alsoHide는 함께 끌 옛 겉모습(벽처럼 보이던 판 등).
         static string RoutePowerDoor(Transform layout, Transform root, string gatePath, string doorName, params string[] alsoHide)
         {
-            var gate = layout.Find(gatePath)?.GetComponent<ExplorationGate>();
+            var gate = layout.FindAuthored(gatePath)?.GetComponent<ExplorationGate>();
             var slab = gate != null ? gate.GetComponent<BoxCollider>() : null;
             if (slab == null) return doorName + ": 대상을 찾지 못했습니다";
             foreach (var path in alsoHide)
-                if (layout.Find(path) is Transform extra && extra.gameObject.activeSelf) { Undo.RecordObject(extra.gameObject, "Hide old door look"); extra.gameObject.SetActive(false); }
+                if (layout.FindAuthored(path) is Transform extra && extra.gameObject.activeSelf) { Undo.RecordObject(extra.gameObject, "Hide old door look"); extra.gameObject.SetActive(false); }
             var so = new SerializedObject(gate); string openedBy = so.FindProperty("openedBy").stringValue;
             // 옛 문짝 끄기: 문이 열릴 때 사라지던 것들. 다시 켜지지 않게 두 목록에서 뺀다.
             var body = so.FindProperty("hideOnOpen"); var shown = so.FindProperty("hiddenVisuals"); var oldParts = new HashSet<Object>(); int hiddenOld = 0;
@@ -305,20 +305,20 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             var lampMat = SimpleMaterial("PowerDoorLamp", new Color(1f, .12f, .08f), 0f, .6f, true);
 
             // (1) 전실 문: 벽 없이 서 있는 문이라 문틀 위 알림 조명은 그대로 쓴다.
-            if (root.Find("CraftPowerDoor") is Transform craft && craft.GetComponent<BoxCollider>() is BoxCollider craftSlab)
+            if (root.FindAuthored("CraftPowerDoor") is Transform craft && craft.GetComponent<BoxCollider>() is BoxCollider craftSlab)
                 notes.Add(One(craft, craftSlab.bounds, false, craft.GetComponent<ExplorationGate>(), null, null,
-                    new[] { craft.Find("UpperLeaf"), craft.Find("LowerLeaf") }));
+                    new[] { craft.FindAuthored("UpperLeaf"), craft.FindAuthored("LowerLeaf") }));
             // (2) 탈출로로 가는 길(기계실 숨겨진 문).
-            var hiddenGate = layout.Find("B1_MachineRoom/Exploration_A/machineDoor")?.GetComponent<ExplorationGate>();
-            if (root.Find("MachinePowerDoor") is Transform machine && hiddenGate != null && hiddenGate.GetComponent<BoxCollider>() is BoxCollider hiddenSlab)
+            var hiddenGate = layout.FindAuthored("B1_MachineRoom/Exploration_A/machineDoor")?.GetComponent<ExplorationGate>();
+            if (root.FindAuthored("MachinePowerDoor") is Transform machine && hiddenGate != null && hiddenGate.GetComponent<BoxCollider>() is BoxCollider hiddenSlab)
                 notes.Add(One(machine, hiddenSlab.bounds, true, hiddenGate, machine.GetComponent<PowerDoorLamp>(), new Vector2(-4.3f, -3.8f),
-                    new[] { machine.Find("UpperLeaf"), machine.Find("LowerLeaf") }));
+                    new[] { machine.FindAuthored("UpperLeaf"), machine.FindAuthored("LowerLeaf") }));
             // (3) 기계실 입구(설비실) 문: 셔터는 막음 충돌을 들고 올라가는 역할만 남기고 겉모습을 끈다.
-            var group = layout.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "PowerSocket" && t.Find("Shutter") != null);
-            var socket = group != null ? group.Find("Socket")?.GetComponent<ExplorationGate>() : null;
+            var group = layout.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "PowerSocket" && t.FindAuthored("Shutter") != null);
+            var socket = group != null ? group.FindAuthored("Socket")?.GetComponent<ExplorationGate>() : null;
             if (socket != null)
             {
-                var shutter = group.Find("Shutter"); var dress = shutter.Find("PowerDoorDress");
+                var shutter = group.FindAuthored("Shutter"); var dress = shutter.FindAuthored("PowerDoorDress");
                 var hide = shutter.Cast<Transform>().Where(t => t.name == "ShutterSlat" || t.name == "RustDoor")
                     .Concat(dress != null ? dress.Cast<Transform>().Where(t => t.GetComponent<Renderer>() != null) : Enumerable.Empty<Transform>()).ToArray();
                 var opening = new Bounds(); opening.SetMinMax(new Vector3(23.30f, -5f, 77.16f), new Vector3(23.85f, -3.06f, 78.44f));
@@ -383,8 +383,8 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         static string VestibuleGaps(Transform layout, Transform root)
         {
             var mat = Mat("LA_ConcreteRough") ?? Mat("LA_WallConcrete"); var fill = Child(root, "VestibuleGapFill");
-            var east = layout.Find(RootName + "/LobbyConnections/CraftVestibule")?.Cast<Transform>().Where(t => t.name == "SideWall").Select(t => t.GetComponent<Renderer>().bounds).OrderByDescending(b => b.center.x).FirstOrDefault();
-            var west = layout.Find(RootName + "/LobbyConnections/CraftVestibule")?.Cast<Transform>().Where(t => t.name == "SideWall").Select(t => t.GetComponent<Renderer>().bounds).OrderBy(b => b.center.x).FirstOrDefault();
+            var east = layout.FindAuthored(RootName + "/LobbyConnections/CraftVestibule")?.Cast<Transform>().Where(t => t.name == "SideWall").Select(t => t.GetComponent<Renderer>().bounds).OrderByDescending(b => b.center.x).FirstOrDefault();
+            var west = layout.FindAuthored(RootName + "/LobbyConnections/CraftVestibule")?.Cast<Transform>().Where(t => t.name == "SideWall").Select(t => t.GetComponent<Renderer>().bounds).OrderBy(b => b.center.x).FirstOrDefault();
             if (east == null || west == null || east.Value.size == Vector3.zero) return "전실 틈: 옆벽을 찾지 못했습니다";
             Bounds e = east.Value, w = west.Value;
             // 동쪽: 소품실 바깥벽 서쪽 끝(x -1.5)과 전실 옆벽(x -2.1~-1.8) 사이. 옆벽 안쪽 면에 맞춰 방 바깥벽 속까지 겹쳐 넣는다.
@@ -399,7 +399,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // 회로 고장 연출(2026-11-14 사용자): 작업실·소품실 회로를 부수면 조명 전체가 3초 깜빡이고, 전실 문이 열렸다 닫혔다 오작동하다 열린 채 굳고, 알림 조명은 노란색이 된다.
         static string CircuitBreakEffects(Transform layout, Transform root)
         {
-            var craft = root.Find("CraftPowerDoor"); if (craft == null) return "회로 고장 연출: 전실 문 없음";
+            var craft = root.FindAuthored("CraftPowerDoor"); if (craft == null) return "회로 고장 연출: 전실 문 없음";
             if (craft.GetComponent<PowerDoorLamp>() is PowerDoorLamp lamp) { var lso = new SerializedObject(lamp); lso.FindProperty("brokenBy").stringValue = CraftCircuitId; lso.ApplyModifiedPropertiesWithoutUndo(); }
             int leaves = 0;
             foreach (var slide in craft.GetComponentsInChildren<ExplorationSlide>(true))
@@ -557,11 +557,11 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         const string HiddenRoom2DoorId = "learning:hidden-room-2-door";
         static string HiddenRoomTwo(Transform layout, Transform root)
         {
-            var room = layout.Find("S06_StageCorridor/CurtainBayRooms/Room_Closed_N_3");
-            var curtain = layout.Find("S06_StageCorridor/StageProcessionalRoute/GreyboxComposition/Curtain_CurtainRoom_Closed_N_3");
+            var room = layout.FindAuthored("S06_StageCorridor/CurtainBayRooms/Room_Closed_N_3");
+            var curtain = layout.FindAuthored("S06_StageCorridor/StageProcessionalRoute/GreyboxComposition/Curtain_CurtainRoom_Closed_N_3");
             if (room == null || curtain == null) return "숨겨진 방 2: 커튼 방을 찾지 못했습니다";
-            var floor = room.Find("Floor").GetComponent<Renderer>().bounds; var back = room.Find("BackWall").GetComponent<Renderer>().bounds;
-            float x0 = back.max.x, x1 = floor.max.x, z0 = floor.min.z, z1 = floor.max.z, y0 = floor.max.y, top = room.Find("Ceiling").GetComponent<Renderer>().bounds.min.y;
+            var floor = room.FindAuthored("Floor").GetComponent<Renderer>().bounds; var back = room.FindAuthored("BackWall").GetComponent<Renderer>().bounds;
+            float x0 = back.max.x, x1 = floor.max.x, z0 = floor.min.z, z1 = floor.max.z, y0 = floor.max.y, top = room.FindAuthored("Ceiling").GetComponent<Renderer>().bounds.min.y;
             var hidden = Child(root, "HiddenRoom2");
 
             // 커튼: 다가가면 남쪽 끝으로 걷힌다.
@@ -570,11 +570,11 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             for (int i = 0; i < 3; i++) { var d = Vector3.zero; d[i] = 1; float dot = Mathf.Abs(curtain.TransformDirection(d).z); if (dot > bestDot) { bestDot = dot; axis = i; } }
             var pso = new SerializedObject(pc); pso.FindProperty("axis").intValue = axis; pso.FindProperty("edge").vector3Value = new Vector3(cb.center.x, cb.center.y, cb.min.z);
             // 같은 자리에 천으로 된 커튼(CurtainController)이 한 겹 더 있다. 그것도 함께 걷는다.
-            pso.FindProperty("velvet").objectReferenceValue = layout.Find("S06_StageCorridor/StageProcessionalRoute/CorridorVelvetCurtains/Velvet_Closed_N_3")?.gameObject;
+            pso.FindProperty("velvet").objectReferenceValue = layout.FindAuthored("S06_StageCorridor/StageProcessionalRoute/CorridorVelvetCurtains/Velvet_Closed_N_3")?.gameObject;
             pso.ApplyModifiedProperties(); PrefabUtility.RecordPrefabInstancePropertyModifications(pc);
             foreach (var t in curtain.GetComponentsInChildren<Transform>(true)) if (GameObjectUtility.GetStaticEditorFlags(t.gameObject) != 0) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
             // 들어가지 못하게 막던 충돌체는 끄고, 검은 벽은 분장실 벽 재질로 바꾼다.
-            if (room.Find("NoEntryBarrier") is Transform barrier && barrier.gameObject.activeSelf) { Undo.RecordObject(barrier.gameObject, "Open bay"); barrier.gameObject.SetActive(false); }
+            if (room.FindAuthored("NoEntryBarrier") is Transform barrier && barrier.gameObject.activeSelf) { Undo.RecordObject(barrier.gameObject, "Open bay"); barrier.gameObject.SetActive(false); }
             var wallMat = Mat("LA_WallConcrete"); var floorMat = Mat("LA_FloorConcrete");
             foreach (var r in room.GetComponentsInChildren<Renderer>(true))
             {
@@ -650,7 +650,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         const string HiddenRoom1WallId = "learning:hidden-room-1-wall";
         static string HiddenRoomOne(Transform layout, Transform root)
         {
-            var pillar = layout.Find("S03_Shop/Pillar"); if (pillar == null) return "숨겨진 방 1: 상점 기둥을 찾지 못했습니다";
+            var pillar = layout.FindAuthored("S03_Shop/Pillar"); if (pillar == null) return "숨겨진 방 1: 상점 기둥을 찾지 못했습니다";
             float holeZ = pillar.position.z, half = .85f, holeTop = 2.3f, depth = 1.9f;
             // 기둥 동쪽의 벽(꺼 둔 뒤에도 찾을 수 있게 메시 크기로 찾는다).
             var wall = layout.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "GalleryWall")
@@ -710,9 +710,15 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // ---- 낡은 상자 2개: 무대 입구 통로 들머리 양옆 벽 앞. 화물 적재 장소의 낡은 상자와 같은 에셋·규칙 ----
         static string OldBoxes(Transform layout, Transform root)
         {
-            var source = layout.Find("S12_CargoBay/Exploration_A/cargoBox1");
+            var source = layout.GetComponentsInChildren<ExplorationGate>(true)
+                .FirstOrDefault(gate => gate.TargetId == "structure-a:cargo-box-1")?.transform
+                ?? layout.FindAuthored("S12_CargoBay/Exploration_A/cargoBox1");
             if (source == null) return "낡은 상자: 원본을 찾지 못했습니다";
-            var boxes = Child(root, "OldBoxes"); var placed = new List<string>();
+            var oldBoxes = Child(root, "OldBoxes");
+            var boxGroup = oldBoxes.FindAuthored("상자류") ?? oldBoxes.FindAuthored("상자") ?? Child(oldBoxes, "상자류");
+            boxGroup.name = "상자류";
+            var boxes = Child(boxGroup, "상호작용");
+            var placed = new List<string>();
             int n = 0;
             foreach (var (z, side) in new[] { (100.5f, -1f), (106.5f, 1f) })
             {
@@ -721,7 +727,9 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                 if (!Physics.Raycast(new Vector3(-9.7f, .6f, z), Vector3.right * side, out var wall, 12f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 var at = new Vector3(wall.point.x - side * .7f, 0, z);
                 if (Physics.Raycast(at + Vector3.up, Vector3.down, out var ground, 2f, ~0, QueryTriggerInteraction.Ignore)) at = ground.point;
-                var copy = Object.Instantiate(source.gameObject, boxes); copy.name = "OldBox_" + n; copy.SetActive(true);
+                var copy = Object.Instantiate(source.gameObject, boxes);
+                copy.name = source.name;
+                copy.SetActive(true);
                 copy.transform.SetPositionAndRotation(at, Quaternion.Euler(0, side > 0 ? 15f : -20f, 0));
                 var gate = copy.GetComponent<ExplorationGate>(); var so = new SerializedObject(gate);
                 so.FindProperty("targetId").stringValue = "learning:old-box-" + n; so.ApplyModifiedPropertiesWithoutUndo();
@@ -759,19 +767,19 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             int done = 0; string moved = "";
             for (int n = 1; n <= 4; n++)
             {
-                var holder = layout.Find($"{RootName}/Objects/TornNote_{n}"); var material = PaperPicture("TornNote_" + n);
-                var page = holder != null ? holder.Find("Page") : null;
+                var holder = layout.FindAuthored($"{RootName}/Objects/TornNote_{n}"); var material = PaperPicture("TornNote_" + n);
+                var page = holder != null ? holder.FindAuthored("Page") : null;
                 if (page == null || material == null) continue;
                 Undo.RecordObject(page, "Note picture"); Undo.RecordObject(page.GetComponent<Renderer>(), "Note picture");
                 page.GetComponent<Renderer>().sharedMaterial = material;
                 // 그림 비율(1086 x 1448)에 맞춘 A5 남짓 크기. 찢긴 가장자리는 그림에 들어 있어 덧댄 조각은 끈다.
                 page.localScale = new Vector3(.165f, .22f, 1f);
-                if (holder.Find("TornCorner") is Transform corner && corner.gameObject.activeSelf) { Undo.RecordObject(corner.gameObject, "Hide corner"); corner.gameObject.SetActive(false); }
+                if (holder.FindAuthored("TornCorner") is Transform corner && corner.gameObject.activeSelf) { Undo.RecordObject(corner.gameObject, "Hide corner"); corner.gameObject.SetActive(false); }
                 done++;
             }
             // 2번: 화물 적재장 상자 안 → 대기실 로비 휴게 공간 탁자 위(처음부터 보인다).
             // 2026-11-14 사용자: 낱장은 모두 보상 없던 상자·캐비넷 안으로 다시 나눴다(11단계). 탁자로 옮기지 않는다.
-            var second = SecondNoteOnLoungeTable ? layout.Find($"{RootName}/Objects/TornNote_2") : null;
+            var second = SecondNoteOnLoungeTable ? layout.FindAuthored($"{RootName}/Objects/TornNote_2") : null;
             if (second != null)
             {
                 foreach (var box in layout.GetComponentsInChildren<ToolTarget>(true))
@@ -783,7 +791,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                     if (changed) { so.ApplyModifiedProperties(); PrefabUtility.RecordPrefabInstancePropertyModifications(box); }
                 }
                 // 휴게 공간 탁자: 깔개 한가운데 탁자 윗면에서 빈 자리를 찾는다.
-                var seating = layout.Find("LG_Lounge/Seating");
+                var seating = layout.FindAuthored("LG_Lounge/Seating");
                 Vector3 centre = seating != null ? Bounds(seating).center : new Vector3(3.3f, 0, 80.6f);
                 Vector3? spot = null; float best = float.MaxValue;
                 for (float dx = -1.2f; dx <= 1.2f; dx += .15f)
@@ -816,7 +824,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // ---- 떨어진 포스트잇 ----
         static string PostIt(Transform layout, Transform root)
         {
-            var shelf = layout.Find("S04_PropRoom/ShelfZone/HandoverShelf_4Tier/Shelf"); var material = PaperPicture("PostItRun");
+            var shelf = layout.FindAuthored("S04_PropRoom/ShelfZone/HandoverShelf_4Tier/Shelf"); var material = PaperPicture("PostItRun");
             if (shelf == null || material == null) return "포스트잇: 선반 또는 그림을 찾지 못했습니다";
             var sb = Bounds(shelf);
             // 선반 앞쪽 바닥(선반 발치). 선반은 방 안쪽(+z)을 본다. 선반 충돌 상자가 겉모습보다 앞으로 나와 있어, 그 안에 묻히면 닿지 않는다(2026-11-15) → 상자 밖으로 뺀다.
