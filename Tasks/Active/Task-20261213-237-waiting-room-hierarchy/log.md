@@ -32,6 +32,9 @@
 - 정식 씬의 기존 Transform 26,590개와 공간 프리팹의 Transform 24,432개의 위치와 활성 상태를 대조했다. 씬의 직렬화 게임 참조와 프리팹 제거 오버라이드를 대조했고, 로비·연습 데크·탈출 집결실 제작 키와 카메라 대상이 해석됐다. Frame8 검사는 기존 `F8_Practice: GateCollision`을 보고했다.
 - 로컬 호스트에서 로비 스폰과 카메라, 추격 NavMesh, 발견 아이템 12개 생성, 상자 10개·환풍구·가구 상호작용, 최초 줄타기 리허설을 확인했다. 대포 리허설에 실제 진입해 천막 묶음 3개의 숨김과 나올 때 복구를 검증했다.
 
+- 2026-12-13 `c5108a3b`를 원격에 저장하고 [PR #517](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/517)을 초안으로 열었다(`refactor/waiting-room-hierarchy` → `dev`). Task-20261213-236의 프리팹 통일을 함께 제출했다.
+- 2026-12-14 #517이 `dev`에 병합된 것을 확인했다. `WaitingRoom.unity`는 로컬과 `origin/dev` 및 `c5108a3b`의 Git 파일 해시가 동일하고 Unity에 저장하지 않은 씬 변경도 없었다.
+
 - 2026-12-13 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
 
 - 2026-12-13 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)

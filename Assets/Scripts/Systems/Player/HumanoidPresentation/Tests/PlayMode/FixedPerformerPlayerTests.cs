@@ -570,6 +570,10 @@ namespace CurtainCall.Tests.HumanoidPresentation
                 var forward = ((Vector3)Call(course, "GetLanePosition", 0, 5f) - start).normalized;
                 Call(mover, "Relocate", start, Quaternion.LookRotation(forward));
                 mover.GetType().GetProperty("CourseForwardOverride").SetValue(mover, forward);
+                var settings = Runtime("Settings.GameSettings").GetProperty("Tightrope").GetValue(null);
+                var movement = Property<object>(settings, "RopeMovement");
+                mover.GetType().GetProperty("FreeMovement").SetValue(mover, false);
+                mover.GetType().GetProperty("CourseSpeedOverride").SetValue(mover, Property<float>(movement, "MoveSpeed"));
                 Call(Part("PlayerBalance"), "SetBalanceActive", true);
                 var input = player.AddComponent<HumanoidMovementTestInput>();
                 input.Mover = mover;
@@ -578,6 +582,7 @@ namespace CurtainCall.Tests.HumanoidPresentation
                 foreach (var step in new[] { (0f, false, 0), (1f, false, 0), (0f, false, 0),
                     (-1f, true, 0), (0f, false, 0), (0f, false, 4) })
                 {
+                    Call(Part("PlayerBalance"), "ResetBalance");
                     input.Forward = step.Item1;
                     input.Crouch = step.Item2;
                     Call(condition, "SetLostParts", Enum.ToObject(Runtime("Player.BodyPart"), step.Item3));
@@ -591,6 +596,59 @@ namespace CurtainCall.Tests.HumanoidPresentation
                         while (Property<bool>(mover, "IsAirborne") && Time.time < deadline) yield return null;
                         Assert.That(Property<bool>(mover, "IsAirborne"), Is.False, name + " touched down");
                     }
+                    if (step.Item1 != 0f)
+                    {
+                        var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                        var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                        var side = Vector3.Cross(Vector3.up, forward).normalized;
+                        // Sample after the pose solve. During Update the root may already
+                        // have advanced while the bones still carry the previous pose.
+                        var probe = player.AddComponent<CutReactionPoseProbe>();
+                        var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                        Vector3 a = left.position, b = right.position;
+                        float lowestHip = float.PositiveInfinity, highestHip = float.NegativeInfinity;
+                        probe.ReadBones = () =>
+                        {
+                            a = left.position;
+                            b = right.position;
+                            float height = hips.position.y - player.transform.position.y;
+                            lowestHip = Mathf.Min(lowestHip, height);
+                            highestHip = Mathf.Max(highestHip, height);
+                        };
+                        bool leftAhead = Vector3.Dot(a - b, forward) > 0f;
+                        int steps = 0, contacts = 0, support = 0;
+                        float anchor = 0f;
+                        float deadline = Time.time + 1f;
+                        while (Time.time < deadline)
+                        {
+                            yield return null;
+                            var feet = a - b;
+                            Assert.Less(Mathf.Abs(Vector3.Dot(feet, side)), .16f, name + " lateral foot sweep");
+                            bool ahead = Vector3.Dot(feet, forward) > 0f;
+                            if (ahead != leftAhead) steps++;
+                            leftAhead = ahead;
+
+                            // Exclude double support where the braid may lift either sole.
+                            if (Mathf.Abs(feet.y) < .014f) continue;
+                            int loaded = feet.y < 0f ? -1 : 1;
+                            float station = Vector3.Dot(loaded < 0 ? a : b, forward);
+                            if (loaded != support) anchor = station;
+                            else
+                            {
+                                Assert.That(station, Is.EqualTo(anchor).Within(.001f), name + " planted shoe slipped");
+                                contacts++;
+                            }
+                            support = loaded;
+                        }
+                        probe.ReadBones = null;
+                        Object.Destroy(probe);
+                        Assert.Greater(contacts, 2, name + " consecutive planted samples");
+                        if (step.Item1 > 0f)
+                        {
+                            Assert.That(steps, Is.InRange(4, 5), name + " steps per second");
+                            Assert.Less(highestHip - lowestHip, .08f, name + " vertical hip bounce");
+                        }
+                    }
                     for (int i = 0; i < 5; i++)
                     {
                         yield return null;
@@ -601,12 +659,12 @@ namespace CurtainCall.Tests.HumanoidPresentation
                             var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
                             var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
                             float separation = Mathf.Abs(Vector3.Dot(left.position - right.position, forward.normalized));
-                            Assert.That(Vector3.Distance(left.position, right.position), Is.GreaterThan(.20f),
-                                name + " passing foot clearance");
+                            if (separation < .09f)
+                                Assert.Greater(Mathf.Abs(left.position.y - right.position.y), .04f, name + " passing shoe lift");
                             if (step.Item1 == 0f)
                                 Assert.That(separation, Is.InRange(.34f, .38f), name + " settled stance");
                             else
-                                Assert.That(separation, Is.LessThan(.50f), name + " walking stride");
+                                Assert.That(separation, Is.LessThan(.69f), name + " walking stride");
                         }
                         float grounded = float.PositiveInfinity;
                         for (int side = step.Item3 == 4 ? 1 : 0; side < 2; side++)
