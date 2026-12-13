@@ -84,7 +84,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string DressFreightLift() => RunPass("Freight lift dressing", target =>
         {
-            var lift = target.Find("S08_ElevatorHall/FreightLift") ?? throw new InvalidOperationException("Freight lift missing");
+            var lift = target.FindAuthored("S08_ElevatorHall/FreightLift") ?? throw new InvalidOperationException("Freight lift missing");
             Remove(lift, "FreightDressing");
             var g = Group(lift, "FreightDressing", lift.position); g.localRotation = Quaternion.identity;
             Material steel = Mat("LA_SteelPlate"), dark = Mat("V4_Iron_Dark"), rust = Mat("V4_RustyMetal"), chevron = HazardChevron(), wood = Mat("V4_Wood_Old"), black = Mat("V4_Black");
@@ -170,7 +170,7 @@ namespace CurtainCall.WaitingRoom.Editor
             int doorParts = 0;
             foreach (var leaf in lift.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("ServiceDoor")).ToArray())
             {
-                var old = leaf.Find("FreightDoorDressing"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+                var old = leaf.FindAuthored("FreightDoorDressing"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
                 var r = leaf.GetComponent<Renderer>().bounds;
                 var holder = new GameObject("FreightDoorDressing").transform; Undo.RegisterCreatedObjectUndo(holder.gameObject, "Door dressing");
                 holder.SetParent(g, false); holder.position = r.center; holder.rotation = Quaternion.identity;
@@ -189,8 +189,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string AddPracticeFlickerLamps() => RunPass("Practice white flicker lamps", target =>
         {
-            var room = target.Find("S09_PracticeRoom"); var arena = room.Find("RoundArena");
-            var c = room.Find("LegacyRing").position;
+            var room = target.FindAuthored("S09_PracticeRoom"); var arena = room.FindAuthored("RoundArena");
+            var c = room.FindAuthored("LegacyRing").position;
             Remove(arena, "WhiteFlickerLamps"); var g = Group(arena, "WhiteFlickerLamps", c);
             var bulbMat = Emissive("LA_WhiteWorkBulb", new Color(.95f, .97f, 1f), new Color(3.2f, 3.3f, 3.5f));
             Material dark = Mat("V4_Iron_Dark"), shade = Mat("LA_SteelPlate");
@@ -223,7 +223,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string BalanceStageEntrancePipes() => RunPass("Mirror and enlarge stage entrance pipes", target =>
         {
-            var dressing = target.Find("S06_StageCorridor/StageProcessionalRoute/GreyboxComposition/Tunnel/WallDressing") ?? throw new InvalidOperationException("Tunnel dressing missing");
+            var dressing = target.FindAuthored("S06_StageCorridor/StageProcessionalRoute/GreyboxComposition/Tunnel/WallDressing") ?? throw new InvalidOperationException("Tunnel dressing missing");
             if (dressing.Cast<Transform>().Any(t => t.name.EndsWith("_Mirror"))) throw new InvalidOperationException("Pipes already balanced");
             // Corridor centre line from the two inner wall faces.
             Physics.Raycast(new Vector3(-6, 4, -8), Vector3.left, out var lh, 15, ~0, QueryTriggerInteraction.Ignore);
@@ -328,9 +328,9 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string DetailMachineRoomFloor() => RunPass("Machine room drains and rust", target =>
         {
-            var room = target.Find("B1_MachineRoom") ?? throw new InvalidOperationException("Machine room missing");
+            var room = target.FindAuthored("B1_MachineRoom") ?? throw new InvalidOperationException("Machine room missing");
             Remove(room, "FloorDrainage");
-            var shell = room.Find("B1_MachineRoom_LowerShell");
+            var shell = room.FindAuthored("B1_MachineRoom_LowerShell");
             var rs = shell.GetComponentsInChildren<Renderer>(); var sb = rs[0].bounds; foreach (var r in rs) sb.Encapsulate(r.bounds);
             // Floor level = the most common lowest hit across the room (plant tops and catwalks are higher, rarer).
             var levels = new List<float>();
@@ -433,8 +433,8 @@ namespace CurtainCall.WaitingRoom.Editor
 
         public static string DressLobbyChristmasTent() => RunPass("Lobby shabby Christmas-tree tent", target =>
         {
-            var lobby = target.Find("S01_Lobby");
-            var floor = lobby.Find("Frame8Lobby/RoundFloor").GetComponent<Renderer>().bounds;
+            var lobby = target.FindAuthored("S01_Lobby");
+            var floor = lobby.FindAuthored("Frame8Lobby/RoundFloor").GetComponent<Renderer>().bounds;
             var hub = new Vector3(floor.center.x, floor.max.y, floor.center.z);
             var at = hub + new Vector3(.5f, 0, 4.4f);
             Remove(lobby, "ShabbyChristmasTent");

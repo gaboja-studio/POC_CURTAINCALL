@@ -36,13 +36,13 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void ApplyFacilityRevision(Scene scene, Transform target)
         {
-            var g = target.Find(FacilityName);
+            var g = target.FindAuthored(FacilityName);
             if (g == null) g = Group(target, FacilityName, Origin);
             LevelY = 0;
             // Existing logistics frontages are user-preserved. Detail work must never rebuild them.
-            if(g.Find("LogisticsFrontages")==null)
+            if(g.FindAuthored("LogisticsFrontages")==null)
                 RetainedLogisticsAndLobby(target, Group(g, "LogisticsFrontages", Origin));
-            var route=g.Find("StageProcessionalRoute");
+            var route=g.FindAuthored("StageProcessionalRoute");
             if(route!=null)Undo.DestroyObjectImmediate(route.gameObject);
             SourceFaithfulStageRoute(target, Group(g, "StageProcessionalRoute", Origin));
             CompactLobbyElevator(target);
@@ -69,9 +69,9 @@ namespace CurtainCall.WaitingRoom.Editor
         static void MuteShellWalls(Transform root, bool ceiling = false)
         {
             if (root == null) return;
-            MuteFacility(root.Find("Shell/WallSurfaces"));
-            MuteFacility(root.Find("Shell/WallStructure"));
-            if (ceiling) MuteFacility(root.Find("Shell/Ceiling"));
+            MuteFacility(root.FindAuthored("Shell/WallSurfaces"));
+            MuteFacility(root.FindAuthored("Shell/WallStructure"));
+            if (ceiling) MuteFacility(root.FindAuthored("Shell/Ceiling"));
         }
 
         static Transform FacilityWall(Transform g, string name, Vector2 a, Vector2 b, float height, float y = 0)
@@ -106,12 +106,12 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void RetainedLogisticsAndLobby(Transform target, Transform g)
         {
-            var lobby=target.Find("S01_Lobby"); if(lobby==null)return;
-            var surface=lobby.Find("Shell/WallSurfaces").GetComponent<MeshFilter>();
+            var lobby=target.FindAuthored("S01_Lobby"); if(lobby==null)return;
+            var surface=lobby.FindAuthored("Shell/WallSurfaces").GetComponent<MeshFilter>();
             Undo.RecordObject(surface,"Keep only logistics and stage openings");
             surface.sharedMesh=RetainedLobbyMesh();
             // Only the two retained frontages change. All other lobby/room objects were restored by ID.
-            foreach(Transform t in lobby.Find("Shell/WallStructure"))
+            foreach(Transform t in lobby.FindAuthored("Shell/WallStructure"))
             {
                 bool east=Mathf.Abs(t.position.x-LobbyW)<.8f&&t.position.z>=W(0,-4.6f).z&&t.position.z<=W(0,14.6f).z;
                 bool south=Mathf.Abs(t.position.z-W(0,LobbyS).z)<.8f&&t.position.x>=-15.2f&&t.position.x<=7f;
@@ -119,7 +119,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 if(south&&new[]{"DoorJamb","DoorLintel","Threshold","Rivet","IBeamWeb","IBeamFlange","BasePlate"}.Contains(t.name))MuteFacility(t);
                 if(east&&t.position.z<W(0,5.2f).z&&new[]{"DoorJamb","DoorLintel","Threshold","Rivet","IBeamWeb","IBeamFlange","BasePlate"}.Contains(t.name))MuteFacility(t);
             }
-            foreach(var id in new[]{"06","11","12"})MuteFacility(lobby.Find("FutureConnections/Portal_"+id));
+            foreach(var id in new[]{"06","11","12"})MuteFacility(lobby.FindAuthored("FutureConnections/Portal_"+id));
             // Solid infill above and between the large portals: the building is enclosed.
             foreach(var run in new[]{(5f,7.5f),(11.1f,14f)})FacilityWall(g,"LobbyEastInfill",new(14.95f,run.Item1),new(14.95f,run.Item2),13);
             Box(g,"StagePortalHeader",W(14.95f,.5f,11.1f),new Vector3(.5f,3.8f,9),Mat("LA_WallRust"),true);
@@ -134,7 +134,7 @@ namespace CurtainCall.WaitingRoom.Editor
             }
             FacilityLabel(g,"무대 장치",W(-8.5f,-13.9f,6.3f),Quaternion.Euler(0,180,0));
             FacilityLabel(g,"화물 적재",W(2.7f,-13.9f,6.3f),Quaternion.Euler(0,180,0));
-            var hall=target.Find("S11_StageGear/LogisticsHall");if(hall==null)return;
+            var hall=target.FindAuthored("S11_StageGear/LogisticsHall");if(hall==null)return;
             MuteShellWalls(hall);
             FacilityWall(g,"LogisticsWest",new(WhX0,WhZ0),new(WhX0,WhZ1),WhHeight);
             FacilityWall(g,"LogisticsSouth",new(WhX0,WhZ0),new(WhX1,WhZ0),WhHeight);

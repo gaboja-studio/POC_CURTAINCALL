@@ -48,7 +48,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             var player = (Component)Static("CurtainCall.Network.PlayerSync.NetworkPlayer", "Local");
             var mover = player.GetComponent(T("CurtainCall.Player.PlayerMover"));
             var shelf = Find("CurtainCall.WaitingRoom.HandoverShelfView");
-            var door = GameObject.Find("WaitingRoom_LayoutA/B1_Office/Exploration_A/management-door").transform;
+            var door = Placement("B1_Office/Exploration_A/management-door");
 
             // 1) 관리실 문 앞(지하)에서는 위층 선반이 잡히지 않는다.
             Call(mover, "SetStartPose", door.position + new Vector3(.9f, .1f, 0f), Quaternion.Euler(0, 270, 0));

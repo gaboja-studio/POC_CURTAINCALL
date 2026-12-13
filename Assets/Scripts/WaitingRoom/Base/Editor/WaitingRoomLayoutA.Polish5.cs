@@ -14,9 +14,9 @@ namespace CurtainCall.WaitingRoom.Editor
     {
         public static string SettleLogisticsHall() => RunPass("Logistics hall floating objects", target =>
         {
-            var gear = target.Find("S11_StageGear"); var zone11 = gear.Find("Zone11"); var fixes = new List<string>();
+            var gear = target.FindAuthored("S11_StageGear"); var zone11 = gear.FindAuthored("Zone11"); var fixes = new List<string>();
             // Zone signs left in mid-air: mount them on the inner face of the loading-door headers, readable from the hall.
-            var frontages = gear.Find("LogisticsFrontages");
+            var frontages = gear.FindAuthored("LogisticsFrontages");
             float wallX = Physics.Raycast(new Vector3(-50, 10, 43.6f), Vector3.left, out var wh, 20, ~0, QueryTriggerInteraction.Ignore) ? wh.point.x : -60.1f;
             foreach (var sign in frontages.Cast<Transform>().Where(t => t.name == "FacilitySign" && t.position.x > -58f).ToArray())
             {
@@ -51,7 +51,7 @@ namespace CurtainCall.WaitingRoom.Editor
             }
             // Floor stains and cracks hovering 8 cm up: lay them on the slab.
             int decals = 0;
-            foreach (var d in gear.GetComponentsInChildren<Transform>().Concat(target.Find("S12_CargoBay").GetComponentsInChildren<Transform>()).Where(t => (t.name == "Stain" || t.name == "Crack" || t.name == "RustStain") && t.GetComponent<Renderer>() != null).ToArray())
+            foreach (var d in gear.GetComponentsInChildren<Transform>().Concat(target.FindAuthored("S12_CargoBay").GetComponentsInChildren<Transform>()).Where(t => (t.name == "Stain" || t.name == "Crack" || t.name == "RustStain") && t.GetComponent<Renderer>() != null).ToArray())
             {
                 var b = d.GetComponent<Renderer>().bounds; float floor = FloorAt(b.center, 1);
                 if (b.size.y > .05f || b.min.y - floor < .03f || b.min.y - floor > .3f) continue;
@@ -65,7 +65,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // the deck and never reached the slab). Drop them onto the hall floor.
         public static string DropCollapsedStairFlight() => RunPass("Drop collapsed stair flight", target =>
         {
-            var stair = target.Find("S11_StageGear/HallMezzanine/CollapsedStair"); var fixes = new List<string>();
+            var stair = target.FindAuthored("S11_StageGear/HallMezzanine/CollapsedStair"); var fixes = new List<string>();
             foreach (var t in stair.Cast<Transform>().Where(t => t.name == "FallenFlight" || t.name == "LooseTread").ToArray())
             {
                 var b = VisibleBounds(t); float floor = FloorAt(new Vector3(b.center.x, .5f, b.center.z), .5f); float gap = b.min.y - floor;
@@ -78,7 +78,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // The Zone11 board hangs on the hall side of the sealed entry but its text faced the wall, so it read mirrored.
         public static string FlipZone11Board() => RunPass("Flip mirrored zone 11 board", target =>
         {
-            var board = target.Find("S11_StageGear/Zone11/ZoneBoard"); var text = board.GetComponentInChildren<TextMesh>();
+            var board = target.FindAuthored("S11_StageGear/Zone11/ZoneBoard"); var text = board.GetComponentInChildren<TextMesh>();
             if (text.transform.forward.x < .5f) return "Zone11 board already reads from the hall";
             // Turn only the lettering in place: it already sits on the hall side of the panel.
             Undo.RecordObject(text.transform, "Flip zone text");
@@ -90,7 +90,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // down to the loading door. Three broken stretches of about 1.3 m have to be jumped (walk jump covers ~2.4 m).
         public static string CargoBayWalkway() => RunPass("Cargo bay walkway with jump gaps", target =>
         {
-            var gear = target.Find("S11_StageGear"); var mezz = gear.Find("HallMezzanine") ?? throw new InvalidOperationException("Build the hall mezzanine first");
+            var gear = target.FindAuthored("S11_StageGear"); var mezz = gear.FindAuthored("HallMezzanine") ?? throw new InvalidOperationException("Build the hall mezzanine first");
             Remove(mezz, "CargoWalkway");
             var g = Group(mezz, "CargoWalkway", mezz.position); g.rotation = Quaternion.identity;
             var rng = new System.Random(808);
@@ -113,7 +113,7 @@ namespace CurtainCall.WaitingRoom.Editor
             Split(new Vector3(xE, 0, zN), new Vector3(xW, 0, zN), Vector3.back, 16.4f, "CargoNorth");
             Split(new Vector3(xW, 0, zN - W), new Vector3(xW, 0, westEnd), Vector3.right, 9.5f, "CargoWest");
             // The cargo zone board stood in the west run's path: hang it on the wall above the walkway, 60 % size.
-            var board = target.Find("S12_CargoBay/Zone12/ZoneBoard");
+            var board = target.FindAuthored("S12_CargoBay/Zone12/ZoneBoard");
             if (board != null)
             {
                 var bb = VisibleBounds(board);

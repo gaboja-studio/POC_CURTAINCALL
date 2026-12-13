@@ -203,7 +203,7 @@ namespace CurtainCall.Cameras.Tests
         public IEnumerator WaitingRoom_PhysicalCeilingBlocksPlayerAndCamera()
         {
             yield return Host("Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity");
-            var roof = GameObject.Find("WaitingRoom_LayoutA/S02_Dormitory/Dormitory/Shell/Ceiling");
+            var roof = Placement("S02_Dormitory/Dormitory/Shell/Ceiling")?.gameObject;
             Assert.IsNotNull(roof);
             Assert.IsNotNull(roof.GetComponent(GameType("CurtainCall.Cameras.CameraCollisionSurface")));
             Assert.IsNotNull(roof.GetComponent<Collider>(), "Physical ceilings must also stop trampoline flights.");
@@ -280,8 +280,8 @@ namespace CurtainCall.Cameras.Tests
                     "FacilityConnections/PipeJunkLink/Shell/Ceiling"
                 }) {
                     // Pursuit still keeps the pre-prefab hierarchy where the link sits under the lobby.
-                    var roof = GameObject.Find("WaitingRoom_LayoutA/" + room)
-                        ?? GameObject.Find("WaitingRoom_LayoutA/" + room.Replace("FacilityConnections/", "S01_Lobby/Frame8Lobby/"));
+                    var roof = Placement(room)?.gameObject
+                        ?? Placement(room.Replace("FacilityConnections/", "S01_Lobby/Frame8Lobby/"))?.gameObject;
                     Assert.IsNotNull(roof, room);
                     Bounds bounds = roof.GetComponent<Renderer>().bounds;
                     yield return Teleport(new Vector3(bounds.center.x, bounds.min.y - 2.5f, bounds.center.z));
@@ -765,6 +765,8 @@ namespace CurtainCall.Cameras.Tests
         static bool IsNull(object value) => value == null || (value is Object unityObject && unityObject == null);
 
         static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+        static Transform Placement(string path = "") => (Transform)GameType("CurtainCall.WaitingRoom.WaitingRoomAuthoringPath")
+            .GetMethod("FindInWaitingRoom").Invoke(null, new object[] { path });
 
         static object Get(object target, string name)
         {

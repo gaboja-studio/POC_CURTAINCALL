@@ -34,15 +34,15 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string WriteClues()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
             if (layout == null) return "WaitingRoom 씬을 여세요.";
-            var paintSource = layout.Find("S10_Workshop/Exploration_A/graffiti-3");
-            var uvSource = layout.Find("S12_CargoBay/Exploration_A/cargo-uv");
-            var hiddenSource = layout.Find("S12_CargoBay/Exploration_A/hiddenGraffiti3");
+            var paintSource = layout.FindAuthored("S10_Workshop/Exploration_A/graffiti-3");
+            var uvSource = layout.FindAuthored("S12_CargoBay/Exploration_A/cargo-uv");
+            var hiddenSource = layout.FindAuthored("S12_CargoBay/Exploration_A/hiddenGraffiti3");
             if (paintSource == null || uvSource == null || hiddenSource == null) return "기존 낙서·UV 낙서를 찾지 못했습니다.";
             WallGraffitiTool.CreateAssets();
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: clue graffiti");
-            var old = layout.Find(RootName + "/Clues"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/Clues"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "Clues");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Clues");
             Physics.SyncTransforms(); sceneRenderers = null;
@@ -50,7 +50,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
             foreach (var (path, text, size) in PaintedOnExisting)
             {
-                var clue = layout.Find(path);
+                var clue = layout.FindAuthored(path);
                 if (clue == null || !Write(clue, clue.position, text, size, false)) problems.Add(path); else written++;
             }
             // 새 벽의 낙서 5(무대 입구 통로 동벽)·6(작업실 남벽, 톱날 발사기 옆).
@@ -59,7 +59,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
             foreach (var (uvPath, cluePath, text, size) in HiddenOnExisting)
             {
-                var uv = layout.Find(uvPath); var clue = layout.Find(cluePath);
+                var uv = layout.FindAuthored(uvPath); var clue = layout.FindAuthored(cluePath);
                 if (uv == null || clue == null || !Write(clue, uv.position, text, size, true, uv)) problems.Add(cluePath); else written++;
             }
             // 새 숨겨진 낙서 4(생활 장소 동벽, 바닥 잠자리 위)·5(생활 장소 남벽, 옷장 옆).
@@ -67,16 +67,16 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             written += NewHidden(root, uvSource, hiddenSource, 5, new Vector3(-4.9f, 1.6f, 37.8f), Vector3.back, "기계실 깊은 곳으로 와.\n거기서 기다리고 있을게.", .12f, problems);
 
             // 옛 4자리 비밀번호 단서 정리: 압수한 노트의 새김 숫자 "34"(비밀번호 패드가 없어져 쓸모없음).
-            var note = layout.Find("B1_Office/Exploration_A/confiscatedNotebook")?.GetComponent<ClueInspectable>();
+            var note = layout.FindAuthored("B1_Office/Exploration_A/confiscatedNotebook")?.GetComponent<ClueInspectable>();
             if (note != null)
             {
                 var so = new SerializedObject(note); so.FindProperty("secretText").stringValue = ""; so.FindProperty("secretMark").objectReferenceValue = null;
                 so.ApplyModifiedProperties(); PrefabUtility.RecordPrefabInstancePropertyModifications(note);
-                var engrave = note.transform.Find("Engrave")?.GetComponent<Renderer>();
+                var engrave = note.transform.FindAuthored("Engrave")?.GetComponent<Renderer>();
                 if (engrave != null && engrave.enabled) { Undo.RecordObject(engrave, "Hide old engraving"); engrave.enabled = false; PrefabUtility.RecordPrefabInstancePropertyModifications(engrave); }
             }
             // 관리실 컴퓨터 날짜 정답.
-            var computer = layout.Find("B1_Office/SecurityRoom/Console/Keyboard")?.GetComponent<ExplorationGate>();
+            var computer = layout.FindAuthored("B1_Office/SecurityRoom/Console/Keyboard")?.GetComponent<ExplorationGate>();
             if (computer != null) { var so = new SerializedObject(computer); so.FindProperty("password").stringValue = ComputerDate; so.ApplyModifiedProperties(); PrefabUtility.RecordPrefabInstancePropertyModifications(computer); }
 
             AssetDatabase.SaveAssets();

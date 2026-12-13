@@ -23,7 +23,7 @@ namespace CurtainCall.EscapeRoute.Editor
             if (!waiting.isLoaded) waiting = EditorSceneManager.OpenScene(EscapeWaitingRoomLinkBuilder.WaitingPath, OpenSceneMode.Single);
             var escape = SceneManager.GetSceneByPath(EscapeWaitingRoomLinkBuilder.EscapePath);
             if (!escape.isLoaded) escape = EditorSceneManager.OpenScene(EscapeWaitingRoomLinkBuilder.EscapePath, OpenSceneMode.Additive);
-            var source = waiting.GetRootGameObjects().Single(r => r.name == "BasementEscapeConnection");
+            var source = waiting.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<EscapeEntrance>(true)).Single().gameObject;
             var campaign = escape.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<EscapeCampaignContent>(true)).Single();
             var destination = escape.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<EscapeSceneArrival>(true)).SingleOrDefault();
             if (destination == null)

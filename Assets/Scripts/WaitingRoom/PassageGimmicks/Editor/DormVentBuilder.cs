@@ -18,7 +18,6 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
     /// </summary>
     public static class DormVentBuilder
     {
-        const string LayoutPath = "WaitingRoom_LayoutA";
         const string RootName = "DormVentRoute";
         const string MachineRootName = "VentCatwalk";
         const string CutSuffix = "_VentCut", OriginalSuffix = "_VentOriginal";
@@ -58,21 +57,21 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string Build()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
-            var dorm = layout != null ? layout.Find("S02_Dormitory") : null;
-            var machine = layout != null ? layout.Find("B1_MachineRoom") : null;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
+            var dorm = layout != null ? layout.FindAuthored("S02_Dormitory") : null;
+            var machine = layout != null ? layout.FindAuthored("B1_MachineRoom") : null;
             if (dorm == null || machine == null) return "숙소·기계실을 찾지 못했습니다(WaitingRoom 씬을 여세요).";
             sheet = AssetDatabase.LoadAssetAtPath<Material>(AssetFolder + "LA_GalvanisedPipe.mat");
             steel = AssetDatabase.LoadAssetAtPath<Material>(AssetFolder + "LA_SteelPlate.mat");
             bulb = AssetDatabase.LoadAssetAtPath<Material>(AssetFolder + "LA_Bulb.mat");
-            iron = machine.Find("Catwalk/Grating")?.GetComponent<Renderer>()?.sharedMaterial;
-            rusty = machine.Find("Catwalk/GratingEdge")?.GetComponent<Renderer>()?.sharedMaterial;
+            iron = machine.FindAuthored("Catwalk/Grating")?.GetComponent<Renderer>()?.sharedMaterial;
+            rusty = machine.FindAuthored("Catwalk/GratingEdge")?.GetComponent<Renderer>()?.sharedMaterial;
             var upperWall = FindWallSurface(machine);
             concrete = upperWall != null ? upperWall.GetComponent<Renderer>().sharedMaterial : null;
             if (sheet == null || steel == null || iron == null || rusty == null || concrete == null) return "재질을 찾지 못했습니다.";
 
             var notes = new List<string>();
-            foreach (var old in new[] { dorm.Find(RootName), machine.Find(MachineRootName) })
+            foreach (var old in new[] { dorm.FindAuthored(RootName), machine.FindAuthored(MachineRootName) })
                 if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             notes.Add(RestoreWalls(layout));
             meshes.Clear();
@@ -106,14 +105,14 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             BuildCatwalk(NewRoot(machine, MachineRootName));
 
             SaveMeshes();
-            notes.Add(CutWall(dorm.Find("Dormitory/Shell/WallSurfaces"), new[] { dorm.Find("Dormitory/Shell/WallStructure"), dorm.Find("Skin_Dormitory") },
+            notes.Add(CutWall(dorm.FindAuthored("Dormitory/Shell/WallSurfaces"), new[] { dorm.FindAuthored("Dormitory/Shell/WallStructure"), dorm.FindAuthored("Skin_Dormitory") },
                 new[] { Hole(DormWallX, VentZ0, VentZ1, Floor, Floor + VentH) }, "숙소 동벽"));
-            notes.Add(CutWall(dorm.Find("Restroom/Shell/WallSurfaces"), new[] { dorm.Find("Restroom/Shell/WallStructure"), dorm.Find("Skin_Restroom") },
+            notes.Add(CutWall(dorm.FindAuthored("Restroom/Shell/WallSurfaces"), new[] { dorm.FindAuthored("Restroom/Shell/WallStructure"), dorm.FindAuthored("Skin_Restroom") },
                 new[] { Hole(RestroomWallX, RestZ0, RestZ1, Floor, Floor + H) }, "화장실 동벽"));
             notes.Add(CutWall(upperWall, new[] { FindWallStructure(machine) },
                 new[] { Hole(MachineWallX, ShutterZ0, ShutterZ1, Catwalk + .01f, ShutterTop) }, "기계실 동벽(셔터)"));
             EditorSceneManager.MarkSceneDirty(dorm.gameObject.scene);
-            return $"생성: 판 {meshes.Count}개. {string.Join(" ", notes)} 겹침 검사: {Validate(root, machine.Find(MachineRootName))}";
+            return $"생성: 판 {meshes.Count}개. {string.Join(" ", notes)} 겹침 검사: {Validate(root, machine.FindAuthored(MachineRootName))}";
         }
 
         static Transform NewRoot(Transform parent, string name)

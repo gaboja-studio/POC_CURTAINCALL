@@ -9,7 +9,7 @@ namespace CurtainCall.WaitingRoom.Editor
     {
         public static string AttachNightBeds() => RunPass("Night beds take the ready input", target =>
         {
-            var beds = target.Find("S02_Dormitory/Dormitory/Beds") ?? throw new System.InvalidOperationException("Dormitory beds missing");
+            var beds = target.FindAuthored("S02_Dormitory/Dormitory/Beds") ?? throw new System.InvalidOperationException("Dormitory beds missing");
             int added = 0, kept = 0;
             foreach (Transform bed in beds.Cast<Transform>().Where(t => t.name.StartsWith("Bed_")))
             {
@@ -23,7 +23,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // Its wording is still to be written, so only the title is set.
         public static string AttachSampleClue() => RunPass("Sample clue on the troupe record book", target =>
         {
-            var book = target.Find("S05_JunkStorage/AbandonedResearchStorage/FormerTroupeJournals/SM_Item_Book_Open_01")
+            var book = target.FindAuthored("S05_JunkStorage/AbandonedResearchStorage/FormerTroupeJournals/SM_Item_Book_Open_01")
                 ?? throw new System.InvalidOperationException("Record book missing");
             var clue = book.GetComponent<ClueInspectable>() ?? Undo.AddComponent<ClueInspectable>(book.gameObject);
             var so = new SerializedObject(clue);
@@ -41,7 +41,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // tile below 2.2 m and concrete above at the restroom wall's texel density, so the patch reads as the same wall.
         public static string BuildRestroomBreach() => RunPass("Restroom breach wall", target =>
         {
-            var restroom = target.Find("S02_Dormitory/Restroom") ?? throw new System.InvalidOperationException("Restroom missing");
+            var restroom = target.FindAuthored("S02_Dormitory/Restroom") ?? throw new System.InvalidOperationException("Restroom missing");
             Remove(restroom, "BreachWall");
             float cx = (BreachX0 + BreachX1) * .5f, cz = (BreachZ0 + BreachZ1) * .5f, thick = BreachZ1 - BreachZ0 - .04f;
             var root = Group(restroom, "BreachWall", new Vector3(cx, 0, cz)); root.rotation = Quaternion.identity;
@@ -145,11 +145,11 @@ namespace CurtainCall.WaitingRoom.Editor
             so.FindProperty("aftermath").objectReferenceValue = after.gameObject;
             // Until it gives, nothing may mark this as a doorway: the old broken edges wait for the collapse, and the door
             // frame posts and lintel stop drawing (their colliders stay).
-            var broken = restroom.Find("BrokenWall");
+            var broken = restroom.FindAuthored("BrokenWall");
             var reveal = so.FindProperty("revealOnOpen"); reveal.arraySize = broken != null ? 1 : 0;
             if (broken != null) { reveal.GetArrayElementAtIndex(0).objectReferenceValue = broken.gameObject; Undo.RecordObject(broken.gameObject, "Hide broken edges"); broken.gameObject.SetActive(false); }
             int frames = 0;
-            foreach (var r in restroom.Find("Shell/WallStructure").GetComponentsInChildren<Renderer>(true).Where(r => r.name is "DoorReveal" or "RevealLintel"))
+            foreach (var r in restroom.FindAuthored("Shell/WallStructure").GetComponentsInChildren<Renderer>(true).Where(r => r.name is "DoorReveal" or "RevealLintel"))
             {
                 var b = r.bounds; if (b.max.x < BreachX0 - .3f || b.min.x > BreachX1 + .3f || Mathf.Abs(b.center.z - cz) > .5f) continue;
                 Undo.RecordObject(r, "Hide door frame"); r.enabled = false; frames++;
@@ -160,7 +160,7 @@ namespace CurtainCall.WaitingRoom.Editor
             // The crawl passage pieces poked 0.1 m through the restroom face and read as posts beside the patch; end them
             // just inside the face (stretching along z only, far end kept).
             int trimmed = 0;
-            var crawl = target.Find("S01_Lobby/Frame8Lobby/Passage_F8_PipeCrawl");
+            var crawl = target.FindAuthored("S01_Lobby/Frame8Lobby/Passage_F8_PipeCrawl");
             if (crawl != null)
                 foreach (var r in crawl.GetComponentsInChildren<Renderer>())
                 {
@@ -271,8 +271,8 @@ namespace CurtainCall.WaitingRoom.Editor
         // trying them straight away). The workshop crowbar spot moves here; the crate and trunk keep their rewards.
         public static string PlaceLobbyToolSpots() => RunPass("Exploration tools in front of the lobby spawn", target =>
         {
-            var lobby = target.Find("S01_Lobby");
-            var workshop = target.Find("S10_Workshop"); if (workshop != null) Remove(workshop, "CrowbarSpot");
+            var lobby = target.FindAuthored("S01_Lobby");
+            var workshop = target.FindAuthored("S10_Workshop"); if (workshop != null) Remove(workshop, "CrowbarSpot");
             Remove(lobby, "LobbyToolSpots");
             var group = Group(lobby, "LobbyToolSpots", Vector3.zero); group.rotation = Quaternion.identity;
             var tools = new[] { (ItemUses.StakePuller, "lobby-crowbar", 1, -6f), (ItemUses.MagicianHairpin, "lobby-hairpin", 2, -4f), (ItemUses.UvLamp, "lobby-uv-lamp", 3, -2f) };
@@ -323,10 +323,12 @@ namespace CurtainCall.WaitingRoom.Editor
             Material wood = Mat("V4_Wood_Old"), iron = Mat("V4_Iron_Dark"), brass = Mat("LA_Bronze");
 
             // 1) Junk storage: a padlocked footlocker. Hairpin: 50% per try, third try guaranteed. Inside: a found UV lamp.
-            var junk = target.Find("S05_JunkStorage"); Remove(junk, "TrialPadlockedTrunk");
+            var junk = target.FindAuthored("S05_JunkStorage");
+            var trunkParent = junk.FindAuthored("상자류/상호작용") ?? junk.FindAuthored("상자/상호작용") ?? junk;
+            Remove(trunkParent, "TrialPadlockedTrunk");
             var junkCentre = VisibleBounds(junk).center;
             var at = FreeFloorNear(junk, junkCentre + new Vector3(-2f, 0, -2f));
-            var trunk = Group(junk, "TrialPadlockedTrunk", at); trunk.rotation = Quaternion.LookRotation(new Vector3(junkCentre.x - at.x, 0, junkCentre.z - at.z));
+            var trunk = Group(trunkParent, "TrialPadlockedTrunk", at); trunk.rotation = Quaternion.LookRotation(new Vector3(junkCentre.x - at.x, 0, junkCentre.z - at.z));
             LBox(trunk, "Body", new Vector3(0, .25f, 0), new Vector3(.9f, .5f, .55f), wood, true);
             foreach (float x in new[] { -.38f, .38f }) LBox(trunk, "Strap", new Vector3(x, .25f, 0), new Vector3(.05f, .52f, .57f), iron);
             var lid = Group(trunk, "LidHinge", trunk.TransformPoint(new Vector3(0, .5f, -.275f))); lid.localRotation = Quaternion.identity;
@@ -347,9 +349,9 @@ namespace CurtainCall.WaitingRoom.Editor
             report.Append($"padlocked trunk at {at}; ");
 
             // 2) Workshop: a crate boarded shut with nailed planks. Stake puller (crowbar) tears them off. Inside: a found hairpin.
-            var workshop = target.Find("S10_Workshop"); Remove(workshop, "TrialBoardedCrate");
+            var workshop = target.FindAuthored("S10_Workshop"); Remove(workshop, "TrialBoardedCrate");
             var wsCentre = VisibleBounds(workshop).center;
-            var crowbarSpot = workshop.Find("CrowbarSpot");
+            var crowbarSpot = workshop.FindAuthored("CrowbarSpot");
             var cat = FreeFloorNear(workshop, (crowbarSpot != null ? crowbarSpot.position : wsCentre) + new Vector3(2.2f, 0, 0));
             var crate = Group(workshop, "TrialBoardedCrate", cat); crate.rotation = Quaternion.LookRotation(new Vector3(wsCentre.x - cat.x, 0, wsCentre.z - cat.z) + Vector3.forward * .001f);
             LBox(crate, "Crate", new Vector3(0, .4f, 0), new Vector3(.8f, .8f, .8f), wood, true);
@@ -374,7 +376,7 @@ namespace CurtainCall.WaitingRoom.Editor
             report.Append($"boarded crate at {cat}; ");
 
             // 3) Restroom: fluorescent marks only the UV lamp reveals — an arrow towards the breach wall and a cross on it.
-            var restroom = target.Find("S02_Dormitory/Restroom"); Remove(restroom, "TrialUvMark");
+            var restroom = target.FindAuthored("S02_Dormitory/Restroom"); Remove(restroom, "TrialUvMark");
             var glow = UvGlowMaterial();
             var mark = Group(restroom, "TrialUvMark", new Vector3(14.3f, 1.3f, BreachZ1 + .006f)); mark.rotation = Quaternion.identity;
             var arrow = Prim(mark, PrimitiveType.Quad, "UvArrow", mark.position, Vector3.one, glow);
@@ -432,7 +434,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // The test crowbar: one stake puller on the workshop floor each generation, on the free floor nearest the room centre.
         public static string PlaceWorkshopCrowbar() => RunPass("Workshop crowbar spot", target =>
         {
-            var workshop = target.Find("S10_Workshop") ?? throw new System.InvalidOperationException("Workshop missing");
+            var workshop = target.FindAuthored("S10_Workshop") ?? throw new System.InvalidOperationException("Workshop missing");
             Remove(workshop, "CrowbarSpot");
             var floor = workshop.GetComponentsInChildren<Collider>().Where(c => c.name.Contains("Floor")).Select(c => c.bounds).DefaultIfEmpty(VisibleBounds(workshop)).First();
             var centre = new Vector3(floor.center.x, floor.max.y, floor.center.z);

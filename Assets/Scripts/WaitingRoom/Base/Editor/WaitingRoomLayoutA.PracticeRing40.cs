@@ -25,22 +25,22 @@ namespace CurtainCall.WaitingRoom.Editor
             var (scene, target) = Begin(true); int undo = StartUndo("Practice ring x2.5 with seating");
             try
             {
-                var room = target.Find("S09_PracticeRoom") ?? throw new InvalidOperationException("Practice room missing");
-                var lr = room.Find("LegacyRing") ?? throw new InvalidOperationException("Legacy ring missing");
+                var room = target.FindAuthored("S09_PracticeRoom") ?? throw new InvalidOperationException("Practice room missing");
+                var lr = room.FindAuthored("LegacyRing") ?? throw new InvalidOperationException("Legacy ring missing");
                 if (Quaternion.Angle(lr.rotation, Quaternion.identity) > .01f) throw new InvalidOperationException("Ring frame is rotated; offsets assume world axes");
-                var ring = lr.Find("PracticeRing"); var deck = ring.Find("DeckCollider");
+                var ring = lr.FindAuthored("PracticeRing"); var deck = ring.FindAuthored("DeckCollider");
                 if (deck.localScale.x > OldRingR * 2 + .5f) throw new InvalidOperationException("Ring is already enlarged; rebuild the room before running again");
                 var c = lr.position;
 
                 ScaleRingSurface(ring, c);
                 RebuildRingPerimeter(ring, c);
-                MoveStairs(lr.Find("RaisedRingAccess"), c);
+                MoveStairs(lr.FindAuthored("RaisedRingAccess"), c);
                 StretchTightrope(lr, c);
                 var stations = ArrangeCannonAndTrampoline(lr, c);
-                MoveLightTowers(lr.Find("CanopyAndRig"), c);
+                MoveLightTowers(lr.FindAuthored("CanopyAndRig"), c);
                 AimStationLights(room, lr, c, stations);
-                var arena = room.Find("RoundArena");
-                var oldStand = arena.Find("Stand");
+                var arena = room.FindAuthored("RoundArena");
+                var oldStand = arena.FindAuthored("Stand");
                 if (oldStand != null) { Undo.RecordObject(oldStand.gameObject, "Retire small stand inside the new ring"); oldStand.gameObject.SetActive(false); }
                 Remove(arena, "RingSeating");
                 int seats = BuildRingSeating(Group(arena, "RingSeating", c), c);
@@ -68,7 +68,7 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             foreach (var n in new[] { "DeckCollider", "StarFloor", "WoodenRim" })
             {
-                var t = ring.Find(n); Undo.RecordObject(t, "Scale ring surface");
+                var t = ring.FindAuthored(n); Undo.RecordObject(t, "Scale ring surface");
                 var s = t.localScale; t.localScale = new Vector3(s.x * Ring40Scale, s.y, s.z * Ring40Scale);
                 var p = t.position; t.position = new Vector3(c.x + (p.x - c.x) * Ring40Scale, p.y, c.z + (p.z - c.z) * Ring40Scale);
             }
@@ -82,7 +82,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static void RebuildRingPerimeter(Transform ring, Vector3 c)
         {
             float k = Ring40R / OldRingR;
-            float postAngle = RingAngle(c, ring.Find("RailPost").position), postStep = 6f;
+            float postAngle = RingAngle(c, ring.FindAuthored("RailPost").position), postStep = 6f;
             float postArc = Ring40R * postStep * Mathf.Deg2Rad;
             // Skirt panels: a closed band around the deck edge, as wide as their arc.
             Relay(ring, c, "HarlequinSkirt", 120, k, null, _ => true, arc => arc + .02f);
@@ -136,11 +136,11 @@ namespace CurtainCall.WaitingRoom.Editor
         static void StretchTightrope(Transform lr, Vector3 c)
         {
             float shift = OldRopeLength * (Ring40Scale - 1) * .5f;
-            var lanes = lr.Find("PracticeLanes");
+            var lanes = lr.FindAuthored("PracticeLanes");
             var sideParts = lanes.Cast<Transform>().Where(t => t.name.StartsWith("Tower") || t.name == "SM_Ladder1" || t.name == "RopeAnchor")
-                .Concat(lr.Find("CollisionRepairs").Cast<Transform>());
+                .Concat(lr.FindAuthored("CollisionRepairs").Cast<Transform>());
             foreach (var t in sideParts) Move(t, t.position + Vector3.right * Mathf.Sign(t.position.x - c.x) * shift);
-            var rope = lanes.Find("Rope"); Undo.RecordObject(rope, "Stretch rope");
+            var rope = lanes.FindAuthored("Rope"); Undo.RecordObject(rope, "Stretch rope");
             rope.localScale = new Vector3(rope.localScale.x, rope.localScale.y * Ring40Scale, rope.localScale.z);
             foreach (var tape in lanes.Cast<Transform>().Where(t => t.name == "FloorTape" && Mathf.Abs(t.position.z - c.z) < 1f))
             {
@@ -154,8 +154,8 @@ namespace CurtainCall.WaitingRoom.Editor
         // the rope; a trampoline stands on the north side. Returns spotlight targets.
         static Vector3[] ArrangeCannonAndTrampoline(Transform lr, Vector3 c)
         {
-            var lanes = lr.Find("PracticeLanes");
-            Vector3 oldLaunch = lanes.Find("CannonLaunch").position, oldLanding = lanes.Find("CannonLanding").position;
+            var lanes = lr.FindAuthored("PracticeLanes");
+            Vector3 oldLaunch = lanes.FindAuthored("CannonLaunch").position, oldLanding = lanes.FindAuthored("CannonLanding").position;
             const float laneZ = -6.5f;
             Vector3 launch = new(c.x - 8f, oldLaunch.y, c.z + laneZ), landing = new(c.x + 5f, oldLanding.y, c.z + laneZ);
             var turn = Quaternion.Euler(0, 90, 0); // +Z (old firing direction) to +X
@@ -168,8 +168,8 @@ namespace CurtainCall.WaitingRoom.Editor
                 var offset = t.position - from; offset.y = 0;
                 Move(t, to + turn * offset + Vector3.up * (t.position.y - from.y), turn * t.rotation);
             }
-            var deckY = lanes.Find("FittingsAtRaisedDeck").position.y;
-            var platform = lanes.Find("CannonPlatform").GetComponent<Renderer>().bounds;
+            var deckY = lanes.FindAuthored("FittingsAtRaisedDeck").position.y;
+            var platform = lanes.FindAuthored("CannonPlatform").GetComponent<Renderer>().bounds;
             var cannon = PlaceKit("PerformanceArtKit/HumanCannon", lanes, new Vector3(launch.x, platform.max.y, launch.z), 90, 1f);
             if (cannon != null) { cannon.name = "HumanCannon"; Undo.RegisterCreatedObjectUndo(cannon.gameObject, "Human cannon"); }
             var trampolinePos = new Vector3(c.x, deckY, c.z + 6.5f);
@@ -219,16 +219,16 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void AimStationLights(Transform room, Transform lr, Vector3 c, Vector3[] stations)
         {
-            var station = room.Find("RoundArena/Lights").Cast<Transform>().Where(t => t.name == "StationSpot").ToArray();
+            var station = room.FindAuthored("RoundArena/Lights").Cast<Transform>().Where(t => t.name == "StationSpot").ToArray();
             for (int i = 0; i < station.Length && i < stations.Length; i++)
             {
                 var p = stations[i]; var at = new Vector3(c.x + (p.x - c.x) * .6f, station[i].position.y, c.z + (p.z - c.z) * .6f);
                 Move(station[i], at, Quaternion.LookRotation(p - at));
             }
-            var rig = lr.Find("CanopyAndRig");
+            var rig = lr.FindAuthored("CanopyAndRig");
             foreach (var (name, i) in new[] { ("RingSpot_Centre", 0), ("RingSpot_Launch", 1), ("RingSpot_Landing", 2) })
             {
-                var t = rig.Find(name); if (t == null) continue;
+                var t = rig.FindAuthored(name); if (t == null) continue;
                 Move(t, t.position, Quaternion.LookRotation(stations[i] - t.position));
             }
         }

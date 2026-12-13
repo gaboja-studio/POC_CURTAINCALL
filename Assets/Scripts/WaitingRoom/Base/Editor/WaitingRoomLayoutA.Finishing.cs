@@ -15,7 +15,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var (scene, target) = Begin(); var original = Snapshot(source); int undo = StartUndo("Stage 9: drop shadows from tiny fittings");
             try
             {
-                var supports = target.Find("SupportFinishing");
+                var supports = target.FindAuthored("SupportFinishing");
                 var tiny = target.GetComponentsInChildren<MeshRenderer>()
                     .Where(r => r.shadowCastingMode != ShadowCastingMode.Off && (r.bounds.size.magnitude < .35f || (supports != null && r.transform.IsChildOf(supports))))
                     .ToArray();

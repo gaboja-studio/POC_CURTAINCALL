@@ -141,11 +141,11 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         public IEnumerator M2_Confirmed_MirrorsMonitorGratingAndPropShapesArePresent()
         {
             yield return Launch(2, "Morning", 0, "Tightrope", "WaitingRoom");
-            var layout = GameObject.Find("WaitingRoom_LayoutA").transform;
+            var layout = Placement();
             Assert.AreEqual(6, Object.FindObjectsByType(T("CurtainCall.WaitingRoom.PlanarMirror"), FindObjectsSortMode.None).Length, "화장실 2·탈의 방 1·소품실 3");
-            var monitor = layout.Find("S09_PracticeRoom/PracticeMonitor"); Assert.IsNotNull(monitor);
+            var monitor = Placement("S09_PracticeRoom/PracticeMonitor"); Assert.IsNotNull(monitor);
             Assert.IsNotNull(monitor.GetComponent(T("CurtainCall.WaitingRoom.WaitingRoomCctvMonitor")));
-            var box = layout.Find("B1_MachineRoom/Exploration_A/PipeBox");
+            var box = Placement("B1_MachineRoom/Exploration_A/PipeBox");
             // 2026-11-01: 철창 대신 스테인리스 문 달린 배관함. 부서지기 전에는 문이 키패드를 가린다.
             Assert.IsNull(box.Find("BoxLid")); Assert.AreEqual(0, box.Cast<Transform>().Count(t => t.name == "GratingBar"), "철창 없음");
             var door = box.Find("Door"); Assert.IsNotNull(door, "배관함 문");
@@ -154,9 +154,9 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             var pieces = (Transform[])box.GetComponent(T("CurtainCall.WaitingRoom.BreakableWall")).GetType().GetField("pieces", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(box.GetComponent(T("CurtainCall.WaitingRoom.BreakableWall")));
             Assert.IsTrue(box.Cast<Transform>().Where(t => t.name.StartsWith("Door")).All(t => pieces.Contains(t)), "문은 배관과 함께 무너지는 조각");
             Assert.GreaterOrEqual(layout.GetComponentsInChildren<Transform>(true).Count(t => t.name == "PropShape"), 30, "탐색 배치물 외형");
-            var dormitoryUv = layout.Find("S02_Dormitory").GetComponentsInChildren(T("CurtainCall.WaitingRoom.FoundItemSpot"), true).Cast<Component>().Where(s => ((string)Get(s, "SpotId")).Contains("uv-lamp")).ToArray();
+            var dormitoryUv = Placement("S02_Dormitory").GetComponentsInChildren(T("CurtainCall.WaitingRoom.FoundItemSpot"), true).Cast<Component>().Where(s => ((string)Get(s, "SpotId")).Contains("uv-lamp")).ToArray();
             Assert.AreEqual(4, dormitoryUv.Length); Assert.IsTrue(dormitoryUv.All(s => ((string)Get(s, "SpotId")).StartsWith("dormitory-uv-lamp")), "더미 UV 없음");
-            Assert.IsFalse(layout.Find("S01_Lobby").GetComponentsInChildren(T("CurtainCall.WaitingRoom.FoundItemSpot"), true).Cast<Component>().Any(s => ((string)Get(s, "SpotId")).Contains("uv-lamp")), "로비에 UV 없음");
+            Assert.IsFalse(Placement("S01_Lobby").GetComponentsInChildren(T("CurtainCall.WaitingRoom.FoundItemSpot"), true).Cast<Component>().Any(s => ((string)Get(s, "SpotId")).Contains("uv-lamp")), "로비에 UV 없음");
         }
 
         // 2026-11-01: 압수된 노트 뒷면의 새김 "34"를 오버뷰에서 뒤집어 마주 보면 강조되고 설명이 더해진다(찾은 사람 화면에만).

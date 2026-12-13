@@ -13,6 +13,8 @@ namespace CurtainCall.UI.SceneIntegration.Tests
     public sealed partial class DevStartLauncherPlayTests
     {
         static Type T(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
+        static Transform Placement(string path = "") => (Transform)T("CurtainCall.WaitingRoom.WaitingRoomAuthoringPath")
+            .GetMethod("FindInWaitingRoom").Invoke(null, new object[] { path });
         static object Get(object target, string name) => target.GetType().GetProperty(name).GetValue(target);
         static Component VisibleRole(string role) => Object.FindObjectsByType(T("CurtainCall.UI.SceneIntegration.HudRoleCard"),FindObjectsSortMode.None)
             .Cast<Component>().FirstOrDefault(c => Field(c,"role").ToString()==role && !(bool)Get(c,"Closing"));

@@ -12,14 +12,20 @@ namespace CurtainCall.WaitingRoom.Tests
     public sealed class WaitingRoomPropCollisionPlayTests
     {
         const string ScenePath = "Assets/Scenes/InGame/WaitingRoom/WaitingRoom.unity";
+        const string SourcePrefabPath = "Assets/Scenes/Tests/WaitingRoom/Base/Prefabs/WaitingRoomGreybox.prefab";
         Transform room;
+        static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+        static Transform Placement(string path = "") => (Transform)GameType("CurtainCall.WaitingRoom.WaitingRoomAuthoringPath")
+            .GetMethod("FindInWaitingRoom").Invoke(null, new object[] { path });
         GameObject actor, isolated, floor;
 
         [UnitySetUp]
         public IEnumerator Open()
         {
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
-            room = SceneManager.GetSceneByPath(ScenePath).GetRootGameObjects().Single(g => g.name == "WaitingRoomGreybox").transform;
+            var source = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(SourcePrefabPath);
+            Assert.IsNotNull(source);
+            room = source.transform;
             yield return null;
         }
 
@@ -72,8 +78,8 @@ namespace CurtainCall.WaitingRoom.Tests
             var source = room.Find(path).GetComponent<MeshCollider>();
             Assert.IsTrue(source.convex, path);
             Assert.IsTrue(source.enabled, path);
-            // The legacy greybox is inactive in Layout A. Its colliders have empty bounds in the scene.
-            var collider = room.gameObject.activeInHierarchy ? source : Isolate(source);
+            // The archived collider needs a live, isolated instance for raycasts.
+            var collider = Isolate(source);
             Physics.SyncTransforms();
             var bounds = collider.bounds;
             Assert.IsTrue(collider.Raycast(new Ray(bounds.center + Vector3.up * (bounds.extents.y + 1), Vector3.down), out var hit, bounds.size.y + 2));
@@ -83,7 +89,7 @@ namespace CurtainCall.WaitingRoom.Tests
         [UnityTest, Category("CommonIdleSupportRegression")]
         public IEnumerator DormFootTrunk_IdleActualMoverSlidesOffUnsupportedCornerAndKeepsRealTopSupport()
         {
-            var dormitory = GameObject.Find("WaitingRoom_LayoutA/S02_Dormitory");
+            var dormitory = Placement("S02_Dormitory")?.gameObject;
             Assert.IsNotNull(dormitory, "Use the current playable dormitory rather than the retained greybox.");
             var trunk = dormitory.GetComponentsInChildren<Collider>().Single(c => c.name == "FootTrunk_2" && !c.isTrigger);
             actor = new GameObject("DormIdleCorner_ActualMover");
@@ -119,7 +125,7 @@ namespace CurtainCall.WaitingRoom.Tests
         [UnityTest, Category("CommonIdleSupportRegression")]
         public IEnumerator DormFootTrunk_IdleSlideKeepsTheCommonGapToAnotherPlayer()
         {
-            var dormitory = GameObject.Find("WaitingRoom_LayoutA/S02_Dormitory");
+            var dormitory = Placement("S02_Dormitory")?.gameObject;
             Assert.IsNotNull(dormitory);
             var trunk = dormitory.GetComponentsInChildren<Collider>().Single(c => c.name == "FootTrunk_2" && !c.isTrigger);
             var moverType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("CurtainCall.Player.PlayerMover")).First(t => t != null);

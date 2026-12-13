@@ -25,7 +25,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || scene.isDirty || !scene.path.EndsWith("/WaitingRoom.unity"))
                 throw new InvalidOperationException("Saved WaitingRoom EditMode required.");
-            layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
+            layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
             materials.Clear(); foreach (var r in layout.GetComponentsInChildren<Renderer>(true)) foreach (var m in r.sharedMaterials) if (m != null && !materials.ContainsKey(m.name)) materials[m.name] = m;
             rng = new System.Random(7);
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Exploration prop shapes");
@@ -35,10 +35,10 @@ namespace CurtainCall.WaitingRoom.Editor
                 foreach (var group in layout.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Exploration_A").ToArray())
                     foreach (Transform target in group.Cast<Transform>().ToArray())
                     {
-                        var old = target.Find("PropShape"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+                        var old = target.FindAuthored("PropShape"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
                         if (target.GetComponent<ClueInspectable>() is { } clue) { Document(target, clue); count++; }
                         else if (target.GetComponent<ToolTarget>() is { } tool) { Cabinet(target, tool); count++; }
-                        else if (target.GetComponent<ExplorationGate>() is { } gate && target.Find("Visual") is { } visual)
+                        else if (target.GetComponent<ExplorationGate>() is { } gate && target.FindAuthored("Visual") is { } visual)
                         {
                             var size = visual.localScale;
                             if (gate.IsBreakable) { Crate(target, gate, visual); count++; }
@@ -61,7 +61,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var b = Bounds(visual); var shape = Shape(root);
             var wood = Mat("LA_Cardboard", "V4_Wood", "LA_Wood"); var dark = Mat("V4_Black", "V4_Iron_Dark"); var iron = Mat("V4_Iron_Dark");
             visual.GetComponent<Renderer>().sharedMaterial = wood;
-            var band = visual.Find("Band"); if (band != null) band.GetComponent<Renderer>().sharedMaterial = Mat("V4_RustyMetal");
+            var band = visual.FindAuthored("Band"); if (band != null) band.GetComponent<Renderer>().sharedMaterial = Mat("V4_RustyMetal");
             float w = b.size.x, h = b.size.y, d = b.size.z; var c = b.center;
             foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
                 Box(shape, "Post", new Vector3(c.x + sx * (w * .5f - .03f), c.y, c.z + sz * (d * .5f - .03f)), new Vector3(.07f, h + .01f, .07f), dark);
@@ -83,10 +83,10 @@ namespace CurtainCall.WaitingRoom.Editor
         // 캐비넷·서랍·잠긴 상자: 손잡이·자물쇠 판·환기 슬릿·발.
         static void Cabinet(Transform root, ToolTarget tool)
         {
-            var body = root.Find("Body"); var hinge = root.Find("Hinge"); if (body == null || hinge == null) return;
+            var body = root.FindAuthored("Body"); var hinge = root.FindAuthored("Hinge"); if (body == null || hinge == null) return;
             var b = Bounds(body); var shape = Shape(root); var iron = Mat("V4_Iron_Dark"); var brass = Mat("LA_Bronze", "V4_Gold_Trim");
             bool tall = b.size.y > 1.2f;
-            var door = hinge.Find("Door"); var doorR = door != null ? door.GetComponent<Renderer>() : null;
+            var door = hinge.FindAuthored("Door"); var doorR = door != null ? door.GetComponent<Renderer>() : null;
             if (doorR != null) doorR.sharedMaterial = Mat("LA_SteelPlate");
             // 문은 경첩 아래라 열릴 때 같이 돈다. 손잡이·슬릿은 문 아래에 둔다.
             var front = door != null ? door : body; var db = Bounds(front); var outward = -root.forward; var face = db.center + outward * (db.extents.magnitude * 0f + .035f);
@@ -150,7 +150,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // 문서: 벽 낙서는 스프레이 획, 바닥 문서는 종이 결·글줄·접힘, 지도는 격자·경로, 노트는 스프링.
         static void Document(Transform root, ClueInspectable clue)
         {
-            var doc = root.Find("Document"); if (doc == null) return;
+            var doc = root.FindAuthored("Document"); if (doc == null) return;
             var b = Bounds(doc); var shape = Shape(root); bool wall = b.size.y > b.size.x * .5f && b.size.y > .2f;
             var ink = Mat("V4_Black"); var paint = Mat("LA_TentRed", "V4_RustyMetal"); var paper = Mat("LA_WallConcrete");
             doc.GetComponent<Renderer>().sharedMaterial = wall ? Mat("LA_WallConcrete") : paper;
@@ -220,7 +220,7 @@ namespace CurtainCall.WaitingRoom.Editor
             else if (n == "uv-1-detail")
             {
                 // 무너뜨릴 녹슨 벽 쪽을 가리키는 화살표와 X
-                var breach = root.parent != null && root.parent.parent != null ? root.parent.parent.Find("BreachWall") : null;
+                var breach = root.parent != null && root.parent.parent != null ? root.parent.parent.FindAuthored("BreachWall") : null;
                 float dir = breach != null && Vector3.Dot(breach.position - root.position, right) < 0 ? -1f : 1f;
                 Poly(W, new(-.17f * dir, .04f), new(.12f * dir, .04f)); Poly(W, new(.03f * dir, .12f), new(.13f * dir, .04f), new(.03f * dir, -.04f));
                 Poly(.022f, new(-.06f, -.06f), new(.04f, -.15f)); Poly(.022f, new(-.06f, -.15f), new(.04f, -.06f));

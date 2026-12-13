@@ -14,6 +14,7 @@ namespace CurtainCall.WaitingRoom
     {
         [Tooltip("닿는 거리를 재는 침대 몸체(없으면 이 오브젝트).")]
         [SerializeField] Transform body;
+        [SerializeField] int bedOrder;
 
         [Tooltip("침대 가장자리에서 닿는 수평 거리(m).")]
         float CommonReach => CurtainCall.Settings.GameSettings.Base.Interaction.Distance;
@@ -62,8 +63,11 @@ namespace CurtainCall.WaitingRoom
         Transform Body => body != null ? body : transform;
         public Bounds Footprint => footprint;
         public int BedIndex => System.Array.IndexOf(AllBeds(), this);
-        public static NightBed[] AllBeds() => System.Linq.Enumerable.OrderBy(
-            FindObjectsByType<NightBed>(FindObjectsSortMode.None), b => b.name, System.StringComparer.Ordinal).ToArray();
+        public static NightBed[] AllBeds() => FindObjectsByType<NightBed>(FindObjectsSortMode.None)
+            .OrderBy(b => b.bedOrder)
+            .ThenBy(b => b.transform.position.x)
+            .ThenBy(b => b.transform.position.z)
+            .ToArray();
 
         void Awake() => footprint = Measure();
 

@@ -14,7 +14,7 @@ namespace CurtainCall.WaitingRoom
     {
         [Tooltip("남은 탐색 시간이 이 값(초) 아래로 내려가면 추격자 안내를 띄운다.")]
         [SerializeField, Min(1f)] float pursuerSeconds = 30f;
-        [Tooltip("연습실 구역(이 충돌체 범위 안에 들어가면 연습실 안내). 비우면 이름으로 찾는다.")]
+        [Tooltip("연습실 구역(이 충돌체 범위 안에 들어가면 연습실 안내).")]
         [SerializeField] Collider practiceArea;
         bool wasOutsidePractice;
         [Header("작업실·소품실 문 고정 안내")]
@@ -65,7 +65,9 @@ namespace CurtainCall.WaitingRoom
                         GimmickGuide.ShowOnce("power-circuit", "잠긴 문", "잠긴 문을 열린 채로 유지하려면 전력을 끊어 문을 고장내거나, 배터리를 삽입해야 합니다.");
                 }
             }
-            if (practiceArea == null) { var area = GameObject.Find("Area_S09_PracticeRoom"); practiceArea = area != null ? area.GetComponent<Collider>() : null; if (practiceArea == null) return; }
+            if (practiceArea == null && ExplorationTimerZones.Current != null)
+                practiceArea = ExplorationTimerZones.Current.FindZone("Area_S09_PracticeRoom");
+            if (practiceArea == null) return;
             bool inside = practiceArea.bounds.Contains(feet + Vector3.up * .5f);
             if (inside && wasOutsidePractice) GimmickGuide.ShowOnce("practice", "연습실", "연습실에서 자유롭게 공연을 연습할 수 있습니다.");
             if (!inside) wasOutsidePractice = true;

@@ -9,6 +9,7 @@ namespace CurtainCall.WaitingRoom
     public sealed class NightPower : MonoBehaviour
     {
         [SerializeField] Light[] circuit;
+        [SerializeField] WaitingRoomLayout layout;
         [Tooltip("이 배선이 잘리는 순간 회로 전체가 한 번 꺼졌다가 다시 켜집니다.")]
         [SerializeField] EscapeCuttableCable[] blackoutCables = System.Array.Empty<EscapeCuttableCable>();
         [SerializeField, Min(0)] float blackoutSeconds = 3f;
@@ -66,7 +67,8 @@ namespace CurtainCall.WaitingRoom
                 if (circuit[i] != null) { originalIntensity[i] = circuit[i].intensity; dayColor[i] = circuit[i].color; registry[circuit[i]] = (this, i); }
             }
             wasCut = new bool[blackoutCables.Length];
-            corridor.UnionWith(StageCorridorClosure.CorridorLights(transform.parent));
+            if (layout == null) layout = GetComponentInParent<WaitingRoomLayout>(true);
+            if (layout != null) corridor.UnionWith(StageCorridorClosure.CorridorLights(layout.transform));
             var inCircuit = new HashSet<Light>(circuit);
             var extra = new List<Light>();
             foreach (var light in corridor) if (light != null && !inCircuit.Contains(light)) extra.Add(light);

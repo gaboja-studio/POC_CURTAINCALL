@@ -59,9 +59,9 @@ namespace CurtainCall.WaitingRoom.Editor
             var (scene,target)=Begin(true);var original=Snapshot(source);int undo=StartUndo("Abandoned storage: research lockers and retired troupe");
             try
             {
-                var room=target.Find("S05_JunkStorage")??throw new InvalidOperationException("Storage room missing");
+                var room=target.FindAuthored("S05_JunkStorage")??throw new InvalidOperationException("Storage room missing");
                 foreach(var n in new[]{"Archive","UnderSheets","S05_JunkStorage"})
-                {var t=room.Find(n);if(t!=null){Undo.RecordObject(t.gameObject,"Preserve previous dressing inactive");t.gameObject.SetActive(false);}}
+                {var t=room.FindAuthored(n);if(t!=null){Undo.RecordObject(t.gameObject,"Preserve previous dressing inactive");t.gameObject.SetActive(false);}}
                 Remove(room,"AbandonedResearchStorage");var g=AbGroup(room,"AbandonedResearchStorage",Vector3.zero);
                 // Two transverse partitions split the room into three bays. A 2.6 m spine and both west doors stay open.
                 foreach(var z in new[]{-2.1f,3.1f})
@@ -121,15 +121,15 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string ArrangeRetiredTroupeDisplay()
         {
             var (scene,target)=Begin(true);int undo=StartUndo("Group retired troupe as one mannequin exhibit");
-            try{ArrangeAbandonedDisplay(target.Find("S05_JunkStorage"));Physics.SyncTransforms();Undo.CollapseUndoOperations(undo);EditorSceneManager.MarkSceneDirty(scene);AssetDatabase.SaveAssets();return "Four original poses lined up on the east wall display beside the lockers";}
+            try{ArrangeAbandonedDisplay(target.FindAuthored("S05_JunkStorage"));Physics.SyncTransforms();Undo.CollapseUndoOperations(undo);EditorSceneManager.MarkSceneDirty(scene);AssetDatabase.SaveAssets();return "Four original poses lined up on the east wall display beside the lockers";}
             catch{Undo.RevertAllDownToGroup(undo);throw;}
         }
         static void ArrangeAbandonedDisplay(Transform room)
         {
-            var g=room.Find("AbandonedResearchStorage");
-            var bench=g.Find("SortingBench");if(bench!=null){Undo.RecordObject(bench,"Clear display bay");bench.localPosition=new Vector3(-5.7f,0,-7.3f);bench.localRotation=Quaternion.Euler(0,90,0);}
-            var books=g.Find("FormerTroupeJournals");if(books!=null){Undo.RecordObject(books,"Move books with sorting bench");books.localPosition=new Vector3(-5.7f,1.02f,-7.3f);}
-            var previousDisplay=g.Find("RetiredTroupeDisplay");
+            var g=room.FindAuthored("AbandonedResearchStorage");
+            var bench=g.FindAuthored("SortingBench");if(bench!=null){Undo.RecordObject(bench,"Clear display bay");bench.localPosition=new Vector3(-5.7f,0,-7.3f);bench.localRotation=Quaternion.Euler(0,90,0);}
+            var books=g.FindAuthored("FormerTroupeJournals");if(books!=null){Undo.RecordObject(books,"Move books with sorting bench");books.localPosition=new Vector3(-5.7f,1.02f,-7.3f);}
+            var previousDisplay=g.FindAuthored("RetiredTroupeDisplay");
             if(previousDisplay!=null)foreach(var body in previousDisplay.Cast<Transform>().Where(t=>t.name.Contains("_Missing")).ToArray())Undo.SetTransformParent(body,g,"Retain existing exhibit poses on rebuild");
             // Empty east wall of the records bay, beside the locker bank across the partition. Wall face is local X=7.5.
             const float length=7.45f,depth=2f,top=.23f;
@@ -142,7 +142,7 @@ namespace CurtainCall.WaitingRoom.Editor
             float cursor=-length*.5f+.1f;
             for(int i=0;i<names.Length;i++)
             {
-                var body=g.Find(names[i])??g.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name==names[i]);
+                var body=g.FindAuthored(names[i])??g.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name==names[i]);
                 if(body==null)throw new InvalidOperationException("Missing exhibit figure "+names[i]);
                 Undo.SetTransformParent(body,display,"Line up four costume figures along the wall");Undo.RecordObject(body,"Place figure without changing its pose");
                 body.localPosition=new Vector3(0,top,0);body.localRotation=Quaternion.Euler(0,yaws[i],0);
@@ -400,7 +400,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var (scene,target)=Begin(true);var original=Snapshot(source);int undo=StartUndo("Lobby abandoned factory dressing");
             try
             {
-                var lobby=target.Find("S01_Lobby");Remove(lobby,"AbandonedFactoryDressing");var g=AbGroup(lobby,"AbandonedFactoryDressing",Vector3.zero);
+                var lobby=target.FindAuthored("S01_Lobby");Remove(lobby,"AbandonedFactoryDressing");var g=AbGroup(lobby,"AbandonedFactoryDressing",Vector3.zero);
                 var passages=Frame8Passages();int bays=0;
                 // Work only along solid wall arcs; retain generous clear space at every mouth and the stair.
                 for(int i=0;i<24;i++)

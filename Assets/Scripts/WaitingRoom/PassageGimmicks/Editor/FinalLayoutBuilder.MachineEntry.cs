@@ -25,16 +25,16 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string BuildMachineEntry()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
-            var room = layout != null ? layout.Find("S02_Dormitory/DormVentRoute/UtilityRoom") : null;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
+            var room = layout != null ? layout.FindAuthored("S02_Dormitory/DormVentRoute/UtilityRoom") : null;
             if (room == null) return "숙소 환풍구 설비실을 찾지 못했습니다(WaitingRoom 씬을 여세요).";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: machine room entry");
             // 도형으로 만든 것들을 끈다(공간 프리팹의 이 씬 덮어쓰기).
             int muted = 0;
             foreach (var t in room.Cast<Transform>().Where(t => t.name is "Machinery" or "CageLamp" or "LampWire")) muted += Mute(t);
-            foreach (var name in new[] { "PowerSocket/SocketBox", "PowerSocket/SocketSlot" }) muted += Mute(room.Find(name));
+            foreach (var name in new[] { "PowerSocket/SocketBox", "PowerSocket/SocketSlot" }) muted += Mute(room.FindAuthored(name));
 
-            var old = layout.Find(RootName + "/MachineEntry"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/MachineEntry"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "MachineEntry");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Machine entry");
 
@@ -74,7 +74,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             Run(plant, new Vector3(px, 4.2f, rz[1]), Vector3.left, px - EntryX0);                 // 서쪽으로(맨 위 층계참 머리 위)
             Run(plant, new Vector3(px, -1.5f, rz[2]), Vector3.forward, EntryZ1 - rz[2]);          // 북쪽으로
             // 제어반: 동벽 앞 바닥. 동력 소켓 대상의 자식으로 둬서 가까이 가면 제어반에 상호작용 외곽선이 뜬다.
-            var socket = room.Find("PowerSocket/Socket");
+            var socket = room.FindAuthored("PowerSocket/Socket");
             foreach (var stale in socket.Cast<Transform>().Where(t => t.name == "ControlPanel").ToArray()) Undo.DestroyObjectImmediate(stale.gameObject);
             var panel = Spawn(socket, Factory + "SM_Control_Panel.prefab", "ControlPanel");
             panel.SetPositionAndRotation(new Vector3(EntryX1 - .62f, EntryFloor, 75.92f), Quaternion.Euler(0, -90f, 0));
@@ -117,8 +117,8 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             Move(socket, new Vector3(pb.min.x - .05f, EntryFloor + 1.15f, pb.center.z));
             panel.SetPositionAndRotation(panelPose.position, panelPose.rotation);
             // 배터리: 계단을 내려와 셔터로 가는 길목의 트인 바닥.
-            Move(room.Find("PowerSocket/BatterySpot"), new Vector3(25.4f, EntryFloor, 77.0f));
-            RustDoor(room.Find("PowerSocket/Shutter"), root);
+            Move(room.FindAuthored("PowerSocket/BatterySpot"), new Vector3(25.4f, EntryFloor, 77.0f));
+            RustDoor(room.FindAuthored("PowerSocket/Shutter"), root);
 
             RegisterLights(layout, root); RegisterLights(layout, socket);
             foreach (var r in root.GetComponentsInChildren<Renderer>()) GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);

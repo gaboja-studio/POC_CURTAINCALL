@@ -100,7 +100,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         static int BuildWashroom(Transform live, Transform layout)
         {
             Material tile = Mat("LA_TealTile"), knob = Mat("LA_RedKnob"), puddle = Mat("LA_PuddleDecal");
-            var fx = layout.Find("S02_Dormitory/Restroom/Fixtures"); int count = 0;
+            var fx = layout.FindAuthored("S02_Dormitory/Restroom/Fixtures"); int count = 0;
             float west = LiveX0, east = SubSplitX0, south = SubZ0;
             Deco(live, "WashroomTile", mTile, new(west, 0, south), new(east, .012f, SubZ1));
             // 벽 타일(허리 위까지).
@@ -122,12 +122,12 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             float sz = 34.9f;
             foreach (var name in new[] { "Sink_Left", "Sink_Right" })
             {
-                var s = Put(fx.Find(name), live, new Vector2(east - .5f, sz), 180f); if (s != null) { Snap(s, maxX: east - .03f); count++; }
+                var s = Put(fx.FindAuthored(name), live, new Vector2(east - .5f, sz), 180f); if (s != null) { Snap(s, maxX: east - .03f); count++; }
                 sz -= 1.7f;
             }
-            var mirrors = Put(fx.Find("SinkMirrors"), live, new Vector2(east - .1f, 34.05f), 180f); if (mirrors != null) { Snap(mirrors, maxX: east - .025f); count++; }
+            var mirrors = Put(fx.FindAuthored("SinkMirrors"), live, new Vector2(east - .1f, 34.05f), 180f); if (mirrors != null) { Snap(mirrors, maxX: east - .025f); count++; }
             // 샤워 칸 3개: 남벽. 배관·샤워기·밸브·배수구·낮은 칸막이.
-            var drain = fx.Find("Drain");
+            var drain = fx.FindAuthored("Drain");
             foreach (float x in new[] { -16.4f, -13.8f, -11.2f })
             {
                 var g = new GameObject("ShowerBay").transform; g.SetParent(live, false); g.position = new Vector3(x, 0, south);
@@ -187,15 +187,15 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
             // 홀 바닥의 잡동사니와 높은 조명.
             int props = 0;
-            var barrel = layout.Find("S01_Lobby/Frame8Lobby/AbandonedFactory/SM_Barrel_1");
+            var barrel = layout.FindAuthored("S01_Lobby/Frame8Lobby/AbandonedFactory/SM_Barrel_1");
             foreach (var p in new[] { new Vector2(-23.4f, 44.5f), new Vector2(-23.5f, 43.6f), new Vector2(-21.4f, 35.8f) }) props += Clone(barrel, yard, p, p.x * 37f);
-            props += Clone(layout.Find("S04_PropRoom/ShelfZone/SouthGeneralPropShelf"), box, new Vector2((BoxX0 + BoxX1) * .5f, 37.75f), 180f, floorY: DeckY);
+            props += Clone(layout.FindAuthored("S04_PropRoom/ShelfZone/SouthGeneralPropShelf"), box, new Vector2((BoxX0 + BoxX1) * .5f, 37.75f), 180f, floorY: DeckY);
             props += Clone(barrel, box, new Vector2(BoxX0 + .6f, 39.3f), 20f, floorY: DeckY);
             Bulb(yard, new Vector3(-22f, YardH - .9f, 40.5f), 11f, 14f, new Color(1f, .78f, .52f));
 
             // 무대 장치 보관실 동벽: 이전 구멍은 되돌리고, 위 단 높이에 창문을 낸다.
             var hole = new Bounds(new Vector3(-26.85f, (WinY0 + WinY1) * .5f, (WinZ0 + WinZ1) * .5f), new Vector3(1.5f, WinY1 - WinY0, WinZ1 - WinZ0));
-            var dock = layout.Find("FacilityConnections/CargoDockConnection");
+            var dock = layout.FindAuthored("FacilityConnections/CargoDockConnection");
             foreach (var t in dock.Cast<Transform>().ToArray())
             {
                 if (!t.name.StartsWith("CargoOuterReturn")) continue;

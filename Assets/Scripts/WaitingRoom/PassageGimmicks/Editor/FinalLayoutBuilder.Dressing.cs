@@ -26,11 +26,11 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string DressQuarters()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
-            var quarters = layout != null ? layout.Find(RootName + "/NewRooms/OldTroupeQuarters") : null;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
+            var quarters = layout != null ? layout.FindAuthored(RootName + "/NewRooms/OldTroupeQuarters") : null;
             if (quarters == null) return "생활 장소를 찾지 못했습니다(3단계를 먼저 실행하세요).";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: dress old quarters");
-            var old = layout.Find(RootName + "/Dressing/Quarters"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/Dressing/Quarters"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(Child(layout, RootName), "Dressing"), "Quarters");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Dress quarters");
 
@@ -133,12 +133,12 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // 사무실 복도(버려진 사무실)와 생활 장소의 화장실·소품실. 7단계와 같은 원칙: 기존 물체는 그대로, Dressing 아래에만 더한다.
         public static string DressCorridorAndSideRooms()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
-            var rooms = layout != null ? layout.Find(RootName + "/NewRooms") : null;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
+            var rooms = layout != null ? layout.FindAuthored(RootName + "/NewRooms") : null;
             if (rooms == null) return "새 공간을 찾지 못했습니다(3단계를 먼저 실행하세요).";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: dress corridor and side rooms");
             var dressing = Child(Child(layout, RootName), "Dressing");
-            foreach (var name in new[] { "Corridor", "Washroom", "PropRoom" }) { var old = dressing.Find(name); if (old != null) Undo.DestroyObjectImmediate(old.gameObject); }
+            foreach (var name in new[] { "Corridor", "Washroom", "PropRoom" }) { var old = dressing.FindAuthored(name); if (old != null) Undo.DestroyObjectImmediate(old.gameObject); }
             var streak = AssetDatabase.LoadAssetAtPath<Material>("Assets/Scenes/Tests/WaitingRoom/Base/LayoutA/LA_RustStreak.mat");
             var bloom = AssetDatabase.LoadAssetAtPath<Material>("Assets/Scenes/Tests/WaitingRoom/Base/LayoutA/LA_RustBloom.mat");
 
@@ -182,7 +182,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             foreach (var (x, w, h) in new[] { (-12.1f, 1.6f, 1.4f), (.4f, 1.3f, 1.2f), (11.2f, 1.8f, 1.5f) }) Stain(cor, bloom, new Vector3(x, h * .5f + .05f, S + .012f), 180f, w, h);
             // 형광등: 색을 조금 누렇게, 밝기를 낮춘다(한 개는 원래 꺼져 있다).
             int tuned = 0;
-            foreach (var light in rooms.Find("BackCorridor").GetComponentsInChildren<Light>(true))
+            foreach (var light in rooms.FindAuthored("BackCorridor").GetComponentsInChildren<Light>(true))
             { Undo.RecordObject(light, "Tune tube"); light.color = new Color(1f, .9f, .74f); light.intensity = Mathf.Min(light.intensity, 4.5f); tuned++; }
 
             // ---- 화장실(x-20~-9.3, z30.5~36.5) ----

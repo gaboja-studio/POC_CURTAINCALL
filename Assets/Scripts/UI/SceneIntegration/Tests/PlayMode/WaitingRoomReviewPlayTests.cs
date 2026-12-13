@@ -52,7 +52,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         public IEnumerator M2_Review_PropDoorwayVisualFloorAndInputWalkBothWays()
         {
             yield return Launch(2, "Morning", 0, "Tightrope", "WaitingRoom");
-            var patch = GameObject.Find("WaitingRoom_LayoutA").transform.Find("S04_PropRoom/Shell/DoorwayFloorInfill");
+            var patch = Placement("S04_PropRoom/Shell/DoorwayFloorInfill");
             Assert.IsNotNull(patch); Assert.IsNull(patch.GetComponent<Collider>(), "Reuse existing continuous collision");
             var bounds = patch.GetComponent<Renderer>().bounds;
             Assert.LessOrEqual(bounds.min.z, 95.401f); Assert.GreaterOrEqual(bounds.max.z, 95.899f);

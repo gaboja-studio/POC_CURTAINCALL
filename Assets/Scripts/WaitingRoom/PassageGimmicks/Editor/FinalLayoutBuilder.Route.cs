@@ -50,15 +50,15 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string ConnectFinalRoute()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
             if (layout == null) return "WaitingRoom 씬을 여세요.";
             var saw = layout.GetComponentsInChildren<EscapeExitSaw>(true).FirstOrDefault(s => s.name == "PortableSaw");
-            var keyboard = layout.Find("B1_Office/SecurityRoom/Console/Keyboard");
+            var keyboard = layout.FindAuthored("B1_Office/SecurityRoom/Console/Keyboard");
             if (saw == null || keyboard == null) return "톱날 발사기·관리실 자판을 찾지 못했습니다.";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: connect route");
             var notes = new List<string>();
             // 녹슨 벽·숨은 배선이 남아 있으면 지운다(2026-11-19 사용자).
-            if (layout.Find(RootName + "/MachineWiring") is Transform oldWiring) Undo.DestroyObjectImmediate(oldWiring.gameObject);
+            if (layout.FindAuthored(RootName + "/MachineWiring") is Transform oldWiring) Undo.DestroyObjectImmediate(oldWiring.gameObject);
 
             // 경로 참조 비우기 → 삭제.
             foreach (var route in layout.GetComponentsInChildren<MonoBehaviour>(true))
@@ -72,31 +72,31 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             int removed = 0;
             foreach (var removePath in RemovedObjects)
             {
-                var t = layout.Find(removePath); if (t == null) continue;
+                var t = layout.FindAuthored(removePath); if (t == null) continue;
                 Undo.DestroyObjectImmediate(t.gameObject); removed++;
             }
             notes.Add($"삭제 {removed}개");
 
             // 강철 상자: 열 방법이 없어져 장식으로 둔다(상호작용 끔).
-            var steel = layout.Find("S02_Dormitory/Exploration_A/steelBox")?.GetComponent<ExplorationGate>();
+            var steel = layout.FindAuthored("S02_Dormitory/Exploration_A/steelBox")?.GetComponent<ExplorationGate>();
             if (steel != null && steel.enabled) { Undo.RecordObject(steel, "Steel box decoration"); steel.enabled = false; PrefabUtility.RecordPrefabInstancePropertyModifications(steel); }
 
-            var old = layout.Find(RootName + "/Route"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/Route"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "Route");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Final route");
 
             // 계단 문: 계단 쪽 문짝에 걸린 빗장(맨몸 3 / 뽑개 1)을 부수면 열린다. 로비 쪽에서는 문 충돌체에 막혀 닿지 않는다.
-            var door = layout.Find("ST_Stairwell/Exploration_A/stairsDoor");
-            var iron = layout.Find("ST_Stairwell/StairwellDoorway/LeafHingeL/Hinge").GetComponent<Renderer>().sharedMaterial;
-            var plate = layout.Find("ST_Stairwell/StairwellDoorway/LeafHingeL/LockedDoorLeafL").GetComponent<Renderer>().sharedMaterial;
-            var leaves = Bounds(layout.Find("ST_Stairwell/StairwellDoorway/LeafHingeL")); leaves.Encapsulate(Bounds(layout.Find("ST_Stairwell/StairwellDoorway/LeafHingeR")));
+            var door = layout.FindAuthored("ST_Stairwell/Exploration_A/stairsDoor");
+            var iron = layout.FindAuthored("ST_Stairwell/StairwellDoorway/LeafHingeL/Hinge").GetComponent<Renderer>().sharedMaterial;
+            var plate = layout.FindAuthored("ST_Stairwell/StairwellDoorway/LeafHingeL/LockedDoorLeafL").GetComponent<Renderer>().sharedMaterial;
+            var leaves = Bounds(layout.FindAuthored("ST_Stairwell/StairwellDoorway/LeafHingeL")); leaves.Encapsulate(Bounds(layout.FindAuthored("ST_Stairwell/StairwellDoorway/LeafHingeR")));
             Bar(root, "StairsBar", StairsBarId, 3, iron, new Vector3(leaves.min.x + .12f, door.position.y + 1.1f, leaves.max.z), new Vector3(leaves.max.x - .12f, door.position.y + 1.1f, leaves.max.z), Vector3.forward);
             Rewire(door, StairsBarId);
 
             // 화물 적재장 ↔ 로비: 밤 정비 철창을 끄고 같은 자리에 굳게 닫힌 철문을 세운다. 화물 적재장 쪽 빗장(맨몸 6 / 뽑개 1)을 부수면 열린다.
-            var cage = layout.Find("NightMaintenance/CargoGate");
+            var cage = layout.FindAuthored("NightMaintenance/CargoGate");
             if (cage != null && cage.gameObject.activeSelf) { Undo.RecordObject(cage.gameObject, "Replace cargo cage"); cage.gameObject.SetActive(false); }
-            var passage = layout.Find("FacilityConnections/Passage_F8_Cargo");
+            var passage = layout.FindAuthored("FacilityConnections/Passage_F8_Cargo");
             var walls = passage.Cast<Transform>().Where(t => t.name == "PassageWall").Select(t => t.GetComponent<Collider>().bounds).OrderBy(b => b.center.z).ToArray();
             float z0 = walls[0].max.z, z1 = walls[1].min.z, top = walls[0].max.y - .02f, mid = (z0 + z1) * .5f, floorCargo = walls[0].min.y;
             const float doorX = -18.75f, half = .05f;
@@ -111,7 +111,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             cargoDoor.gameObject.AddComponent<Pursuit.PursuitDoorObstacle>().Source = slab;
             var cargoBar = Bar(root, "CargoDoorBar", CargoBarId, 6, iron, new Vector3(doorX - half, floorCargo + 1.2f, z0 + .1f), new Vector3(doorX - half, floorCargo + 1.2f, z1 - .1f), Vector3.left);
             var cgo = new SerializedObject(cargoBar);
-            Refs(cgo.FindProperty("hideOnOpen"), cargoBar.transform.Find("Visual").gameObject, cargoDoor.gameObject);
+            Refs(cgo.FindProperty("hideOnOpen"), cargoBar.transform.FindAuthored("Visual").gameObject, cargoDoor.gameObject);
             cgo.FindProperty("blocker").objectReferenceValue = slab; cgo.ApplyModifiedPropertiesWithoutUndo();
             notes.Add($"화물 적재 철문 z {z0:F2}~{z1:F2} 높이 {top - floorCargo:F2}");
 
@@ -146,7 +146,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
             // 관리실 문(2026-11-13·11-19 사용자): 기계실 배선 4가닥 모두 절단·안쪽 빗장(맨몸·도구 1회)·키 카드 중 하나면 열린다(문에 직접 F하지 않는다).
             // 배선 4가닥이 모두 잘리면 ManagementCableId가 열린다(아래 배선 만드는 곳). 하나로 열리면 빗장·단말기는 사라진다(retiredBy). 배선은 그 뒤에도 자를 수 있다.
-            var officeDoor = layout.Find("B1_Office/Exploration_A/management-door");
+            var officeDoor = layout.FindAuthored("B1_Office/Exploration_A/management-door");
             Rewire(officeDoor, ManagementOpenId);
             if (officeDoor != null)
             {
@@ -180,7 +180,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             }
 
             // 기계실 배선 4가닥(관리실 문용, 이름·ID는 예전 그대로 EscapeCable·escape-cable): 처음부터 드러나 있고 모두 잘라야 관리실 문이 열린다.
-            var hiddenDoor = layout.Find("B1_MachineRoom/Exploration_A/machineDoor");
+            var hiddenDoor = layout.FindAuthored("B1_MachineRoom/Exploration_A/machineDoor");
             float wallX = MachineWestX, floorY = MachineFloorY, doorEdgeZ = hiddenDoor.position.z + 1.05f;
             var colors = new[] { "cable-red", "cable-yellow", "cable-green", "cable-cyan" };
             var escapeCables = new EscapeCuttableCable[colors.Length]; var cableIds = new string[colors.Length];
@@ -270,8 +270,8 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             pso.FindProperty("terminalWord").stringValue = "RUN";
             // 암호가 맞으면 단말기 화면에 탈출로 문 카메라 영상이 뜬다(2026-11-13 사용자). 문 앞 트인 쪽 위에서 문을 내려다본다.
             {
-                var exitDoor = layout.Find("B1_EscapeEntrance/Exploration_A/escapeDoor");
-                var template = layout.Find("B1_MachineRoom/Exploration_A/MachineRoomMonitorCamera");
+                var exitDoor = layout.FindAuthored("B1_EscapeEntrance/Exploration_A/escapeDoor");
+                var template = layout.FindAuthored("B1_MachineRoom/Exploration_A/MachineRoomMonitorCamera");
                 if (exitDoor != null)
                 {
                     // 문이 서 있는 면의 앞쪽 = 숨겨진 문(기계실)에서 걸어오는 쪽. 그쪽 통로 위에서 문을 본다.
@@ -303,7 +303,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             var doorRequired = dso.FindProperty("required"); doorRequired.arraySize = 1; doorRequired.GetArrayElementAtIndex(0).stringValue = EscapeRouteId;
             dso.FindProperty("openTarget").stringValue = StructureAKeyRoute.EscapeDoor; dso.ApplyModifiedPropertiesWithoutUndo();
             Rewire(hiddenDoor, EscapeRouteId);
-            var escapeDoor = layout.Find("B1_EscapeEntrance/Exploration_A/escapeDoor");
+            var escapeDoor = layout.FindAuthored("B1_EscapeEntrance/Exploration_A/escapeDoor");
             Rewire(escapeDoor, EscapeRouteId);
             // 탈출로 문은 바로 사라지지 않고 옆 벽 속으로 밀려 열린다(관리실 컴퓨터 화면에서 열리는 모습이 보이게, 2026-11-13 사용자).
             if (escapeDoor != null && escapeDoor.GetComponent<ExplorationGate>() is ExplorationGate escapeGate)
@@ -329,9 +329,9 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                 var nso = new SerializedObject(power); var circuit = nso.FindProperty("circuit");
                 for (int i = circuit.arraySize - 1; i >= 0; i--) if (circuit.GetArrayElementAtIndex(i).objectReferenceValue == null) circuit.DeleteArrayElementAtIndex(i);
                 var have = Enumerable.Range(0, circuit.arraySize).Select(i => circuit.GetArrayElementAtIndex(i).objectReferenceValue).ToHashSet();
-                var extra = layout.Find(RootName).GetComponentsInChildren<Light>(true).AsEnumerable();
+                var extra = layout.FindAuthored(RootName).GetComponentsInChildren<Light>(true).AsEnumerable();
                 foreach (var roomName in new[] { "B1_MachineRoom", "B1_EscapeCorridor", "B1_EscapeEntrance", "B1_Office" })
-                    if (layout.Find(roomName) is Transform powered) extra = extra.Concat(powered.GetComponentsInChildren<Light>(true));
+                    if (layout.FindAuthored(roomName) is Transform powered) extra = extra.Concat(powered.GetComponentsInChildren<Light>(true));
                 int addedLights = 0;
                 foreach (var light in extra.Where(l => !have.Contains(l)).Distinct())
                 { circuit.InsertArrayElementAtIndex(circuit.arraySize); circuit.GetArrayElementAtIndex(circuit.arraySize - 1).objectReferenceValue = light; addedLights++; }
@@ -339,7 +339,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                 nso.ApplyModifiedProperties(); PrefabUtility.RecordPrefabInstancePropertyModifications(power);
                 notes.Add($"조명 회로 +{addedLights}, 정전 배선 {escapeCables.Length}가닥");
             }
-            var panel = layout.Find("B1_MachineRoom/Exploration_A/HiddenPanel")?.GetComponent<ExplorationSlide>();
+            var panel = layout.FindAuthored("B1_MachineRoom/Exploration_A/HiddenPanel")?.GetComponent<ExplorationSlide>();
             if (panel != null) { Set(panel, "openedBy", EscapeRouteId); PrefabUtility.RecordPrefabInstancePropertyModifications(panel); }
 
             Physics.SyncTransforms();

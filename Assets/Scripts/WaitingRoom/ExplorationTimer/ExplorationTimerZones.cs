@@ -14,7 +14,7 @@ namespace CurtainCall.WaitingRoom
     /// </summary>
     public sealed partial class ExplorationTimerZones : MonoBehaviour
     {
-        [Tooltip("타이머가 흐르는 구역 콜라이더 이름. 나머지는 멈춤 구역.")]
+        [Tooltip("타이머가 흐르는 구역 ID. 나머지는 멈춤 구역.")]
         [SerializeField] string[] runningZones =
         {
             "Area_P05_PipeZone", "PipeLink", "F8_PipeCrawl", "Area_S05_JunkStorage", "Area_S12_CargoBay", "F8_Cargo",
@@ -23,6 +23,14 @@ namespace CurtainCall.WaitingRoom
         };
         [Tooltip("구역 콜라이더 묶음. 비우면 이 오브젝트 아래 전부.")]
         [SerializeField] Transform areas;
+        [SerializeField] Transform legacyAreas;
+        [System.Serializable]
+        struct ZoneReference
+        {
+            public BoxCollider collider;
+            public string id;
+        }
+        [SerializeField] ZoneReference[] zoneReferences = System.Array.Empty<ZoneReference>();
         [Tooltip("어느 방/구역에도 포함되지 않은 곳에서 제한시간을 멈춥니다.")]
         [SerializeField] bool outsideIsSafe = true;
 
@@ -30,6 +38,7 @@ namespace CurtainCall.WaitingRoom
         readonly List<PlayerMover> offlinePlayers = new();
         readonly List<Transform> alive = new();
         readonly List<(bool, bool)> states = new();
+        readonly Dictionary<BoxCollider, string> zoneIds = new();
 
         /// <summary>마지막 판정에서 재생 구역에 있던 사람 수(호스트 화면 표시·검사용).</summary>
         public int ExploringCount { get; private set; }
@@ -37,17 +46,41 @@ namespace CurtainCall.WaitingRoom
         public int StoppingZoneCount => stopping.Count;
         public BoxCollider[] Zones => (areas != null ? areas : transform).GetComponentsInChildren<BoxCollider>(true);
         public bool OutsideIsSafe { get => outsideIsSafe; set => outsideIsSafe = value; }
-        public bool IsSafeZone(BoxCollider zone) => zone != null && System.Array.IndexOf(runningZones, zone.name) < 0;
+        public string ZoneId(BoxCollider zone) => zone != null && zoneIds.TryGetValue(zone, out var id) ? id : "";
+        public BoxCollider FindZone(string id)
+        {
+            foreach (var zone in Zones)
+                if (zone.gameObject.activeInHierarchy && ZoneId(zone) == id) return zone;
+            return null;
+        }
+        public bool IsSafeZone(BoxCollider zone) => zone != null && System.Array.IndexOf(runningZones, ZoneId(zone)) < 0;
 
         void Awake() => RebuildZones();
         void OnValidate() => RebuildZones();
         public void RebuildZones()
         {
+            zoneIds.Clear();
+            foreach (var entry in zoneReferences)
+                if (entry.collider != null && !string.IsNullOrEmpty(entry.id)) zoneIds[entry.collider] = entry.id;
+#if UNITY_EDITOR
+            // New volumes get their initial ID when the editor first authors them.
+            if (!Application.isPlaying)
+            {
+                var entries = new List<ZoneReference>(zoneReferences);
+                foreach (var box in GetComponentsInChildren<BoxCollider>(true))
+                {
+                    if (zoneIds.ContainsKey(box)) continue;
+                    zoneIds.Add(box, box.name);
+                    entries.Add(new ZoneReference { collider = box, id = box.name });
+                }
+                if (entries.Count != zoneReferences.Length) zoneReferences = entries.ToArray();
+            }
+#endif
             running.Clear(); stopping.Clear();
             CollectHudZones();
             var root = areas != null ? areas : transform;
             foreach (var box in root.GetComponentsInChildren<BoxCollider>(true))
-                (System.Array.IndexOf(runningZones, box.name) >= 0 ? running : stopping).Add(box);
+                (IsSafeZone(box) ? stopping : running).Add(box);
         }
 
         /// <summary>배치 도구와 실제 판정이 같은 구역 목록을 사용한다. true는 타이머를 멈추는 안전지대.</summary>
@@ -57,7 +90,9 @@ namespace CurtainCall.WaitingRoom
             foreach (var zone in zones)
             {
                 if (zone == null) continue;
-                if (safe) names.Remove(zone.name); else names.Add(zone.name);
+                var id = ZoneId(zone);
+                if (string.IsNullOrEmpty(id)) continue;
+                if (safe) names.Remove(id); else names.Add(id);
             }
             runningZones = new List<string>(names).ToArray();
             System.Array.Sort(runningZones, System.StringComparer.Ordinal);

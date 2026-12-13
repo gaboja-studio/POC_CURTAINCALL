@@ -2529,9 +2529,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 9032871157043492029}
+  - {fileID: 2043855779090538916}
   - {fileID: 4417190135307638052}
-  - {fileID: 6963190192029183098}
   - {fileID: 3237570167457562866}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2645,6 +2644,39 @@ LODGroup:
     renderers:
     - renderer: {fileID: 5376324186097922868}
   m_Enabled: 1
+--- !u!1 &3727618575037324581
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2043855779090538916}
+  m_Layer: 0
+  m_Name: "\uAD6C\uC870\uC640 \uB3D9\uC120"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2043855779090538916
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3727618575037324581}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 9032871157043492029}
+  - {fileID: 6963190192029183098}
+  m_Father: {fileID: 1625554111716559585}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3760919994262452982
 GameObject:
   m_ObjectHideFlags: 0
@@ -2965,7 +2997,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3237570167457562866}
   m_Layer: 0
-  m_Name: Dressing
+  m_Name: "\uAC00\uAD6C\uC640 \uC7A5\uC2DD"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3471,7 +3503,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1625554111716559585}
+  m_Father: {fileID: 2043855779090538916}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4880223406092476170
 GameObject:
@@ -3569,7 +3601,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9032871157043492029}
   m_Layer: 0
-  m_Name: Shell
+  m_Name: "\uBC14\uB2E5\uACFC \uBCBD\uCCB4"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3592,7 +3624,7 @@ Transform:
   - {fileID: 4145856610777011662}
   - {fileID: 8118254626422376478}
   - {fileID: 197457841154022962}
-  m_Father: {fileID: 1625554111716559585}
+  m_Father: {fileID: 2043855779090538916}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5109381140534205202
 GameObject:
@@ -5100,7 +5132,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8118254626422376478}
   m_Layer: 0
-  m_Name: WallStructure
+  m_Name: "\uBCBD \uACE8\uC870"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5120,29 +5152,29 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 244897712847446378}
+  - {fileID: 4537487979997686504}
+  - {fileID: 5854063822806685520}
+  - {fileID: 21783050581523780}
+  - {fileID: 7637802202700699177}
+  - {fileID: 2839886868548873700}
+  - {fileID: 5005786513245084709}
   - {fileID: 751409931576793443}
   - {fileID: 5548383161405951711}
   - {fileID: 19633381971392847}
   - {fileID: 6690373792729539052}
-  - {fileID: 3907706479451435463}
-  - {fileID: 4537487979997686504}
-  - {fileID: 5854063822806685520}
-  - {fileID: 3760897282680806867}
   - {fileID: 5699709743234644559}
   - {fileID: 6881649863927275904}
   - {fileID: 4821638494156988832}
   - {fileID: 4800324095682786579}
-  - {fileID: 6340158372054508471}
-  - {fileID: 21783050581523780}
-  - {fileID: 3109682657183819306}
-  - {fileID: 7637802202700699177}
   - {fileID: 1533856842550653411}
   - {fileID: 1234804659387358954}
   - {fileID: 3041513248459101892}
   - {fileID: 2836109923718853869}
+  - {fileID: 3907706479451435463}
+  - {fileID: 3760897282680806867}
+  - {fileID: 6340158372054508471}
+  - {fileID: 3109682657183819306}
   - {fileID: 1731883225215663939}
-  - {fileID: 2839886868548873700}
-  - {fileID: 5005786513245084709}
   - {fileID: 5541676187098803867}
   m_Father: {fileID: 9032871157043492029}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6190,7 +6222,7 @@ GameObject:
   - component: {fileID: 4417190135307638052}
   - component: {fileID: 2415152628812463003}
   m_Layer: 0
-  m_Name: FloorCollider
+  m_Name: "\uBC14\uB2E5 \uCDA9\uB3CC\uCCB4"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

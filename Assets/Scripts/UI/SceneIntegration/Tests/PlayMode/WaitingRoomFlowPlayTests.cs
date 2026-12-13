@@ -157,7 +157,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.AreEqual("completed", audit.GetProperty("Status").GetValue(null));
             var report = JsonUtility.FromJson<FlowReport>(File.ReadAllText(".harness/local/stage8-connectivity.json"));
             Assert.IsTrue(report.targets.All(r => r.opened));
-            var layout = GameObject.Find("WaitingRoom_LayoutA").transform;
+            var layout = Placement();
             var state = Static("CurtainCall.WaitingRoom.ExplorationState", "Instance");
             var book = state.GetType().GetField("book", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(state);
             var openIds = layout.GetComponentsInChildren<MonoBehaviour>(true).Where(c => c != null && T("CurtainCall.WaitingRoom.IExplorationTarget").IsInstanceOfType(c))

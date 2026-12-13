@@ -112,8 +112,8 @@ namespace CurtainCall.WaitingRoom
                 {
                     // 첫 상태 동기화 전에는 세워 둔 외형만 표시한다.
                     saw.Suppressed = true;
-                    var real = saw.CarryRoot;
-                    var twin = real == saw.transform ? standingSaw : standingSaw.Find(real.name) ?? standingSaw;
+                    var twin = standingSaw.TryGetComponent<EscapeExitSaw>(out var standingDevice)
+                        ? standingDevice.CarryRoot : standingSaw;
                     float before = Bottom(standingSaw);
                     twin.localScale *= CurtainCall.Settings.GameSettings.Base.CarryDevices.SawScale;
                     // 줄어든 만큼 뜨거나 묻히지 않게 바닥에 닿은 높이를 유지한다.

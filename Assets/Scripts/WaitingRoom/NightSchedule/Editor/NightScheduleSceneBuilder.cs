@@ -254,6 +254,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
             sign.SetActive(false);
 
             var doorLock = root.AddComponent<NightDoorLock>();
+            doorLock.SetGateId(NightDoorLock.StageEntranceName);
             var so = new SerializedObject(doorLock);
             so.FindProperty("shutter").objectReferenceValue = shutter;
             so.FindProperty("lockedDoor").objectReferenceValue = sign;

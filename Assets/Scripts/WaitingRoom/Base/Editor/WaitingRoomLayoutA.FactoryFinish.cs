@@ -64,7 +64,7 @@ namespace CurtainCall.WaitingRoom.Editor
             // Anything already standing in the room (furniture, pipes, lamps, generated props) blocks a column spot.
             var area = b; area.Expand(.3f);
             var obstacles = new List<Bounds>();
-            foreach (var root in new[] { room, target.Find("EnvironmentDetail"), target.Find("CircusProps"), target.Find("SupportFinishing") })
+            foreach (var root in new[] { room, target.FindAuthored("EnvironmentDetail"), target.FindAuthored("CircusProps"), target.FindAuthored("SupportFinishing") })
                 if (root != null)
                     foreach (var r in root.GetComponentsInChildren<Renderer>().Where(r => r.enabled && !(r is ParticleSystemRenderer)))
                     {

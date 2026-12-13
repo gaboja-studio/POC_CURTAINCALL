@@ -45,9 +45,9 @@ namespace CurtainCall.WaitingRoom
             {
                 if(!root)return;
                 foreach(var box in root.GetComponentsInChildren<BoxCollider>(true))
-                    if(Labels.ContainsKey(box.name) && !hudZones.Contains(box))hudZones.Add(box);
+                    if(Labels.ContainsKey(ZoneId(box)) && !hudZones.Contains(box))hudZones.Add(box);
             }
-            Add(areas ? areas : transform);Add(transform.Find("WaitingRoomArea"));
+            Add(areas ? areas : transform);Add(legacyAreas);
         }
         /// <summary>지금 대기실 씬의 구역 판정(없으면 null).</summary>
         public static ExplorationTimerZones Current { get; private set; }
@@ -63,7 +63,7 @@ namespace CurtainCall.WaitingRoom
             foreach(var box in hudZones)
             {
                 if(!box || !box.enabled || !box.gameObject.activeInHierarchy)continue;
-                if(unlockedOnly && !ZoneUnlocked(box.name))continue;
+                if(unlockedOnly && !ZoneUnlocked(ZoneId(box)))continue;
                 var local=box.transform.InverseTransformPoint(sample)-box.center;var half=box.size*.5f;
                 if(Mathf.Abs(local.x)>half.x || Mathf.Abs(local.y)>half.y || Mathf.Abs(local.z)>half.z)continue;
                 var size=Vector3.Scale(box.size,box.transform.lossyScale);
@@ -71,7 +71,7 @@ namespace CurtainCall.WaitingRoom
                 if(volume>=smallest)continue;
                 smallest=volume;best=box;
             }
-            return best?best.name:"Area_Main";
+            return best?ZoneId(best):"Area_Main";
         }
         void UpdateZoneHud()
         {

@@ -19,8 +19,8 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || scene.path != ScenePath) throw new InvalidOperationException("Open WaitingRoom in EditMode.");
-            var lobby = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform.Find("S01_Lobby");
-            var root = lobby.Find(Name);
+            var lobby = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform.FindAuthored("S01_Lobby");
+            var root = lobby.FindAuthored(Name);
             if (root == null)
             {
                 var go = new GameObject(Name);
@@ -33,7 +33,7 @@ namespace CurtainCall.WaitingRoom.Editor
             if (root.GetComponent<DebugMoneyProp>() == null) Undo.AddComponent<DebugMoneyProp>(root.gameObject);
 
             // 지폐 묶음 모양 표시(충돌 없음).
-            var body = root.Find("Body");
+            var body = root.FindAuthored("Body");
             if (body == null)
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);

@@ -36,14 +36,13 @@ namespace CurtainCall.WaitingRoom
         NavMeshQueryFilter navFilter;
         static bool Ignored(Collider c) => c == null || passThrough.Contains(c) || c.GetComponentInParent<NetworkPlayer>() != null;
         /// <summary>카메라가 돌아가지 않고 그대로 뚫고 지나가는 장식(로비 가운데 원뿔 천막과 그 둘레 소품, 2026-11-17 사용자). 경로를 준비할 때마다 다시 모은다.</summary>
-        const string TentRootName = "ShabbyChristmasTent";
         static readonly HashSet<Collider> passThrough = new();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => passThrough.Clear();
         static void CollectPassThrough()
         {
             passThrough.Clear();
-            var tent = GameObject.Find(TentRootName);
+            var tent = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.TutorialTent;
             if (tent != null) passThrough.UnionWith(tent.GetComponentsInChildren<Collider>(true));
         }
 

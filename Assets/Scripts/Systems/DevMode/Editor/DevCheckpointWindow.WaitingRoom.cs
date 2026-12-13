@@ -1,3 +1,4 @@
+using CurtainCall.WaitingRoom;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,11 +48,11 @@ namespace CurtainCall.Dev.EditorTools
 
         static int SeedWaitingRoom(Scene scene, DevCheckpointRoute route)
         {
-            var layout = scene.GetRootGameObjects().FirstOrDefault(root => root.name == "WaitingRoom_LayoutA");
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject;
             if (layout == null) return 0;
             Physics.SyncTransforms();
             var placed = new List<(string label, Vector3 feet, Vector3 facing)>();
-            foreach (var (name, feet, direction) in WaitingRoomEntrances(layout.transform.Find("FinalLayout_Swap") != null))
+            foreach (var (name, feet, direction) in WaitingRoomEntrances(layout.transform.FindAuthored("FinalLayout_Swap") != null))
             {
                 var forward = direction.normalized;
                 var right = Vector3.Cross(Vector3.up, forward);

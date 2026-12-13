@@ -36,10 +36,10 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
         public static string BuildScreensAndSigns()
         {
-            var layout = GameObject.Find(LayoutPath)?.transform;
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout()?.transform;
             if (layout == null) return "WaitingRoom 씬을 여세요.";
             int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Final layout: screens and signs");
-            var old = layout.Find(RootName + "/Screens"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var old = layout.FindAuthored(RootName + "/Screens"); if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var root = Child(Child(layout, RootName), "Screens");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Screens");
             Physics.SyncTransforms();
@@ -56,22 +56,22 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // ---- 관리실 벽면 대형 모니터 ----
         static string OfficeMonitorWall(Transform layout, Transform root)
         {
-            var source = layout.Find("S05_JunkStorage/AbandonedResearchStorage/LargeMonitoringScreen");
-            var oldWall = layout.Find("B1_Office/SecurityRoom/MonitorWall");
-            var wallCollider = layout.Find("B1_Office/Shell/WallStructure")?.GetComponentsInChildren<Collider>()
+            var source = layout.FindAuthored("S05_JunkStorage/AbandonedResearchStorage/LargeMonitoringScreen");
+            var oldWall = layout.FindAuthored("B1_Office/SecurityRoom/MonitorWall");
+            var wallCollider = layout.FindAuthored("B1_Office/Shell/WallStructure")?.GetComponentsInChildren<Collider>()
                 .Where(c => c.bounds.size.z > 5f).OrderByDescending(c => c.bounds.center.x).FirstOrDefault(); // 동쪽 벽
             if (source == null || oldWall == null || wallCollider == null) return "관리실 모니터: 원본을 찾지 못했습니다";
-            float wallX = wallCollider.bounds.min.x, floorY = layout.Find("B1_Office/FloorCollider").GetComponent<Collider>().bounds.max.y;
+            float wallX = wallCollider.bounds.min.x, floorY = layout.FindAuthored("B1_Office/FloorCollider").GetComponent<Collider>().bounds.max.y;
 
             var wall = Object.Instantiate(source.gameObject, root).transform; wall.name = "OfficeMonitorWall";
             // 원본은 +x를 본다. 관리실 동쪽 벽에 걸어 -x(방 안쪽)를 보게 반 바퀴 돌린다.
             wall.rotation = Quaternion.Euler(0, 180f, 0) * source.rotation;
-            var b = Bounds(wall.Find("SteelHousing")); // 아래로 늘어진 전원선은 빼고 철제 틀 기준
+            var b = Bounds(wall.FindAuthored("SteelHousing")); // 아래로 늘어진 전원선은 빼고 철제 틀 기준
             // 책상 위 물건 위쪽(바닥에서 1.5m)부터. 뒤판이 벽면에 붙는다.
             wall.position += new Vector3(wallX - b.max.x, floorY + 1.5f - b.min.y, wallCollider.bounds.center.z - b.center.z);
             foreach (var t in wall.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
             // 전원선이 바닥 아래로 내려가지 않게 바닥까지만.
-            if (wall.Find("ScreenPowerCable") is Transform power)
+            if (wall.FindAuthored("ScreenPowerCable") is Transform power)
             {
                 var pb = Bounds(power);
                 if (pb.min.y < floorY) { float keep = (pb.max.y - floorY) / pb.size.y; var ps = power.localScale; ps.y *= keep; power.localScale = ps; power.position += Vector3.up * ((floorY + pb.max.y) * .5f - pb.center.y); }
@@ -85,7 +85,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
             for (int n = 0; n < lit.Length && n < monitors.Length && lit[n] < dead.Length; n++)
             {
                 var slot = dead[lit[n]]; var sb = slot.GetComponent<Renderer>().bounds;
-                var screen = monitors[n].Find("Screen"); if (screen == null) continue;
+                var screen = monitors[n].FindAuthored("Screen"); if (screen == null) continue;
                 var from = MeshBounds(screen.GetComponent<Renderer>()); // 꺼 둔 물체는 Renderer.bounds가 비어 있어 메시로 잰다
                 var holder = Child(root, "LiveScreen_" + (n + 1)); holder.position = from.center;
                 foreach (var partName in new[] { "Screen", "Scanlines", "Channel" })
@@ -105,10 +105,10 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
 
             // 의자가 컴퓨터(자판)를 가려 F가 잘 닿지 않았다. 책상 북쪽 끝 옆으로 빼 둔다.
             string chairNote = "";
-            if (layout.Find("B1_Office/SecurityRoom/Console/SM_Prop_Study_Chair_01") is Transform chair)
+            if (layout.FindAuthored("B1_Office/SecurityRoom/Console/SM_Prop_Study_Chair_01") is Transform chair)
             {
                 Undo.RecordObject(chair, "Move chair");
-                var keyboard = layout.Find("B1_Office/SecurityRoom/Console/Keyboard");
+                var keyboard = layout.FindAuthored("B1_Office/SecurityRoom/Console/Keyboard");
                 var spots = new[] { new Vector3(-7.25f, floorY, 107.45f), new Vector3(-7.25f, floorY, 104.2f), new Vector3(-7.6f, floorY, 107.0f) };
                 var keep = chair.GetComponentsInChildren<Collider>();
                 foreach (var spot in spots)
@@ -135,8 +135,8 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // ---- 폐기물 보관소: 기계실 모니터를 직접 들여다보기 ----
         static string JunkMonitorScreen(Transform layout, Transform root)
         {
-            var gate = layout.Find("S05_JunkStorage/Exploration_A/monitor")?.GetComponent<ExplorationGate>();
-            var plate = gate != null ? gate.transform.Find("Visual")?.GetComponent<Renderer>() : null;
+            var gate = layout.FindAuthored("S05_JunkStorage/Exploration_A/monitor")?.GetComponent<ExplorationGate>();
+            var plate = gate != null ? gate.transform.FindAuthored("Visual")?.GetComponent<Renderer>() : null;
             if (plate == null) return "기계실 모니터: 대상을 찾지 못했습니다";
             var b = plate.bounds;
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(quad.GetComponent<Collider>());
@@ -253,7 +253,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                 var body = so.FindProperty("body").objectReferenceValue as Transform ?? clue.transform;
                 var surface = body.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(m => m.name == entry.surface && m.sharedMesh != null);
                 if (surface == null || !PageFrame(surface, out var outward, out var up)) { missing.Add(entry.id); continue; }
-                var face = body.Find("ViewFace") ?? new GameObject("ViewFace").transform;
+                var face = body.FindAuthored("ViewFace") ?? new GameObject("ViewFace").transform;
                 face.SetParent(body, false);
                 face.SetPositionAndRotation(surface.GetComponent<Renderer>().bounds.center, Quaternion.LookRotation(-outward, up));
                 so.FindProperty("viewFace").objectReferenceValue = face; so.ApplyModifiedProperties();
@@ -314,7 +314,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                     off.Add(lower); hidden++;
                 }
             // 숙소 화장실 바닥 얼룩 둘도 1mm 차이로 겹쳐 있다. 물웅덩이를 조금 올린다.
-            if (layout.Find("S02_Dormitory/Restroom/WetPuddle") is Transform puddle && layout.Find("S02_Dormitory/Restroom/Crack") is Transform crack
+            if (layout.FindAuthored("S02_Dormitory/Restroom/WetPuddle") is Transform puddle && layout.FindAuthored("S02_Dormitory/Restroom/Crack") is Transform crack
                 && Mathf.Abs(puddle.position.y - crack.position.y) < .004f)
             { Undo.RecordObject(puddle, "Lift puddle"); puddle.position += Vector3.up * .006f; PrefabUtility.RecordPrefabInstancePropertyModifications(puddle); }
             return $"겹친 문턱 {hidden}곳 정리";
@@ -325,7 +325,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         {
             int tuned = 0;
             foreach (var path in new[] { RootName + "/NewRooms/OldTroupeQuarters", RootName + "/Dressing/Quarters" })
-                if (layout.Find(path) is Transform room)
+                if (layout.FindAuthored(path) is Transform room)
                     foreach (var light in room.GetComponentsInChildren<Light>(true))
                     {
                         Undo.RecordObject(light, "Pale light");
@@ -337,8 +337,8 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
         // ---- 인간대포 세트 ----
         static string CannonSet(Transform layout)
         {
-            var gear = layout.Find("S11_StageGear/S11_StageGear");
-            var discovery = layout.Find("StructureAExploration/HumanCannonDiscovery")?.GetComponent<PerformancePropDiscovery>();
+            var gear = layout.FindAuthored("S11_StageGear/S11_StageGear");
+            var discovery = layout.FindAuthored("StructureAExploration/HumanCannonDiscovery")?.GetComponent<PerformancePropDiscovery>();
             if (gear == null || discovery == null) return "인간대포 세트: 대상을 찾지 못했습니다";
             var trampolines = gear.Cast<Transform>().Where(t => t.name == "CarryTrampoline").OrderBy(t => t.GetSiblingIndex()).ToArray();
             if (trampolines.Length == 0) return "인간대포 세트: 트램펄린 없음";
@@ -355,7 +355,7 @@ namespace CurtainCall.WaitingRoom.PassageGimmicks
                 if (props.GetArrayElementAtIndex(i).objectReferenceValue is GameObject prop && trampolines.Skip(1).Any(t => t.gameObject == prop))
                 { props.GetArrayElementAtIndex(i).objectReferenceValue = null; props.DeleteArrayElementAtIndex(i); }
             so.ApplyModifiedProperties(); PrefabUtility.RecordPrefabInstancePropertyModifications(discovery);
-            return $"트램펄린 1개 {keep.position:F1}(대포 {gear.Find("HumanCannon")?.position:F1})";
+            return $"트램펄린 1개 {keep.position:F1}(대포 {gear.FindAuthored("HumanCannon")?.position:F1})";
         }
     }
 }

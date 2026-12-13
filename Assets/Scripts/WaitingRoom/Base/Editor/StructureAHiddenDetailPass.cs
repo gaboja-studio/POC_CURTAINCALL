@@ -29,10 +29,10 @@ namespace CurtainCall.WaitingRoom.Editor
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || !scene.path.EndsWith("/WaitingRoom.unity"))
                 throw new InvalidOperationException("WaitingRoom EditMode required.");
-            var layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
-            RestroomWall(layout.Find("S02_Dormitory/Restroom"));
-            PipeBox(layout.Find("B1_MachineRoom/Exploration_A/PipeBox"));
-            UvBoard(layout.Find("S02_Dormitory/Restroom/TrialUvMark"));
+            var layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
+            RestroomWall(layout.FindAuthored("S02_Dormitory/Restroom"));
+            PipeBox(layout.FindAuthored("B1_MachineRoom/Exploration_A/PipeBox"));
+            UvBoard(layout.FindAuthored("S02_Dormitory/Restroom/TrialUvMark"));
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             Debug.Log("Hidden detail pass applied.");
@@ -42,11 +42,11 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void RestroomWall(Transform restroom)
         {
-            var wall = restroom.Find("BreachWall");
+            var wall = restroom.FindAuthored("BreachWall");
             var faces = wall.GetComponentsInChildren<Transform>(true).Where(t => t.name == "RestroomFace").ToArray();
             // 1) 무늬 잇기: 옆 벽(WallSurfaces) 같은 재질의 UV 규칙(u, v = 세계 x·y의 일차식)을 그대로 쓰고,
             //    옆 벽과 같은 평면에 둔다(1.8cm 뒤에 있어 경계가 선처럼 보이고 녹이 옆 벽에 잘려 보였다).
-            var surfaces = restroom.Find("Shell/WallSurfaces");
+            var surfaces = restroom.FindAuthored("Shell/WallSurfaces");
             float faceZ = surfaces.GetComponent<Renderer>().bounds.min.z;
             var maps = UvMaps(surfaces, faceZ);
             foreach (var face in faces)
@@ -63,7 +63,7 @@ namespace CurtainCall.WaitingRoom.Editor
             }
 
             // 2) 테두리 없애기: 벽 양옆 문틀 철판이 벽면보다 6cm 나와 어두운 테두리로 보였다. 벽면 3cm 안쪽에서 멈춘다.
-            foreach (var reveal in restroom.Find("Shell/WallStructure").Cast<Transform>().Where(t => t.name == "DoorReveal"))
+            foreach (var reveal in restroom.FindAuthored("Shell/WallStructure").Cast<Transform>().Where(t => t.name == "DoorReveal"))
             {
                 var b = reveal.GetComponent<Renderer>().bounds; float front = faceZ - .03f;
                 if (b.max.z <= front + .001f) continue;
@@ -74,10 +74,10 @@ namespace CurtainCall.WaitingRoom.Editor
             }
 
             // 외곽선 깊이판도 그리지 않는다(외곽선은 꺼 둠). 바닥 문턱 타일은 무늬가 어긋나 문 자리를 드러내므로 바닥 아래로 내린다.
-            var proxy = wall.Find("OutlineProxy"); if (proxy != null) { var pr = proxy.GetComponent<Renderer>(); Undo.RecordObject(pr, "Proxy"); pr.enabled = false; }
+            var proxy = wall.FindAuthored("OutlineProxy"); if (proxy != null) { var pr = proxy.GetComponent<Renderer>(); Undo.RecordObject(pr, "Proxy"); pr.enabled = false; }
             // 같은 이름의 문턱이 여러 개라 이 벽 바로 아래 것만 고른다.
             var wallX = wall.position.x;
-            var sill = restroom.Find("Shell/WallStructure").Cast<Transform>().Where(t => t.name == "DoorSill")
+            var sill = restroom.FindAuthored("Shell/WallStructure").Cast<Transform>().Where(t => t.name == "DoorSill")
                 .FirstOrDefault(t => { var sb = t.GetComponent<Renderer>().bounds; return sb.min.x < wallX && sb.max.x > wallX && Mathf.Abs(sb.center.z - wall.position.z) < .6f; });
             if (sill != null && sill.GetComponent<Renderer>().bounds.max.y > -.004f)
             { Undo.RecordObject(sill, "Sill"); sill.position += Vector3.down * (sill.GetComponent<Renderer>().bounds.max.y + .006f); }
@@ -129,7 +129,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 Undo.RecordObject(crack, "Crack"); crack.localPosition = Vector3.zero; crack.localRotation = Quaternion.identity; crack.localScale = Vector3.one;
                 meshes.Add(Line(crack, "Web", web[i], z, crackMat));
             }
-            var standing = wall.Find("CrackWeb"); if (standing != null) Undo.DestroyObjectImmediate(standing.gameObject);
+            var standing = wall.FindAuthored("CrackWeb"); if (standing != null) Undo.DestroyObjectImmediate(standing.gameObject);
             var standingGo = new GameObject("CrackWeb"); Undo.RegisterCreatedObjectUndo(standingGo, "Crack web");
             standingGo.transform.SetParent(wall, false);
             meshes.Add(Line(standingGo.transform, "Hairline", hair, z - .001f, crackMat));
@@ -291,11 +291,11 @@ namespace CurtainCall.WaitingRoom.Editor
             var steel = MakeMaterial(StainlessMaterial, new Color(.5f, .51f, .51f), .8f, .42f);
             var latch = MakeMaterial(LatchMaterial, new Color(.04f, .04f, .045f), .2f, .35f);
             foreach (var n in new[] { "BoxTop", "BoxSideL", "BoxSideR", "BoxPlinth" })
-            { var r = box.Find(n).GetComponent<Renderer>(); Undo.RecordObject(r, "Steel"); r.sharedMaterial = steel; }
+            { var r = box.FindAuthored(n).GetComponent<Renderer>(); Undo.RecordObject(r, "Steel"); r.sharedMaterial = steel; }
 
             // 몸체 바깥 크기(앞면 = 벽 반대쪽). 문은 앞면에 딱 맞는 판 + 접힌 테두리 + 세로 손잡이 + 경첩.
-            var body = new[] { "BoxTop", "BoxSideL", "BoxSideR", "BoxPlinth" }.Select(n => box.Find(n).GetComponent<Renderer>().bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
-            var back = box.Find("BoxBack").GetComponent<Renderer>().bounds.center;
+            var body = new[] { "BoxTop", "BoxSideL", "BoxSideR", "BoxPlinth" }.Select(n => box.FindAuthored(n).GetComponent<Renderer>().bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
+            var back = box.FindAuthored("BoxBack").GetComponent<Renderer>().bounds.center;
             var outward = Vector3.ProjectOnPlane(body.center - back, Vector3.up); outward = Mathf.Abs(outward.x) > Mathf.Abs(outward.z) ? new Vector3(Mathf.Sign(outward.x), 0, 0) : new Vector3(0, 0, Mathf.Sign(outward.z));
             var across = Vector3.Cross(Vector3.up, outward); // 정면에서 볼 때 왼쪽
             float depth = Vector3.Dot(body.extents, new Vector3(Mathf.Abs(outward.x), 0, Mathf.Abs(outward.z)));
@@ -344,7 +344,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 .Where(g => g != null && g.name != "UvArrow" && g.name != "UvCross").ToList();
             marks.arraySize = keep.Count; for (int i = 0; i < keep.Count; i++) marks.GetArrayElementAtIndex(i).objectReferenceValue = keep[i];
             so.ApplyModifiedProperties();
-            foreach (var n in new[] { "UvArrow", "UvCross" }) { var t = mark.Find(n); if (t != null) { Undo.RecordObject(t.gameObject, "UV board"); t.gameObject.SetActive(false); } }
+            foreach (var n in new[] { "UvArrow", "UvCross" }) { var t = mark.FindAuthored(n); if (t != null) { Undo.RecordObject(t.gameObject, "UV board"); t.gameObject.SetActive(false); } }
         }
 
         // ---- 공통 ----

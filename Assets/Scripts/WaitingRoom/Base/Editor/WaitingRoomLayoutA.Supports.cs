@@ -73,7 +73,7 @@ namespace CurtainCall.WaitingRoom.Editor
             SupportBenchBoards(target,g);
             SeatStoredProps(target);
             // The moved clothesline keeps its source ceiling drops; finish them at the dorm's actual ceiling.
-            var line=target.Find("S02_Dormitory/Dormitory/Living/PersonalClothesline");
+            var line=target.FindAuthored("S02_Dormitory/Dormitory/Living/PersonalClothesline");
             if(line!=null&&line.gameObject.activeInHierarchy)foreach(var fixing in line.Cast<Transform>().Where(t=>t.name.StartsWith("CeilingFixing")))
             {
                 var b=fixing.GetComponent<Renderer>().bounds;AttachToStructure(g,new Vector3(b.center.x,b.max.y,b.center.z),Path(fixing),line,6);
@@ -126,7 +126,7 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void SupportCanopy(Transform target,Transform g)
         {
-            var canopy=target.Find("S09_PracticeRoom/Arena/CanopyAndRig/TornCanopy");if(canopy==null)return;
+            var canopy=target.FindAuthored("S09_PracticeRoom/Arena/CanopyAndRig/TornCanopy");if(canopy==null)return;
             var points=VisibleVertices(canopy);var center=W(PracRing.x,PracRing.y);
             for(int i=0;i<20;i++)
             {
@@ -134,7 +134,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 if(candidates.Length==0)continue;var at=candidates.OrderByDescending(p=>new Vector2(p.x-center.x,p.z-center.z).sqrMagnitude).First();
                 AttachToStructure(g,at,"PracticeCanopyEdge");
             }
-            var crown=target.Find("S09_PracticeRoom/Arena/CanopyAndRig/CanopyCrown").GetComponent<Renderer>().bounds;
+            var crown=target.FindAuthored("S09_PracticeRoom/Arena/CanopyAndRig/CanopyCrown").GetComponent<Renderer>().bounds;
             AttachToStructure(g,new Vector3(crown.center.x,crown.max.y,crown.center.z),"PracticeCanopyCrown");
         }
         static Vector3 HighestVertex(Transform t)
@@ -143,7 +143,7 @@ namespace CurtainCall.WaitingRoom.Editor
         }
         static void RepairFlagStrings(Transform target,Transform g)
         {
-            var surroundings=target.Find("S09_PracticeRoom/Arena/Surroundings");
+            var surroundings=target.FindAuthored("S09_PracticeRoom/Arena/Surroundings");
             if(surroundings!=null)
             foreach(var row in surroundings.Cast<Transform>().Where(t=>t.name=="Pennant").GroupBy(t=>Mathf.RoundToInt(t.position.z*10)))
             {
@@ -153,7 +153,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 AttachToStructure(g,tops[0],"PracticePennants");AttachToStructure(g,tops[tops.Length-1],"PracticePennants");
                 SupportEvidence.Add(new{kind="flag-row",flags=tops.Length});
             }
-            var dressing=target.Find("FacilityConnections/StageProcessionalRoute/GreyboxComposition/Tunnel/WallDressing");if(dressing==null)return;
+            var dressing=target.FindAuthored("FacilityConnections/StageProcessionalRoute/GreyboxComposition/Tunnel/WallDressing");if(dressing==null)return;
             var cables=dressing.Cast<Transform>().Where(t=>t.name=="Cable").ToArray();
             foreach(var flag in dressing.Cast<Transform>().Where(t=>t.name=="Flag"))
             {
@@ -179,8 +179,8 @@ namespace CurtainCall.WaitingRoom.Editor
         }
         static void SealActualVaultJoint(Transform target,Transform g)
         {
-            var stage=target.Find("FacilityConnections/StageProcessionalRoute");if(stage==null)return;
-            var inner=stage.Find("OriginalVaultApproach/Vault").GetComponent<MeshFilter>();var outer=stage.Find("GreyboxComposition/Tunnel/Vault").GetComponent<MeshFilter>();
+            var stage=target.FindAuthored("FacilityConnections/StageProcessionalRoute");if(stage==null)return;
+            var inner=stage.FindAuthored("OriginalVaultApproach/Vault").GetComponent<MeshFilter>();var outer=stage.FindAuthored("GreyboxComposition/Tunnel/Vault").GetComponent<MeshFilter>();
             var i=EndProfile(inner,ShowStart);var o=EndProfile(outer,ShowStart);var cuts=i.Concat(o).Select(p=>p.z).Distinct().OrderBy(z=>z).ToArray();var mesh=new MeshBuilder("LA_SealedSourceTransition",1);
             for(int k=0;k<cuts.Length-1;k++)
             {
@@ -190,13 +190,13 @@ namespace CurtainCall.WaitingRoom.Editor
                 mesh.Quad(0,new Vector3(ShowStart-.02f,la,a),new Vector3(ShowStart+.02f,la,a),new Vector3(ShowStart+.02f,lb,b),new Vector3(ShowStart-.02f,lb,b),Vector3.down,3);
             }
             var cover=MeshObject(g,"SealedActualVaultTransition",Vector3.zero,SaveMesh(mesh.Build()),outer.GetComponent<Renderer>().sharedMaterial);cover.gameObject.AddComponent<MeshCollider>().sharedMesh=cover.GetComponent<MeshFilter>().sharedMesh;
-            MuteFacility(stage.Find("ClosedSourceSectionTransition"));SupportEvidence.Add(new{kind="sealed-vault-joint",innerVertices=i.Length,outerVertices=o.Length});
+            MuteFacility(stage.FindAuthored("ClosedSourceSectionTransition"));SupportEvidence.Add(new{kind="sealed-vault-joint",innerVertices=i.Length,outerVertices=o.Length});
         }
         // Beds and their hanging clothes moved with the deeper dorm, but the source clothesline stayed at the old depth.
         // Move the line under the clothes again (source offset: line 0.02m in front of the clothes).
         static void RehangDormClothes(Transform target)
         {
-            var line=target.Find("S02_Dormitory/Dormitory/Living/PersonalClothesline");var clothes=target.Find("S02_Dormitory/Dormitory/Beds/PersonalClothes_0");
+            var line=target.FindAuthored("S02_Dormitory/Dormitory/Living/PersonalClothesline");var clothes=target.FindAuthored("S02_Dormitory/Dormitory/Beds/PersonalClothes_0");
             if(line==null||clothes==null||!line.gameObject.activeInHierarchy)return; // the expanded dorm lays the clothes on the beds instead
             var rope=line.Cast<Transform>().Where(t=>t.name.StartsWith("Rope_")).Select(t=>t.GetComponent<Renderer>().bounds.center.z).Average();
             float dz=clothes.position.z-.02f-rope;if(Mathf.Abs(dz)<.01f)return;
@@ -205,13 +205,13 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void SeatStoredProps(Transform target)
         {
-            var rack=target.Find("S11_StageGear/Zone11/CurtainRack");
+            var rack=target.FindAuthored("S11_StageGear/Zone11/CurtainRack");
             if(rack!=null)foreach(var t in rack.Cast<Transform>().Where(t=>t.name=="RolledCurtain"))
             {
                 var b=t.GetComponent<Renderer>().bounds;float shelf=b.center.y<2?1.15f:2.65f;float gap=b.min.y-shelf;
                 if(gap>.012f&&gap<.12f){MoveFacility(t,t.position-Vector3.up*(gap+.002f));SupportEvidence.Add(new{kind="seated-roll",gap});}
             }
-            var dressing=target.Find("FacilityConnections/StageProcessionalRoute/GreyboxComposition/Tunnel/WallDressing");if(dressing==null)return;
+            var dressing=target.FindAuthored("FacilityConnections/StageProcessionalRoute/GreyboxComposition/Tunnel/WallDressing");if(dressing==null)return;
             foreach(var t in dressing.Cast<Transform>().Where(t=>t.name=="트렁크"))
             {
                 var b=Footprint(t);if(b.min.y<.3f)continue;
@@ -221,7 +221,7 @@ namespace CurtainCall.WaitingRoom.Editor
         }
         static void SupportBenchBoards(Transform target,Transform g)
         {
-            var surroundings=target.Find("S09_PracticeRoom/Arena/Surroundings");if(surroundings==null)return;
+            var surroundings=target.FindAuthored("S09_PracticeRoom/Arena/Surroundings");if(surroundings==null)return;
             foreach(var board in surroundings.Cast<Transform>().Where(t=>t.name=="BenchBoard"))
             foreach(var side in new[]{-.4f,.4f})
             {

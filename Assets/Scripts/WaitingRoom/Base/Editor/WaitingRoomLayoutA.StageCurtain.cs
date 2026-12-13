@@ -26,14 +26,14 @@ namespace CurtainCall.WaitingRoom.Editor
             var (scene, target) = Begin(true); int undo = StartUndo("Stage entrance cloth curtain and golden reveal");
             try
             {
-                var route = target.Find("S06_StageCorridor/StageProcessionalRoute") ?? throw new InvalidOperationException("Stage route missing");
-                var composition = route.Find("GreyboxComposition");
-                var gather = target.Find("S07_StageEntrance/Gameplay/GatherZone")?.GetComponent<StageEntranceGather>() ?? throw new InvalidOperationException("Gather zone missing");
+                var route = target.FindAuthored("S06_StageCorridor/StageProcessionalRoute") ?? throw new InvalidOperationException("Stage route missing");
+                var composition = route.FindAuthored("GreyboxComposition");
+                var gather = target.FindAuthored("S07_StageEntrance/Gameplay/GatherZone")?.GetComponent<StageEntranceGather>() ?? throw new InvalidOperationException("Gather zone missing");
                 // The old curtain was stretched non-uniformly with its parent; cloth simulates badly under that scale.
-                var oldCurtain = composition.Find("Curtain_StageEntrance");
+                var oldCurtain = composition.FindAuthored("Curtain_StageEntrance");
                 if (oldCurtain != null) { Undo.RecordObject(oldCurtain.gameObject, "Retire stretched curtain"); oldCurtain.gameObject.SetActive(false); }
                 // Rigid fold boxes stay as the blocking volume; only their rendering is replaced by the cloth.
-                foreach (var fold in composition.Find("S07_StageEntrance_Temp").Cast<Transform>().Where(t => t.name.StartsWith("CurtainFold_")))
+                foreach (var fold in composition.FindAuthored("S07_StageEntrance_Temp").Cast<Transform>().Where(t => t.name.StartsWith("CurtainFold_")))
                     if (fold.TryGetComponent(out MeshRenderer r)) { Undo.RecordObject(r, "Hide rigid fold"); r.enabled = false; }
 
                 Remove(route, "StageCurtainReveal");
@@ -261,7 +261,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var fade = new Gradient(); fade.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, .04f), new GradientAlphaKey(1, .8f), new GradientAlphaKey(0, 1) });
             color.color = fade;
             // Settle on the flat corridor floor and stay put. A plane is exact (world collision let some fall through) and cheap.
-            var floor = g.Find("GoldDustFloorPlane") ?? new GameObject("GoldDustFloorPlane").transform;
+            var floor = g.FindAuthored("GoldDustFloorPlane") ?? new GameObject("GoldDustFloorPlane").transform;
             floor.SetParent(g, false); floor.position = new Vector3(g.position.x, .012f, g.position.z); floor.rotation = Quaternion.identity;
             var collision = ps.collision; collision.enabled = true; collision.type = ParticleSystemCollisionType.Planes; collision.SetPlane(0, floor);
             collision.dampen = .92f; collision.bounce = .06f; collision.lifetimeLoss = 0; collision.minKillSpeed = 0; collision.radiusScale = .4f;

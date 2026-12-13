@@ -27,7 +27,7 @@ namespace CurtainCall.WaitingRoom.Editor
         {
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlaying || scene.path != ScenePath) throw new InvalidOperationException("Open WaitingRoom in EditMode.");
-            layout = scene.GetRootGameObjects().Single(g => g.name == "WaitingRoom_LayoutA").transform;
+            layout = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
             report.Clear();
             Undo.IncrementCurrentGroup(); int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Fix Structure A placement");
             try
@@ -62,17 +62,17 @@ namespace CurtainCall.WaitingRoom.Editor
 
                 // 6. 문: 바닥에서 20cm 뜬 판을 바닥에 붙이고, 기존 문짝이 있는 문은 판을 문짝 안쪽에 숨겨 실제 문 장식을 가리지 않는다.
                 foreach (var name in new[] { "machineDoor", "management-door" }) Floor(Find(name));
-                DoorLeaf(Find("stairsDoor"), layout.Find("ST_Stairwell/StairwellDoorway"));
-                DoorLeaf(Find("escapeDoor"), layout.Find("B1_EscapeEntrance/SealedDoor"));
+                DoorLeaf(Find("stairsDoor"), layout.FindAuthored("ST_Stairwell/StairwellDoorway"));
+                DoorLeaf(Find("escapeDoor"), layout.FindAuthored("B1_EscapeEntrance/SealedDoor"));
                 // 문판을 문짝 안에 숨기면 외곽선도 가려진다. 문 앞 8mm에 깊이 전용 판을 둬 외곽선을 문짝 둘레 한 줄로 그린다.
-                DoorProxy(Find("stairsDoor"), layout.Find("ST_Stairwell/StairwellDoorway"), Vector3.forward, true);
-                DoorProxy(Find("escapeDoor"), layout.Find("B1_EscapeEntrance/SealedDoor"), Vector3.right, false);
+                DoorProxy(Find("stairsDoor"), layout.FindAuthored("ST_Stairwell/StairwellDoorway"), Vector3.forward, true);
+                DoorProxy(Find("escapeDoor"), layout.FindAuthored("B1_EscapeEntrance/SealedDoor"), Vector3.right, false);
 
                 // 8. 화장실 금 간 벽: 벽 조각 40개마다 외곽선이 그려져 격자·철제 띠까지 잡히던 문제. 타일 높이 앞 깊이 전용 판 하나를 외곽선 기준으로.
-                BreachProxy(layout.Find("S02_Dormitory/Restroom/BreachWall"));
+                BreachProxy(layout.FindAuthored("S02_Dormitory/Restroom/BreachWall"));
 
                 // 7. 비밀번호 패드: 탈출문 옆 기존 키패드 뒤 받침판으로 옮긴다(판정 지점은 키패드 앞).
-                Keypad(Find("passwordPad"), layout.Find("B1_EscapeEntrance/SealedDoor/Keypad"));
+                Keypad(Find("passwordPad"), layout.FindAuthored("B1_EscapeEntrance/SealedDoor/Keypad"));
 
                 Physics.SyncTransforms(); Undo.CollapseUndoOperations(undo); EditorSceneManager.MarkSceneDirty(scene);
                 return "Structure A placement fixed:\n" + string.Join("\n", report);
@@ -82,11 +82,22 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static Transform Find(string name)
         {
+            var id = name switch
+            {
+                "emptyCabinet" => StructureAContainerRoute.EmptyCabinet,
+                "mapCabinet" => StructureAContainerRoute.MapCabinet,
+                _ => null
+            };
+            if (id != null)
+            {
+                var tool = layout.GetComponentsInChildren<ToolTarget>(true).SingleOrDefault(t => t.TargetId == id);
+                if (tool != null) return tool.transform;
+            }
             var found = layout.GetComponentsInChildren<Transform>(true).Where(t => t.name == name && t.parent != null && t.parent.name == "Exploration_A").ToArray();
             return found.Length == 1 ? found[0] : throw new InvalidOperationException($"Exploration target {name}: {found.Length} matches");
         }
         static Transform FindIn(string room, string name, Vector3 near) =>
-            layout.Find(room).GetComponentsInChildren<Transform>(true).Where(t => t.name == name).OrderBy(t => (t.position - near).sqrMagnitude).First();
+            layout.FindAuthored(room).GetComponentsInChildren<Transform>(true).Where(t => t.name == name).OrderBy(t => (t.position - near).sqrMagnitude).First();
         static Bounds RenderBounds(Transform t)
         {
             var renderers = t.GetComponentsInChildren<Renderer>(true);
@@ -107,7 +118,8 @@ namespace CurtainCall.WaitingRoom.Editor
         }
         static void RebuildHinge(Transform root)
         {
-            var body = root.Find("Body"); var hinge = root.Find("Hinge"); var door = hinge.Find("Door");
+            var body = root.FindAuthored("Body") ?? root.FindAuthored("몸체/외형 전용/TrialPadlockedTrunk");
+            var hinge = root.FindAuthored("Hinge"); var door = hinge.FindAuthored("Door");
             var size = body.localScale;
             Undo.RecordObject(hinge, "Fix hinge"); Undo.RecordObject(door, "Fix door");
             hinge.localPosition = new Vector3(-size.x * .5f, 0, -size.z * .5f - .03f); hinge.localRotation = Quaternion.identity;
@@ -136,7 +148,7 @@ namespace CurtainCall.WaitingRoom.Editor
         static void Screen(Transform monitor, Transform tube)
         {
             // 화면판을 기존 CRT 튜브 앞면에 덧댄다. 판정 지점도 화면 앞.
-            var tb = tube.GetComponent<Renderer>().bounds; var visual = monitor.Find("Visual");
+            var tb = tube.GetComponent<Renderer>().bounds; var visual = monitor.FindAuthored("Visual");
             Undo.RecordObject(monitor, "Mount monitor"); Undo.RecordObject(visual, "Mount monitor");
             monitor.SetPositionAndRotation(new Vector3(tb.max.x + .012f, tb.min.y, tb.center.z), Quaternion.Euler(0, 90, 0));
             visual.localPosition = new Vector3(0, tb.size.y * .5f, 0); visual.localScale = new Vector3(tb.size.z, tb.size.y, .01f);
@@ -147,7 +159,7 @@ namespace CurtainCall.WaitingRoom.Editor
             var leaves = existing.GetComponentsInChildren<Renderer>(true)
                 .Where(r => r.name.Contains("Door") && !r.name.Contains("Frame") && !r.name.Contains("Label") && !r.name.Contains("Latch") && !r.name.Contains("Rib")).ToArray();
             var b = leaves[0].bounds; foreach (var r in leaves) b.Encapsulate(r.bounds);
-            var visual = gate.Find("Visual");
+            var visual = gate.FindAuthored("Visual");
             Undo.RecordObject(gate, "Hide panel in door leaf"); Undo.RecordObject(visual, "Hide panel in door leaf");
             float floor = Cast(gate, gate.position + Vector3.up * .1f, Vector3.down, 2f).point.y;
             gate.position = new Vector3(gate.position.x, floor, gate.position.z);
@@ -166,7 +178,7 @@ namespace CurtainCall.WaitingRoom.Editor
         }
         static Transform Plate(Transform parent, string name, Vector3 center, Vector3 size)
         {
-            var found = parent.Find(name); GameObject plate;
+            var found = parent.FindAuthored(name); GameObject plate;
             if (found != null) plate = found.gameObject;
             else
             {
@@ -191,7 +203,7 @@ namespace CurtainCall.WaitingRoom.Editor
             float half = Mathf.Abs(Vector3.Dot(leaf.extents, side));
             // 문짝 면 범위 안에서 30cm 이내로 튀어나온 장식(보강대·손잡이·로프)까지 앞면으로 친다.
             var near = parts.Select(r => r.bounds).Where(b => Mathf.Abs(Along(b.center, side) - Along(leaf.center, side)) < half && b.min.y < leaf.max.y && b.max.y > leaf.min.y).ToArray();
-            var visual = gate.Find("Visual");
+            var visual = gate.FindAuthored("Visual");
             var size = side * (half * 2 + .02f) + Vector3.up * (leaf.size.y + .02f);
             size = new Vector3(Mathf.Abs(size.x), size.y, Mathf.Abs(size.z)) + new Vector3(Mathf.Abs(normal.x), 0, Mathf.Abs(normal.z)) * .004f;
             var plates = new List<Transform>();
@@ -225,7 +237,7 @@ namespace CurtainCall.WaitingRoom.Editor
         }
         static void Keypad(Transform pad, Transform keypad)
         {
-            var kb = keypad.GetComponent<Renderer>().bounds; var visual = pad.Find("Visual");
+            var kb = keypad.GetComponent<Renderer>().bounds; var visual = pad.FindAuthored("Visual");
             float wall = Cast(pad, new Vector3(kb.max.x + .2f, kb.center.y, kb.center.z), Vector3.left, 1f).point.x;
             Undo.RecordObject(pad, "Mount keypad"); Undo.RecordObject(visual, "Mount keypad");
             pad.SetPositionAndRotation(new Vector3(kb.max.x + .06f, kb.center.y, kb.center.z), Quaternion.identity);

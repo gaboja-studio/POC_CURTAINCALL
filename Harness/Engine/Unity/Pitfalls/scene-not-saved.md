@@ -1,8 +1,8 @@
 ---
 summary: 씬/프리팹에 배치했다고 확인했지만 실제로는 저장되지 않아 빈 상태였음
 status: active
-updated: 2026-09-29
-source: Octoplug 회고 (TASK-004, TASK-007 두 번 발생)
+updated: 2026-12-13
+source: Octoplug 회고 (TASK-004, TASK-007), Task-20261213-236
 ---
 
 # 씬에 배치했는데 저장되지 않음
@@ -31,3 +31,7 @@ source: Octoplug 회고 (TASK-004, TASK-007 두 번 발생)
 ```
 git status --short -- Assets/
 ```
+
+## 프리팹 원본 교체를 마칠 때
+
+`ReplacePrefabAssetOfPrefabInstance`가 새 원본을 연결한 뒤에도, 대상이 일치하지 않는 이전 오버라이드가 디스크에 남을 수 있다. 중첩 인스턴스는 방 프리팹과 이를 배치한 씬 각각에서 유효한 오버라이드와 참조를 확인한다. 필요한 값을 새 대상에 연결하고 변경한 인스턴스에서 `RemoveUnusedOverrides`를 실행한다. 씬과 방 프리팹을 다시 열어 변경이 유지되고 옛 GUID 참조가 0개인 것을 확인한 뒤 원본을 삭제한다.

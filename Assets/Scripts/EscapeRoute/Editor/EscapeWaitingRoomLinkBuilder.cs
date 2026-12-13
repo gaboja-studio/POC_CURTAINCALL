@@ -1,3 +1,4 @@
+using CurtainCall.WaitingRoom;
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -83,7 +84,7 @@ namespace CurtainCall.EscapeRoute.Editor
             // The existing puzzle door has a solid shell wall behind it; cut only the opening.
             CutWall(waiting, new Bounds(new Vector3(-14.05f, -8.2f, 93.35f), new Vector3(1, 3.6f, 2.6f)), "Basement door opening");
             var doorAperture = new Bounds(new Vector3(-14.05f,-8.2f,93.35f),new Vector3(1,3.6f,2.6f));
-            var shell = waiting.GetRootGameObjects().First(r=>r.name=="WaitingRoom_LayoutA").transform.Find("B1_EscapeEntrance/Shell");
+            var shell = CurtainCall.Settings.WaitingRoomScenes.FindLayout(waiting)?.gameObject.transform.FindAuthored("B1_EscapeEntrance/Shell");
             int meshIndex=0;
             foreach(var filter in shell.GetComponentsInChildren<MeshFilter>(true))
             {
@@ -92,10 +93,11 @@ namespace CurtainCall.EscapeRoute.Editor
                 EscapeOpeningMesh.Cut(filter,doorAperture,$"Assets/Scenes/Levels/EscapeRouteMaterials/basement-entry-opening-{meshIndex++}.asset");
             }
             var room = shell.parent;
-            var puzzle = room.Find("Exploration_A/escapeDoor").GetComponent<CurtainCall.WaitingRoom.ExplorationGate>();
+            connector.transform.SetParent(room, true);
+            var puzzle = room.FindAuthored("Exploration_A/escapeDoor").GetComponent<CurtainCall.WaitingRoom.ExplorationGate>();
             var gateData = new SerializedObject(puzzle); var hide = gateData.FindProperty("hideOnOpen");
             var hidden = Enumerable.Range(0,hide.arraySize).Select(i=>hide.GetArrayElementAtIndex(i).objectReferenceValue).ToList();
-            foreach(Transform part in room.Find("SealedDoor"))
+            foreach(Transform part in room.FindAuthored("SealedDoor"))
                 if(part.name=="EscapeDoor" || part.name=="DoorRib" || part.name=="LockWheel" || part.name=="Rope") hidden.Add(part.gameObject);
             SetArray(puzzle,"hideOnOpen",hidden.Where(o=>o!=null).Distinct().ToArray());
             // Existing key-slot door art and its ExplorationGate remain intact.

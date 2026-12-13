@@ -13,10 +13,10 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void ResizeFrame8Lobby150(Transform target)
         {
-            void Shift(string p,Vector3 delta){var t=target.Find(p);MoveFacility(t,t.position+delta);}
+            void Shift(string p,Vector3 delta){var t=target.FindAuthored(p);MoveFacility(t,t.position+delta);}
             foreach(var p in new[]{"S10_Workshop","S04_PropRoom"})Shift(p,new Vector3(-.5f,0,5));
             Shift("ST_Stairwell",new Vector3(0,0,5));
-            foreach(var t in target.Cast<Transform>().Where(t=>t.name.StartsWith("B1_",StringComparison.Ordinal)).ToArray())MoveFacility(t,t.position+new Vector3(0,0,5));
+            foreach(var t in target.AuthoredChildren().Where(t=>t.key.StartsWith("B1_",StringComparison.Ordinal)).ToArray())MoveFacility(t.target,t.target.position+new Vector3(0,0,5));
             foreach(var p in new[]{"S02_Dormitory","P05_PipeZone","S05_JunkStorage"})Shift(p,new Vector3(4.75f,0,1.5f));
             foreach(var p in new[]{"S11_StageGear","S12_CargoBay"})Shift(p,new Vector3(-4.75f,0,-3.25f));
             foreach(var p in new[]{"S06_StageCorridor","S07_StageEntrance"})Shift(p,new Vector3(0,0,-4.75f));
@@ -28,18 +28,18 @@ namespace CurtainCall.WaitingRoom.Editor
 
         static void CompactFrame8Lobby(Transform target)
         {
-            void Shift(string path,Vector3 delta){var t=target.Find(path);MoveFacility(t,t.position+delta);}
+            void Shift(string path,Vector3 delta){var t=target.FindAuthored(path);MoveFacility(t,t.position+delta);}
             foreach(var p in new[]{"S10_Workshop","S04_PropRoom","ST_Stairwell"})Shift(p,new Vector3(1,0,-10));
-            foreach(var t in target.Cast<Transform>().Where(t=>t.name.StartsWith("B1_",StringComparison.Ordinal)).ToArray())MoveFacility(t,t.position+new Vector3(1,0,-10));
+            foreach(var t in target.AuthoredChildren().Where(t=>t.key.StartsWith("B1_",StringComparison.Ordinal)).ToArray())MoveFacility(t.target,t.target.position+new Vector3(1,0,-10));
             foreach(var p in new[]{"S02_Dormitory","P05_PipeZone","S05_JunkStorage"})Shift(p,new Vector3(-9.5f,0,-3));
             foreach(var p in new[]{"S11_StageGear","S12_CargoBay"})Shift(p,new Vector3(9.5f,0,6.5f));
             foreach(var p in new[]{"S06_StageCorridor","S07_StageEntrance"})Shift(p,new Vector3(0,0,9.5f));
             Shift("S09_PracticeRoom",new Vector3(1,0,-2));
-            var shop=target.Find("S03_Shop");Undo.RecordObject(shop,"Put shop against gallery wall");shop.rotation=Quaternion.identity;shop.position+=new Vector3(7.3f,5,85.8f)-shop.Find("Pillar").position;
-            var lift=target.Find("S08_ElevatorHall/FreightLift");Undo.RecordObject(lift,"Clear stair approach with wall-side expert service");lift.SetPositionAndRotation(new Vector3(7.3f,0,92.4f),Quaternion.identity);
-            MoveFacility(target.Find("S01_Lobby/Gameplay/SpawnPoints"),new Vector3(-4.5f,.1f,80));
-            var lobby=target.Find("S01_Lobby");var retained=Group(lobby,"Frame8RetainedFactory",Origin);
-            var stair=lobby.Find("Structure/Mezzanine/SteelStair");
+            var shop=target.FindAuthored("S03_Shop");Undo.RecordObject(shop,"Put shop against gallery wall");shop.rotation=Quaternion.identity;shop.position+=new Vector3(7.3f,5,85.8f)-shop.FindAuthored("Pillar").position;
+            var lift=target.FindAuthored("S08_ElevatorHall/FreightLift");Undo.RecordObject(lift,"Clear stair approach with wall-side expert service");lift.SetPositionAndRotation(new Vector3(7.3f,0,92.4f),Quaternion.identity);
+            MoveFacility(target.FindAuthored("S01_Lobby/Gameplay/SpawnPoints"),new Vector3(-4.5f,.1f,80));
+            var lobby=target.FindAuthored("S01_Lobby");var retained=Group(lobby,"Frame8RetainedFactory",Origin);
+            var stair=lobby.FindAuthored("Structure/Mezzanine/SteelStair");
             if(stair!=null)
             {
                 Undo.SetTransformParent(stair,retained,"Restore original factory steel stair");
@@ -97,7 +97,7 @@ namespace CurtainCall.WaitingRoom.Editor
             // Keep old dressing only where it still stands on the compact lobby floor, leaving every route mouth clear.
             foreach(var name in new[]{"Dressing","FloorWear","Lighting"})
             {
-                var group=target.Find("S01_Lobby/"+name);if(group==null)continue;
+                var group=target.FindAuthored("S01_Lobby/"+name);if(group==null)continue;
                 foreach(Transform t in group){var bb=Frame8VisibleBounds(t);var p=new Vector2(bb.center.x,bb.center.z);if((p-DomeC).magnitude>Frame8LobbyR-.4f||ps.Where(passage=>passage.StartC!=null).Any(passage=>InPassageMouth(passage,p)))MuteFacility(t);}
             }
             Frame8WorkshopBranch(g);
@@ -113,7 +113,7 @@ namespace CurtainCall.WaitingRoom.Editor
                 Pipe(g,new Vector3(14.4f,3.6f,z),Vector3.up,5.2f,.045f).name="ServiceRiser";
                 for(float y=1.3f;y<6.5f;y+=1.5f)Box(g,"ServicePipeClamp",new Vector3(14.6f,y,z),new Vector3(.3f,.08f,.1f),Mat("V4_Iron_Dark"));
             }
-            foreach(var r in target.Find("S03_Shop").GetComponentsInChildren<Renderer>().Where(r=>r.name=="Rope"&&r.bounds.max.y>8f&&r.bounds.max.y<13.95f))
+            foreach(var r in target.FindAuthored("S03_Shop").GetComponentsInChildren<Renderer>().Where(r=>r.name=="Rope"&&r.bounds.max.y>8f&&r.bounds.max.y<13.95f))
             {
                 var b=r.bounds;float hi=Frame8GalleryH-.06f;Pipe(g,new Vector3(b.center.x,(hi+b.max.y)*.5f,b.center.z),Vector3.up,hi-b.max.y,.025f).name="ShopLampRoofTie";
                 Box(g,"ShopLampAnchor",new Vector3(b.center.x,hi,b.center.z),new Vector3(.18f,.08f,.18f),Mat("LA_SteelPlate"));

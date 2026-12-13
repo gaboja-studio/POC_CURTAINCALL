@@ -21,7 +21,7 @@ namespace CurtainCall.WaitingRoom.Editor
         public static string Apply()
         {
             var scene = EditorSceneManager.GetActiveScene();
-            var root = scene.GetRootGameObjects().First(g => g.name == "WaitingRoom_LayoutA").transform;
+            var root = CurtainCall.Settings.WaitingRoomScenes.FindLayout(scene)?.gameObject.transform;
             int ceilings = LowerPassageCeilings(root) + RaiseFreightCarFloor(root);
             var index = new PlaneIndex(root.GetComponentsInChildren<MeshRenderer>(false).Where(r => r.enabled && !IsLoser(r)));
             int trimmed = 0;
@@ -50,7 +50,7 @@ namespace CurtainCall.WaitingRoom.Editor
             int n = 0;
             foreach (var t in root.GetComponentsInChildren<Transform>(false).Where(t => t.name == "PassageFloorCeiling" && t.parent.name.StartsWith("Passage_")).ToArray())
             {
-                var roof = t.parent.Find("PassageRoof"); if (roof == null) continue;
+                var roof = t.parent.FindAuthored("PassageRoof"); if (roof == null) continue;
                 var roofR = roof.GetComponent<Renderer>();
                 float target = roofR.bounds.min.y - Inset, top = t.GetComponent<Renderer>().bounds.max.y, y0 = t.position.y;
                 if (top > target + .001f)
@@ -77,7 +77,7 @@ namespace CurtainCall.WaitingRoom.Editor
         // 화물 승강기 바닥 윗면이 복도 바닥과 같은 높이라 1cm 올린다(정지한 승강기, 스크립트 없음).
         static int RaiseFreightCarFloor(Transform root)
         {
-            var car = root.Find("S08_ElevatorHall/FreightLift/CarFloor"); if (car == null || car.GetComponent<Renderer>().bounds.max.y >= Inset * .5f) return 0;
+            var car = root.FindAuthored("S08_ElevatorHall/FreightLift/CarFloor"); if (car == null || car.GetComponent<Renderer>().bounds.max.y >= Inset * .5f) return 0;
             Undo.RecordObject(car, "Raise freight car floor"); car.position += Vector3.up * Inset; return 1;
         }
 

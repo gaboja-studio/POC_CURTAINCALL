@@ -369,7 +369,7 @@ namespace CurtainCall.WaitingRoom
         bool RelocateToDeck(PlayerMover mover)
         {
             if (Pursuit.PursuitDirector.IsCaptured(local)) return false;
-            var deck = ringRoom != null ? ringRoom.Find(RingDeckPath)?.GetComponent<Collider>() : null;
+            var deck = ringRoom != null ? ringRoom.GetComponentInParent<WaitingRoomLayout>(true)?.RingDeck : null;
             if (deck == null) return false;
             // 링 가운데로 내려선다. 가장자리에 두면 난간에 막혀 연습실을 나가지 못했다(2026-11-03 출구 이동 검사).
             var bounds = deck.bounds;

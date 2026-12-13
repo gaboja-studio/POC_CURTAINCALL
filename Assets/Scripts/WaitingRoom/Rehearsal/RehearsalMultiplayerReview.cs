@@ -358,7 +358,7 @@ namespace CurtainCall.WaitingRoom
                     blocked = InputGate.IsBlocked, position = local != null ? local.transform.position : Vector3.zero,
                     active = WaitingRoomRehearsal.IsActive, director = SpaceLinkDirector.Instance != null,
                     transitioning = SpaceLinkDirector.Instance != null && SpaceLinkDirector.Instance.IsTransitioning,
-                    curtain = CurtainCall.UI.SceneIntegration.SceneCurtainTransition.IsActive, room = GameObject.Find("S09_PracticeRoom") != null,
+                    curtain = CurtainCall.UI.SceneIntegration.SceneCurtainTransition.IsActive, room = CurtainCall.Settings.WaitingRoomScenes.FindPracticeRoom() != null,
                     cannonRehearsal = WaitingRoomCannonRehearsal.IsActive, cannonMastered = WaitingRoomCannonRehearsal.HasMastered,
                     cannonEnding = WaitingRoomCannonRehearsal.IsEnding,
                     cannonCheckpoint = local != null ? WaitingRoomCannonRehearsal.Checkpoint(local.OwnerClientId) : -1,

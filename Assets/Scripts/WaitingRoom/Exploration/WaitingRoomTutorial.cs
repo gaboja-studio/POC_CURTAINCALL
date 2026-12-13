@@ -281,7 +281,7 @@ namespace CurtainCall.WaitingRoom
                 foreach (var gate in FindObjectsByType<ExplorationGate>(FindObjectsSortMode.None))
                     if (gate.TargetId == PropRoomDoorId) propRoomDoor = gate.GetComponent<BoxCollider>();
                 foreach (var gate in FindObjectsByType<NightDoorLock>(FindObjectsSortMode.None))
-                    if (gate.name == WorkshopGateName) workshopGate = gate;
+                    if (gate.GateId == WorkshopGateName) workshopGate = gate;
             }
             return propRoomDoor != null && propRoomDoor.enabled && propRoomDoor.gameObject.activeInHierarchy
                 || workshopGate != null && workshopGate.isActiveAndEnabled && workshopGate.IsLocked;
@@ -319,8 +319,9 @@ namespace CurtainCall.WaitingRoom
             {
                 if (zone == null || !zone.enabled || !zone.gameObject.activeInHierarchy) continue;
                 var b = zone.bounds;
-                if (zone.name == "Area_S04_PropRoom") inside |= b.Contains(point);
-                else if (zone.name == "F8_PropRoom" || zone.name == "WorkshopBranch" || zone.name == "Area_S10_Workshop") { b.Expand(new Vector3(1.6f, 0f, 1.6f)); if (b.Contains(point)) return false; }
+                var zoneId = zones.ZoneId(zone);
+                if (zoneId == "Area_S04_PropRoom") inside |= b.Contains(point);
+                else if (zoneId == "F8_PropRoom" || zoneId == "WorkshopBranch" || zoneId == "Area_S10_Workshop") { b.Expand(new Vector3(1.6f, 0f, 1.6f)); if (b.Contains(point)) return false; }
             }
             return inside;
         }
