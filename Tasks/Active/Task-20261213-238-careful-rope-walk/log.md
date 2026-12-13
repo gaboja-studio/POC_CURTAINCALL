@@ -30,3 +30,4 @@
 - HealthyRopeWalkKeepsSpeedAtLowAndVeryHighFrameRates 1/1 통과. 30·120·240·2000fps 시간 간격에서 공연 이동 속도를 확인했다.
 
 - 2026-12-14 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+- 2026-12-14 `686b7234`와 비교 영상 2편을 푸시하고 [PR #518](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/518)을 초안으로 열었다(`fix/careful-rope-walk` → `dev`). 대기실 씬은 #517로 이미 병합되어 이번 PR에 확인 기록을 포함했다.
