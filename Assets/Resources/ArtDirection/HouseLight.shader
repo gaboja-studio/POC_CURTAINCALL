@@ -31,13 +31,13 @@ Shader "CurtainCall/Venue/HouseLight"
    Output Vert(Input v)
    {
      Output o;
+     if(v.coord.w < -1.5) v.position.xy += _CCEyePose.xy;
      float3 p=TransformObjectToWorld(v.position.xyz);
-     if(v.coord.w < -1.5) p.xy += _CCEyePose.xy;
      float3 view=_WorldSpaceCameraPos-p;
      float dist=length(view);
      float on=smoothstep(v.coord.w,min(1,v.coord.w+.34),_CCCheer)*_CCLive;
      if(v.coord.w<0)on=_CCStageLight*(1+.24*_CCCheer*_CCLive);
-     float3 side=cross(v.axis,view);
+     float3 side=cross(TransformObjectToWorldDir(v.axis, false),view);
      side*=rsqrt(max(.00001,dot(side,side)));
      float glow=step(dot(v.axis,v.axis),.01);
      if(glow>.5)

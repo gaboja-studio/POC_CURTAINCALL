@@ -13,11 +13,7 @@ namespace CurtainCall.ArtDirection
         readonly NetworkPlayer[] cast = new NetworkPlayer[4];
         Vector2 offset, velocity;
         float aperture;
-        Vector3 center;
-
-        internal void Place(bool cannon) => center = FlyTower.LensCenter(cannon);
-
-        internal Vector4 Sample()
+        internal Vector4 Sample(Transform lens)
         {
             var session = NetworkSessionManager.Instance;
             var net = session ? session.NetworkManager : null;
@@ -46,7 +42,7 @@ namespace CurtainCall.ArtDirection
             if (slot >= 0)
             {
                 var head = cast[slot].transform.position + Vector3.up * 1.48f;
-                aim = Offset(head - center);
+                aim = Offset(lens.InverseTransformPoint(head));
                 // Even when a performer stands still, refocus between mask and stance.
                 aim += new Vector2(.12f * Mathf.Sin(time * 1.41f), .24f * Mathf.Sin(time * 1.83f));
             }

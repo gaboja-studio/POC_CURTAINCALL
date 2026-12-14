@@ -26,6 +26,7 @@ namespace CurtainCall.WaitingRoom
         const string RootName = "PracticeFreePlay";
         const string Kit = "Assets/Resources/Prefabs/Objects/ETCs/PerformanceArtKit/Prepared/";
         const string CannonKit = "Assets/Resources/Prefabs/Objects/ETCs/HumanCannonArtKit/Prepared/";
+        const string RopeKit = "Assets/Resources/Prefabs/Objects/ETCs/TightropeArtKit/";
         /// <summary>발판·줄 윗면 높이(링 바닥 기준). 리허설 코스 높이와 같다.</summary>
         const float Height = 2.5f;
         /// <summary>봉 높이(발판 기준): 매달린 발이 줄 위 0.6m(리허설의 낮은 봉) + 매달린 길이.</summary>
@@ -38,7 +39,8 @@ namespace CurtainCall.WaitingRoom
 
         static Vector3 center;
         static Transform supports;
-        static Material supportMaterial;
+        static Material deckMaterial, supportMaterial;
+        static GameObject walkingRope, poleVisual, trampolineTemplate;
 
         static Vector3 At(float u, float v, float height) => center + new Vector3(u, height, v);
 
@@ -48,23 +50,20 @@ namespace CurtainCall.WaitingRoom
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("편집 모드에서 실행하세요.");
             var room = WaitingRoomScenes.FindPracticeRoom(EditorSceneManager.GetActiveScene());
             if (room == null) throw new System.InvalidOperationException("대기실 씬(연습실)을 열고 실행하세요.");
+            deckMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Scenes/InGame/MainStage/Scenery/Flight deck plates.mat");
+            supportMaterial = AssetDatabase.LoadAssetAtPath<Material>(RopeKit + "SuspensionCableSteel.mat");
+            walkingRope = AssetDatabase.LoadAssetAtPath<GameObject>(RopeKit + "WalkingRope.prefab");
+            poleVisual = GameSettings.Poles.Visual(false);
+            trampolineTemplate = AssetDatabase.LoadAssetAtPath<GameObject>(CannonKit + "RoundTrampolinePrepared.prefab");
+            if (!deckMaterial || !supportMaterial || !walkingRope || !poleVisual || !trampolineTemplate)
+                throw new System.InvalidOperationException("자유 연습용 공연 재질과 줄·봉·트램펄린 프리팹 연결을 확인하세요.");
             FillRoomWithRing(room);
             Physics.SyncTransforms();
             var deck = room.FindAuthored("LegacyRing/PracticeRing/DeckCollider").GetComponent<Collider>().bounds;
             center = new Vector3(deck.center.x, deck.max.y, deck.center.z);
 
-            // 옛 연습 소품을 지우기 전에 기둥 재질만 빌린다(에셋일 때).
-            var lanes = room.FindAuthored("LegacyRing/PracticeLanes");
-            var post = lanes != null ? lanes.FindAuthored("TowerPost") : null;
-            var borrowed = post != null ? post.GetComponent<Renderer>()?.sharedMaterial : null;
-            if (borrowed != null && AssetDatabase.Contains(borrowed)) supportMaterial = borrowed;
             var old = room.FindAuthored(RootName);
-            if (old != null)
-            {
-                var oldSupports = old.FindAuthored("RopesAndSwings/Supports");
-                if (supportMaterial == null && oldSupports != null) supportMaterial = oldSupports.GetComponentInChildren<Renderer>(true)?.sharedMaterial;
-                Object.DestroyImmediate(old.gameObject);
-            }
+            if (old != null) Object.DestroyImmediate(old.gameObject);
             foreach (string path in new[] { "LegacyRing/PracticeLanes", "LegacyRing/CollisionRepairs" })
             {
                 var prop = room.FindAuthored(path);
@@ -135,9 +134,11 @@ namespace CurtainCall.WaitingRoom
             for (int i = 0; i < all.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = all[i];
             poleData.ApplyModifiedPropertiesWithoutUndo();
 
-            cannon.gameObject.SetActive(false);
             var freePlay = root.gameObject.AddComponent<PracticeRoomFreePlay>();
             freePlay.Configure(ropes.gameObject, cannon.gameObject, stations, trampolineSpot, ropePoles.ToArray(), cannonPoles.ToArray());
+            // 편집 중 두 구간을 모두 보여 주고, 플레이 시 해금 여부는 PracticeRoomFreePlay가 적용한다.
+            ropes.gameObject.SetActive(true);
+            cannon.gameObject.SetActive(true);
             EditorUtility.SetDirty(freePlay);
             EditorSceneManager.MarkSceneDirty(room.gameObject.scene);
             Debug.Log($"[PracticeFreePlay] 배치 완료: 외줄 {supportColliders.Count}개, 봉 {all.Count}개, 대포 {stations.Length}문.");
@@ -251,6 +252,9 @@ namespace CurtainCall.WaitingRoom
             trampolineSpot = new GameObject("TrampolineSpot").transform;
             trampolineSpot.SetParent(parent, false);
             trampolineSpot.position = At(-17.5f, -7.5f, 0f);
+            var trampoline = (GameObject)PrefabUtility.InstantiatePrefab(trampolineTemplate, trampolineSpot);
+            trampoline.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(trampoline.transform);
             // 공연 대포는 앞 7.1·위 12m/s다(포구 u -12.5, 높이 2m). 꼭대기는 u -3.8(높이 약 9.3m),
             // 그네를 잡지 않으면 발판 높이(2.5m)에 u 4.5쯤 떨어진다. 그네·발판을 이 탄도에 맞췄다(초안, 플레이 확인 필요).
             poles.Add(Pole(parent, "Cannon_Swing", -4.1f, -12.5f, 7.8f, Vector3.right));
@@ -268,6 +272,15 @@ namespace CurtainCall.WaitingRoom
             return group;
         }
 
+        static void ApplyDeckMaterial(GameObject module)
+        {
+            foreach (var renderer in module.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                renderer.sharedMaterial = deckMaterial;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+        }
+
         /// <summary>윗면이 줄 높이인 발판. 링 안쪽 모서리마다 받침 기둥을 세운다.</summary>
         static void Floor(Transform parent, string name, float u0, float u1, float v0, float v1)
         {
@@ -276,6 +289,7 @@ namespace CurtainCall.WaitingRoom
             floor.transform.position = At((u0 + u1) * .5f, (v0 + v1) * .5f, Height);
             // 원본 바닥은 4×4m, 윗면이 y=0.
             floor.transform.localScale = new Vector3(Mathf.Abs(u1 - u0) / 4f, 1f, Mathf.Abs(v1 - v0) / 4f);
+            ApplyDeckMaterial(floor);
             foreach (float u in new[] { Mathf.Min(u0, u1) + .3f, Mathf.Max(u0, u1) - .3f })
                 foreach (float v in new[] { Mathf.Min(v0, v1) + .3f, Mathf.Max(v0, v1) - .3f })
                     Support(name + "_Leg", u, v, Height - .25f);
@@ -290,8 +304,8 @@ namespace CurtainCall.WaitingRoom
             // 원본 계단은 로컬 +z가 아래쪽 진입, -z가 위쪽이다.
             stair.transform.SetPositionAndRotation(At(u + toward.x * half, v + toward.z * half, 0f), Quaternion.LookRotation(toward));
             stair.transform.localScale = Vector3.one * scale;
+            ApplyDeckMaterial(stair);
             // 원본 계단은 첫 단이 0.51m(키우면 0.7m)라 점프해야 올라갈 수 있었다(2026-11-14 사용자). 아래에 두 단을 덧대 끊김 없이 오른다.
-            var material = stair.GetComponentInChildren<Renderer>()?.sharedMaterial;
             foreach (var (height, z) in new[] { (.34f, 1.405f), (.17f, 1.715f) })
             {
                 var step = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -299,7 +313,7 @@ namespace CurtainCall.WaitingRoom
                 step.transform.SetParent(stair.transform, false);
                 step.transform.localPosition = new Vector3(0f, height * .5f, z);
                 step.transform.localScale = new Vector3(2.5f, height, .31f);
-                if (material != null) step.GetComponent<Renderer>().sharedMaterial = material;
+                step.GetComponent<Renderer>().sharedMaterial = deckMaterial;
             }
         }
 
@@ -317,9 +331,25 @@ namespace CurtainCall.WaitingRoom
             support.size = new Vector3(settings.RopeWalkWidth, settings.RopeThickness, length);
             var visual = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Kit + "RopeSegmentPrepared.prefab"), rope.transform);
             visual.name = "Visual";
-            // 원본 외줄 조각은 길이 3m.
-            visual.transform.localScale = new Vector3(1f, 1f, length / 3f);
+            // 끝 장식은 기존 길이 기준을 유지하고 꼬임은 3m 단위로 반복한다.
+            const float segment = 3f;
+            float stretch = length / segment;
+            visual.transform.localScale = new Vector3(1f, 1f, stretch);
             foreach (var collider in visual.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+            var oldBody = visual.transform.Find("Rope/SM_Gen_Prop_Rope_01").GetComponent<MeshRenderer>();
+            oldBody.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(oldBody);
+            for (int i = 0; i * segment < length - .001f; i++)
+            {
+                float start = i * segment;
+                float size = Mathf.Min(segment, length - start);
+                var tile = (GameObject)PrefabUtility.InstantiatePrefab(walkingRope, visual.transform);
+                tile.name = "WalkingRope " + (i + 1);
+                tile.transform.SetLocalPositionAndRotation(new Vector3(0, -.10f, (start + size * .5f) / stretch), Quaternion.identity);
+                tile.transform.localScale = new Vector3(.19924f, .19924f, size / stretch);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(tile.transform);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(tile);
+            }
             // 허공에서 끝나는 줄 끝은 기둥으로 받친다.
             if (startPost) Support(name + "_Post", u0, v, Height);
             if (endPost) Support(name + "_Post", u1, v, Height);
@@ -332,7 +362,21 @@ namespace CurtainCall.WaitingRoom
             var pole = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(CannonKit + "ReleasePolePrepared.prefab"), parent);
             pole.name = name;
             pole.transform.SetPositionAndRotation(At(u, v, grip), Quaternion.LookRotation(forward));
-            return pole.GetComponent<HumanCannonPole>();
+            foreach (var renderer in pole.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                renderer.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(poleVisual, pole.transform);
+            visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            visual.transform.localScale = Vector3.one;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(visual.transform);
+            var component = pole.GetComponent<HumanCannonPole>();
+            var data = new SerializedObject(component);
+            data.FindProperty("sceneVisual").objectReferenceValue = visual.transform;
+            data.FindProperty("sceneVisualSource").objectReferenceValue = poleVisual;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            return component;
         }
 
         static void Support(string name, float u, float v, float height)
@@ -344,7 +388,7 @@ namespace CurtainCall.WaitingRoom
             leg.transform.SetParent(supports, false);
             leg.transform.position = At(u, v, height * .5f);
             leg.transform.localScale = new Vector3(.18f, height, .18f);
-            if (supportMaterial != null) leg.GetComponent<Renderer>().sharedMaterial = supportMaterial;
+            leg.GetComponent<Renderer>().sharedMaterial = supportMaterial;
         }
     }
 }

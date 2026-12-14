@@ -65,8 +65,11 @@ namespace CurtainCall.WaitingRoom.EditorTools.Tests
                 foreach (string key in new[] { "forwardSpeed", "upwardSpeed" })
                     Assert.AreEqual(Number(station, key), Number(clone, key), key);
                 SameArt(station.transform, clone.transform);
-                Assert.AreEqual(station.transform.InverseTransformPoint(station.Muzzle.position), clone.transform.InverseTransformPoint(clone.Muzzle.position));
-                Assert.AreEqual(station.transform.InverseTransformPoint(station.BoardingPoint.position), clone.transform.InverseTransformPoint(clone.BoardingPoint.position));
+                // SameArt checks every local pose exactly. Compare the wired children without
+                // rounding through world coordinates on the two rotated second-stage stations.
+                Assert.AreEqual(Path(station.transform, station.Muzzle), Path(clone.transform, clone.Muzzle));
+                Assert.AreEqual(Path(station.transform, station.BoardingPoint), Path(clone.transform, clone.BoardingPoint));
+                Assert.AreEqual(station.transform.localScale, clone.transform.localScale);
             }
             var trampoline = Original<HumanCannonTrampoline>();
             SameArt(trampoline.transform, copy.Trampoline.transform);

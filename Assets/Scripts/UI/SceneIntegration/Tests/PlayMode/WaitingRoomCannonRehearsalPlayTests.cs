@@ -28,10 +28,14 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         }
         IEnumerator OpenCannonWaitingRoom(int day, string phase)
         {
-            yield return Launch(day, phase, 0, phase == "Night" ? "" : "HumanCannon", "WaitingRoom");
+            // Start before discovery so the rehearsal prompt does not intercept the launch input check.
+            yield return Launch(day, phase, 0, phase == "Night" ? "" : "Tightrope", "WaitingRoom");
             var run = Static("CurtainCall.Campaign.CampaignRun", "Instance");
             Call(run, "DiscoverTrick", "HumanCannon");
             yield return CannonWait(() => (bool)Field(State, "CannonUnlocked"), 3, "The original discovery unlock must propagate.");
+            yield return null;
+            if (CannonFlag("IsUnlockPromptVisible")) CannonStatic("AnswerSchedulePrompt", false);
+            yield return null;
         }
 
         [UnityTest]
@@ -93,6 +97,10 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                     Assert.IsTrue(CannonFlag("IsEnding"), $"Native rebound must reach finish (station {index}), feet={LocalPlayer.transform.position}");
                     yield return CannonWait(() => !CannonFlag("IsActive") && !(bool)Static("CurtainCall.Player.InputGate", "IsBlocked"), 7, "Real completion must return control");
                     Assert.IsTrue(CannonFlag("HasMastered"));
+                    var practice = Find("CurtainCall.WaitingRoom.PracticeRoomFreePlay");
+                    yield return CannonWait(() => (bool)Get(practice, "CannonLaneOpen") &&
+                        UnityEngine.Object.FindObjectsByType(T("CurtainCall.HumanCannon.HumanCannonTrampoline"), FindObjectsSortMode.None).Length == 1,
+                        5, "After mastery one free-play trampoline should replace the rehearsal device.");
                 }
             }
             finally { if (reader != null) reader.enabled = true; FlowKeys(); }
@@ -160,11 +168,14 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.AreEqual("Locked", Call(board, "Set", 1, 1, "HumanCannon", 1).ToString());
             var discovery = Find("CurtainCall.WaitingRoom.PerformancePropDiscovery");
             Assert.IsNotNull(discovery, "The Base map must contain the real discoverable prop set.");
-            var props = ((System.Collections.IEnumerable)Get(discovery, "PracticeProps")).Cast<GameObject>().ToArray();
-            Assert.IsNotEmpty(props);
-            Assert.IsTrue(props.All(p => p != null && !p.activeInHierarchy));
-            var pickup = (Component)UnityEngine.Object.FindObjectsByType(T("CurtainCall.WaitingRoom.PerformancePropPickup"), FindObjectsSortMode.None)
-                .First(p => ReferenceEquals(Priv(p, "owner"), discovery));
+            var props = (GameObject[])Get(discovery, "MapProps");
+            Assert.AreEqual(2, props.Length);
+            Assert.IsTrue(props.All(p => p != null && p.activeInHierarchy));
+            var practice = Find("CurtainCall.WaitingRoom.PracticeRoomFreePlay");
+            Assert.IsFalse((bool)Get(practice, "CannonLaneOpen"));
+            var pickup = props.Single(p => p.GetComponentsInChildren<MeshFilter>().Any(m => m.sharedMesh && m.sharedMesh.name == "TrampolineFabric"))
+                .GetComponent(T("CurtainCall.WaitingRoom.PerformancePropPickup"));
+            Assert.AreSame(discovery, Priv(pickup, "owner"));
             var point = (Vector3)Get(pickup, "PresentationPoint");
             var mover = LocalPlayer.GetComponent(T("CurtainCall.Player.PlayerMover"));
             Call(mover, "Relocate", new Vector3(point.x, pickup.transform.position.y + .1f, point.z - 2f), Quaternion.identity);
@@ -174,7 +185,8 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             yield return CannonWait(() => (bool)Field(State, "CannonUnlocked"), 4, "F on the storage prop must unlock the cannon.");
             yield return null;
             Assert.IsFalse(pickup.gameObject.activeInHierarchy);
-            Assert.IsTrue(props.All(p => p.activeInHierarchy));
+            Assert.IsTrue(props.All(p => !p.activeInHierarchy));
+            Assert.IsFalse((bool)Get(practice, "CannonLaneOpen"), "Free play requires completing rehearsal.");
             yield return CannonWait(() => CannonFlag("IsUnlockPromptVisible"), 4, "Unlock itself must offer rehearsal without opening the schedule");
             Assert.IsFalse((bool)Get(Find("CurtainCall.WaitingRoom.ScheduleBoardView"), "IsOpen"));
             CannonStatic("AnswerSchedulePrompt", false); yield return null;

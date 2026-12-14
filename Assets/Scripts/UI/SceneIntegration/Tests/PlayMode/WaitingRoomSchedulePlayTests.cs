@@ -282,20 +282,42 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         [UnityTest]
         public IEnumerator W3_HumanCannonSet_FAcquireUnlocksAndMovesToPractice()
         {
-            // 2026-10-30: 무대 장치 보관실의 인간 대포·트램펄린 세트를 F로 획득하면 공연이 열리고 기물이 연습실로 옮겨진다.
+            // 보관실 세트 획득과 리허설 이수는 별개의 조건이다.
             yield return Launch(2, "Morning", 0, "Tightrope", "WaitingRoom");
             yield return null;
             var run = Static("CurtainCall.Campaign.CampaignRun", "Instance");
             var set = Find("CurtainCall.WaitingRoom.PerformancePropDiscovery");
-            var map = (GameObject[])Private(set, "mapProps"); var practice = (GameObject[])Private(set, "practiceProps");
-            Assert.AreEqual(3, map.Length); Assert.AreEqual(2, practice.Length);
+            var map = (GameObject[])Private(set, "mapProps");
+            var practice = Find("CurtainCall.WaitingRoom.PracticeRoomFreePlay");
+            Assert.AreEqual(2, map.Length);
+            Assert.AreEqual(2, ((System.Array)Get(practice, "Cannons")).Length);
+            Assert.IsNotNull(Get(practice, "TrampolineTemplate"));
+            var parts = map.SelectMany(p => p.GetComponentsInChildren<MeshFilter>())
+                .Where(f => f.GetComponent<MeshRenderer>() && f.GetComponent<MeshRenderer>().enabled)
+                .Select(f => f.sharedMesh.name).ToArray();
+            CollectionAssert.IsSubsetOf(new[] { "Barrel", "Chassis", "TrampolineSurface", "TrampolineFabric", "TrampolineGrip" }, parts);
             Assert.AreEqual(false, Call(run, "IsTrickUnlocked", "HumanCannon"));
             Assert.IsTrue(map.All(m => m.activeInHierarchy), "획득 전 보관실에 있다");
-            Assert.IsTrue(practice.All(p => !p.activeSelf), "획득 전 연습실에는 없다");
+            Assert.IsFalse((bool)Get(practice, "CannonLaneOpen"));
+            var poles = ((Component)practice).GetComponentsInChildren(T("CurtainCall.HumanCannon.HumanCannonPole"));
+            Assert.AreEqual(6, poles.Length);
+            foreach (Component pole in poles)
+            {
+                var saved = (Transform)Private(pole, "sceneVisual");
+                Assert.IsTrue(saved && saved.gameObject.activeInHierarchy);
+                Assert.AreSame(saved, Get(pole, "CommonVisual"));
+            }
             var pickup = map[0].GetComponent(T("CurtainCall.WaitingRoom.PerformancePropPickup"));
             Assert.AreEqual(true, Get(pickup, "IsAvailable"));
             var player = (Component)Static("CurtainCall.Network.PlayerSync.NetworkPlayer", "Local");
             var point = (Vector3)Get(pickup, "PresentationPoint");
+            foreach (var item in map)
+            {
+                var target = item.GetComponent(T("CurtainCall.WaitingRoom.PerformancePropPickup"));
+                var center = (Vector3)Get(target, "PresentationPoint");
+                Assert.Less(Vector3.Distance(center, item.transform.position), 2f, "VFX cannot displace the pickup prompt.");
+                Assert.Less((float)Call(target, "Reach", item.transform.position + Vector3.right * 5f, null), 0f);
+            }
             Call(player.GetComponent(T("CurtainCall.Player.PlayerMover")), "SetStartPose", new Vector3(point.x + 2f, map[0].transform.position.y + .1f, point.z), Quaternion.identity);
             yield return new WaitForSecondsRealtime(.2f);
             Assert.GreaterOrEqual((float)Call(pickup, "Reach", player.transform.position, player), 0f, "F가 닿는다");
@@ -303,7 +325,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             yield return new WaitForSecondsRealtime(.3f);
             Assert.AreEqual(true, Call(run, "IsTrickUnlocked", "HumanCannon"));
             Assert.IsTrue(map.All(m => !m.activeSelf), "획득하면 보관실에서 사라진다");
-            Assert.IsTrue(practice.All(p => p.activeInHierarchy), "연습실에 보인다");
+            Assert.AreEqual(Static("CurtainCall.WaitingRoom.WaitingRoomCannonRehearsal", "HasMastered"), Get(practice, "CannonLaneOpen"));
         }
     }
 }

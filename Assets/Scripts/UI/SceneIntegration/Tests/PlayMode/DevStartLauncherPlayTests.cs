@@ -192,7 +192,9 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 var fade = director.GetComponent(T("CurtainCall.Cameras.CameraOcclusionFade"));
                 var excluded = fade.GetType().GetMethod("IsExcluded", BindingFlags.NonPublic | BindingFlags.Instance);
                 bool Skipped(Transform item) => (bool)excluded.Invoke(fade, new object[] { item });
-                var balcony = Find("CurtainCall.ArtDirection.RingBalcony");
+                var venueRoot = Find("CurtainCall.ArtDirection.VenuePresentation");
+                Assert.IsNotNull(venueRoot, venue);
+                var balcony = venueRoot.transform.Find("Velvet balcony rails");
                 var loft = Find("CurtainCall.ArtDirection.Understage");
                 Assert.IsNotNull(balcony, venue);
                 Assert.IsNotNull(loft, venue);

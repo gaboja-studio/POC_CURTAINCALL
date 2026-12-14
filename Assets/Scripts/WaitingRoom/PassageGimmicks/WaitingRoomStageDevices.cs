@@ -18,8 +18,6 @@ namespace CurtainCall.WaitingRoom
     /// </summary>
     public sealed class WaitingRoomStageDevices : MonoBehaviour
     {
-        const string TrampolinePrefab = "Prefabs/Objects/ETCs/HumanCannonArtKit/Prepared/RoundTrampolinePrepared";
-
         static WaitingRoomStageDevices instance;
         static Scene suspendedDeparture;
         Transform room;
@@ -98,7 +96,7 @@ namespace CurtainCall.WaitingRoom
                 systemRoot.SetActive(true);
             }
 
-            if (cannonLane && trampoline == null && HumanCannonTrampoline.Current == null) BuildTrampoline(freePlay.TrampolineSpot);
+            if (cannonLane && trampoline == null && HumanCannonTrampoline.Current == null) BuildTrampoline(freePlay.TrampolineTemplate);
             else if (!cannonLane && trampoline != null) ReleaseTrampoline();
             RestoreReservedCarrier();
         }
@@ -114,18 +112,21 @@ namespace CurtainCall.WaitingRoom
                 && prop.ServerRestoreRehearsalCarrier(reservedCarrier)) reservedCarrier = null;
         }
 
-        void BuildTrampoline(Transform pose)
+        void BuildTrampoline(HumanCannonTrampoline template)
         {
-            var prefab = Resources.Load<GameObject>(TrampolinePrefab);
-            if (pose == null || prefab == null)
+            if (!template)
             {
-                if (!warned) Debug.LogWarning($"[StageDevices] 연습실 트램펄린 자리 또는 공연 트램펄린({TrampolinePrefab})을 찾지 못했습니다.");
+                if (!warned) Debug.LogWarning("[StageDevices] 연습실 TrampolineSpot 아래에 운반 트램펄린이 없습니다.");
                 warned = true;
                 return;
             }
-            trampoline = Instantiate(prefab, pose.position, pose.rotation);
+            // 리허설 전환마다 소유권과 운반 상태를 초기화하되 씬에서 편집한 위치와 외형을 유지한다.
+            var pose = template.transform;
+            trampoline = Instantiate(template.gameObject, pose.position, pose.rotation);
+            trampoline.transform.localScale = pose.lossyScale;
             trampoline.name = "WaitingRoomCarryTrampoline";
             SceneManager.MoveGameObjectToScene(trampoline, room.gameObject.scene);
+            trampoline.SetActive(true);
         }
 
         void ReleaseTrampoline()

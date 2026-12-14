@@ -14,19 +14,18 @@ Shader "CurtainCall/Venue/FlyTower"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             float _CCCheer, _CCLive;
             float4 _CCEyePose;
-            float3 _LensCenter;
             struct Input { float4 p:POSITION; float3 n:NORMAL; float4 c:COLOR; float2 uv:TEXCOORD0; };
             struct Output { float4 p:SV_POSITION; float3 world:TEXCOORD0; half3 n:TEXCOORD1; half4 paint:TEXCOORD2; };
             Output Vert(Input i)
             {
                 Output o;
-                o.world = TransformObjectToWorld(i.p.xyz);
                 if (i.uv.y > .5)
                 {
-                    float2 rel = o.world.xy - _LensCenter.xy;
+                    float2 rel = i.p.xy;
                     float inner = 1 - smoothstep(1.9, 5.5, length(rel));
-                    o.world.xy += inner * (_CCEyePose.xy + rel * _CCEyePose.z);
+                    i.p.xy += inner * (_CCEyePose.xy + rel * _CCEyePose.z);
                 }
+                o.world = TransformObjectToWorld(i.p.xyz);
                 o.p = TransformWorldToHClip(o.world);
                 o.n = TransformObjectToWorldNormal(i.n);
                 o.paint = half4(i.c.rgb, i.uv.x);

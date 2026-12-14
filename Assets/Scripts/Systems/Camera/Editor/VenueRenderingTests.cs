@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using CurtainCall.Settings;
 using CurtainCall.UI.SceneIntegration;
@@ -168,6 +169,59 @@ namespace CurtainCall.Cameras.EditorTools
                 Assert.AreEqual(3, ink.Pixels);
             }
             finally { Object.DestroyImmediate(material); Object.DestroyImmediate(target); }
+        }
+
+        [TestCase("HumanCannon")]
+        [TestCase("Tightrope")]
+        public void VenueHasEditableSceneryBeforePlayback(string venue)
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Scenes/InGame/MainStage/Scenery/{venue} Scenery.prefab");
+            Assert.IsNotNull(root);
+            Assert.IsEmpty(root.GetComponentsInChildren<Collider>(true));
+            Assert.IsNotNull(root.transform.Find("Velvet balcony rails"));
+            var components = root.GetComponentsInChildren<MonoBehaviour>(true);
+            var host = components.Single(x => x.GetType().Name == "VenuePresentation");
+            Assert.IsNotNull(new SerializedObject(host).FindProperty("eye").objectReferenceValue);
+            var rig = components.Single(x => x.GetType().Name == "Understage");
+            var drives = new SerializedObject(rig).FindProperty("drives");
+            Assert.Greater(drives.arraySize, 0);
+            for (int i = 0; i < drives.arraySize; ++i)
+                Assert.IsNotNull(drives.GetArrayElementAtIndex(i).FindPropertyRelative("part").objectReferenceValue);
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Assert.IsNotNull(r.GetComponent<MeshFilter>().sharedMesh, r.name);
+                Assert.IsNotNull(r.sharedMaterial, r.name);
+            }
+        }
+
+        [Test]
+        public void PracticeUsesPerformanceTrampolineAndAuthoredPlatforms()
+        {
+            const string kits = "Assets/Resources/Prefabs/Objects/ETCs/";
+            var native = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/LevelObjects/공연·기믹/PerformanceTrampoline5p35x0p65x4p951.prefab");
+            var parts = native.GetComponentsInChildren<MeshFilter>(true).Where(f => f.transform.parent && f.transform.parent.name == "CC_Trampoline").ToArray();
+            Assert.AreEqual(3, parts.Length);
+            foreach (var path in new[] { kits + "HumanCannonArtKit/Prepared/RoundTrampolinePrepared.prefab",
+                         "Assets/Resources/Prefabs/Spaces/WaitingRoom/S11_StageGear.prefab" })
+            {
+                var partsInRoom = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<MeshFilter>(true);
+                foreach (var part in parts)
+                {
+                    var matches = partsInRoom.Where(f => f.transform.parent && f.transform.parent.name == "CC_Trampoline" && f.name == part.name).ToArray();
+                    Assert.IsNotEmpty(matches, path);
+                    foreach (var f in matches)
+                    {
+                        Assert.AreSame(part.sharedMesh, f.sharedMesh, path);
+                        Assert.AreSame(part.GetComponent<MeshRenderer>().sharedMaterial, f.GetComponent<MeshRenderer>().sharedMaterial);
+                    }
+                }
+            }
+            var tightrope = AssetDatabase.LoadAssetAtPath<GameObject>(kits + "TightropeArtKit/Prepared/TightropeCoursePrepared.prefab");
+            foreach (var label in new[] { "Start", "Finish" })
+                Assert.IsNotNull(tightrope.transform.Find($"{label} deck anchor/{label}PlatformSafeGround").GetComponent<ArtDirection.DeckSurface>());
+            var course = AssetDatabase.LoadAssetAtPath<GameObject>(kits + "HumanCannonArtKit/Prepared/RehearsalCourseFromPerformance.prefab")
+                .GetComponent<WaitingRoom.RehearsalCannonCourse>();
+            Assert.IsNotNull(course.FinishDeck.Find("FinishSafeGround").GetComponent<ArtDirection.DeckSurface>());
         }
 
         [Test]

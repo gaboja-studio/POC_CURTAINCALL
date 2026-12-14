@@ -803,7 +803,7 @@ namespace CurtainCall.Tightrope
             var startFloor = PreviewStartPlatformBounds(c);
             var startPlatform = CreateBox("StartPlatform", startFloor.center, startFloor.size, platformColor, true);
             TightropeOutline.AttachToHierarchy(startPlatform);
-            AddSafeGround(startPlatform, startFloor);
+            AddSafeGround(startPlatform, startFloor, startCover);
 
             // 색상 경계와 무관하게 지지면은 연속이다. 불탄 줄은 메시와 지지면을 함께 제거한다.
             laneGeometry.Clear();
@@ -811,7 +811,9 @@ namespace CurtainCall.Tightrope
             BuildSectionSigns();
 
             // 도착 선과 도착 플랫폼: 도착까지 가는 줄들을 덮는다
-            if (TryGetFinishPlatformBounds(out var finishFloor))
+            bool hasFinish = TryGetFinishPlatformBounds(out var finishFloor);
+            if (finishCover) finishCover.gameObject.SetActive(hasFinish && c.FinishPlatformLength > 0f);
+            if (hasFinish)
             {
                 CreateBox("FinishLine", new Vector3(finishFloor.center.x, 0.01f, l.FinishDistance),
                     new Vector3(finishFloor.size.x, 0.02f, 0.1f), finishColor, false);
@@ -819,7 +821,7 @@ namespace CurtainCall.Tightrope
                 {
                     var finishPlatform = CreateBox("FinishPlatform", finishFloor.center, finishFloor.size, platformColor, true);
                     TightropeOutline.AttachToHierarchy(finishPlatform);
-                    AddSafeGround(finishPlatform, finishFloor);
+                    AddSafeGround(finishPlatform, finishFloor, finishCover);
                 }
             }
 

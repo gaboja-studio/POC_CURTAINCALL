@@ -4,24 +4,30 @@ namespace CurtainCall.Tightrope
 {
     public sealed partial class TightropeCourse
     {
-        // 2026-11-13 담당자 요청: 인간 대포 안전지대와 같은 초록 지면을 외줄 시작·도착 발판 윗면에 깐다.
-        // 외형 전용(충돌체 없음)이며, 재질을 비워 두면(프리팹 기본) 깔지 않아 다른 씬은 바뀌지 않는다.
-        [Header("안전 지면 초록 (비우면 없음)")]
-        [Tooltip("시작·도착 발판 윗면에 까는 초록 재질. 인간 대포 초록 지면과 같은 Color 아틀라스 재질.")]
+        [Header("안전 지면")]
+        [Tooltip("코스 크기에 맞추는 기준점입니다. 실제 위치·재질은 자식 표면에서 편집하세요.")]
+        [SerializeField] Transform startCover, finishCover;
+        [Tooltip("씬에 표면이 없는 코스에서만 사용할 기존 생성용 재질입니다.")]
         [SerializeField] Material safeGroundMaterial;
         [Tooltip("재질 아틀라스에서 초록 칸의 UV.")]
         [SerializeField] Vector2 safeGroundUv = new(0.5347f, 0.2872f);
         // 발판 윗면과 겹쳐 깜빡이지 않도록 띄우는 높이(m).
         const float SafeGroundLift = 0.01f;
 
-        /// <summary>발판 외형(준비본 포함)의 실제 윗면에 같은 가로·세로의 초록 판을 덧붙인다.</summary>
-        void AddSafeGround(GameObject platform, Bounds floor)
+        /// <summary>기준점만 코스에 맞춘다. 하위 메시의 편집값과 재질은 유지한다.</summary>
+        void AddSafeGround(GameObject platform, Bounds floor, Transform cover)
         {
-            if (safeGroundMaterial == null || platform == null) return;
+            if ((!cover && !safeGroundMaterial) || !platform) return;
             float top = floor.max.y;
             foreach (var renderer in platform.GetComponentsInChildren<Renderer>())
                 if (!TightropeOutline.IsOutlineRenderer(renderer))
                     top = Mathf.Max(top, generated.InverseTransformPoint(renderer.bounds.max).y);
+            if (cover)
+            {
+                cover.localPosition = new Vector3(floor.center.x, top + SafeGroundLift, floor.center.z);
+                cover.localScale = new Vector3(floor.size.x, 1, floor.size.z);
+                return;
+            }
             var green = new GameObject(platform.name + "SafeGround");
             green.transform.SetParent(generated, false);
             green.transform.localPosition = new Vector3(floor.center.x, top + SafeGroundLift, floor.center.z);
