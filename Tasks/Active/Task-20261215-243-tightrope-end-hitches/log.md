@@ -20,3 +20,4 @@
 - EditMode 카메라 캐시 3건과 VenueRenderingTests 10건 모두 통과. 대기실 화면 셰이더 오류와 장소별 패스 선택을 확인했다. verify-knowledge는 25개 폴더 통과. Unity가 검사 중 기록한 동적 글꼴 캐시 3개는 로컬에 백업하고 제출에서 제외했다.
 
 - 2026-12-15 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+- [PR #526](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/526) · dev 대상 정식 제출, PM 팀 검토 요청. 별도 실행한 테스트 결과는 위에 기록했다. 기존 비공개 에셋 및 로컬 첨부파일은 제외했다.
