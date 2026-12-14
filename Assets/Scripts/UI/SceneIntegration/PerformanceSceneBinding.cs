@@ -5,6 +5,7 @@ using CurtainCall.HumanCannon;
 using CurtainCall.Network.PlayerSync;
 using CurtainCall.Player;
 using CurtainCall.Reward;
+using CurtainCall.Settings;
 using CurtainCall.Sound;
 using CurtainCall.Tightrope;
 using CurtainCall.Tightrope.Fire;
@@ -82,6 +83,12 @@ namespace CurtainCall.UI.SceneIntegration
         void OnEnable()
         {
             if (!Application.isPlaying) return;
+            // The first death or results cue otherwise loads the entire audio catalogue
+            // synchronously on both peers. Start the read while the performance loads.
+            var route = GameSettings.Base.SpaceTransition;
+            var scene = gameObject.scene.name;
+            if (scene == route.TightropeScene || scene == route.HumanCannonScene)
+                Resources.LoadAsync<SoundCatalog>(SoundCatalog.ResourcePath);
             if (sharedScene) CommonUiSceneLoader.Register(this);
             if (legacyBalance != null)
             {
@@ -102,6 +109,19 @@ namespace CurtainCall.UI.SceneIntegration
         }
 
         HudRoleCard goal;
+        bool preparedHud;
+        HudRoleCard pendingVote;
+
+        internal HudRoleCard TakePreparedVote(Transform parent)
+        {
+            if (!pendingVote || pendingVote.transform.parent != parent) return null;
+            var card = pendingVote;
+            pendingVote = null;
+            card.transform.SetAsLastSibling();
+            card.gameObject.SetActive(true);
+            return card;
+        }
+
         void HideGoal() { if(goal && !goal.Closing)goal.Close(true);goal=null; }
         void UpdateGoal(bool visible)
         {
@@ -111,11 +131,37 @@ namespace CurtainCall.UI.SceneIntegration
             var cue=humanCannon ? profile.cannonGoal : profile.ropeGoal;
             var input=NetworkPlayer.Local.GetComponent<PlayerInputReader>();
             goal=HudUIManager.Current.ShowObjective(PerformanceHudProfile.Format(cue.body,input),transform,PerformanceHudProfile.Format(cue.title,input));
+            if (preparedHud) return;
+            var route = GameSettings.Base.SpaceTransition;
+            var scene = gameObject.scene.name;
+            if (scene != route.TightropeScene && scene != route.HumanCannonScene) return;
+            preparedHud = true;
+            // The objective has now created the HUD's dynamic fallback fonts. The additive
+            // tooltip canvas owns a separate atlas, so prepare it independently.
+            var manager = HudUIManager.Current;
+            // Prime the first vote prefab alongside the objective. It has no owner,
+            // callbacks, timer or input until the existing vote path actually opens it.
+            var template = manager.prefabs[(int)HudRole.Vote];
+            if (template) {
+                pendingVote = Instantiate(template, manager.transform, false);
+                pendingVote.gameObject.SetActive(false);
+            }
+            if (manager.TryGetComponent(out UiRuntimeFontFallback cards)) {
+                var text = profile.GuideCharacters(humanCannon);
+                if (pendingVote) cards.WarmUpLocalText(pendingVote.transform, text);
+                else cards.WarmUpCharacters(text);
+            }
+            if (humanCannon && CommonPerformanceUI.Current &&
+                CommonPerformanceUI.Current.TryGetComponent(out UiRuntimeFontFallback tips))
+                tips.WarmUpCharacters(HumanCannonUiBinding.LiftCharacters);
         }
 
         void OnDisable()
         {
             if (!Application.isPlaying) return;
+            if (pendingVote) Destroy(pendingVote.gameObject);
+            pendingVote = null;
+            preparedHud = false;
             SetBalanceWarning(false);
             HideGoal();
             bool owned = !sharedScene || CommonUiSceneLoader.CurrentSpace == this;

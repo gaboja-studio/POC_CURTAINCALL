@@ -19,6 +19,10 @@ namespace CurtainCall.UI.SceneIntegration
         public void WarmUpLocalText(Transform root, string text)
         {
             ApplyTo(root, true);
+            WarmUpCharacters(text);
+        }
+        internal void WarmUpCharacters(string text)
+        {
             foreach (var font in generated.Values)
             {
                 font.isMultiAtlasTexturesEnabled = true;

@@ -44,6 +44,16 @@ namespace CurtainCall.UI.SceneIntegration
         public bool BlackVisible => curtain != null ? curtain.IsBusy : black != null && black.alpha > .99f;
         HudRoleCard deathNotice;
         public HudRoleCard TeamWarning {get;private set;}
+        const string LocalDeathText = "사망한 단원의 호응도가 절반으로 줄어듭니다";
+        const string TeamDeathText = "해당 단원의 호응도가 절반으로 줄어듭니다";
+        const string LocalDeathTitle = "사망했습니다";
+        const string ForfeitTitle = "공연 포기";
+        const string ForfeitQuestion = "공연을 포기하고 대기실로 돌아갈까요?";
+        const string ForfeitContinue = "계속하기";
+        const string ForfeitAccept = "포기하기";
+        internal const string NoticeCharacters = LocalDeathText + TeamDeathText + LocalDeathTitle + ForfeitTitle +
+            ForfeitQuestion + ForfeitContinue + ForfeitAccept + GraceTitle + "단원 0123456789, · [Z] [X] 버튼에 표시된 키로 선택 초 후에 공연이 종료됩니다";
+
         // 첫 생존 도착 뒤 종료 여유 시간 안내(상단 시스템 안내, 2026-11-13).
         const string GraceTitle = "공연 종료 알림";
         HudRoleCard graceNotice;
@@ -144,7 +154,7 @@ namespace CurtainCall.UI.SceneIntegration
                 deathNotice.SetText(deathNotice.Content, deathNotice.Title + " · " + message);
                 return;
             }
-            TeamWarning=HudUIManager.Current.ShowDeathWarning("해당 단원의 호응도가 절반으로 줄어듭니다",transform,message,2);
+            TeamWarning=HudUIManager.Current.ShowDeathWarning(TeamDeathText,transform,message,2);
         }
         void ObserveFinishGrace()
         {
@@ -214,9 +224,9 @@ namespace CurtainCall.UI.SceneIntegration
             forfeitAsked = snapshot.Performance.Id;
             forfeitStarted = Time.unscaledTimeAsDouble;
             if (forfeitPanel == null) forfeitPanel = gameObject.AddComponent<CurtainCall.WaitingRoom.RehearsalVotePanel>();
-            forfeitPanel.Show("공연 포기", "공연을 포기하고 대기실로 돌아갈까요?",
-                new HudVoteChoice("계속하기", true, HideForfeit),
-                new HudVoteChoice("포기하기", true, Forfeit));
+            forfeitPanel.Show(ForfeitTitle, ForfeitQuestion,
+                new HudVoteChoice(ForfeitContinue, true, HideForfeit),
+                new HudVoteChoice(ForfeitAccept, true, Forfeit));
             forfeitPanel.SetTimerGauge(1f);
         }
 
@@ -245,7 +255,7 @@ namespace CurtainCall.UI.SceneIntegration
             // 포기한 사람은 정산만 사망과 같다. 사망 경고 없이 그 자리 그대로 결과를 본다.
             if (rewards.EndedByForfeit && local.State == PlayerState.Normal) return;
             float duration = PerformanceEndingSettings.Current != null ? PerformanceEndingSettings.Current.deathNoticeSeconds : 2;
-            deathNotice = HudUIManager.Current.ShowDeathWarning("사망한 단원의 호응도가 절반으로 줄어듭니다",transform,"사망했습니다",Mathf.Max(.1f,duration),
+            deathNotice = HudUIManager.Current.ShowDeathWarning(LocalDeathText,transform,LocalDeathTitle,Mathf.Max(.1f,duration),
                 SoundSituations.PerformanceLocalDeath);
         }
         public void PresentResult(PerformanceResult result)

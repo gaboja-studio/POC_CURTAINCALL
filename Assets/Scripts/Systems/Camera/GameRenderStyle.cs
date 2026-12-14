@@ -110,7 +110,8 @@ namespace CurtainCall.Cameras
             if (!SpaceRoute.TryFind(sceneName, GameSettings.Base.SpaceTransition, out var space)) return -1;
             return space switch
             {
-                SpaceId.WaitingRoom or SpaceId.EscapeRoute => 0,
+                SpaceId.WaitingRoom => 3,
+                SpaceId.EscapeRoute => 0,
                 SpaceId.Performance => 1,
                 _ => -1
             };

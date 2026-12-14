@@ -58,12 +58,13 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 yield return OpenCannonWaitingRoom(1,"Night");
                 var board=Static("CurtainCall.WaitingRoom.ScheduleBoard","Instance");
                 for(int day=2; day<=3; day++) for(int slot=0;slot<2;slot++)
-                    Call(board,"Set",day,slot,day==2 && slot==0 ? "HumanCannon" : "Tightrope",1);
-                Assert.AreEqual("RehearsalRequired",Call(board,"Confirm").ToString());
+                    if(day!=2 || slot!=0) Assert.AreEqual("None",Call(board,"Set",day,slot,"Tightrope",1).ToString());
+                // Selecting the show now opens the vote immediately. Confirm is a compatibility no-op.
+                Assert.AreEqual("RehearsalRequired",Call(board,"Set",2,0,"HumanCannon",1).ToString());
                 yield return null;yield return null;yield return Press(Key.X);
                 Assert.IsFalse((bool)Priv(CannonLesson,"prompt"),"거절 키로 실제 투표가 닫힘");
                 Assert.IsFalse(CannonFlag("IsActive"));
-                Assert.AreEqual("RehearsalRequired",Call(board,"Confirm").ToString());
+                Assert.AreEqual("RehearsalRequired",Call(board,"Set",2,0,"HumanCannon",1).ToString());
                 yield return null;yield return null;yield return Press(Key.J);
                 yield return CannonWait(()=>CannonFlag("IsActive"),5,"변경한 수락 키로 실제 리허설 시작");
             } finally {

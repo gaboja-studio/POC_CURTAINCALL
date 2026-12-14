@@ -78,7 +78,11 @@ namespace CurtainCall.UI.SceneIntegration
             int kept=0, capacity=presentation.For(role).Capacity;
             foreach(var old in cards)
                 if(old && old.gameObject.activeSelf && old.role==role && old.UpperRightEvent==upperRightEvent && ++kept>=capacity)old.Close(true);
-            var card = Instantiate(skin ? skin : prefabs[(int)role],transform,false);
+            HudRoleCard card = null;
+            if (role == HudRole.Vote && !skin && PerformanceEndingPresentation.Current &&
+                owner == PerformanceEndingPresentation.Current.transform && CommonUiSceneLoader.CurrentSpace)
+                card = CommonUiSceneLoader.CurrentSpace.TakePreparedVote(transform);
+            if (!card) card = Instantiate(skin ? skin : prefabs[(int)role],transform,false);
             if(card.TryGetComponent<HudEventAppearance>(out var style)) style.Select(kind);
             if (upperRightEvent)
             {

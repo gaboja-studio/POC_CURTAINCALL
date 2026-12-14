@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CurtainCall.CharacterArt;
+using CurtainCall.Settings;
 using CurtainCall.Tightrope;
 using UnityEngine;
 
@@ -331,7 +332,10 @@ namespace CurtainCall.Player
                 hand.glove.AlignSleeveRoll();
                 if (hand.planted && !hand.attachment.Reused)
                 {
-                    hand.glove.Close(hand.segment, hand.site);
+                    // Replanting runs for every visible performer on every peer. The regular
+                    // joint wrap is enough here. Reserve the full skin/mesh fit for hanging.
+                    bool onStage = course.gameObject.scene.name == GameSettings.Base.SpaceTransition.TightropeScene;
+                    hand.glove.Close(hand.segment, hand.site, refineThumb: !onStage);
                     hand.wrapped = true;
                 }
             }
@@ -740,7 +744,7 @@ namespace CurtainCall.Player
                 }
             }
 
-            public void Close(HangGripGeometry shape, Vector3 site)
+            public void Close(HangGripGeometry shape, Vector3 site, bool refineThumb = true)
             {
                 // The thumb has a saddle joint and opposes the four flexion chains.
                 Quaternion saddle = Quaternion.identity;
@@ -803,7 +807,7 @@ namespace CurtainCall.Player
                     thumbFlex[i] = bestAngle;
                 }
                 for (int first = 3; first < 15; first += 3) WrapFinger(first, shape);
-                if (gloveOffset.sqrMagnitude > 0f)
+                if (refineThumb && gloveOffset.sqrMagnitude > 0f)
                     ropeThumb?.Fit(shape, joints, start, ends[0], saddle, thumbFlex);
                 for (int i = 0; i < 3; i++)
                 {
