@@ -89,3 +89,10 @@
 - VenueRenderingTests 5개 메서드를 에디터에서 실행했고 모두 통과했다. UnityEditor.Search.SearchDatabase 인덱스 예외 재발과 첫 외줄타기 진입 지연(실행 요청부터 완료까지 26초, 재확인 15초)이 있었다. 플레이와 캡처는 정상 완료했다. 임시 스크립트와 메타는 프로젝트 밖으로 회수했다. 별도 빌드, 4인 플레이, 제출은 진행하지 않았다.
 
 - 2026-12-14 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+
+## 2026-12-14 · 제출과 플레이 확인
+
+- 제출 전 origin/dev 32f1f114 및 비공개 origin/main 49f963806을 재확인했다. 게임 [PR #519](https://github.com/gaboja-studio/POC_CURTAINCALL/pull/519)와 비공개 에셋 [PR #37](https://github.com/gaboja-studio/CURTAINCALL_PaidAssets/pull/37)을 초안으로 등록했다. 두 PR 모두 미병합이다.
+- 에셋 9be6fbb5a와 LFS 14개를 업로드했다. 게임 저장소의 사전 검사가 비공개 main에 아직 없는 커밋 참조를 거부해 dev의 기존 참조를 유지했다. 에셋 PR 병합 후 게임 PR의 참조를 갱신하고 새 체크아웃에서 시작 화면과 두 무대를 확인해야 한다.
+- Start 씬을 에셋 9be6fbb5a가 적용된 작업 폴더에서 열었다. 로고 원본과 작업 폴더의 PNG 해시가 같다. Unity 편집기 창 처리 중 DockArea 예외가 기록됐다. 게임 코드에서 발생한 예외로 확인되지는 않았다.
+- 제출 도구 미리보기에서 작업 폴더 미저장 경고를 확인했다. Unity 재임포트 및 로컬 설정, StageFitting.cs의 파일 끝 빈 줄은 PR에서 제외했다. git diff --check 및 에셋 검사 통과 후 GitHub CLI로 등록했다. 앞선 작업 검사 이후 게임 동작 변경은 없다.
