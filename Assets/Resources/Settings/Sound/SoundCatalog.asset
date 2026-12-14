@@ -24,7 +24,7 @@ MonoBehaviour:
       \uC885\uC18C\uB9AC\uB97C \uB300\uCCB4.\n\uC6D0\uBCF8: Fun Casual Sounds / game_over_dark_bell_chime_01
       (5.1\uCD08 \u2192 \uC2DC\uD2B8 0:03\uC5D0 \uB9DE\uCDB0 3\uCD08, \uB05D 0.8\uCD08
       \uD398\uC774\uB4DC)"
-    enabled: 1
+    enabled: 0
     clips:
     - {fileID: 8300000, guid: e54ed0fc4f32b36469f4f3a6e50a28c3, type: 3}
     category: 0
@@ -962,7 +962,7 @@ MonoBehaviour:
     label: "\uD0C0\uC774\uBA38 \uC885\uB8CC\uC74C"
     description: "\uD734\uC2DD \uC2DC\uAC04\u00B7\uD0C8\uCD9C\uB85C \uC81C\uD55C \uC2DC\uAC04\uC774 0\uC774 \uB410\uC744 \uB54C \uC7AC\uC0DD."
     cueId: UI-907
-    enabled: 1
+    enabled: 0
     volumeScale: 1
   - key: menu.button-hover
     label: "\uBC84\uD2BC \uB9C8\uC6B0\uC2A4 \uC62C\uB9BC\uC74C"
@@ -1083,7 +1083,7 @@ MonoBehaviour:
     description: "\uC26C\uB294 \uC2DC\uAC04 \uC885\uB8CC 60\uCD08 \uC804 \uBB34\uB300
       \uBCF5\uADC0 \uC18C\uC9D1 \uBC30\uB108\uAC00 \uB730 \uB54C. ExplorationTimerView.Show"
     cueId: UI-104
-    enabled: 1
+    enabled: 0
     volumeScale: 1
   - key: performance.local-death
     label: "\uACF5\uC5F0 \uC911 \uB0B4 \uC0AC\uB9DD"
