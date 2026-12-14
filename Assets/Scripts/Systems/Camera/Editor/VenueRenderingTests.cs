@@ -13,6 +13,38 @@ namespace CurtainCall.Cameras.EditorTools
             .GetMethod("VenuePass", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { name });
 
         [Test]
+        public void AutomaticLookDoesNotInheritAnOldManualPalette()
+        {
+            const string auto = "CurtainCall.Settings.VenueLook";
+            const string manual = "CurtainCall.Settings.ScreenLook";
+            const string current = "CurtainCall.Settings.ScreenLookV2";
+            var keys = new[] { auto, manual, current };
+            var previous = System.Array.ConvertAll(keys, k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null);
+            try
+            {
+                PlayerPrefs.DeleteKey(current);
+                PlayerPrefs.SetInt(auto, 0);
+                PlayerPrefs.SetInt(manual, (int)GameRenderStyle.ScreenLook.Poster);
+                Assert.AreEqual(GameRenderStyle.ScreenLook.Automatic, GameRenderStyle.Look);
+                foreach (var look in new[] { GameRenderStyle.ScreenLook.Poster, GameRenderStyle.ScreenLook.Automatic,
+                                             GameRenderStyle.ScreenLook.Original })
+                {
+                    GameRenderStyle.Look = look;
+                    Assert.AreEqual((int)look, PlayerPrefs.GetInt(current));
+                    Assert.AreEqual(look, GameRenderStyle.Look);
+                }
+                PlayerPrefs.SetInt(current, 99);
+                Assert.AreEqual(GameRenderStyle.DefaultLook, GameRenderStyle.Look);
+            }
+            finally
+            {
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i].HasValue) PlayerPrefs.SetInt(keys[i], previous[i].Value);
+                    else PlayerPrefs.DeleteKey(keys[i]);
+            }
+        }
+
+        [Test]
         public void ObservationLensFollowsBothSidesWithinFixedRing()
         {
             var type = typeof(GameRenderStyle).Assembly.GetType("CurtainCall.ArtDirection.HouseGaze", true);

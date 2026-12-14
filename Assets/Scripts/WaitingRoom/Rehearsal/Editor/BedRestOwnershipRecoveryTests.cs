@@ -48,7 +48,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
             Set(run, "localReady", true);
             owner = Player(); Local(owner); owner.SetRestingBed(0);
             rest = Make("Bed recovery view").AddComponent<BedRestView>();
-            rest.Begin(new Bounds(Vector3.zero, new Vector3(2, .5f, 1)), Quaternion.identity);
+            rest.Begin(Vector3.zero, Quaternion.identity);
             Assert.IsTrue(rest.IsResting);
         }
 
@@ -96,16 +96,20 @@ namespace CurtainCall.WaitingRoom.EditorTools
         public void OfflineDevelopmentBedDoesNotRequireANetworkAvatar()
         {
             Call(rest, "End"); Local(null); Set(run, "localReady", true);
-            rest.Begin(new Bounds(Vector3.zero, Vector3.one), Quaternion.identity);
+            rest.Begin(Vector3.zero, Quaternion.identity);
             Call(rest, "Update");
             Assert.IsTrue(rest.IsResting);
         }
 
-        NetworkBedPose PoseAtBed(out PlayerModelSlot slot, out GameObject modelPrefab)
+        NetworkBedPose PoseAtBed(out PlayerModelSlot slot, out GameObject modelPrefab, NightBed nightBed = null)
         {
-            var bed = new GameObject("Bed pose test");
-            objects.Add(bed);
-            var nightBed = bed.AddComponent<NightBed>();
+            if (nightBed == null)
+            {
+                var bed = new GameObject("Bed pose test");
+                objects.Add(bed);
+                nightBed = bed.AddComponent<NightBed>();
+            }
+            Call(nightBed, "Awake");
             owner.SetRestingBed(nightBed.BedIndex);
             Assert.That(owner.RestingBed, Is.GreaterThanOrEqualTo(0));
             slot = owner.gameObject.AddComponent<PlayerModelSlot>();
@@ -118,6 +122,26 @@ namespace CurtainCall.WaitingRoom.EditorTools
             Assert.IsTrue(pose.IsLying);
             Assert.IsFalse(slot.CurrentModel.GetComponent<HumanoidModel>().Animator.enabled);
             return pose;
+        }
+
+        [Test]
+        public void SleepingPerformerRestsOnCurrentDormitoryMattress()
+        {
+            var bed = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Resources/Prefabs/LevelObjects/가구·소품/BedA.prefab"));
+            objects.Add(bed);
+            bed.transform.position = new Vector3(5, 2, -3);
+            var night = bed.GetComponent<NightBed>();
+            var pose = PoseAtBed(out var slot, out _, night);
+            var mattress = night.MattressCenter;
+            Assert.AreEqual(bed.transform.position.y + 1.051f, mattress.y, .015f);
+            var lowest = (float)Call(pose, "Lowest");
+            Assert.AreEqual(mattress.y, lowest, .02f, "누운 단원의 등이 새 매트리스 윗면에 닿는다");
+            var hips = slot.CurrentModel.GetComponent<HumanoidModel>().Animator.GetBoneTransform(HumanBodyBones.Hips);
+            Assert.Greater(hips.position.y, mattress.y);
+            owner.SetRestingBed(-1);
+            Call(pose, "LateUpdate");
+            Assert.IsFalse(pose.IsLying);
         }
 
         [Test]
@@ -210,11 +234,11 @@ namespace CurtainCall.WaitingRoom.EditorTools
                 Assert.AreEqual(parts, owner.LostParts); Assert.AreEqual(parts, condition.LostParts);
                 Assert.AreEqual(PlayerState.Normal, owner.State);
                 // A late Begin call must not recreate a camera after the handoff.
-                rest.Begin(new Bounds(Vector3.zero, Vector3.one), Quaternion.identity);
+                rest.Begin(Vector3.zero, Quaternion.identity);
                 Assert.IsFalse(rest.IsResting);
             });
             Set(run, "localReady", true);
-            rest.Begin(new Bounds(Vector3.zero, Vector3.one), Quaternion.identity);
+            rest.Begin(Vector3.zero, Quaternion.identity);
             Assert.IsTrue(rest.IsResting, "Normal bed use must recover after rehearsal ends.");
         }
 

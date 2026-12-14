@@ -18,24 +18,18 @@ namespace CurtainCall.StartLobby
             set => PlayerPrefs.SetInt(HideNearbyCharacterKey, value ? 1 : 0);
         }
 
-        const string ScreenLookKey = "CurtainCall.Settings.ScreenLook";
-        const string VenueLookKey = "CurtainCall.Settings.VenueLook";
-        // Keep the last manual choice intact for menus and for returning to a fixed look.
-        public static bool VenueLook
+        // Start from the project default once on upgrade. Old ScreenLook and VenueLook
+        // could disagree, so keep those keys untouched and save one choice going forward.
+        const string ScreenLookKey = "CurtainCall.Settings.ScreenLookV2";
+        public static Cameras.GameRenderStyle.ScreenLook ScreenLook
         {
-            get => PlayerPrefs.GetInt(VenueLookKey, Settings.GameSettings.Base.Rendering.VenueLook ? 1 : 0) == 1;
-            set => PlayerPrefs.SetInt(VenueLookKey, value ? 1 : 0);
-        }
-        const int LastScreenLook = (int)Cameras.GameRenderStyle.ScreenLook.PerformanceFeed;
-
-        /// <summary>
-        /// 이 화면의 장면 화면 스타일(Task-231). -1이면 게임 설정(BaseGameSettings 화면 질감)을 따른다.
-        /// 0 리썰 질감, 1 리썰 질감·약한 디더, 2 감시카메라 방송, 3 서커스 포스터 팔레트, 4 AI 공연 기록.
-        /// </summary>
-        public static int ScreenLook
-        {
-            get => Mathf.Clamp(PlayerPrefs.GetInt(ScreenLookKey, -1), -1, LastScreenLook);
-            set => PlayerPrefs.SetInt(ScreenLookKey, Mathf.Clamp(value, -1, LastScreenLook));
+            get
+            {
+                int saved = PlayerPrefs.GetInt(ScreenLookKey, -1);
+                return saved >= 0 && saved <= (int)Cameras.GameRenderStyle.ScreenLook.Original
+                    ? (Cameras.GameRenderStyle.ScreenLook)saved : Cameras.GameRenderStyle.DefaultLook;
+            }
+            set => PlayerPrefs.SetInt(ScreenLookKey, (int)value);
         }
 
         const string ShowBloodEffectKey = "CurtainCall.Settings.ShowBloodEffect";

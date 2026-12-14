@@ -54,6 +54,12 @@ namespace CurtainCall.Cameras
         {
             Restore();
             if (camera != Camera.main || director == null || director.LocalPlayer == null) return;
+            // The bed camera frames the posed model, which is offset from the standing player root.
+            if (director.LocalPlayer.TryGetComponent<WaitingRoom.NetworkBedPose>(out var bed) && bed.IsLying)
+            {
+                hiddenNearby = false;
+                return;
+            }
             bool nearEnabled = ClientSettings.HideNearbyCharacter && director.CanHideNearbyModel && director.CurrentView != null;
             if (nearEnabled)
             {

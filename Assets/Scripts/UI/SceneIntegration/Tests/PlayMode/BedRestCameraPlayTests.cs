@@ -30,18 +30,20 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Call(bed, "Interact");
             var view = bed.transform.Find("BedRestCamera");
             Assert.IsNotNull(view, "눕기 카메라가 생겨야 한다");
-            float lowest = 90f, until = Time.realtimeSinceStartup + 8f;
+            float highest = 0f, until = Time.realtimeSinceStartup + 8f;
+            var center = (Vector3)Get(bed, "MattressCenter");
             bool morning = false;
             while (Time.realtimeSinceStartup < until && view != null)
             {
                 var e = view.eulerAngles;
                 Assert.AreEqual(0f, Mathf.DeltaAngle(0, e.z), .5f, "화면이 옆으로 기울면 안 된다");
                 Assert.AreEqual(0f, Mathf.DeltaAngle(yaw, e.y), .5f, "좌우 시선 방향을 유지한다");
-                lowest = Mathf.Min(lowest, Mathf.DeltaAngle(0, e.x));
+                highest = Mathf.Max(highest, Mathf.DeltaAngle(0, e.x));
+                Assert.Greater(Vector3.Dot(view.forward, (center - view.position).normalized), .98f, "침대 중앙을 벗어나지 않는다");
                 morning |= Field(State, "Phase").ToString() == "RestTime";
                 yield return null;
             }
-            Assert.Less(lowest, -70f, "누우면 천장을 본다");
+            Assert.Greater(highest, 70f, "누운 단원을 위에서 본다");
             Assert.IsTrue(morning, "아침 쉬는 시간으로 넘어간다");
             Assert.IsTrue(view == null, "일어나면 눕기 카메라를 정리한다");
         }

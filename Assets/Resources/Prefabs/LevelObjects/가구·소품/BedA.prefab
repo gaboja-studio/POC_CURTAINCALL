@@ -68,6 +68,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurtainCall.WaitingRoom.NightBed
   body: {fileID: 0}
+  bedOrder: 0
+  mattressHeight: 1.076
 --- !u!1 &3403527339526169328
 GameObject:
   m_ObjectHideFlags: 0

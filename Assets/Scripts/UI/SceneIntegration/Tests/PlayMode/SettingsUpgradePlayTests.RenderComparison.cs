@@ -273,6 +273,9 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             var root = new GameObject("Render comparison pixel fixture");
             var target = new RenderTexture(64, 64, 24, RenderTextureFormat.ARGB32);
             var image = new Texture2D(64, 64, TextureFormat.RGB24, false);
+            var savedGraphics = CaptureGraphics();
+            var screenLook = T(ComparisonType).GetProperty("Look");
+            void Choose(string name) => screenLook.SetValue(null, Enum.Parse(screenLook.PropertyType, name));
             Material cloth = null;
             Camera MakeCamera()
             {
@@ -345,6 +348,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 Assert.AreEqual(1, flat.Distinct().Count(), "Uniform camera clear before dithering");
 
                 project.Author(true, true);
+                Choose("LowFi");
                 ApplyRenderDefaults();
                 var dithered = Patch(Read(first), 4, 12);
                 Assert.Greater(dithered.Distinct().Count(), 1, "Screen-space dither must vary a uniform field.");
@@ -352,6 +356,48 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 first.tag = "Untagged";
                 var replacement = MakeCamera();
                 CollectionAssert.AreEqual(dithered, Patch(Read(replacement), 4, 12));
+                Choose("Original");
+                CollectionAssert.AreEqual(flat, Patch(Read(replacement), 4, 12));
+                Choose("Automatic");
+                var automatic = Read(replacement);
+                Choose("Poster");
+                var poster = Read(replacement);
+                Assert.IsFalse(automatic.SequenceEqual(poster), "Poster must visibly change the frame");
+                Choose("Automatic");
+                CollectionAssert.AreEqual(automatic, Read(replacement), "Automatic must drop the previous manual palette");
+
+                // Keep the same camera and the waiting room loaded across additive scene changes.
+                var initial = SceneManager.GetActiveScene();
+                var venues = new System.Collections.Generic.List<Scene>();
+                Color32[] At(string name)
+                {
+                    var scene = SceneManager.GetSceneByName(name);
+                    if (!scene.isLoaded)
+                    {
+                        scene = SceneManager.CreateScene(name);
+                        venues.Add(scene);
+                    }
+                    Assert.IsTrue(SceneManager.SetActiveScene(scene));
+                    return Read(replacement);
+                }
+                try
+                {
+                    var lobby = At("Lobby");
+                    var backstage = At("WaitingRoom");
+                    var show = At("Tightrope");
+                    Assert.IsFalse(lobby.SequenceEqual(backstage));
+                    Assert.IsFalse(backstage.SequenceEqual(show));
+                    CollectionAssert.AreEqual(show, At("HumanCannon"));
+                    CollectionAssert.AreEqual(backstage, At("escape_route"));
+                    CollectionAssert.AreEqual(backstage, At("WaitingRoom"));
+                    CollectionAssert.AreEqual(lobby, At("Lobby"));
+                }
+                finally
+                {
+                    SceneManager.SetActiveScene(initial);
+                    foreach (var scene in venues) SceneManager.UnloadSceneAsync(scene);
+                }
+                Choose("LowFi");
 
                 DevCache.SetValue(null, true);
                 SetComparison("Dither", false);
@@ -367,6 +413,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             }
             finally
             {
+                RestoreGraphics(savedGraphics);
                 RenderSettings.fog = fog;
                 Object.DestroyImmediate(root);
                 foreach (var c in mains) if (c) c.tag = "MainCamera";
