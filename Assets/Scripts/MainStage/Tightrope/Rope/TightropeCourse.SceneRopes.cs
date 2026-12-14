@@ -11,6 +11,22 @@ namespace CurtainCall.Tightrope
         [SerializeField] bool independentSceneRopes;
         public bool HasIndependentRopes => useSceneGeometry && independentSceneRopes;
 
+        // 연습실 줄은 같은 굵기의 모듈을 길이 방향으로 반복한다. 끝 장식과 비활성 구형 줄은 제외한다.
+        static float WalkingModuleWidth(Transform support)
+        {
+            var visual = support.Find("Visual");
+            if (!visual) return 0f;
+            foreach (var view in visual.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!view.enabled || !view.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh
+                    || filter.sharedMesh.name != "WalkingRopeUnit" || TightropeOutline.IsOutlineRenderer(view)) continue;
+                var size = filter.sharedMesh.bounds.size;
+                var m = support.worldToLocalMatrix * view.transform.localToWorldMatrix;
+                return Mathf.Abs(m.m00) * size.x + Mathf.Abs(m.m01) * size.y + Mathf.Abs(m.m02) * size.z;
+            }
+            return 0f;
+        }
+
         public Vector3 TraversalForwardAt(Vector3 position, Vector3 enteringForward)
             => OrientTraversalForward(ForwardAt(position), enteringForward);
 
