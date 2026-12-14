@@ -11,15 +11,43 @@ namespace CurtainCall.StartLobby
         [SerializeField] Vector2 rightTop = new(380, 300), rightEnd = new(380, 100);
         float breeze;
 
-        public void SetEndpoints(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float sway)
+        [SerializeField] RectTransform sign;
+#if UNITY_EDITOR
+        Matrix4x4 lastTransform;
+        Rect lastRect;
+
+        void Update()
         {
-            leftTop = a; leftEnd = b; rightTop = c; rightEnd = d; breeze = sway;
+            if (Application.isPlaying || !sign) return;
+            if (lastTransform == sign.localToWorldMatrix && lastRect == sign.rect) return;
+            lastTransform = sign.localToWorldMatrix;
+            lastRect = sign.rect;
+            SetVerticesDirty();
+        }
+#endif
+
+        public void Animate(float sway)
+        {
+            breeze = sway;
             SetVerticesDirty();
         }
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
+            if (sign)
+            {
+                // Use the same brass ring attachment points in both the editor and the player.
+                var rect = sign.rect;
+                Vector2 Ring(float x, float y) => rectTransform.InverseTransformPoint(
+                    sign.TransformPoint(rect.position + Vector2.Scale(rect.size, new Vector2(x, y))));
+                var left = Ring(.107f, .77f);
+                var right = Ring(.907f, .765f);
+                float top = rectTransform.rect.yMax + 16f;
+                Rope(vh, new Vector2(left.x, top), left + Vector2.up * 4, 0f);
+                Rope(vh, new Vector2(right.x, top), right + Vector2.up * 4, 1.7f);
+                return;
+            }
             Rope(vh, leftTop, leftEnd, 0f);
             Rope(vh, rightTop, rightEnd, 1.7f);
         }

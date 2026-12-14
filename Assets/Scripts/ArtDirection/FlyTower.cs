@@ -76,6 +76,9 @@ namespace CurtainCall.ArtDirection
                 mesh.Box((a+b)*.5f, new Vector3(w,d,dir.magnitude), Quaternion.LookRotation(dir,up), tint);
             }
 
+            // Move the whole bay (including its curtain) clear of the first gate at z=47.
+            float LiftZ(int index) => cannon && index == 1 ? 40.5f : 11 + 32 * index;
+
             public Mesh Make()
             {
                 for (int s = -1; s <= 1; s += 2)
@@ -85,7 +88,7 @@ namespace CurtainCall.ArtDirection
                     for (int row=0; row<2; row++) Gallery(s, -7.75f-row*10.6f);
                     for (int i=0; i<6; i++)
                     {
-                        float z = 11 + 32*i;
+                        float z = LiftZ(i);
                         Lift(s, z, i);
                         Wing(s, z);
                     }
@@ -95,15 +98,18 @@ namespace CurtainCall.ArtDirection
                         var axle = Understage.HoistCenter(i, s, cannon, out float radius);
                         float z = axle.z;
                         var drum = axle + X * (s * (cannon ? 1.55f : 1.2f));
+                        // Match the cannon wheel diameter and leave the balcony speakers clear.
                         var motor = tower.drive.Mount(axle + X * (s * radius * .94f),
-                            Quaternion.LookRotation(-s * X), radius * 2.65f);
+                            Quaternion.LookRotation(-s * X), radius * (cannon ? 2.05f : 2.65f));
                         if (!motor) Box(drum + X*s*1.2f, 3.4f,.78f,.78f,Patina);
                         else Beam(axle + X * (s * radius * .24f), drum + X * (s * 1.25f), .78f, .78f, Patina);
                         for (int k=-1; k<=1; k+=2)
                         {
                             var foot = new Vector3(s*(wing+1.24f),-7.55f,z+k*8);
                             Beam(drum+X*s*1.25f,foot,.68f,.44f,Steel);
-                            Beam(drum+X*s*1.25f,new Vector3(wing*s,lintel-1,z+k*14),.22f,.24f,Frame);
+                            // Offset hoists still return to the two neighbouring lift frames.
+                            float anchor = LiftZ(k < 0 ? i : i+1) - k*2;
+                            Beam(drum+X*s*1.25f,new Vector3(wing*s,lintel-1,anchor),.22f,.24f,Frame);
                         }
                     }
                 }

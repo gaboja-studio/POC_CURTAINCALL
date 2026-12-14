@@ -19,6 +19,9 @@ namespace CurtainCall.StartLobby
         public GameObject lanPage;
         public SettingsPanel settingsPage;
         public bool useCommonSettings;
+        [Header("시작 화면 연출")]
+        [SerializeField] StartMenuHangingTitle hangingTitle;
+        [SerializeField] StartMenuBackdrop backdrop;
         [Header("개발 및 라이선스")]
         public StartMenuCreditsSettings creditsSettings;
         StartMenuCreditsPanel creditsPanel;
@@ -28,6 +31,7 @@ namespace CurtainCall.StartLobby
         public Button join;
         public Button lan;
         public Button settings;
+        public Button credits;
         public Button quit;
 
         [Header("방 코드 참가")]
@@ -63,6 +67,7 @@ namespace CurtainCall.StartLobby
             join.onClick.AddListener(() => Show(Page.Join));
             lan.onClick.AddListener(() => Show(Page.Lan));
             settings.onClick.AddListener(() => Show(Page.Settings));
+            credits.onClick.AddListener(() => Show(Page.Credits));
             quit.onClick.AddListener(Quit);
             joinConfirm.onClick.AddListener(() => Run(JoinSession, true, true));
             joinBack.onClick.AddListener(() => Show(Page.Main));
@@ -73,10 +78,10 @@ namespace CurtainCall.StartLobby
             creditsPanel = StartMenuCreditsPanel.Create(this, creditsSettings != null ? creditsSettings :
                 Resources.Load<StartMenuCreditsSettings>(StartMenuCreditsSettings.ResourcePath));
             UiButtonSound.Bind(transform);
-            StartMenuHangingTitle.Attach(this);
+            if (hangingTitle) hangingTitle.Initialize(this);
             Show(Page.Main);
             SetStatus(flow.TakeMessage());
-            StartMenuBackdrop.Attach(this);
+            if (backdrop) backdrop.Initialize(this);
         }
 
         public void Show(Page page)
@@ -117,7 +122,7 @@ namespace CurtainCall.StartLobby
             {
                 controlStates.Clear();
                 foreach (var control in GetComponentsInChildren<Selectable>(true)) Lock(control);
-                foreach (var control in new Selectable[] { host, join, lan, settings, quit, joinConfirm, joinBack,
+                foreach (var control in new Selectable[] { host, join, lan, settings, credits, quit, joinConfirm, joinBack,
                     lanHost, lanJoin, lanBack, code, address }) Lock(control);
                 foreach (var page in new[] { mainPage, joinPage, lanPage, settingsPage != null ? settingsPage.gameObject : null })
                     if (page != null)

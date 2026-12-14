@@ -26442,7 +26442,7 @@ Transform:
   m_GameObject: {fileID: 8495440473050102933}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -14.430788, y: 0.04, z: 1.2861118}
+  m_LocalPosition: {x: -10.925004, y: 0.04, z: 2.9960585}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -36597,6 +36597,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8155959431745772664}
     m_Modifications:
+    - target: {fileID: 71500717, guid: 5697a9a014822354e84dd5e8c2543a8f, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 5520980032408272727, guid: c8dfd738819d15f4da88a11855fa34ab, type: 3}
     - target: {fileID: 1316873217772169941, guid: 5697a9a014822354e84dd5e8c2543a8f, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.2051657
@@ -38337,10 +38341,6 @@ PrefabInstance:
     - target: {fileID: 2380732746224821762, guid: 60f0750053df2ac4ba33261a3f10ae72, type: 3}
       propertyPath: m_Name
       value: Bed_D
-      objectReference: {fileID: 0}
-    - target: {fileID: 3564722299311109163, guid: 60f0750053df2ac4ba33261a3f10ae72, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3958525530083529247, guid: 60f0750053df2ac4ba33261a3f10ae72, type: 3}
       propertyPath: m_LocalScale.x
@@ -51156,10 +51156,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Bed_B
       objectReference: {fileID: 0}
-    - target: {fileID: 3564722299311109163, guid: 60f0750053df2ac4ba33261a3f10ae72, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.561
-      objectReference: {fileID: 0}
     - target: {fileID: 3958525530083529247, guid: 60f0750053df2ac4ba33261a3f10ae72, type: 3}
       propertyPath: m_LocalScale.x
       value: 1
@@ -51483,10 +51479,6 @@ PrefabInstance:
     - target: {fileID: 2380732746224821762, guid: 60f0750053df2ac4ba33261a3f10ae72, type: 3}
       propertyPath: m_Name
       value: Bed_C
-      objectReference: {fileID: 0}
-    - target: {fileID: 3564722299311109163, guid: 60f0750053df2ac4ba33261a3f10ae72, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.559
       objectReference: {fileID: 0}
     - target: {fileID: 3958525530083529247, guid: 60f0750053df2ac4ba33261a3f10ae72, type: 3}
       propertyPath: m_LocalScale.x

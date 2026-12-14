@@ -19,7 +19,10 @@ namespace CurtainCall.ArtDirection
         internal static Vector3 HoistCenter(int index, int side, bool cannon, out float radius)
         {
             radius = cannon ? 4.35f : 2.42f;
-            return new Vector3(side * (cannon ? 23.65f : 13.9f), cannon ? 5.8f : -4.5f, 27 + index * 32);
+            // The cannon wheel projects 2.5 m towards the 22 m deck edge. Move the
+            // fourth pair along the hall as well, outside the second gate's sweep.
+            float z = cannon && index == 3 ? 129.5f : 27 + index * 32;
+            return new Vector3(side * (cannon ? 25.15f : 13.9f), cannon ? 5.8f : -4.5f, z);
         }
 
         internal static void Build(Transform decor, bool cannon)

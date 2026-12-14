@@ -11,7 +11,6 @@ namespace CurtainCall.ArtDirection
         Mesh mesh, seats;
         Material material, watchers;
         MeshRenderer renderer;
-        internal Transform Audience { get; private set; }
 
         public void Install(Transform parent,float stretch,bool hasTower)
         {
@@ -22,7 +21,6 @@ namespace CurtainCall.ArtDirection
                 seats=BoxAudience.Build(hasTower);
                 watchers=new Material(gallery){name="Balcony · porcelain masks"};
                 var boxes=new GameObject("Audience · two tiers"){layer=2};
-                Audience=boxes.transform;
                 boxes.transform.SetParent(parent,false);
                 boxes.AddComponent<MeshFilter>().sharedMesh=seats;
                 var faces=boxes.AddComponent<MeshRenderer>();

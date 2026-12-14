@@ -182,6 +182,39 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         }
 
         [UnityTest]
+        public IEnumerator PerformanceScenery_StaysOutsideForegroundDitherAcrossVenues()
+        {
+            foreach (string venue in new[] { "HumanCannon", "Tightrope" })
+            {
+                yield return Launch(2, "Performance", venue == "HumanCannon" ? 1 : 0, venue, venue);
+                yield return null;
+                var director = (Component)Static("CurtainCall.Cameras.CameraViewDirector", "Current");
+                var fade = director.GetComponent(T("CurtainCall.Cameras.CameraOcclusionFade"));
+                var excluded = fade.GetType().GetMethod("IsExcluded", BindingFlags.NonPublic | BindingFlags.Instance);
+                bool Skipped(Transform item) => (bool)excluded.Invoke(fade, new object[] { item });
+                var balcony = Find("CurtainCall.ArtDirection.RingBalcony");
+                var loft = Find("CurtainCall.ArtDirection.Understage");
+                Assert.IsNotNull(balcony, venue);
+                Assert.IsNotNull(loft, venue);
+                Assert.IsTrue(Skipped(balcony.transform), venue);
+                Assert.IsTrue(Skipped(loft.transform), venue);
+                Assert.IsFalse(Skipped(director.transform), "The exclusion must stay within the scenery root.");
+                if (venue != "HumanCannon") continue;
+                var wheels = loft.GetComponentsInChildren<MeshRenderer>()
+                    .Where(r => r.GetComponent<MeshFilter>().sharedMesh.name == "HouseWheel" && r.bounds.center.y > 0).ToArray();
+                Assert.AreEqual(10, wheels.Length);
+                foreach (var wheel in wheels)
+                {
+                    var b = wheel.bounds;
+                    Assert.Greater(Mathf.Abs(b.center.x) - b.extents.x, 22f, "Wheel crosses the upper deck.");
+                    // A rotated square bounding box grows at 45 degrees. Use the circular rim's radius.
+                    float radius = wheel.localBounds.extents.y * Mathf.Abs(wheel.transform.lossyScale.y);
+                    Assert.Greater(Mathf.Abs(b.center.z - 123f) - radius, 1.4f, "Wheel crosses the moving gate.");
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator DirectHostLaunch_ReentryAndBothPerformances_ThenNightAndFinalMorning()
         {
             yield return Launch(2, "Performance", 1, "HumanCannon", "HumanCannon");

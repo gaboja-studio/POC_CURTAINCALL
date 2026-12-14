@@ -27,7 +27,7 @@ namespace CurtainCall.ArtDirection
         readonly C1GaugeProjection gauge = new();
         System.IDisposable corridorCamera;
         CameraOcclusionFade fade;
-        System.Func<Transform, bool> audienceOnly;
+        System.Func<Transform, bool> isScenery;
         PerformanceRewards rewards;
         Material gallery, speaker;
         bool stage;
@@ -80,6 +80,10 @@ namespace CurtainCall.ArtDirection
             }
 
             bool cannon = scene.name == GameSettings.Base.SpaceTransition.HumanCannonScene;
+            // Combined scenery meshes enclose the empty stage in their bounds.
+            // Only visual props live under this root. Course walls and players stay outside.
+            var scenery = transform;
+            isScenery = candidate => candidate.IsChildOf(scenery);
             surfaces.ApplyDecks(scene);
             rescanAt = Time.unscaledTime + 1.5f;
             float span = cannon ? 1.88f : 1f;
@@ -104,11 +108,6 @@ namespace CurtainCall.ArtDirection
                         r.transform.localScale = Vector3.Scale(r.transform.localScale, new Vector3(span, 1, 1));
                 }
                 lamps.Install(transform, span, tower != null);
-                // The entire auditorium fits in one mesh. Its bounds enclose the camera
-                // even though all seats are behind the rail, well outside the play area.
-                var auditorium = house.transform;
-                audienceOnly = candidate => candidate == lamps.Audience || candidate == tower
-                    || candidate.IsChildOf(auditorium);
                 RingBalcony.Build(transform);
                 InstallSpeakers();
             }
@@ -162,7 +161,7 @@ namespace CurtainCall.ArtDirection
         {
             if (stage)
             {
-                if (audienceOnly != null)
+                if (isScenery != null)
                 {
                     var director = CameraViewDirector.Current;
                     var next = director ? director.GetComponent<CameraOcclusionFade>() : null;
@@ -172,7 +171,7 @@ namespace CurtainCall.ArtDirection
                         fade = next;
                     }
                     // Disabled camera rigs clear their registrations when suspended.
-                    if (fade && fade.isActiveAndEnabled) fade.RegisterExclusion(this, audienceOnly);
+                    if (fade && fade.isActiveAndEnabled) fade.RegisterExclusion(this, isScenery);
                 }
                 if (Time.unscaledTime >= rescanAt)
                 {

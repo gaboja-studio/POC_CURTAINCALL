@@ -59,6 +59,26 @@ namespace CurtainCall.Cameras.EditorTools
         }
 
         [Test]
+        public void DormitoryBedMeshesMatchTheirBlockersAndLaundryHasCollision()
+        {
+            var dorm = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Resources/Prefabs/Spaces/WaitingRoom/S02_Dormitory.prefab");
+            var beds = dorm.GetComponentsInChildren<WaitingRoom.NightBed>(true);
+            Assert.AreEqual(4, beds.Length);
+            foreach (var bed in beds)
+            {
+                var shape = bed.GetComponent<BoxCollider>();
+                var model = bed.GetComponentInChildren<MeshFilter>();
+                var center = bed.transform.InverseTransformPoint(model.transform.TransformPoint(model.sharedMesh.bounds.center));
+                Assert.AreEqual(shape.center.x, center.x, .01f, bed.name);
+                Assert.AreEqual(shape.center.z, center.z, .01f, bed.name);
+            }
+            var sack = System.Array.Find(dorm.GetComponentsInChildren<MeshCollider>(true), c => c.name == "LaundrySack");
+            Assert.IsNotNull(sack);
+            Assert.IsTrue(sack.enabled && !sack.isTrigger && sack.sharedMesh != null);
+        }
+
+        [Test]
         public void BathroomSkinCoversBlockerAndBreaksWithItsFragments()
         {
             var dorm = AssetDatabase.LoadAssetAtPath<GameObject>(

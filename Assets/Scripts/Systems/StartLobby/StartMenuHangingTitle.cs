@@ -9,8 +9,10 @@ namespace CurtainCall.StartLobby
     public sealed class StartMenuHangingTitle : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         StartMenu menu;
-        RectTransform title, canvas, hitArea;
-        TitleRopeGraphic ropes;
+        RectTransform title, canvas, main;
+        [SerializeField] TitleRopeGraphic ropes;
+        Vector2 restPosition, restSize, mainPosition;
+        Quaternion restRotation;
         readonly Vector3[] corners = new Vector3[4];
         float leftStress, rightStress, lastPress = -10, nextPress;
         float spring, velocity, drop, dropVelocity;
@@ -19,62 +21,16 @@ namespace CurtainCall.StartLobby
         public bool LeftSlipped => released && leftReleased;
         public float Drop => drop;
 
-        public static void Attach(StartMenu owner)
-        {
-            var rect = owner.transform.Find("TitleLogo") as RectTransform;
-            if (rect == null || rect.GetComponent<StartMenuHangingTitle>() != null) return;
-            var effect = rect.gameObject.AddComponent<StartMenuHangingTitle>();
-            effect.Initialize(owner, rect);
-        }
-
-        void Initialize(StartMenu owner, RectTransform rect)
+        internal void Initialize(StartMenu owner)
         {
             menu = owner;
-            title = rect;
-            canvas = rect.parent as RectTransform;
-            title.anchorMin = title.anchorMax = new Vector2(.5f, 1);
-            title.pivot = Vector2.one * .5f;
-            var sign = Resources.Load<Sprite>("Venue/Callboard");
-            if (sign != null)
-            {
-                foreach (string layer in new[] { "10_Logo", "00_Shadow" })
-                {
-                    if (title.Find(layer) is not RectTransform imageRect ||
-                        !imageRect.TryGetComponent<UnityEngine.UI.Image>(out var image)) continue;
-                    image.sprite = sign;
-                    image.preserveAspect = true;
-                    imageRect.anchorMin = new Vector2(0, 1f / 6f);
-                    imageRect.anchorMax = new Vector2(1, 5f / 6f);
-                    imageRect.offsetMin = imageRect.offsetMax = Vector2.zero;
-                }
-            }
-            var normal = title.Find("10_Logo");
-            if (normal != null && normal.TryGetComponent<UnityEngine.UI.Image>(out var logo))
-                logo.color = sign ? new Color(.93f, .928f, .96f) : Color.white;
-            var shadow = title.Find("00_Shadow");
-            if (shadow != null && shadow.TryGetComponent<UnityEngine.UI.Image>(out var shade))
-            {
-                shade.color = new Color(.02f, .01f, .015f, .86f);
-                shadow.localScale = new Vector3(1.035f, 1.07f, 1);
-                ((RectTransform)shadow).anchoredPosition = new Vector2(0, -7);
-            }
-            // The transparent PNG margins are not a clickable rectangle.
-            hitArea = new GameObject("SignHitArea", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<RectTransform>();
-            hitArea.SetParent(title, false);
-            hitArea.anchorMin = new Vector2(.026f, .19f);
-            hitArea.anchorMax = new Vector2(.974f, .74f);
-            hitArea.offsetMin = hitArea.offsetMax = Vector2.zero;
-            hitArea.GetComponent<UnityEngine.UI.Image>().color = Color.clear;
-            var prefab = Resources.Load<GameObject>("Prefabs/UIs/StartMenu/TitleSuspensionRopes");
-            var ropeObject = prefab != null ? Instantiate(prefab, canvas) : new GameObject("TitleSuspensionRopes", typeof(RectTransform), typeof(TitleRopeGraphic));
-            if (prefab == null) ropeObject.transform.SetParent(canvas, false);
-            ropes = ropeObject.GetComponent<TitleRopeGraphic>();
-            ropes.raycastTarget = false;
-            var ropeRect = (RectTransform)ropeObject.transform;
-            ropeRect.anchorMin = Vector2.zero;
-            ropeRect.anchorMax = Vector2.one;
-            ropeRect.offsetMin = ropeRect.offsetMax = Vector2.zero;
-            ropeObject.transform.SetSiblingIndex(title.GetSiblingIndex());
+            title = (RectTransform)transform;
+            canvas = (RectTransform)title.parent;
+            main = (RectTransform)menu.mainPage.transform;
+            restPosition = title.anchoredPosition;
+            restSize = title.sizeDelta;
+            restRotation = title.localRotation;
+            mainPosition = main.anchoredPosition;
         }
 
         bool CanUse => menu != null && menu.isActiveAndEnabled && menu.mainPage.activeInHierarchy
@@ -112,18 +68,18 @@ namespace CurtainCall.StartLobby
             if (title == null || canvas == null) return;
             if (!CanUse || !Application.isFocused || Mouse.current == null || !Mouse.current.leftButton.isPressed) holding = false;
             if (holding && Time.unscaledTime >= nextPress) Press(holdLeft);
-            float balance = Mathf.InverseLerp(1.04f, 1.45f, canvas.rect.width / Mathf.Max(1, canvas.rect.height));
-            float offset = -Mathf.Min(canvas.rect.width * .224f, canvas.rect.height * .46f) * balance;
-            var main = (RectTransform)menu.mainPage.transform;
-            var position = main.anchoredPosition;
-            main.anchoredPosition = new Vector2(offset, position.y);
-            if (menu.Current != StartMenu.Page.Main) offset = 0;
-            float width = Mathf.Min(920f, canvas.rect.width * Mathf.Lerp(.82f, .465f, balance));
-            float height = width * .5f;
-            title.sizeDelta = new Vector2(width, height);
-            float baseY = canvas.rect.yMax - height * .5f + 12f;
+            // Keep the authored position at landscape ratios. Only narrow windows need recentering.
+            float width = canvas.rect.width;
+            float narrow = 1f - Mathf.InverseLerp(1.04f, 1.45f, width / Mathf.Max(1, canvas.rect.height));
+            main.anchoredPosition = mainPosition + Vector2.right * ((.5f - main.anchorMin.x) * width * narrow);
+            float center = menu.Current == StartMenu.Page.Main ? narrow : 1;
+            float offset = (.5f - title.anchorMin.x) * width * center;
+            float scale = Mathf.Min(1, width * .82f / Mathf.Max(1, restSize.x));
+            title.sizeDelta = restSize * scale;
+            float height = title.rect.height;
             float menuTop = MenuTop();
-            float available = Mathf.Max(0, baseY - height * .34f - menuTop - 28f);
+            // A slipping sign can use the slack above it as it tips toward the menu.
+            float available = Mathf.Max(0, canvas.rect.yMax + restPosition.y - height * .34f - menuTop + 10f);
             float limit = Mathf.Min(48f, available * .75f);
             float dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
             float target = released ? limit : 0;
@@ -131,33 +87,30 @@ namespace CurtainCall.StartLobby
             velocity += (-30f * spring - 5.5f * velocity) * dt;
             spring = Mathf.Clamp(spring + velocity * dt, -2.4f, 2.4f);
             float t = Time.unscaledTime;
-            float slope = Mathf.Atan2(drop, width * .78f) * Mathf.Rad2Deg * (leftReleased ? 1 : -1);
-            title.anchoredPosition = new Vector2(offset + Mathf.Sin(t * .48f) * 1.7f, -height * .5f - 26f - drop * .5f);
-            title.localRotation = Quaternion.Euler(Mathf.Sin(t * .7f) * 1.5f, Mathf.Sin(t * .57f) * 1.1f,
+            float slope = Mathf.Atan2(drop, title.rect.width * .78f) * Mathf.Rad2Deg * (leftReleased ? 1 : -1);
+            title.anchoredPosition = restPosition + new Vector2(offset + Mathf.Sin(t * .48f) * 1.7f, -drop * .5f);
+            title.localRotation = restRotation * Quaternion.Euler(Mathf.Sin(t * .7f) * 1.5f, Mathf.Sin(t * .57f) * 1.1f,
                 slope + spring + Mathf.Sin(t * .66f) * .18f);
-            // Re-evaluate the visible artwork envelope after rotation, at every aspect ratio.
-            float bottom = float.PositiveInfinity;
-            for (int side = -1; side <= 1; side += 2)
+            if (released)
             {
-                var p = canvas.InverseTransformPoint(title.TransformPoint(new Vector3(width * side * .48f, -height * .34f)));
-                bottom = Mathf.Min(bottom, p.y);
+                // Only a dropped sign may need lifting. Preserve the designer's resting position.
+                float bottom = float.PositiveInfinity;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var p = title.TransformPoint(new Vector3(title.rect.width * side * .48f, -height * .34f));
+                    bottom = Mathf.Min(bottom, canvas.InverseTransformPoint(p).y);
+                }
+                if (bottom < menuTop + 24) title.anchoredPosition += Vector2.up * (menuTop + 24 - bottom);
             }
-            if (bottom < menuTop + 24) title.anchoredPosition += Vector2.up * (menuTop + 24 - bottom);
-            // Brass rings in the 2172 × 724 sprite. Account for the rope's 4-unit end loop.
-            Vector2 left = canvas.InverseTransformPoint(title.TransformPoint(new Vector3(-width * .393f, height * .270f)));
-            Vector2 right = canvas.InverseTransformPoint(title.TransformPoint(new Vector3(width * .407f, height * .265f)));
-            ropes.SetEndpoints(new Vector2(offset - width * .393f, canvas.rect.yMax + 16), left + Vector2.up * 4,
-                new Vector2(offset + width * .407f, canvas.rect.yMax + 16), right + Vector2.up * 4, t * .6f);
+            if (ropes) ropes.Animate(t * .6f);
         }
 
         float MenuTop()
         {
-            var main = menu.mainPage.transform as RectTransform;
             main.GetWorldCorners(corners);
             return Mathf.Max(canvas.InverseTransformPoint(corners[1]).y, canvas.InverseTransformPoint(corners[2]).y);
         }
 
         void OnDisable() => holding = false;
-        void OnDestroy() { if (ropes != null) Destroy(ropes.gameObject); }
     }
 }

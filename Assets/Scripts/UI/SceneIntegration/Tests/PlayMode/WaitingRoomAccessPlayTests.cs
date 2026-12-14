@@ -43,6 +43,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             var bed = Placement("S02_Dormitory/Dormitory/Beds/Bed_B").GetComponent<Collider>().bounds;
             Assert.Less(spot.transform.position.x, bed.min.x);
             Assert.Less(bed.min.x - spot.transform.position.x, .15f, "Still tucked beneath the bed edge");
+            Assert.AreEqual(bed.center.z, spot.transform.position.z, .15f, "Must be next to Bed B, not another bunk.");
             var player = (Component)Static("CurtainCall.Network.PlayerSync.NetworkPlayer", "Local");
             var mover = player.GetComponent(T("CurtainCall.Player.PlayerMover"));
             Call(mover, "SetStartPose", new Vector3(spot.transform.position.x - .6f, .05f, spot.transform.position.z), Quaternion.identity);

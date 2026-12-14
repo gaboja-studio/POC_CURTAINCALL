@@ -91,13 +91,14 @@ namespace CurtainCall.StartLobby.EditorTools
             var view = canvas.gameObject.AddComponent<StartMenu>();
             var main = Rect("Main", canvas, new Vector2(0, 0.5f), new Vector2(80, -40), new Vector2(520, 360), new Vector2(0, 0.5f));
             view.mainPage = main.gameObject;
-            string[] labels = { "방 만들기", "방 코드로 참가", "LAN으로 하기", "설정", "종료" };
+            string[] labels = { "방 만들기", "방 코드로 참가", "LAN으로 하기", "설정", "개발 및 라이선스", "종료" };
             var buttons = labels.Select((label, i) => MenuButton("Button " + label, main, label, new Vector2(0, 1), new Vector2(0, -i * 66), 460, 30, new Vector2(0, 1))).ToArray();
             view.host = buttons[0];
             view.join = buttons[1];
             view.lan = buttons[2];
             view.settings = buttons[3];
-            view.quit = buttons[4];
+            view.credits = buttons[4];
+            view.quit = buttons[5];
 
             var join = Page(canvas, "Join", "방 코드로 참가", 300);
             view.joinPage = join.gameObject;
