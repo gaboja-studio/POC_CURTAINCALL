@@ -17,6 +17,39 @@ namespace CurtainCall.Tightrope.Fire
         readonly List<RopeSparks> ropeSparks = new();
         int sparkSegment = -1;
 
+        // 첫 예고 프레임에 세 파티클과 줄 소각 머티리얼을 한꺼번에 생성하지 않는다.
+        void Start()
+        {
+            if (gameObject.scene.path != "Assets/Scenes/InGame/MainStage/Tightrope.unity") return;
+            if (HasRopeSparks) StopSparks(CreateRopeSparks(), true);
+
+            var current = TightropeCourse.Current;
+            if (!segmentRopeBurn || !current || current.gameObject.scene != gameObject.scene) return;
+            var root = current.HangTargetRoot(0);
+            if (!root) return;
+            // 같은 줄 모듈이 공유하는 원본만 준비한다. 실제 재질 교체는 경고가 시작될 때 한다.
+            root.GetComponentsInChildren(false, ropeRenderers);
+            foreach (var renderer in ropeRenderers)
+            {
+                if (!renderer.enabled || !renderer.sharedMaterial) continue;
+                BurnMaterial(renderer.sharedMaterial);
+            }
+            ropeRenderers.Clear();
+        }
+
+        RopeSparks CreateRopeSparks()
+        {
+            var spark = new RopeSparks
+            {
+                near = Instantiate(ropeAnchorSparks, transform),
+                far = Instantiate(ropeAnchorSparks, transform),
+                fuse = Instantiate(ropeFuseEmbers, transform)
+            };
+            spark.glow = spark.fuse.GetComponent<Light>();
+            ropeSparks.Add(spark);
+            return spark;
+        }
+
         void PresentRopeSparks()
         {
             int index = fire.PendingSegment;
@@ -38,17 +71,7 @@ namespace CurtainCall.Tightrope.Fire
             float remaining = fire.WarningRemaining(index);
             bool burning = remaining <= fuseSeconds;
             float progress = fuseSeconds > 0f ? Mathf.Clamp01(1f - remaining / fuseSeconds) : 1f;
-            while (ropeSparks.Count < segmentSpans.Count)
-            {
-                var spark = new RopeSparks
-                {
-                    near = Instantiate(ropeAnchorSparks, transform),
-                    far = Instantiate(ropeAnchorSparks, transform),
-                    fuse = Instantiate(ropeFuseEmbers, transform)
-                };
-                spark.glow = spark.fuse.GetComponent<Light>();
-                ropeSparks.Add(spark);
-            }
+            while (ropeSparks.Count < segmentSpans.Count) CreateRopeSparks();
 
             for (int piece = 0; piece < ropeSparks.Count; piece++)
             {

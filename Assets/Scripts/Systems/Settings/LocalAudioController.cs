@@ -108,11 +108,17 @@ namespace CurtainCall.Settings
         void Refresh()
         {
             removed.Clear();
+            // 인간대포의 다수 화염 음원에 한해 같은 프레임의 설정값을 공유한다.
+            // 다른 공간과 Register/SetSourceVolume의 즉시 적용 경로는 유지한다.
+            var cannon = SceneManager.GetSceneByPath("Assets/Scenes/InGame/MainStage/HumanCannon.unity");
+            bool inCannon = cannon.IsValid() && cannon == SceneManager.GetActiveScene();
+            float? sfx = null, bgm = null;
             foreach (var pair in routes)
             {
                 var route = pair.Value;
                 if (route.Source == null) { removed.Add(pair.Key); continue; }
-                if (route.Source.GetComponent<VivoxAudioTap>() != null)
+                bool stageSource = inCannon && route.Source.gameObject.scene == cannon;
+                if (stageSource ? route.Source.TryGetComponent<VivoxAudioTap>(out _) : route.Source.GetComponent<VivoxAudioTap>() != null)
                 {
                     route.Source.volume = route.BaseVolume;
                     removed.Add(pair.Key);
@@ -122,16 +128,19 @@ namespace CurtainCall.Settings
                 if (!Mathf.Approximately(route.Source.volume, route.AppliedVolume))
                     route.BaseVolume = route.Multiplier > 0f
                         ? Mathf.Clamp01(route.Source.volume / route.Multiplier) : route.Source.volume;
-                Apply(route);
+                if (stageSource)
+                    Apply(route, sfx ??= ClientSettings.SfxVolume, bgm ??= ClientSettings.BgmVolume);
+                else Apply(route);
             }
             foreach (var source in removed) routes.Remove(source);
         }
 
-        static void Apply(Route route)
+        static void Apply(Route route, float? sfx = null, float? bgm = null)
         {
-            route.Multiplier = route.Category == LocalAudioCategory.Bgm ? ClientSettings.BgmVolume
-                : route.Category == LocalAudioCategory.Sfx ? EffectsMixGain * Mathf.Clamp01(route.PreviewSfxVolume ?? ClientSettings.SfxVolume) : 1f;
+            route.Multiplier = route.Category == LocalAudioCategory.Bgm ? bgm ?? ClientSettings.BgmVolume
+                : route.Category == LocalAudioCategory.Sfx ? EffectsMixGain * Mathf.Clamp01(route.PreviewSfxVolume ?? sfx ?? ClientSettings.SfxVolume) : 1f;
             route.AppliedVolume = route.BaseVolume * route.Multiplier;
+            if (sfx.HasValue && route.Source.volume == route.AppliedVolume) return;
             route.Source.volume = route.AppliedVolume;
         }
 

@@ -409,7 +409,9 @@ namespace CurtainCall.Tightrope
         {
             if (lane < 0 || lane >= LaneCount) return;
             blockedSegments.Add((lane, Mathf.Min(from, to), Mathf.Max(from, to), includeEnd));
-            RefreshLaneGeometry(lane);
+            bool cutTail = !includeEnd && from > 0f && to >= FinishDistance
+                && gameObject.scene.path == "Assets/Scenes/InGame/MainStage/Tightrope.unity";
+            RefreshLaneGeometry(lane, reuseVisuals: cutTail);
             SegmentsChanged?.Invoke();
         }
 

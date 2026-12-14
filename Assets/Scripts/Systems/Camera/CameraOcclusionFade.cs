@@ -92,6 +92,8 @@ namespace CurtainCall.Cameras
         readonly List<Renderer> rootRenderers = new();
         // 범위 상자에 걸린 메시를 실제 면으로 다시 확인한다. 맵 외곽 껍데기처럼 상자가 카메라를 품기만 하는 물체가 늘 점무늬로 비쳤다(2026-11-18 사용자: 배관 연결 통로 깜빡임).
         readonly Dictionary<Renderer, CameraMeshCollision> meshChecks = new();
+        Scene visualScene;
+        bool groupStageTriangles;
         float refreshSceneAt = float.NegativeInfinity;
         float refreshNearbyAt = float.NegativeInfinity;
         Vector3 lastCameraPosition, lastTargetPosition;
@@ -346,6 +348,16 @@ namespace CurtainCall.Cameras
 
         void MarkVisualOccluders(Vector3 origin, Transform target, float posture, CameraOcclusionRules rules, int cullingMask)
         {
+            // 공유 배경은 씬 전환 중에도 남을 수 있다. 활성 공연이 바뀌면 검사 방식만 갱신한다.
+            var active = SceneManager.GetActiveScene();
+            if (active != visualScene)
+            {
+                visualScene = active;
+                bool stage = active.path is "Assets/Scenes/InGame/MainStage/Tightrope.unity"
+                    or "Assets/Scenes/InGame/MainStage/HumanCannon.unity";
+                if (stage != groupStageTriangles) meshChecks.Clear();
+                groupStageTriangles = stage;
+            }
             var chest = target.position + Vector3.up * rules.TargetHeights.x * posture;
             var head = target.position + Vector3.up * rules.TargetHeights.y * posture;
             // Bounds-only meshes use a tighter sweep so objects beside the sight line stay solid.
@@ -414,7 +426,8 @@ namespace CurtainCall.Cameras
             if (renderer is SkinnedMeshRenderer || !renderer.TryGetComponent(out MeshFilter filter)
                 || filter.sharedMesh == null || !filter.sharedMesh.isReadable) return true;
             if (renderer.TryGetComponent(out CameraCollisionSurface surface) && surface.isActiveAndEnabled && surface.UseMeshGeometry) return true;
-            if (!meshChecks.TryGetValue(renderer, out var check)) meshChecks[renderer] = check = new CameraMeshCollision();
+            if (!meshChecks.TryGetValue(renderer, out var check))
+                meshChecks[renderer] = check = new CameraMeshCollision(groupTriangles: groupStageTriangles);
             Vector3 segment = target - origin;
             float distance = segment.magnitude;
             if (!check.Intersect(filter.sharedMesh, renderer.localToWorldMatrix, origin, segment / distance, radius, distance, out float meshHit,
