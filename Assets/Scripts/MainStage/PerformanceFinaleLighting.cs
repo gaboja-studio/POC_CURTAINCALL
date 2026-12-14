@@ -15,6 +15,9 @@ namespace CurtainCall.Presentation
     {
         readonly Dictionary<Light,float> venueLights=new(), directionalLights=new();
         readonly Dictionary<Light,Color> lightColors=new();
+        enum LightGroup { Background, Audience, Accent, Course, Indirect }
+        readonly Dictionary<Light,LightGroup> lightGroups=new();
+        (float audience, float background, float surface)? lastEmission;
         readonly Dictionary<PerformanceBackgroundMotion.LightPulse,float> pulses=new();
         readonly Dictionary<Renderer,MaterialPropertyBlock> originalBlocks=new();
         readonly Dictionary<Renderer,Color> decorativeBeams=new(), audienceBulbs=new();
@@ -26,6 +29,7 @@ namespace CurtainCall.Presentation
         readonly List<Renderer> fillRecipients=new();
         readonly List<GameObject> performanceRoots=new();
         readonly List<Light> indirectLights=new();
+        readonly Dictionary<LODGroup,float> galleryTransitions=new();
         float nextRecipientRefresh;
         readonly Dictionary<NetworkPlayer,PerformanceSpotlightFixture> assignments=new();
         readonly HashSet<PerformanceSpotlightFixture> occupied=new();
@@ -81,42 +85,76 @@ namespace CurtainCall.Presentation
             cue=Mathf.MoveTowards(cue,target,Time.unscaledDeltaTime/Mathf.Max(.1f,settings.finaleFadeSeconds));
             ApplyEnvironment(settings);
             RefreshFillRecipients();
-            foreach(var pair in venueLights)if(pair.Key!=null)pair.Key.intensity=pair.Value*Brightness(pair.Key,settings);
+            foreach(var pair in venueLights)if(pair.Key!=null)
+            {
+                float value=pair.Value*Brightness(pair.Key,settings);
+                if(pair.Key.intensity!=value)pair.Key.intensity=value;
+            }
             foreach(var light in indirectLights)if(light!=null)
             {
-                light.color=settings.indirectColor;light.range=settings.indirectRange;
-                light.spotAngle=settings.indirectAngle;light.innerSpotAngle=settings.indirectAngle*.4f;
+                if(!light.color.Equals(settings.indirectColor))light.color=settings.indirectColor;
+                if(light.range!=settings.indirectRange)light.range=settings.indirectRange;
+                if(light.spotAngle!=settings.indirectAngle)light.spotAngle=settings.indirectAngle;
+                if(light.innerSpotAngle!=settings.indirectAngle*.4f)light.innerSpotAngle=settings.indirectAngle*.4f;
             }
             foreach(var pair in pulses)if(pair.Key.target!=null)
             {
                 // Preserve authored pulse phase while changing its baseline.
+                float baseline=pair.Value*Brightness(pair.Key.target,settings);
+                if(baseline==pair.Key.restIntensity)continue;
                 float wave=pair.Key.restIntensity>0?pair.Key.target.intensity/pair.Key.restIntensity:1;
-                pair.Key.restIntensity=pair.Value*Brightness(pair.Key.target,settings);
-                pair.Key.target.intensity=pair.Key.restIntensity*wave;
+                pair.Key.restIntensity=baseline;
+                pair.Key.target.intensity=baseline*wave;
             }
             foreach(var pair in directionalLights)if(pair.Key!=null)pair.Key.intensity=pair.Value*settings.directionalBrightness;
-            foreach(var pair in lightColors)if(pair.Key!=null && pair.Key.name.StartsWith("Audience Wash"))pair.Key.color=settings.audienceColor;
+            foreach(var pair in lightGroups)if(pair.Value==LightGroup.Audience && pair.Key!=null && !pair.Key.color.Equals(settings.audienceColor))pair.Key.color=settings.audienceColor;
             foreach(var pair in decorativeBeams)SetColor(pair.Key,pair.Value,settings.decorativeBeamBrightness,true);
             foreach(var pair in audienceBulbs)SetColor(pair.Key,pair.Value,settings.audienceBulbBrightness,false);
+            UpdateEmission(settings);
+            UpdateFixtures(settings);
+        }
+        void UpdateEmission(PerformanceLightingSettings settings)
+        {
+            float background=settings.backgroundEmission*Mathf.Lerp(1,settings.finaleBackground,cue);
+            var state=(settings.audienceEmission,background,settings.backgroundSurface);
+            if(lastEmission.HasValue && lastEmission.Value==state)return;
+            lastEmission=state;
             foreach(var pair in emissionCopies)
             {
-                float amount=pair.Key.name.StartsWith("Audience")?settings.audienceEmission:settings.backgroundEmission*Mathf.Lerp(1,settings.finaleBackground,cue);
+                float amount=pair.Key.name.StartsWith("Audience")?settings.audienceEmission:background;
                 if(pair.Key.HasProperty("_EmissionColor"))pair.Value.SetColor("_EmissionColor",pair.Key.GetColor("_EmissionColor")*amount);
                 if(pair.Key.HasProperty(BaseColor) && !pair.Key.name.StartsWith("Audience"))
                 {
                     var color=pair.Key.GetColor(BaseColor);float alpha=color.a;color*=settings.backgroundSurface;color.a=alpha;pair.Value.SetColor(BaseColor,color);
                 }
             }
-            UpdateFixtures(settings);
+        }
+        void CacheRopeGalleries()
+        {
+            // 외곽 관람석은 가로로 길어 화면에서 멀리 있어도 고밀도 메시가 선택된다.
+            // 기존 원거리 단계만 더 일찍 사용한다. 마지막 단계의 소멸 거리는 유지한다.
+            foreach(var group in venue.GetComponentsInChildren<LODGroup>(true))
+            {
+                if(group.lodCount!=2 || !group.name.StartsWith("Gallery_Level_",System.StringComparison.Ordinal))continue;
+                var levels=group.GetLODs();
+                if(levels[0].screenRelativeTransitionHeight>=.75f ||
+                    !System.Array.Exists(levels[1].renderers,r=>r!=null))continue;
+                galleryTransitions.Add(group,levels[0].screenRelativeTransitionHeight);
+                levels[0].screenRelativeTransitionHeight=.75f;
+                group.SetLODs(levels);
+            }
         }
         void Cache()
         {
+            if(performance.path=="Assets/Scenes/InGame/MainStage/Tightrope.unity")CacheRopeGalleries();
             fixtures=venue.GetComponentsInChildren<PerformanceSpotlightFixture>(true);
             foreach(var light in venue.GetComponentsInChildren<Light>(true))
             {
                 if(light.GetComponentInParent<PerformanceSpotlightFixture>()!=null)continue;
                 venueLights[light]=light.intensity; lightColors[light]=light.color;
-                if(light.name.StartsWith("Indirect Fill"))indirectLights.Add(light);
+                var group=GroupOf(light);
+                lightGroups[light]=group;
+                if(group==LightGroup.Indirect)indirectLights.Add(light);
             }
             foreach(var root in performance.GetRootGameObjects())foreach(var light in root.GetComponentsInChildren<Light>(true))
                 if(light.type==LightType.Directional)directionalLights[light]=light.intensity;
@@ -173,17 +211,29 @@ namespace CurtainCall.Presentation
         }
         void AddFillRecipient(Renderer renderer)
         {
-            if(renderer==null || renderer.transform.IsChildOf(venue))return;
-            if(!originalRenderingLayers.ContainsKey(renderer))originalRenderingLayers[renderer]=renderer.renderingLayerMask;
-            renderer.renderingLayerMask|=PerformanceFillLayer;
+            if(renderer==null)return;
+            uint mask=renderer.renderingLayerMask;
+            if(renderer.transform.IsChildOf(venue))return;
+            originalRenderingLayers.TryAdd(renderer,mask);
+            if((mask&PerformanceFillLayer)==0)renderer.renderingLayerMask=mask|PerformanceFillLayer;
+        }
+        static LightGroup GroupOf(Light light)
+        {
+            string name=light.name;
+            if(name.StartsWith("Indirect Fill"))return LightGroup.Indirect;
+            if(name.StartsWith("Audience Wash"))return LightGroup.Audience;
+            if(name.StartsWith("Circus Accent"))return LightGroup.Accent;
+            if(name.StartsWith("Route Key"))return LightGroup.Course;
+            return LightGroup.Background;
         }
         float Brightness(Light light,PerformanceLightingSettings s)
         {
-            if(light.name.StartsWith("Indirect Fill"))return s.indirectFill?s.indirectBrightness*Mathf.Lerp(1,s.indirectFinaleBrightness,cue):0;
+            if(!lightGroups.TryGetValue(light,out var group))group=GroupOf(light);
+            if(group==LightGroup.Indirect)return s.indirectFill?s.indirectBrightness*Mathf.Lerp(1,s.indirectFinaleBrightness,cue):0;
             float finale=Mathf.Lerp(1,s.finaleBackground,cue);
-            if(light.name.StartsWith("Audience Wash"))return s.audienceBrightness*Mathf.Lerp(1,.78f,cue);
-            if(light.name.StartsWith("Circus Accent"))return s.accentBrightness*finale;
-            if(light.name.StartsWith("Route Key"))return s.courseBrightness*Mathf.Lerp(1,.75f,cue);
+            if(group==LightGroup.Audience)return s.audienceBrightness*Mathf.Lerp(1,.78f,cue);
+            if(group==LightGroup.Accent)return s.accentBrightness*finale;
+            if(group==LightGroup.Course)return s.courseBrightness*Mathf.Lerp(1,.75f,cue);
             var local=venue.InverseTransformPoint(light.transform.position)*PerformanceBackgroundLayout.Scale;
             float distance=new Vector2(local.x,local.y).magnitude;
             float falloff=Mathf.SmoothStep(0,1,Mathf.InverseLerp(s.dimStartDistance,Mathf.Max(s.dimStartDistance+1,s.dimEndDistance),distance));
@@ -206,6 +256,7 @@ namespace CurtainCall.Presentation
             if(renderer==null)return;
             renderer.GetPropertyBlock(block);
             if(alpha)color.a*=amount;else {float a=color.a;color*=amount;color.a=a;}
+            if(block.HasColor(BaseColor) && block.GetColor(BaseColor).Equals(color))return;
             block.SetColor(BaseColor,color);renderer.SetPropertyBlock(block);
         }
         void UpdateFixtures(PerformanceLightingSettings s)
@@ -281,6 +332,14 @@ namespace CurtainCall.Presentation
         void OnDisable()=>Restore();
         void Restore()
         {
+            foreach(var pair in galleryTransitions)
+            {
+                if(pair.Key==null || pair.Key.lodCount!=2)continue;
+                var levels=pair.Key.GetLODs();
+                levels[0].screenRelativeTransitionHeight=pair.Value;
+                pair.Key.SetLODs(levels);
+            }
+            galleryTransitions.Clear();
             foreach(var pair in venueLights)if(pair.Key!=null)pair.Key.intensity=pair.Value;
             foreach(var pair in directionalLights)if(pair.Key!=null)pair.Key.intensity=pair.Value;
             foreach(var pair in lightColors)if(pair.Key!=null)pair.Key.color=pair.Value;
@@ -291,7 +350,7 @@ namespace CurtainCall.Presentation
             originalRenderingLayers.Clear();indirectLights.Clear();nextRecipientRefresh=0;
             foreach(var pair in originalMaterials)if(pair.Key!=null)pair.Key.sharedMaterials=pair.Value;
             foreach(var copy in emissionCopies.Values)if(copy!=null)Destroy(copy);
-            originalMaterials.Clear();emissionCopies.Clear();
+            originalMaterials.Clear();emissionCopies.Clear();lightGroups.Clear();lastEmission=null;
             foreach(var fixture in fixtures)if(fixture!=null){fixture.fade=0;fixture.ReleaseAperture();if(fixture.spot!=null)fixture.spot.enabled=false;if(fixture.beam!=null)fixture.beam.enabled=false;if(fixture.lens!=null)fixture.lens.SetPropertyBlock(null);}
             if(environmentCaptured && SceneManager.GetActiveScene()==performance && venue!=null && venue.gameObject.activeInHierarchy)
             {

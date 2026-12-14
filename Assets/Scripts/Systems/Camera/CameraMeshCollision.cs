@@ -36,8 +36,16 @@ namespace CurtainCall.Cameras
         Mesh cachedMesh;
         Matrix4x4 cachedMatrix;
         Triangle[] triangles;
+        // 공연장처럼 카메라를 통째로 둘러싸는 대형 메시의 시야 검사에만 사용한다.
+        // 순서와 정밀 판정은 그대로 두고, 선분에서 벗어난 묶음만 건너뛴다.
+        const int BlockSize = 32;
+        readonly bool groupTriangles;
+        Bounds[] blocks;
         Bounds bounds;
         bool built;
+
+        public CameraMeshCollision() { }
+        internal CameraMeshCollision(bool groupTriangles) => this.groupTriangles = groupTriangles;
 
         /// <summary>씬이 바뀌면 메시별 원본 캐시를 비운다(파괴된 런타임 메시를 붙잡지 않는다).</summary>
         internal static void ClearSharedCache() => localMeshes.Clear();
@@ -53,7 +61,12 @@ namespace CurtainCall.Cameras
             var ray = new Ray(origin, direction);
             if (!MayHit(bounds, ray, radius, distance)) return false;
             bool found = false;
-            foreach (var triangle in triangles) {
+            for (int i = 0; i < triangles.Length; i++) {
+                if (blocks != null && i % BlockSize == 0 && !MayHit(blocks[i / BlockSize], ray, radius, distance)) {
+                    i += BlockSize - 1;
+                    continue;
+                }
+                var triangle = triangles[i];
                 if (!MayHit(triangle.Bounds, ray, radius, distance)) continue;
                 var a = triangle.A; var b = triangle.B; var c = triangle.C;
                 var normal = triangle.Normal;
@@ -102,7 +115,10 @@ namespace CurtainCall.Cameras
 
         void Build(LocalMesh local, int count, Matrix4x4 matrix)
         {
-            if (triangles == null || triangles.Length != count) triangles = new Triangle[count];
+            if (triangles == null || triangles.Length != count) {
+                triangles = new Triangle[count];
+                blocks = groupTriangles && count >= BlockSize * 2 ? new Bounds[(count + BlockSize - 1) / BlockSize] : null;
+            }
             var vertices = local.Vertices; var indices = local.Indices;
             bounds = new Bounds(matrix.MultiplyPoint3x4(count > 0 ? vertices[indices[0]] : Vector3.zero), Vector3.zero);
             for (int i = 0; i < count; i++) {
@@ -111,6 +127,11 @@ namespace CurtainCall.Cameras
                 var c = matrix.MultiplyPoint3x4(vertices[indices[i * 3 + 2]]);
                 var box = new Bounds(a, Vector3.zero); box.Encapsulate(b); box.Encapsulate(c);
                 triangles[i] = new Triangle { A = a, B = b, C = c, Normal = Vector3.Cross(b - a, c - a).normalized, Bounds = box };
+                if (blocks != null) {
+                    int block = i / BlockSize;
+                    if (i % BlockSize == 0) blocks[block] = box;
+                    else blocks[block].Encapsulate(box);
+                }
                 bounds.Encapsulate(box);
             }
         }
