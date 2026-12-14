@@ -70,6 +70,16 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 // 합성 소유자는 별도 프로세스가 없으므로 실제 원격 수신 경계의 균형 활성 상태를 공급한다.
                 foreach (var helper in new[] { bottom, third })
                     Call(helper.GetComponent(T("CurtainCall.Player.PlayerBalance")), "SetDisplayedState", true, 0f);
+                var prompts = Find("CurtainCall.UI.SceneIntegration.CommonInteractionUI");
+                var candidates = (IList)Priv(prompts, "candidates");
+                int before = candidates.Count;
+                Invoke(prompts, "AddPiggyback", LocalPlayer.transform.position);
+                Assert.AreEqual(before + 1, candidates.Count);
+                var mount = candidates[before];
+                Assert.AreSame(bottom.transform, Field(mount, "Root"));
+                Assert.AreEqual("목마 타기", Field(mount, "Action"));
+                Assert.IsTrue((bool)Field(mount, "NoOutline"), "목마 대상은 안내만 표시한다");
+                candidates.RemoveAt(before);
                 StringAssert.StartsWith("연결:", (string)Invoke(stack, "ServerTryLink", LocalId));
                 yield return null; yield return null;
                 Assert.AreEqual(2, Call(stack, "GetStackSize", LocalPlayer), "공연 원본 목마로 2인 연결");

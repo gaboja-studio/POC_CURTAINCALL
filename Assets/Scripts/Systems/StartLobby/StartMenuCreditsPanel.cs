@@ -44,23 +44,6 @@ namespace CurtainCall.StartLobby
 
         void Build()
         {
-            // Reuse the authored main button's skin, animation and font.
-            var copy = Instantiate(owner.quit.gameObject, owner.mainPage.transform);
-            copy.name = "Button_DevelopmentAndLicenses";
-            var menuButton = copy.GetComponent<UnityEngine.UI.Button>();
-            menuButton.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
-            menuButton.onClick.AddListener(() => owner.Show(StartMenu.Page.Credits));
-            var menuLabel = copy.GetComponentInChildren<TMP_Text>(true);
-            menuLabel.text = "개발 및 라이선스";
-            menuLabel.font = font;
-            var quitRect = (RectTransform)owner.quit.transform;
-            var settingsRect = (RectTransform)owner.settings.transform;
-            var step = quitRect.anchoredPosition - settingsRect.anchoredPosition;
-            if (step.sqrMagnitude < 1f) step = new Vector2(0, -70);
-            quitRect.anchoredPosition += step;
-            var main = (RectTransform)owner.mainPage.transform;
-            main.sizeDelta = new Vector2(main.sizeDelta.x, main.sizeDelta.y + Mathf.Abs(step.y));
-
             var dim = gameObject.AddComponent<UnityEngine.UI.Image>();
             dim.color = new Color(0.015f, .01f, .015f, .9f);
             dim.raycastTarget = true;

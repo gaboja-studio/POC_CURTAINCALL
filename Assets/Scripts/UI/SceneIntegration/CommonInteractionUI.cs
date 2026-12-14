@@ -520,6 +520,8 @@ namespace CurtainCall.UI.SceneIntegration
             {
                 Add(target.transform, PlayerInteraction.Center(target), "목마 타기", true, false, feet);
                 candidates[candidates.Count - 1].Pole = true;
+                // Keep the interaction prompt without tracing the moving teammate a second time.
+                candidates[candidates.Count - 1].NoOutline = true;
             }
         }
         /// <summary>

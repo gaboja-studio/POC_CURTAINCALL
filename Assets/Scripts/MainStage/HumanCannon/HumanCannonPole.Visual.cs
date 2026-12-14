@@ -7,6 +7,10 @@ namespace CurtainCall.HumanCannon
 {
     public sealed partial class HumanCannonPole
     {
+        [Header("씬에 미리 배치한 공용 봉 외형 (선택)")]
+        [SerializeField, Tooltip("판정용 Grip에 맞춰 배치한 자식 프리팹의 루트")] Transform sceneVisual;
+        [SerializeField, Tooltip("이 자식의 원본 프리팹. 봉 설정의 외형이 바뀌면 새 외형을 사용한다.")] GameObject sceneVisualSource;
+        bool usingSceneVisual;
         Transform commonVisual;
         GameObject shownVisual;
         Vector3 authoredVisualScale, authoredGripPosition, authoredBarPosition, authoredBarScale;
@@ -61,20 +65,31 @@ namespace CurtainCall.HumanCannon
         void RefreshCommonVisual()
         {
             var source = Rules.Visual(IsSwitch || linkedGate != null);
+            if (source != null && shownVisual == source && commonVisual != null) return;
+            bool hasChild = sceneVisual != null && sceneVisual.parent == transform;
+            bool reuseChild = hasChild && source != null && source == sceneVisualSource;
+            if (hasChild && !reuseChild && sceneVisual.gameObject.activeSelf) sceneVisual.gameObject.SetActive(false);
             if (source == null) { DestroyCommonVisual(); return; }
-            if (shownVisual == source && commonVisual != null) return;
-            DisableVisual(visualBar); DisableVisual(leftCable); DisableVisual(rightCable);
+            if (commonVisual == null)
+            {
+                DisableVisual(visualBar); DisableVisual(leftCable); DisableVisual(rightCable);
+            }
             DestroyCommonVisual();
-            var instance = Instantiate(source);
-            instance.name = "Common pole visual";
-            // 표시만 씬 루트에 둔다. 배치 부모의 비균일 스케일/전단이 봉과 줄을 늘이지 않게 한다.
-            SceneManager.MoveGameObjectToScene(instance, gameObject.scene);
-            commonVisual = instance.transform;
+            usingSceneVisual = reuseChild;
+            if (reuseChild) commonVisual = sceneVisual;
+            else
+            {
+                var instance = Instantiate(source);
+                instance.name = "Common pole visual";
+                // 표시만 씬 루트에 둔다. 배치 부모의 비균일 스케일/전단이 봉과 줄을 늘이지 않게 한다.
+                SceneManager.MoveGameObjectToScene(instance, gameObject.scene);
+                commonVisual = instance.transform;
+                authoredVisualScale = source.transform.localScale;
+                authoredVisualRotation = source.transform.localRotation;
+                var sourceGrip = commonVisual.Find("Grip");
+                authoredGripPosition = sourceGrip != null ? commonVisual.InverseTransformPoint(sourceGrip.position) : Vector3.zero;
+            }
             shownVisual = source;
-            authoredVisualScale = source.transform.localScale;
-            authoredVisualRotation = source.transform.localRotation;
-            var sourceGrip = commonVisual.Find("Grip");
-            authoredGripPosition = sourceGrip != null ? commonVisual.InverseTransformPoint(sourceGrip.position) : Vector3.zero;
             visualBar = commonVisual.Find("VisualBar");
             leftAnchor = commonVisual.Find("LeftAnchor"); rightAnchor = commonVisual.Find("RightAnchor");
             leftCable = SelectCable("LeftSwingCable", "LeftCable");
@@ -88,7 +103,7 @@ namespace CurtainCall.HumanCannon
                 commonLeftCable = CaptureCable(leftCable, leftAnchor);
                 commonRightCable = CaptureCable(rightCable, rightAnchor);
             }
-            foreach (var collider in instance.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+            foreach (var collider in commonVisual.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
             if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) PoleCountdownView.Prewarm();
             PresentCommonRoot();
         }
@@ -98,7 +113,7 @@ namespace CurtainCall.HumanCannon
             var swing = commonVisual.Find(swingName);
             var fallback = commonVisual.Find(fallbackName);
             var selected = swing != null ? swing : fallback;
-            if (selected != null) selected.gameObject.SetActive(true);
+            if (!usingSceneVisual && selected != null) selected.gameObject.SetActive(true);
             if (swing != null && fallback != null) fallback.gameObject.SetActive(false);
             return selected;
         }
@@ -106,9 +121,12 @@ namespace CurtainCall.HumanCannon
         void PresentCommonRoot()
         {
             if (commonVisual == null) return;
-            commonVisual.SetPositionAndRotation(Grip.position, Grip.rotation * authoredVisualRotation);
-            commonVisual.localScale = authoredVisualScale;
-            commonVisual.position -= commonVisual.TransformVector(authoredGripPosition);
+            if (!usingSceneVisual)
+            {
+                commonVisual.SetPositionAndRotation(Grip.position, Grip.rotation * authoredVisualRotation);
+                commonVisual.localScale = authoredVisualScale;
+                commonVisual.position -= commonVisual.TransformVector(authoredGripPosition);
+            }
             commonVisual.gameObject.SetActive(PresentationVisible && isActiveAndEnabled);
             if (visualBar == null) return;
             float ratio = authoredBarWidth > .0001f ? Rules.BarWidth(IsSwitch || linkedGate != null) / authoredBarWidth : 1f;
@@ -129,8 +147,16 @@ namespace CurtainCall.HumanCannon
         sealed class CableVisual
         {
             public Transform Cable, Anchor;
-            public Vector3 Scale, Span, AnchorPosition;
+            public Vector3 Position, Scale, Span, AnchorPosition;
             public Quaternion Rotation;
+
+            public void Restore()
+            {
+                if (Anchor != null) Anchor.localPosition = AnchorPosition;
+                if (Cable == null) return;
+                Cable.SetLocalPositionAndRotation(Position, Rotation);
+                Cable.localScale = Scale;
+            }
         }
 
         CableVisual CaptureCable(Transform cable, Transform anchor)
@@ -141,7 +167,8 @@ namespace CurtainCall.HumanCannon
                 : Vector3.ProjectOnPlane(anchor.position - visualBar.position, Vector3.up);
             return new CableVisual
             {
-                Cable = cable, Anchor = anchor, Scale = cable.localScale, Rotation = cable.localRotation,
+                Cable = cable, Anchor = anchor, Position = cable.localPosition,
+                Scale = cable.localScale, Rotation = cable.localRotation,
                 AnchorPosition = anchor.localPosition,
                 Span = commonVisual.InverseTransformVector(anchor.position - visualBar.position - offset)
             };
@@ -186,6 +213,8 @@ namespace CurtainCall.HumanCannon
         internal void HidePresentation()
         {
             if (commonVisual != null) commonVisual.gameObject.SetActive(false);
+            else if (Application.isPlaying && sceneVisual != null && sceneVisual.parent == transform)
+                sceneVisual.gameObject.SetActive(false);
             countdown?.Hide();
         }
 
@@ -213,8 +242,22 @@ namespace CurtainCall.HumanCannon
             if (commonVisual != null)
             {
                 commonVisual.gameObject.SetActive(false);
-                if (Application.isPlaying) Destroy(commonVisual.gameObject); else DestroyImmediate(commonVisual.gameObject);
+                if (usingSceneVisual)
+                {
+                    // 설정을 바꿨다가 되돌려도 직전 반동과 길이 보정이 편집 기준값으로 누적되지 않게 한다.
+                    if (visualBar != null)
+                    {
+                        visualBar.SetLocalPositionAndRotation(authoredBarPosition, authoredBarRotation);
+                        visualBar.localScale = authoredBarScale;
+                    }
+                    commonLeftCable?.Restore();
+                    commonRightCable?.Restore();
+                    visualBar = leftCable = rightCable = leftAnchor = rightAnchor = null;
+                }
+                else if (Application.isPlaying) Destroy(commonVisual.gameObject);
+                else DestroyImmediate(commonVisual.gameObject);
             }
+            usingSceneVisual = false;
             commonVisual = null;
             shownVisual = null;
             commonLeftCable = commonRightCable = null;

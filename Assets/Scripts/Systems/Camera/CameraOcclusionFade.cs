@@ -60,6 +60,7 @@ namespace CurtainCall.Cameras
 
         readonly Dictionary<Renderer, Faded> faded = new();
         readonly List<Renderer> finished = new();
+        Transform piggybackTarget;
         readonly HashSet<Renderer> foregroundOccluders = new();
         readonly Dictionary<Renderer, ForegroundFade> foregroundFades = new();
         readonly List<Renderer> switchedForeground = new();
@@ -143,6 +144,7 @@ namespace CurtainCall.Cameras
             occludedSubject?.Dispose();
             occludedSubject = null;
             RestoreAll();
+            piggybackTarget = null;
             ruleRequests.Clear();
             exclusions.Clear();
         }
@@ -178,6 +180,8 @@ namespace CurtainCall.Cameras
 
             var local = director != null ? director.LocalPlayer : NetworkPlayer.Local;
             bool trackLocal = local != null && !CameraSpectator.IsSpectating && Following(brain);
+            SetPiggybackTarget(trackLocal && CommonInteractionSelection.Selected(local) is Tightrope.PiggybackSystem
+                ? CommonInteractionSelection.SelectedRoot(local) : null);
             RefreshOccludedSubject(view, trackLocal ? local : null);
             // 관전 중에는 새 가림을 만들지 않고 기존 것만 점진적으로 복구한다.
             if (trackLocal)
@@ -553,9 +557,23 @@ namespace CurtainCall.Cameras
             _ => true,
         };
 
+        // The F prompt can appear while this teammate is already fading. Restore all
+        // of their materials immediately, including those no longer on the sight line.
+        void SetPiggybackTarget(Transform target)
+        {
+            if (piggybackTarget == target) return;
+            piggybackTarget = target;
+            if (target == null) return;
+            foreach (var renderer in faded.Keys)
+                if (renderer != null && renderer.transform.IsChildOf(target)) finished.Add(renderer);
+            foreach (var renderer in finished) Restore(renderer);
+            finished.Clear();
+        }
+
         void Mark(Renderer renderer, float startingAlpha = 1f)
         {
             if (!renderer.enabled || !(renderer is MeshRenderer || renderer is SkinnedMeshRenderer)) return;
+            if (piggybackTarget != null && renderer.transform.IsChildOf(piggybackTarget)) return;
             if (!faded.TryGetValue(renderer, out var entry))
             {
                 entry = CreateFaded(renderer, transparentTemplate);

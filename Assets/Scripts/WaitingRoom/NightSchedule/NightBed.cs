@@ -15,6 +15,8 @@ namespace CurtainCall.WaitingRoom
         [Tooltip("닿는 거리를 재는 침대 몸체(없으면 이 오브젝트).")]
         [SerializeField] Transform body;
         [SerializeField] int bedOrder;
+        [Tooltip("침대 모델의 바닥부터 매트리스 윗면까지의 높이(m).")]
+        [SerializeField, Min(0)] float mattressHeight = .65f;
 
         [Tooltip("침대 가장자리에서 닿는 수평 거리(m).")]
         float CommonReach => CurtainCall.Settings.GameSettings.Base.Interaction.Distance;
@@ -62,6 +64,8 @@ namespace CurtainCall.WaitingRoom
 
         Transform Body => body != null ? body : transform;
         public Bounds Footprint => footprint;
+        public Vector3 MattressCenter => new Vector3(footprint.center.x,
+            footprint.min.y + mattressHeight * Mathf.Abs(Body.lossyScale.y), footprint.center.z);
         public int BedIndex => System.Array.IndexOf(AllBeds(), this);
         public static NightBed[] AllBeds() => FindObjectsByType<NightBed>(FindObjectsSortMode.None)
             .OrderBy(b => b.bedOrder)
@@ -104,7 +108,7 @@ namespace CurtainCall.WaitingRoom
                 if (player != null) player.SetRestingBed(BedIndex);
                 var rest = GetComponent<BedRestView>();
                 if (rest == null) rest = gameObject.AddComponent<BedRestView>();
-                rest.Begin(footprint, Body.rotation);
+                rest.Begin(MattressCenter, Body.rotation);
             }
         }
 

@@ -13,6 +13,8 @@ namespace CurtainCall.WaitingRoom
     /// 기물은 씬에 배치돼 있고(<c>PracticeRoomFreePlayBuilder</c>) 여기서는 보이는 조건만 다룬다. 낙하 피해는 대기실 공통 설정(안전 착지)을 따른다.
     /// 대포 시스템·운반 트램펄린은 <see cref="WaitingRoomStageDevices"/>가 이 상태를 보고 만든다.
     /// </summary>
+    // 편집 중에는 두 구역을 모두 보여 주고, 코스와 운반 장치가 등록되기 전에 잠근다.
+    [DefaultExecutionOrder(-1000)]
     public sealed class PracticeRoomFreePlay : MonoBehaviour
     {
         [SerializeField] GameObject ropeCourse, cannonLane;
@@ -24,12 +26,20 @@ namespace CurtainCall.WaitingRoom
         public bool CannonLaneOpen => cannonLane != null && cannonLane.activeSelf;
         public HumanCannonStation[] Cannons => cannons;
         public Transform TrampolineSpot => trampolineSpot;
+        public HumanCannonTrampoline TrampolineTemplate { get; private set; }
 
         public void Configure(GameObject ropes, GameObject cannon, HumanCannonStation[] stations, Transform trampoline,
             HumanCannonPole[] onRopes, HumanCannonPole[] onCannonLane)
         {
             ropeCourse = ropes; cannonLane = cannon; cannons = stations; trampolineSpot = trampoline;
             ropePoles = onRopes; cannonPoles = onCannonLane;
+        }
+
+        void Awake()
+        {
+            if (!trampolineSpot) return;
+            TrampolineTemplate = trampolineSpot.GetComponentInChildren<HumanCannonTrampoline>(true);
+            if (TrampolineTemplate) TrampolineTemplate.gameObject.SetActive(false);
         }
 
         void OnEnable() { Current = this; Apply(false, false); }

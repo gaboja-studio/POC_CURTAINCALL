@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace CurtainCall.StartLobby
 {
-    /// <summary>Start 전용 장식. 기존 씬/빌더의 무대를 런타임에 연결하며 원본 에셋은 변경하지 않는다.</summary>
+    /// <summary>씬에 저장한 무대와 의자에 클릭 반응과 물리 연출을 연결한다.</summary>
     public sealed class StartMenuBackdrop : MonoBehaviour
     {
         readonly List<Curtain> curtains = new();
@@ -16,64 +16,37 @@ namespace CurtainCall.StartLobby
         readonly List<Component> ownedComponents = new();
         readonly List<GameObject> ownedObjects = new();
         StartMenu menu;
-        Camera view;
+        [SerializeField] Camera view;
+        [SerializeField] Transform chairProp;
+        [SerializeField] Transform floor;
+        [SerializeField] Transform[] drapes;
+        [SerializeField] Light pin;
         Rigidbody chair;
         Vector3 chairPosition;
         Quaternion chairRotation;
         Bounds chairArea;
         bool hasChairArea;
-        Light pin;
         float pinIntensity, nextFlicker, flickerStarted = -1f;
         float nextPush, lastPush = -10f, pushChain;
         bool pointerArmed;
-        Mesh foldTemplate;
         PhysicsMaterial chairMaterial;
         PointerEventData pointer;
         EventSystem pointerEvents;
 
-        public static void Attach(StartMenu owner)
-        {
-            // Scope lookup to this scene; additive lobbies must never acquire these effects.
-            foreach (var root in owner.gameObject.scene.GetRootGameObjects())
-            {
-                if (root.name != "Start Stage") continue;
-                var effect = root.GetComponent<StartMenuBackdrop>();
-                if (effect != null) return;
-                effect = root.AddComponent<StartMenuBackdrop>();
-                effect.Initialize(owner);
-                return;
-            }
-        }
-
-        void Initialize(StartMenu owner)
+        internal void Initialize(StartMenu owner)
         {
             menu = owner;
-            foreach (var root in owner.gameObject.scene.GetRootGameObjects())
-                foreach (var camera in root.GetComponentsInChildren<Camera>())
-                    if (camera.CompareTag("MainCamera")) view = camera;
+            foreach (var root in drapes)
+                if (root) curtains.Add(new Curtain(root));
 
-            foldTemplate = CreateFoldMesh();
-            foreach (var name in new[] { "Back Curtain", "Drape Left", "Drape Right" })
-            {
-                var root = transform.Find(name);
-                if (root != null) curtains.Add(new Curtain(root, foldTemplate));
-            }
-
-            var spot = transform.Find("Pin Spot");
-            pin = spot != null ? spot.GetComponent<Light>() : null;
             if (pin != null) pinIntensity = pin.intensity;
             nextFlicker = Time.unscaledTime + Random.Range(18f, 35f);
             SetupChair();
-            if (view && chair && pin)
-                gameObject.AddComponent<CurtainCall.ArtDirection.CallboardStage>().Dress(owner, view, chair.transform, pin);
         }
 
         void SetupChair()
         {
-            var floor = transform.Find("Stage Floor");
-            Transform prop = null;
-            foreach (Transform child in transform)
-                if (child.name.StartsWith("SM_Prop_Chair_Folding_01", System.StringComparison.Ordinal)) prop = child;
+            var prop = chairProp;
             if (floor == null || prop == null || prop.GetComponent<Rigidbody>() != null) return;
             prop.GetComponentsInChildren<Collider>(chairColliders);
             if (chairColliders.Count == 0) return;
@@ -263,53 +236,25 @@ namespace CurtainCall.StartLobby
             }
             foreach (var component in ownedComponents) if (component != null) Destroy(component);
             foreach (var obj in ownedObjects) if (obj != null) Destroy(obj);
-            if (foldTemplate != null) Destroy(foldTemplate);
             if (chairMaterial != null) Destroy(chairMaterial);
         }
 
         const int Rows = 16, Sides = 20;
-        // The original cylinders only have top/bottom rings. Extra rings let a click
-        // deform the fabric at its own height instead of moving a rigid column.
-        static Mesh CreateFoldMesh()
-        {
-            var vertices = new Vector3[(Rows + 1) * (Sides + 1)];
-            var uv = new Vector2[vertices.Length];
-            var triangles = new int[Rows * Sides * 6];
-            for (int row = 0; row <= Rows; row++)
-                for (int side = 0; side <= Sides; side++)
-                {
-                    int index = row * (Sides + 1) + side;
-                    float angle = side * Mathf.PI * 2f / Sides;
-                    vertices[index] = new Vector3(Mathf.Cos(angle) * .5f, -1f + 2f * row / Rows, Mathf.Sin(angle) * .5f);
-                    uv[index] = new Vector2((float)side / Sides, (float)row / Rows);
-                    if (row == Rows || side == Sides) continue;
-                    int t = (row * Sides + side) * 6;
-                    triangles[t] = index;
-                    triangles[t + 1] = index + Sides + 1;
-                    triangles[t + 2] = index + 1;
-                    triangles[t + 3] = index + 1;
-                    triangles[t + 4] = index + Sides + 1;
-                    triangles[t + 5] = index + Sides + 2;
-                }
-            var mesh = new Mesh { name = "Start curtain flexible fold", vertices = vertices, uv = uv, triangles = triangles };
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            return mesh;
-        }
-
         sealed class Curtain
         {
             readonly Transform root;
             readonly List<Fold> folds = new();
             readonly Bounds bounds;
 
-            public Curtain(Transform root, Mesh template)
+            public Curtain(Transform root)
             {
                 this.root = root;
                 bool first = true;
                 foreach (Transform child in root)
                 {
-                    if (child.name != "Fold" || child.GetComponent<MeshFilter>() == null) continue;
+                    if (!child.TryGetComponent<MeshFilter>(out var filter)) continue;
+                    var template = filter.sharedMesh;
+                    if (!template || !template.isReadable || template.vertexCount != (Rows + 1) * (Sides + 1)) continue;
                     folds.Add(new Fold(child, template));
                     var b = new Bounds(child.localPosition, child.localScale);
                     // Unity's cylinder is two units high.

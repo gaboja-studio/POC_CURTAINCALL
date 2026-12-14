@@ -51,7 +51,7 @@ namespace CurtainCall.WaitingRoom
             if (animator != null) animator.enabled = false;
             var bed = beds[id].Footprint;
             Vector3 axis = bed.size.x > bed.size.z ? Vector3.right : Vector3.forward;
-            var target = bed.center - axis * .75f; target.y = bed.min.y + MattressHeight;
+            var target = beds[id].MattressCenter - axis * .75f;
             visual.SetPositionAndRotation(target, Quaternion.LookRotation(-axis, Vector3.up) * Quaternion.Euler(-90, 0, 0));
             // 몸이 매트리스에 묻히지 않게, 누운 모델의 가장 낮은 면을 매트리스 윗면에 맞춘다(체형마다 등 두께가 달라 실제 모습으로 잰다).
             // 스킨 메시의 bounds는 엉덩이 뼈 기준의 넉넉한 상자라 누우면 실제 등보다 한참 아래로 내려가 몸이 침대 위에 떴다(2026-11-18 사용자).
@@ -100,8 +100,6 @@ namespace CurtainCall.WaitingRoom
             foreach (var p in bakedPoints) { float dx = p.x - c.x, dz = p.z - c.z; if (dx * dx + dz * dz < RestRadius * RestRadius && p.y < low) low = p.y; }
             return low;
         }
-        /// <summary>대기실 이층 침대(SM_Prop_Bed_Bunk_01) 아래 칸 매트리스 윗면 높이(침대 바닥 기준, 메시 실측 0.65m).</summary>
-        const float MattressHeight = .65f;
         Renderer[] renderers = System.Array.Empty<Renderer>();
         void Restore()
         {

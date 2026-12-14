@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using CurtainCall.ArtDirection;
 using CurtainCall.HumanCannon;
 using CurtainCall.UI.SceneIntegration;
 using UnityEditor;
@@ -97,6 +98,7 @@ namespace CurtainCall.WaitingRoom.EditorTools
                 route.FindProperty("shelter").objectReferenceValue = null;
                 route.FindProperty("fires").arraySize = 0;
                 route.ApplyModifiedPropertiesWithoutUndo();
+                AuthorLayout(course);
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
                 AssetDatabase.SaveAssets();
                 Debug.Log("[CannonRehearsal] Copied Start performance devices and scene art overrides: " + PrefabPath);
@@ -107,6 +109,63 @@ namespace CurtainCall.WaitingRoom.EditorTools
                 if (commonUi.IsValid()) EditorSceneManager.ClosePreviewScene(commonUi);
                 if (close) EditorSceneManager.CloseScene(opened, true);
             }
+        }
+
+        /// <summary>Write the rehearsal layout into the prefab so edits survive the next practice session.</summary>
+        public static void AuthorLayout(RehearsalCannonCourse course)
+        {
+            const string scenery = "Assets/Scenes/InGame/MainStage/Scenery/";
+            var plates = AssetDatabase.LoadAssetAtPath<Material>(scenery + "Flight deck plates.mat");
+            var cover = AssetDatabase.LoadAssetAtPath<Mesh>(scenery + "Safety cover.asset");
+            var safety = AssetDatabase.LoadAssetAtPath<Material>(scenery + "Safety deck.mat");
+            if (!plates || !cover || !safety)
+                throw new InvalidOperationException("Missing performance deck materials or safety cover in " + scenery);
+
+            void PlaceDevice(Transform device, Vector3 position, Quaternion rotation)
+            {
+                device.SetLocalPositionAndRotation(position, rotation);
+                if (PrefabUtility.IsPartOfPrefabInstance(device))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(device);
+            }
+
+            void PlaceDeck(Transform deck, Vector3 position, Vector2 size)
+            {
+                var surface = deck.Find("Deck/SM_Bld_Bunker_Concrete_Floor_01");
+                if (!surface || !surface.TryGetComponent<MeshRenderer>(out var renderer))
+                    throw new InvalidOperationException("Missing concrete surface on " + deck.name);
+                deck.SetLocalPositionAndRotation(position, Quaternion.identity);
+                // FloorModulePrepared is four metres square, with its upper surface at local y=0.
+                deck.localScale = new Vector3(size.x / 4f, 1f, size.y / 4f);
+                renderer.sharedMaterial = plates;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(deck);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+
+            PlaceDeck(course.StartDeck, new Vector3(-5, 2, -16), new Vector2(12, 8));
+            PlaceDeck(course.MiddleDeck, new Vector3(-4, 2, 6), new Vector2(16, 10));
+            PlaceDeck(course.LowerDeck, new Vector3(7, .5f, -8), new Vector2(12, 14));
+            PlaceDeck(course.FinishDeck, new Vector3(10, 3.8f, -2), new Vector2(8, 10));
+            for (int i = 0; i < course.Stations.Length; i++)
+            {
+                bool second = i >= 2;
+                PlaceDevice(course.Stations[i].transform, new Vector3(i % 2 == 0 ? -7 : -3, 2, second ? 5 : -15),
+                    Quaternion.LookRotation(second ? new Vector3(.6f, 0, -.8f) : Vector3.forward));
+            }
+            PlaceDevice(course.Trampoline.transform, new Vector3(1.5f, 2, 8), Quaternion.Euler(0, -90, 0));
+
+            var ground = course.FinishDeck.Find("FinishSafeGround");
+            if (!ground)
+            {
+                ground = new GameObject("FinishSafeGround", typeof(MeshFilter), typeof(MeshRenderer)).transform;
+                ground.SetParent(course.FinishDeck, false);
+            }
+            ground.SetLocalPositionAndRotation(new Vector3(0, .01f, 0), Quaternion.identity);
+            ground.localScale = new Vector3(4, 1, 4);
+            ground.GetComponent<MeshFilter>().sharedMesh = cover;
+            var view = ground.GetComponent<MeshRenderer>();
+            view.sharedMaterial = safety;
+            view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (!ground.GetComponent<DeckSurface>()) ground.gameObject.AddComponent<DeckSurface>();
         }
 
         static T Find<T>(Scene scene) where T : Component => scene.GetRootGameObjects()

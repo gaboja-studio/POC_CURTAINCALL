@@ -26,7 +26,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         GameObject New(string name) { var go = new GameObject(name); created.Add(go); return go; }
         void Place(Vector3 position) => Call(actor, "SetStartPose", position, Quaternion.identity);
         IEnumerator Settle() { Physics.SyncTransforms(); yield return null; yield return null; }
-        void Key(string name)
+        void Key(string name, double time = -1d)
         {
             var input = T("UnityEngine.InputSystem.InputSystem");
             keyboard ??= input.GetMethod("AddDevice", new[] { typeof(string), typeof(string), typeof(string) }).Invoke(null, new object[] { "Keyboard", null, null });
@@ -35,7 +35,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             var stateType = T("UnityEngine.InputSystem.LowLevel.KeyboardState");
             var state = Activator.CreateInstance(stateType, new object[] { keys });
             input.GetMethods().Single(m => m.Name == "QueueStateEvent" && m.IsGenericMethodDefinition).MakeGenericMethod(stateType)
-                .Invoke(null, new[] { keyboard, state, -1d });
+                .Invoke(null, new[] { keyboard, state, time });
         }
         Component Phone(string name, Vector3 position)
         {
@@ -106,16 +106,22 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.IsNotNull(phone.transform.Find("Handset"), "A real visible handset must replace the greybox cube.");
             Assert.IsNull(phone.GetComponent<MeshRenderer>());
             Assert.IsTrue(phone.GetComponentsInChildren<Renderer>().Any(r => r.enabled && r.bounds.size.y > .3f));
-            Place(phone.transform.position + new Vector3(-1.2f, -1.4f, 0));
-            camera.transform.position = phone.transform.position + new Vector3(-2.2f, .35f, .4f);
-            // 2026-11-16: 화면 기준점으로 보이는 수화기 메시를 겨눈다(피벗은 메시에서 떨어져 있다).
             var handset = phone.GetComponentsInChildren<Renderer>().Where(r => r.enabled).Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
+            Assert.Less(Vector3.Distance((Vector3)Get(phone, "PresentationPoint"), handset.center), .001f);
+            // 수화기 중심에서 좌우로 같은 거리면 벽면 피벗의 오프셋과 무관하게 F가 닿는다.
+            var approach = new Vector3(handset.center.x - 1f, phone.transform.position.y - 1.4f, handset.center.z);
+            float left = (float)Call(phone, "Reach", approach - Vector3.forward * .55f, null);
+            float right = (float)Call(phone, "Reach", approach + Vector3.forward * .55f, null);
+            Assert.GreaterOrEqual(left, 0f);
+            Assert.AreEqual(left, right, .001f);
+            Place(approach + Vector3.left * .2f);
+            camera.transform.position = handset.center + new Vector3(-2.2f, .2f, 0);
             camera.transform.LookAt(handset.center);
             yield return Settle();
             Assert.Contains(phone.transform, Highlighted,
                 $"available={Get(phone, "IsAvailable")}, actor={actor.transform.position}, camera={camera.transform.position}, " +
                 $"blocked={T("CurtainCall.Player.InputGate").GetProperty("IsBlocked").GetValue(null)}, " +
-                $"occluders={string.Join(",", Physics.RaycastAll(camera.transform.position, (phone.transform.position - camera.transform.position).normalized, Vector3.Distance(camera.transform.position, phone.transform.position) - .08f, ~0, QueryTriggerInteraction.Ignore).Select(h => h.transform.name))}");
+                $"occluders={string.Join(",", Physics.RaycastAll(camera.transform.position, (handset.center - camera.transform.position).normalized, Vector3.Distance(camera.transform.position, handset.center) - .08f, ~0, QueryTriggerInteraction.Ignore).Select(h => h.transform.name))}");
             var prompt = (Component)Get(ui, "Prompt");
             Assert.AreEqual(Get(phone,"ActionLabel"),prompt.transform.Find("Motion/70_ActionTMP").GetComponent<TMP_Text>().text);
             Assert.AreEqual("F",prompt.transform.Find("Motion/60_KeyTMP").GetComponent<TMP_Text>().text);
@@ -131,8 +137,11 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.AreEqual("전화 걸기",prompt.transform.Find("Motion/70_ActionTMP").GetComponent<TMP_Text>().text);
             Assert.Greater((anchor.anchoredPosition-before).magnitude,1f);
             Assert.AreSame(phone, T("CurtainCall.WaitingRoom.ShopReach").GetProperty("Focused").GetValue(null));
-            Key("F"); yield return new WaitForSecondsRealtime(.05f);
-            Key(null); yield return Settle();
+            // Use event time for a short F tap, even while the scene is still loading frames.
+            double release = Time.realtimeSinceStartupAsDouble;
+            Key("F", release - .05);
+            Key(null, release);
+            yield return Settle();
             Assert.IsTrue((bool)phone.GetType().GetField("open", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(phone),
                 $"shop={T("CurtainCall.WaitingRoom.WaitingRoomShop").GetProperty("Instance").GetValue(null)}, offline={T("CurtainCall.Player.OfflineLocalPlayer").GetProperty("Reader").GetValue(null)}, selected={T("CurtainCall.Player.CommonInteractionSelection").GetMethod("Selected").Invoke(null, new object[] { actor })}, focused={T("CurtainCall.WaitingRoom.ShopReach").GetProperty("Focused").GetValue(null)}");
             Assert.IsTrue((bool)T("CurtainCall.Player.InputGate").GetProperty("IsBlocked").GetValue(null));

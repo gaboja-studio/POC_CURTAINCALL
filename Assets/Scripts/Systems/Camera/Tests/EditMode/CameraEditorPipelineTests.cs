@@ -244,6 +244,52 @@ namespace CurtainCall.Cameras.Tests
             finally { Object.DestroyImmediate(root); Physics.SyncTransforms(); }
         }
 
+        [Test]
+        public void OcclusionRestoresOnlyTheSelectedPiggybackPartnerImmediately()
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var rig = new GameObject("Piggyback fade fixture");
+            rig.SetActive(false);
+            var type = GameType("CurtainCall.Cameras.CameraOcclusionFade");
+            var fade = rig.AddComponent(type);
+            var original = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            MeshRenderer Model(Transform parent)
+            {
+                var child = new GameObject("Model");
+                child.transform.SetParent(parent, false);
+                var renderer = child.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = original;
+                return renderer;
+            }
+            void Mark(Renderer renderer) => type.GetMethod("Mark", fields).Invoke(fade, new object[] { renderer, .2f });
+            void Select(Transform target) => type.GetMethod("SetPiggybackTarget", fields).Invoke(fade, new object[] { target });
+            try
+            {
+                var partner = new GameObject("Partner").transform;
+                partner.SetParent(rig.transform, false);
+                var body = Model(partner);
+                var mask = Model(partner);
+                var other = Model(rig.transform);
+                Mark(body); Mark(mask); Mark(other);
+                Assert.AreNotSame(original, body.sharedMaterial);
+                Select(partner);
+                Assert.AreSame(original, body.sharedMaterial);
+                Assert.AreSame(original, mask.sharedMaterial);
+                Assert.AreNotSame(original, other.sharedMaterial);
+                Mark(mask);
+                Assert.AreSame(original, mask.sharedMaterial);
+                Select(null);
+                Mark(mask);
+                Assert.AreNotSame(original, mask.sharedMaterial);
+            }
+            finally
+            {
+                type.GetMethod("RestoreAll", fields).Invoke(fade, null);
+                Object.DestroyImmediate(rig);
+                Object.DestroyImmediate(original);
+            }
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void OcclusionFindsTheVisualSiblingOfADynamicCollider(bool startsInside)
