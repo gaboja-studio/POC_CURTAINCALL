@@ -856,21 +856,6 @@ namespace CurtainCall.Tightrope
             if (objectName == "FinishLine")
             {
                 var template = Resources.Load<GameObject>("Prefabs/LevelObjects/가구·소품/FinishLine19x0p02x0p1");
-                if (template == null)
-                {
-                    // A missing presentation prefab must not abort course generation and remove the playable floor.
-                    Debug.LogWarning("[Tightrope] FinishLine 프리팹을 찾지 못해 기본 표시로 생성합니다.", this);
-                    var fallback = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    fallback.name = objectName;
-                    fallback.transform.SetParent(generated, false);
-                    fallback.transform.localPosition = localCenter;
-                    fallback.transform.localScale = size;
-                    var fallbackCollider = fallback.GetComponent<Collider>();
-                    if (fallbackCollider != null) Destroy(fallbackCollider);
-                    var fallbackRenderer = fallback.GetComponent<Renderer>();
-                    fallbackRenderer.sharedMaterial = CourseMaterial(fallbackRenderer.sharedMaterial, color);
-                    return fallback;
-                }
                 var marker = Instantiate(template, generated, false);
                 marker.name = objectName;
                 marker.transform.localPosition = localCenter;
