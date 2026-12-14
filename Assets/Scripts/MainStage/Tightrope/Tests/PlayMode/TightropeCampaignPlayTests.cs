@@ -1186,12 +1186,28 @@ namespace CurtainCall.Tightrope.SystemIntegration.Tests
         }
 
         [UnityTest]
-        public IEnumerator RestoredCourseFireWarnsBlocksThenResetsWithWholeCourse()
+        public IEnumerator RestoredCourseFireWarnsBlocksThenResetsWithWholeCourse() => CheckFireCycle(false);
+
+        [UnityTest]
+        public IEnumerator LegacyRopeFlamesWarnAndStopAtCutoff() => CheckFireCycle(true);
+
+        IEnumerator CheckFireCycle(bool legacy)
         {
             yield return BeginPerformance();
-            yield return StandOnRopeForSawTest(1, 4f);
             var fire = (Component)Static("CurtainCall.Tightrope.Fire.TightropeFire", "Current");
             Assert.IsNotNull(fire);
+            var view = fire.GetComponent(GameType("CurtainCall.Tightrope.Fire.FireView"));
+            Assert.IsNotNull(view);
+            Assert.IsTrue((bool)Get(view, "HasRopeSparks"));
+            var sparks = (IList)Get(view, "ropeSparks");
+            Assert.AreEqual(1, sparks.Count, "첫 예고 전에 한 세트만 준비한다.");
+            var near = (ParticleSystem)Get(sparks[0], "near");
+            var far = (ParticleSystem)Get(sparks[0], "far");
+            var fuse = (ParticleSystem)Get(sparks[0], "fuse");
+            Assert.IsFalse(near.isEmitting || far.isEmitting || fuse.isEmitting);
+            // 구형 연출 전용 검사에서만 런타임 인스턴스를 폴백 경로로 보낸다.
+            if (legacy) Set(view, "ropeAnchorSparks", null);
+            yield return StandOnRopeForSawTest(1, 4f);
             yield return Until(() => Get(fire, "Settings") != null, 3, "기존 화재 설정 연결");
             var snapshot = Get(fire, "Settings");
             Set(snapshot, "triggerMode", Enum.Parse(GameType("CurtainCall.Tightrope.Fire.FireTriggerMode"), "Time"));
@@ -1200,32 +1216,55 @@ namespace CurtainCall.Tightrope.SystemIntegration.Tests
             // 이번 회차 메모리 복사본의 시간만 앞당긴다. 저장된 코스 배치·에셋은 변경하지 않는다.
             var first = segments.GetValue(0);
             Set(first, "lane", 1); // 색상·판정 회귀는 현재 검사자의 옆 줄로 고정한다.
-            Set(first, "igniteAt", (float)Get(run, "PerformanceElapsed") + 1.5f);
+            Set(first, "igniteAt", (float)Get(run, "PerformanceElapsed") + 2.5f);
             segments.SetValue(first, 0);
-            Set(snapshot, "warningSeconds", 1f);
+            Set(snapshot, "warningSeconds", 2f);
             Set(snapshot, "chaseDelay", 0f);
             yield return Until(() => (int)Get(fire, "PendingSegment") == 0, 3, "시간 모드 화재 예고");
             yield return null;
             Assert.That((float)Call(fire, "WarningRemaining", 0), Is.GreaterThan(0f));
             Assert.IsTrue((bool)Get(fire, "IsChasing"));
-            var view = fire.transform.Find("SegmentFire1Part1");
-            Assert.IsNotNull(view);
-            Assert.IsTrue(view.gameObject.activeInHierarchy, "발화 전 예고 표시가 있어야 한다.");
-            var flames = view.GetComponent<ParticleSystem>();
-            Assert.IsNotNull(flames, "줄 화재 예고는 불꽃 파티클로 표시한다.");
-            Assert.IsTrue(flames.isEmitting, "발화 전 약한 불꽃이 피어야 한다.");
-            float warningHot = flames.main.startColor.colorMax.g;
-            Assert.That(flames.main.startColor.colorMin.g, Is.LessThan(0.3f), "약한 불은 붉은 불꽃이다.");
-            float warningRate = flames.emission.rateOverTime.constant;
             float chaseBefore = (float)Get(fire, "ChaseDistance");
+            var chase = (Transform)Get(view, "chase");
+            Assert.IsTrue(chase.gameObject.activeInHierarchy);
+            var front = ((Transform)Call(course, "HangTargetRoot", 0)).Find("Section1");
+            Assert.IsTrue(front && front.gameObject.activeInHierarchy);
+            var flames = fuse;
+            float warningHot = 0, warningRate = 0;
+            if (legacy)
+            {
+                var part = fire.transform.Find("SegmentFire1Part1");
+                Assert.IsNotNull(part);
+                Assert.IsTrue(part.gameObject.activeInHierarchy, "발화 전 예고 표시가 있어야 한다.");
+                flames = part.GetComponent<ParticleSystem>();
+                Assert.IsNotNull(flames, "줄 화재 예고는 불꽃 파티클로 표시한다.");
+                Assert.IsTrue(flames.isEmitting, "발화 전 약한 불꽃이 피어야 한다.");
+                warningHot = flames.main.startColor.colorMax.g;
+                Assert.That(flames.main.startColor.colorMin.g, Is.LessThan(0.3f), "약한 불은 붉은 불꽃이다.");
+                warningRate = flames.emission.rateOverTime.constant;
+            }
+            else
+            {
+                Assert.IsTrue(near.isEmitting && far.isEmitting && !fuse.isEmitting);
+                yield return Until(() => fuse.isEmitting, 2, "줄 양끝 예고에서 소각으로 전환");
+                Assert.IsFalse(near.isEmitting || far.isEmitting);
+                float start = (float)Call(course, "GetDistance", fuse.transform.position);
+                yield return Until(() => (float)Call(course, "GetDistance", fuse.transform.position) > start + 1f, 1, "불꽃 전진");
+                Assert.AreEqual(1, sparks.Count);
+            }
             yield return Until(() => (bool)Call(fire, "IsSegmentActive", 0), 3, "구간 실제 발화");
             yield return null;
             float burnedProbe = (float)Get(first, "from") + .1f;
             Assert.IsTrue((bool)Call(course, "IsSegmentBlocked", 0, burnedProbe), "불붙은 줄 구간은 착지할 수 없어야 한다.");
             Assert.That((float)Get(fire, "ChaseDistance"), Is.GreaterThan(chaseBefore));
-            Assert.That(flames.main.startColor.colorMax.g, Is.GreaterThan(warningHot), "발화 때는 노란 불꽃이 더 섞인다.");
-            Assert.That(flames.main.startColor.colorMin.g, Is.LessThan(0.3f), "최대 불꽃에도 붉은 불꽃이 남는다.");
-            Assert.That(flames.emission.rateOverTime.constant, Is.GreaterThan(warningRate), "발화 직전 최대 불꽃은 예고 초반보다 커야 한다.");
+            Assert.AreSame(front, ((Transform)Call(course, "HangTargetRoot", 0)).Find("Section1"));
+            Assert.IsTrue(front.gameObject.activeInHierarchy);
+            if (legacy)
+            {
+                Assert.That(flames.main.startColor.colorMax.g, Is.GreaterThan(warningHot), "발화 때는 노란 불꽃이 더 섞인다.");
+                Assert.That(flames.main.startColor.colorMin.g, Is.LessThan(0.3f), "최대 불꽃에도 붉은 불꽃이 남는다.");
+                Assert.That(flames.emission.rateOverTime.constant, Is.GreaterThan(warningRate), "발화 직전 최대 불꽃은 예고 초반보다 커야 한다.");
+            }
             Assert.IsFalse(flames.isEmitting, "줄이 끊어지는 순간 새 불꽃을 멈춘다.");
             Assert.That(flames.particleCount, Is.GreaterThan(0), "남은 불꽃은 바로 지우지 않고 위로 올라가며 아래부터 사라진다.");
             int oldRound = (int)Get(run, "Round");
@@ -1238,7 +1277,8 @@ namespace CurtainCall.Tightrope.SystemIntegration.Tests
             Assert.IsFalse((bool)Call(course, "IsSegmentBlocked", 0, burnedProbe));
             Assert.That((float)Call(fire, "WarningRemaining", 0), Is.LessThan(0f));
             Assert.AreEqual("Normal", Get(player, "State").ToString());
-            Assert.IsFalse(fire.transform.Find("ChaseFire").gameObject.activeInHierarchy);
+            Assert.IsFalse(chase.gameObject.activeInHierarchy);
+            Assert.IsFalse(near.IsAlive() || far.IsAlive() || fuse.IsAlive());
         }
 
         [UnityTest]

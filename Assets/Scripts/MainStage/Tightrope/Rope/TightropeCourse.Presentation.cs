@@ -51,14 +51,15 @@ namespace CurtainCall.Tightrope
             }
         }
 
-        void RefreshLaneGeometry(int lane)
+        void RefreshLaneGeometry(int lane, bool reuseVisuals = false)
         {
             if (!Application.isPlaying || generated == null || lane < 0 || lane >= LaneCount) return;
+            Transform previous = null;
             if (laneGeometry.TryGetValue(lane, out var old) && old != null)
             {
                 foreach (var collider in old.GetComponentsInChildren<Collider>()) ropeSurfaces.Remove(collider);
-                old.gameObject.SetActive(false);
-                Destroy(old.gameObject);
+                if (reuseVisuals) previous = old;
+                else RetireLane(old);
             }
             var root = new GameObject($"Rope{lane}").transform;
             root.SetParent(generated, false);
@@ -79,14 +80,21 @@ namespace CurtainCall.Tightrope
                     for (int i = 0; i < sections.Length && start < span.y; i++)
                     {
                         float end = Mathf.Clamp(sections[i].endFraction * FinishDistance, start, FinishDistance);
-                        AddRopeSpan(root, lane, Mathf.Max(start, span.x), Mathf.Min(end, span.y), i);
+                        AddRopeSpan(root, lane, Mathf.Max(start, span.x), Mathf.Min(end, span.y), i, previous);
                         start = end;
                     }
-                if (start < span.y) AddRopeSpan(root, lane, Mathf.Max(start, span.x), span.y, -1);
+                if (start < span.y) AddRopeSpan(root, lane, Mathf.Max(start, span.x), span.y, -1, previous);
             }
+            if (previous != null) RetireLane(previous);
         }
 
-        void AddRopeSpan(Transform parent, int lane, float from, float to, int section)
+        static void RetireLane(Transform old)
+        {
+            old.gameObject.SetActive(false);
+            Destroy(old.gameObject);
+        }
+
+        void AddRopeSpan(Transform parent, int lane, float from, float to, int section, Transform previous)
         {
             if (to - from <= .001f) return;
             // Split only the visible mesh at the relay boundary; support stays continuous.
@@ -96,21 +104,34 @@ namespace CurtainCall.Tightrope
                 hasRelay = gate.TryGetSpotLaneGap(lane, out gapFrom, out gapTo);
             if (hasRelay && from < gapFrom && to > gapFrom)
             {
-                AddRopeSpan(parent, lane, from, gapFrom, section);
-                AddRopeSpan(parent, lane, gapFrom, to, section);
+                AddRopeSpan(parent, lane, from, gapFrom, section, previous);
+                AddRopeSpan(parent, lane, gapFrom, to, section, previous);
                 return;
             }
             if (hasRelay && from < gapTo && to > gapTo)
             {
-                AddRopeSpan(parent, lane, from, gapTo, section);
-                AddRopeSpan(parent, lane, gapTo, to, section);
+                AddRopeSpan(parent, lane, from, gapTo, section, previous);
+                AddRopeSpan(parent, lane, gapTo, to, section, previous);
                 return;
             }
             var shape = Shape;
             bool relay = hasRelay && from >= gapFrom && to <= gapTo;
-            var piece = CreateBox(relay ? $"RelayRope{section + 1}" : $"Section{section + 1}",
-                new Vector3(Layout.GetLaneSide(lane), -shape.RopeThickness * .5f, (from + to) * .5f),
-                new Vector3(shape.RopeThickness, shape.RopeThickness, to - from), ropeColor, false);
+            var role = relay ? $"RelayRope{section + 1}" : $"Section{section + 1}";
+            var center = new Vector3(Layout.GetLaneSide(lane), -shape.RopeThickness * .5f, (from + to) * .5f);
+            var size = new Vector3(shape.RopeThickness, shape.RopeThickness, to - from);
+            // 소각 때 끝이 잘리지 않은 구간의 모듈만 옮긴다. 지지대와 경고용 임시 조각은 제외한다.
+            if (previous != null)
+            {
+                for (int i = 0; i < previous.childCount; i++)
+                {
+                    var child = previous.GetChild(i);
+                    if (child.localPosition != center || child.localScale != size || !child.gameObject.activeSelf
+                        || child.name != role || !child.TryGetComponent<MeshRenderer>(out _)) continue;
+                    child.SetParent(parent, false);
+                    return;
+                }
+            }
+            var piece = CreateBox(role, center, size, ropeColor, false);
             piece.transform.SetParent(parent, false);
         }
 
