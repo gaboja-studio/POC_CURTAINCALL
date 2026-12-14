@@ -64,6 +64,8 @@ namespace CurtainCall.StartLobby
             if (pin != null) pinIntensity = pin.intensity;
             nextFlicker = Time.unscaledTime + Random.Range(18f, 35f);
             SetupChair();
+            if (view && chair && pin)
+                gameObject.AddComponent<CurtainCall.ArtDirection.CallboardStage>().Dress(owner, view, chair.transform, pin);
         }
 
         void SetupChair()

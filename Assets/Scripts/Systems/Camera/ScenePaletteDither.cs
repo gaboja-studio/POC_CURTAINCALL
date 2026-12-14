@@ -99,7 +99,7 @@ namespace CurtainCall
                 if (material) material.SetFloat(DitherSoftenId, 1f - Mathf.Clamp01(strength));
             }
 
-            /// <summary>Pass index matches BaseGameSettings.ScreenStyle. Override shaders only have pass 0.</summary>
+            /// <summary>Index into the selected shader, falling back to its first pass.</summary>
             public int Style
             {
                 get => style;
@@ -154,7 +154,8 @@ namespace CurtainCall
                 descriptor.clearBuffer = false;
                 descriptor.msaaSamples = MSAASamples.None;
                 var result = graph.CreateTexture(descriptor);
-                graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, result, material, style), "Scene palette dither");
+                graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, result, material, style),
+                    Override ? "Scene style override" : "Scene palette dither");
                 resources.cameraColor = result;
             }
         }

@@ -68,6 +68,13 @@ namespace CurtainCall.Settings
             [Range(0f, 6f)] public float selectedPixels = 3f;
             [InspectorName("선택 대상 색"), Tooltip("F가 실제로 작동할 대상의 외곽선 색. A(알파)가 투명도다."), ColorUsage(true, true)]
             public Color selectedColor = new(3f, 2.8f, 2.2f, 1f);
+
+            [InspectorName("사용 가능한 기물"), Tooltip("조작 거리 안의 기물만 표시한다. 선택 시 같은 색을 밝히며 동료와 위험 표시는 기존 색을 유지한다.")]
+            public Color objectAccent = new(.26f, .78f, .64f, .92f);
+            [InspectorName("사용 불가 기물")]
+            public Color unavailableAccent = new(.52f, .55f, .55f, .68f);
+            [InspectorName("선택 기물 표면 착색"), Range(0f, .12f)]
+            public float objectWash = .055f;
         }
 
         [Serializable]

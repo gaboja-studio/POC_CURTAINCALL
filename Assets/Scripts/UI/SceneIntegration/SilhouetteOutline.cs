@@ -33,6 +33,8 @@ namespace CurtainCall.UI.SceneIntegration
         public Transform Target { get; }
         public Camera Viewer { get; set; }
         public Color Color { get; set; }
+        // Zero for character ink, navigation, teammate warnings and occlusion effects.
+        internal float SurfaceTint { get; set; }
         public float Pixels { get; set; }
         public int Priority { get; }
         public static int ActiveCount => active.Count;
@@ -75,6 +77,7 @@ namespace CurtainCall.UI.SceneIntegration
             {
                 if(Time.unscaledTime>=entry.nextRefresh)entry.Refresh();
                 entry.mask.SetColor("_SilhouetteColor",entry.Color);
+                entry.mask.SetFloat("_SurfaceTint",entry.SurfaceTint);
                 entry.mask.SetFloat("_SilhouettePixels",Mathf.Clamp(entry.Pixels,0,8));
                 // 0 = 보이는 곳만 테두리, 1 = 가려진 곳만 채움, 2 = 가려져도 테두리(벽 너머).
                 entry.mask.SetFloat("_SilhouetteOccludedOnly", entry.occludedOnly ? 1f : entry.xray ? 2f : 0f);

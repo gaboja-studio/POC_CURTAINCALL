@@ -34,8 +34,23 @@ namespace CurtainCall.StartLobby
             canvas = rect.parent as RectTransform;
             title.anchorMin = title.anchorMax = new Vector2(.5f, 1);
             title.pivot = Vector2.one * .5f;
+            var sign = Resources.Load<Sprite>("Venue/Callboard");
+            if (sign != null)
+            {
+                foreach (string layer in new[] { "10_Logo", "00_Shadow" })
+                {
+                    if (title.Find(layer) is not RectTransform imageRect ||
+                        !imageRect.TryGetComponent<UnityEngine.UI.Image>(out var image)) continue;
+                    image.sprite = sign;
+                    image.preserveAspect = true;
+                    imageRect.anchorMin = new Vector2(0, 1f / 6f);
+                    imageRect.anchorMax = new Vector2(1, 5f / 6f);
+                    imageRect.offsetMin = imageRect.offsetMax = Vector2.zero;
+                }
+            }
             var normal = title.Find("10_Logo");
-            if (normal != null && normal.TryGetComponent<UnityEngine.UI.Image>(out var logo)) logo.color = Color.white;
+            if (normal != null && normal.TryGetComponent<UnityEngine.UI.Image>(out var logo))
+                logo.color = sign ? new Color(.93f, .928f, .96f) : Color.white;
             var shadow = title.Find("00_Shadow");
             if (shadow != null && shadow.TryGetComponent<UnityEngine.UI.Image>(out var shade))
             {
@@ -46,8 +61,8 @@ namespace CurtainCall.StartLobby
             // The transparent PNG margins are not a clickable rectangle.
             hitArea = new GameObject("SignHitArea", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<RectTransform>();
             hitArea.SetParent(title, false);
-            hitArea.anchorMin = new Vector2(.035f, .19f);
-            hitArea.anchorMax = new Vector2(.965f, .68f);
+            hitArea.anchorMin = new Vector2(.026f, .19f);
+            hitArea.anchorMax = new Vector2(.974f, .74f);
             hitArea.offsetMin = hitArea.offsetMax = Vector2.zero;
             hitArea.GetComponent<UnityEngine.UI.Image>().color = Color.clear;
             var prefab = Resources.Load<GameObject>("Prefabs/UIs/StartMenu/TitleSuspensionRopes");
@@ -97,7 +112,13 @@ namespace CurtainCall.StartLobby
             if (title == null || canvas == null) return;
             if (!CanUse || !Application.isFocused || Mouse.current == null || !Mouse.current.leftButton.isPressed) holding = false;
             if (holding && Time.unscaledTime >= nextPress) Press(holdLeft);
-            float width = Mathf.Min(1020f, canvas.rect.width * .88f);
+            float balance = Mathf.InverseLerp(1.04f, 1.45f, canvas.rect.width / Mathf.Max(1, canvas.rect.height));
+            float offset = -Mathf.Min(canvas.rect.width * .224f, canvas.rect.height * .46f) * balance;
+            var main = (RectTransform)menu.mainPage.transform;
+            var position = main.anchoredPosition;
+            main.anchoredPosition = new Vector2(offset, position.y);
+            if (menu.Current != StartMenu.Page.Main) offset = 0;
+            float width = Mathf.Min(920f, canvas.rect.width * Mathf.Lerp(.82f, .465f, balance));
             float height = width * .5f;
             title.sizeDelta = new Vector2(width, height);
             float baseY = canvas.rect.yMax - height * .5f + 12f;
@@ -111,7 +132,7 @@ namespace CurtainCall.StartLobby
             spring = Mathf.Clamp(spring + velocity * dt, -2.4f, 2.4f);
             float t = Time.unscaledTime;
             float slope = Mathf.Atan2(drop, width * .78f) * Mathf.Rad2Deg * (leftReleased ? 1 : -1);
-            title.anchoredPosition = new Vector2(Mathf.Sin(t * .48f) * 1.7f, -height * .5f + 12f - drop * .5f);
+            title.anchoredPosition = new Vector2(offset + Mathf.Sin(t * .48f) * 1.7f, -height * .5f - 26f - drop * .5f);
             title.localRotation = Quaternion.Euler(Mathf.Sin(t * .7f) * 1.5f, Mathf.Sin(t * .57f) * 1.1f,
                 slope + spring + Mathf.Sin(t * .66f) * .18f);
             // Re-evaluate the visible artwork envelope after rotation, at every aspect ratio.
@@ -122,10 +143,11 @@ namespace CurtainCall.StartLobby
                 bottom = Mathf.Min(bottom, p.y);
             }
             if (bottom < menuTop + 24) title.anchoredPosition += Vector2.up * (menuTop + 24 - bottom);
-            Vector2 left = canvas.InverseTransformPoint(title.TransformPoint(new Vector3(-width * .39f, height * .12f)));
-            Vector2 right = canvas.InverseTransformPoint(title.TransformPoint(new Vector3(width * .39f, height * .12f)));
-            ropes.SetEndpoints(new Vector2(-width * .39f, canvas.rect.yMax + 16), left,
-                new Vector2(width * .39f, canvas.rect.yMax + 16), right, t * .6f);
+            // Brass rings in the 2172 × 724 sprite. Account for the rope's 4-unit end loop.
+            Vector2 left = canvas.InverseTransformPoint(title.TransformPoint(new Vector3(-width * .393f, height * .270f)));
+            Vector2 right = canvas.InverseTransformPoint(title.TransformPoint(new Vector3(width * .407f, height * .265f)));
+            ropes.SetEndpoints(new Vector2(offset - width * .393f, canvas.rect.yMax + 16), left + Vector2.up * 4,
+                new Vector2(offset + width * .407f, canvas.rect.yMax + 16), right + Vector2.up * 4, t * .6f);
         }
 
         float MenuTop()

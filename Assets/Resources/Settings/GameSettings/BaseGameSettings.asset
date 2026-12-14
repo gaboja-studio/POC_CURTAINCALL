@@ -18,6 +18,7 @@ MonoBehaviour:
   rendering:
     characterLighting: 0
     sceneDither: 1
+    venueLook: 1
     screen:
       style: 0
       virtualHeight: 400
@@ -27,6 +28,38 @@ MonoBehaviour:
       grain: 0.04
       grainRate: 12
       vignette: 0.35
+      broadcast:
+        curvature: 0.08
+        chromaPixels: 2
+        scanlines: 0.3
+        saturation: 0.7
+        tracking: 0.35
+        overlay: 1
+      poster:
+        palette:
+        - {r: 0.078431375, g: 0.0627451, b: 0.05490196, a: 1}
+        - {r: 0.22745098, g: 0.14117648, b: 0.1254902, a: 1}
+        - {r: 0.43137255, g: 0.11764706, b: 0.11764706, a: 1}
+        - {r: 0.72156864, g: 0.19607843, b: 0.16470589, a: 1}
+        - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+        - {r: 0.8901961, g: 0.69803923, b: 0.23529412, a: 1}
+        - {r: 0.9490196, g: 0.8901961, b: 0.7607843, a: 1}
+        - {r: 1, g: 0.972549, b: 0.9254902, a: 1}
+        - {r: 0.07058824, g: 0.2509804, b: 0.24705882, a: 1}
+        - {r: 0.12156863, g: 0.47843137, b: 0.44705883, a: 1}
+        - {r: 0.12156863, g: 1, b: 0.85882354, a: 1}
+        - {r: 0.105882354, g: 0.14117648, b: 0.2509804, a: 1}
+        - {r: 0.2901961, g: 0.3254902, b: 0.40784314, a: 1}
+        - {r: 0.5411765, g: 0.5411765, b: 0.5176471, a: 1}
+        - {r: 0.24313726, g: 0.2901961, b: 0.14117648, a: 1}
+        - {r: 0.33333334, g: 0.4392157, b: 0.18039216, a: 1}
+        - {r: 0.43137255, g: 0.5411765, b: 0.22745098, a: 1}
+        - {r: 0.5529412, g: 0.6509804, b: 0.3137255, a: 1}
+        - {r: 0.6627451, g: 0.7607843, b: 0.3529412, a: 1}
+        - {r: 0.8509804, g: 0.627451, b: 0.47843137, a: 1}
+        - {r: 0.78039217, g: 0.41960785, b: 0.49411765, a: 1}
+        - {r: 0.35686275, g: 0.22745098, b: 0.3882353, a: 1}
+        ditherSpread: 0.35
   session:
     maxPlayers: 4
     minPlayers: 2
@@ -144,6 +177,7 @@ MonoBehaviour:
     runAnimationSpeed: 6
     crouchAnimationSpeed: 1.5
     ropeAnimationSpeed: 0.5
+    ropeMotionTempo: 0.55
     crawlAnimationSpeed: 1.5
     strike:
       allowMovement: 0

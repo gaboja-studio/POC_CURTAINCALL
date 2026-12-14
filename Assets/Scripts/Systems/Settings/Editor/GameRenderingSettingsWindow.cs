@@ -44,7 +44,7 @@ namespace CurtainCall.Settings.EditorTools
             var dither = settings.FindProperty("rendering.sceneDither");
             if (lighting?.propertyType != SerializedPropertyType.Enum || dither?.propertyType != SerializedPropertyType.Boolean)
             {
-                EditorGUILayout.HelpBox("공통 설정에서 캐릭터 조명과 장면 디더링 항목을 찾을 수 없습니다.", MessageType.Warning);
+                EditorGUILayout.HelpBox("공통 설정에서 캐릭터 조명과 화면 스타일 항목을 찾을 수 없습니다.", MessageType.Warning);
                 return;
             }
 
@@ -61,7 +61,10 @@ namespace CurtainCall.Settings.EditorTools
             {
                 EditorGUI.BeginChangeCheck();
                 int mode = EditorGUILayout.Popup("캐릭터 조명", lighting.enumValueIndex, LightingLabels);
-                bool enabled = EditorGUILayout.Toggle("장면 디더링", dither.boolValue);
+                bool enabled = EditorGUILayout.Toggle("화면 스타일 사용", dither.boolValue);
+                using (new EditorGUI.DisabledScope(!enabled))
+                    EditorGUILayout.PropertyField(settings.FindProperty("rendering.venueLook"),
+                        new GUIContent("장소별 자동", "대기실과 탈출로는 디더링 없이 표시하고, 공연에는 공통 무대 효과를 적용합니다."));
                 var screen = settings.FindProperty("rendering.screen");
                 if (screen != null)
                 {

@@ -199,11 +199,21 @@ namespace CurtainCall.UI.SceneIntegration
                 foreach (var candidate in selected)
                 {
                     // 같은 루트가 여러 후보에 있으면 선택 대상의 강조를 유지한다.
-                    var style = focused != null && candidate.Root == focused.Root ? selectedMaterial : inRangeMaterial;
+                    bool isSelected = focused != null && candidate.Root == focused.Root;
+                    var style = isSelected ? selectedMaterial : inRangeMaterial;
+                    var source = isSelected ? focused : candidate;
+                    var cue = InteractionOutline.ObjectCue.Original;
+                    if (!source.NoKey && source.Root && !source.Root.GetComponentInParent<NetworkPlayer>())
+                        cue = !source.Available || !source.Reachable ? InteractionOutline.ObjectCue.Unavailable
+                            : isSelected ? InteractionOutline.ObjectCue.Selected : InteractionOutline.ObjectCue.Nearby;
                     InteractionOutline existing = null;
                     foreach (var outline in outlines) if (outline.Target == candidate.Root) { existing = outline; break; }
-                    if (existing == null) outlines.Add(new InteractionOutline(candidate.Root, style));
-                    else existing.Style = style;
+                    if (existing == null)
+                    {
+                        existing = new InteractionOutline(candidate.Root, style);
+                        outlines.Add(existing);
+                    }
+                    existing.Present(style, cue);
                 }
             UpdateCrosshair(focused != null && !focused.ScreenGuide && focused.Available);
             if (focused == null || prompt == null) { if (prompt != null) prompt.HideImmediate(); return; }

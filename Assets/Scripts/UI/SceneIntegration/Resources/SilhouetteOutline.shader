@@ -3,6 +3,7 @@ Shader "Hidden/CurtainCall/SilhouetteOutline"
     Properties
     {
         _SilhouetteColor ("Color", Color) = (0,1,1,1)
+        _SurfaceTint ("Visible interaction surface tint", Range(0,.12)) = 0
         _SilhouettePixels ("Width", Float) = 3
         _SilhouetteOccludedOnly ("Mode (0 visible outline, 1 occluded fill, 2 outline through walls)", Float) = 0
         _SilhouetteTimer ("Remaining ratio (<0 off)", Float) = -1
@@ -26,6 +27,7 @@ Shader "Hidden/CurtainCall/SilhouetteOutline"
                 float _SilhouetteOccludedOnly;
                 float _SilhouetteTimer;
                 float4 _SilhouetteTimerRange;
+                float _SurfaceTint;
             CBUFFER_END
             struct Attributes { float4 positionOS:POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS:SV_POSITION; float eye:TEXCOORD0; float worldY:TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
@@ -46,7 +48,8 @@ Shader "Hidden/CurtainCall/SilhouetteOutline"
                     float level=(i.worldY-_SilhouetteTimerRange.x)/max(.01,_SilhouetteTimerRange.y);
                     if(level>saturate(_SilhouetteTimer))o.color.a*=.22;
                 }
-                o.info=float4(_SilhouettePixels,i.eye,_SilhouetteOccludedOnly,1);return o;
+                // RGBA16F. Zero is empty, one is the original mask. Optional tint needs no extra target.
+                o.info=float4(_SilhouettePixels,i.eye,_SilhouetteOccludedOnly,1+saturate(_SurfaceTint));return o;
             }
             ENDHLSL
         }
@@ -90,6 +93,14 @@ Shader "Hidden/CurtainCall/SilhouetteOutline"
                 float4 center = SAMPLE_TEXTURE2D_X(_SilhouetteInfo,sampler_PointClamp,i.uv);
                 if(center.a>.5)
                 {
+                    if(center.z<.5 && center.a>1)
+                    {
+                        // Only the visible part of a usable object. Never fill behind a wall or a player.
+                        if(center.y>EyeDepth(i.uv)+max(.01,center.y*.0005))return 0;
+                        float4 tint=SAMPLE_TEXTURE2D_X(_SilhouetteMask,sampler_PointClamp,i.uv);
+                        tint.a*=min(.12,center.a-1);
+                        return tint;
+                    }
                     // The frontmost model surface prevents drawing its own hidden backs or seams.
                     // Mode 2 (outline through walls) never fills the body; only mode 1 fills hidden pixels.
                     if(center.z<.5 || center.z>1.5 || center.y<=EyeDepth(i.uv)+max(.04,center.y*.002))return 0;
