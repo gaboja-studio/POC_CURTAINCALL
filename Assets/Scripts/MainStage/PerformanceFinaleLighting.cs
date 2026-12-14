@@ -241,7 +241,13 @@ namespace CurtainCall.Presentation
                     spot.innerSpotAngle=spot.spotAngle*Mathf.Clamp(s.innerConeRatio,.1f,.98f);spot.range=distance*1.7f+Mathf.Max(4,s.spotRadius*2);
                     fixture.UpdateAperture(distance,Mathf.Max(.3f,s.spotRadius),Mathf.Clamp(s.innerConeRatio,.1f,.98f));
                     float performanceBrightness=performance.name=="Tightrope"?s.tightropeSpotBrightness:s.humanCannonSpotBrightness;
-                    spot.intensity=s.performerIlluminance*Mathf.Max(0,performanceBrightness)*distance*distance*fixture.fade*Mathf.Lerp(1,s.finaleSpotBoost,cue);
+                    // At the starting line overlapping follow spots should not bleach a group of masks.
+                    float overlap = 1f;
+                    float diameter = 2f * Mathf.Max(.3f, s.spotRadius);
+                    foreach (var other in performers)
+                        if (other != target && assignments.ContainsKey(other))
+                            overlap += Mathf.Clamp01(1 - (target.transform.position - other.transform.position).sqrMagnitude / (diameter * diameter));
+                    spot.intensity=s.performerIlluminance*Mathf.Max(0,performanceBrightness)*distance*distance*fixture.fade*Mathf.Lerp(1,s.finaleSpotBoost,cue)/overlap;
                     if(fixture.beam!=null)
                     {
                         float scale=Mathf.Max(.0001f,fixture.beam.transform.parent.lossyScale.x);

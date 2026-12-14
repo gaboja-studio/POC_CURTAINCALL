@@ -19,6 +19,13 @@ namespace CurtainCall.StartLobby
         }
 
         const string ScreenLookKey = "CurtainCall.Settings.ScreenLook";
+        const string VenueLookKey = "CurtainCall.Settings.VenueLook";
+        // Keep the last manual choice intact for menus and for returning to a fixed look.
+        public static bool VenueLook
+        {
+            get => PlayerPrefs.GetInt(VenueLookKey, Settings.GameSettings.Base.Rendering.VenueLook ? 1 : 0) == 1;
+            set => PlayerPrefs.SetInt(VenueLookKey, value ? 1 : 0);
+        }
         const int LastScreenLook = (int)Cameras.GameRenderStyle.ScreenLook.PerformanceFeed;
 
         /// <summary>

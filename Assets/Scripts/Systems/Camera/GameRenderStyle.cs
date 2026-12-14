@@ -1,8 +1,10 @@
 using CurtainCall.Dev;
 using CurtainCall.Settings;
+using CurtainCall.SpaceLink;
 using CurtainCall.StartLobby;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace CurtainCall.Cameras
 {
@@ -11,6 +13,7 @@ namespace CurtainCall.Cameras
         // Zero leaves material previews alone. In game, 1 and 2 match the cloth shader's Cartoon and Unlit values.
         static readonly int LightingId = Shader.PropertyToID("_CurtainCallCharacterLighting");
         static ScenePaletteDither.PalettePass palette;
+        static ScenePaletteDither.PalettePass venue;
 
         public static bool Unlit
         {
@@ -32,6 +35,8 @@ namespace CurtainCall.Cameras
             if (enabled)
             {
                 palette = new ScenePaletteDither.PalettePass();
+                var shader = Resources.Load<Shader>("Prefabs/Controllers/Camera/VenueFinish");
+                if (shader && shader.isSupported) venue = new ScenePaletteDither.PalettePass(shader);
                 RenderPipelineManager.beginCameraRendering += RenderMainCamera;
                 if (Application.isPlaying) BroadcastOverlay.Ensure();
             }
@@ -40,6 +45,8 @@ namespace CurtainCall.Cameras
                 RenderPipelineManager.beginCameraRendering -= RenderMainCamera;
                 palette.Dispose();
                 palette = null;
+                venue?.Dispose();
+                venue = null;
                 BroadcastOverlay.Remove();
             }
         }
@@ -56,9 +63,21 @@ namespace CurtainCall.Cameras
         {
             if (camera.cameraType != CameraType.Game || camera != Camera.main) return;
             if (camera.TryGetComponent<ScenePaletteDither>(out var existing) && existing.isActiveAndEnabled) return;
+            // Give the title the show's optical finish, without installing a gameplay venue.
+            bool title = ClientSettings.VenueLook && camera.gameObject.scene.name == StartLobbyFlow.StartScene;
+            if (title && venue == null) return;
             // Read every frame so edits to the shared settings asset show up during Play.
             var screen = GameSettings.Base.Rendering.ScreenTexture;
-            var look = Look;
+            // The active gameplay space owns the camera even when it persists across additive loads.
+            int finish = title ? 2 : CurrentVenuePass;
+            if (finish >= 0)
+            {
+                venue.Style = finish;
+                venue.SetScreenTexture(camera, 0, 0, 0, 0);
+                venue.Enqueue(camera);
+                return;
+            }
+            var look = ManualLook;
             var style = StyleOf(look);
             palette.SetScreenTexture(camera, screen.VirtualHeight, screen.Grain, screen.GrainRate, screen.Vignette);
             palette.SetDitherStrength(look == ScreenLook.LowFiSoftDither ? screen.SoftDitherStrength : screen.DitherStrength);
@@ -79,25 +98,66 @@ namespace CurtainCall.Cameras
             get
             {
                 if (!Dither) return false;
-                return StyleOf(Look) == BaseGameSettings.ScreenStyle.Broadcast && GameSettings.Base.Rendering.ScreenTexture.Broadcast.Overlay;
+                if (ClientSettings.VenueLook && SceneManager.GetActiveScene().name == StartLobbyFlow.StartScene) return false;
+                return CurrentVenuePass < 0 && StyleOf(ManualLook) == BaseGameSettings.ScreenStyle.Broadcast && GameSettings.Base.Rendering.ScreenTexture.Broadcast.Overlay;
             }
         }
 
         /// <summary>기존 플레이어의 선택을 보존하기 위해 저장된 번호 뒤에 새 스타일을 추가한다.</summary>
-        public enum ScreenLook { LowFi = 0, LowFiSoftDither = 1, Broadcast = 2, Poster = 3, PerformanceFeed = 4 }
+        public enum ScreenLook { LowFi = 0, LowFiSoftDither = 1, Broadcast = 2, Poster = 3, PerformanceFeed = 4, Automatic = 5 }
+
+        // Do not infer the look from loaded scenes. WaitingRoom can remain loaded during a show.
+        internal static int VenuePass(string sceneName)
+        {
+            if (!SpaceRoute.TryFind(sceneName, GameSettings.Base.SpaceTransition, out var space)) return -1;
+            return space switch
+            {
+                SpaceId.WaitingRoom or SpaceId.EscapeRoute => 0,
+                SpaceId.Performance => 1,
+                _ => -1
+            };
+        }
+
+        static Scene lastScene;
+        static int sceneStyle = -1;
+        static int CurrentVenuePass
+        {
+            get
+            {
+                if (venue == null || !ClientSettings.VenueLook) return -1;
+                var active = SceneManager.GetActiveScene();
+                if (active != lastScene)
+                {
+                    lastScene = active;
+                    sceneStyle = VenuePass(active.name);
+                }
+                return sceneStyle;
+            }
+        }
 
         /// <summary>이 PC에서 고른 화면 스타일. 고른 적이 없으면 게임 설정의 화면 스타일·디더 세기를 따른다.</summary>
         public static ScreenLook Look
         {
+            get => ClientSettings.VenueLook ? ScreenLook.Automatic : ManualLook;
+            set
+            {
+                ClientSettings.VenueLook = value == ScreenLook.Automatic;
+                if (value != ScreenLook.Automatic) ClientSettings.ScreenLook = (int)value;
+            }
+        }
+
+        static ScreenLook ManualLook
+        {
             get
             {
                 int saved = ClientSettings.ScreenLook;
-                return saved >= 0 ? (ScreenLook)saved : DefaultLook;
+                return saved >= 0 ? (ScreenLook)saved : DefaultManualLook;
             }
-            set => ClientSettings.ScreenLook = (int)value;
         }
 
-        public static ScreenLook DefaultLook
+        public static ScreenLook DefaultLook => GameSettings.Base.Rendering.VenueLook ? ScreenLook.Automatic : DefaultManualLook;
+
+        static ScreenLook DefaultManualLook
         {
             get
             {
@@ -130,6 +190,8 @@ namespace CurtainCall.Cameras
 
         static void Reset()
         {
+            lastScene = default;
+            sceneStyle = -1;
             Shader.SetGlobalFloat(LightingId, 0f);
             SetDither(false);
         }

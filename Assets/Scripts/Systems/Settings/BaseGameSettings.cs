@@ -147,8 +147,11 @@ namespace CurtainCall.Settings
         public sealed class GameRenderingSettings
         {
             [SerializeField, InspectorName("캐릭터 셰이딩")] FixedCharacterLighting characterLighting;
-            [SerializeField, InspectorName("장면 디더링")] bool sceneDither;
-            [Tooltip("장면 디더링이 켜졌을 때 메인 카메라 화면에 적용하는 저해상도·색 단계·노이즈 값. 리썰 컴퍼니·REPO 느낌(Task-231).")]
+            [SerializeField, InspectorName("장면 화면 효과")] bool sceneDither;
+            [Tooltip("대기실과 탈출로는 점무늬 없는 명암, 공연은 무대 반사광을 사용합니다. 그래픽 설정에서 직접 선택할 수 있습니다.")]
+            [SerializeField, InspectorName("장소별 화면 자동 전환")] bool venueLook = true;
+            public bool VenueLook => venueLook;
+            [Tooltip("고정 화면 스타일과 장소별 효과가 없는 씬에 적용하는 해상도·색 단계·노이즈 값입니다.")]
             [SerializeField, InspectorName("화면 질감")] ScreenTextureSettings screen = new();
             public FixedCharacterLighting CharacterLighting => characterLighting;
             public bool SceneDither => sceneDither;

@@ -1,4 +1,5 @@
 # Project Pitfalls
+- [venue-audience-occlusion.md](venue-audience-occlusion.md) — 멀리 있는 객석 전체가 플레이 카메라에서만 검은 점무늬로 바뀔 때
 - [waiting-room-prop-overlap.md](waiting-room-prop-overlap.md) — 대기실 모델의 가동부, 재질 슬롯, 거리별 외형과 작동 중 겹침을 검사할 때
 - [camera-occlusion-moving-mesh.md](camera-occlusion-moving-mesh.md) — 그네 탑승·빠른 카메라 이동 때 프레임 드랍·GC 급증(움직이는 메시 매 프레임 재생성)을 확인할 때
 - [tightrope-burn-surface.md](tightrope-burn-surface.md) — 외줄 소각 중 경고가 끝나기 전에 줄이 통째로 사라지거나 재질이 그대로일 때
