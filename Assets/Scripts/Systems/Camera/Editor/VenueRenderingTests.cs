@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using CurtainCall.Settings;
 using CurtainCall.UI.SceneIntegration;
@@ -13,6 +14,38 @@ namespace CurtainCall.Cameras.EditorTools
             .GetMethod("VenuePass", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { name });
 
         [Test]
+        public void AutomaticLookDoesNotInheritAnOldManualPalette()
+        {
+            const string auto = "CurtainCall.Settings.VenueLook";
+            const string manual = "CurtainCall.Settings.ScreenLook";
+            const string current = "CurtainCall.Settings.ScreenLookV2";
+            var keys = new[] { auto, manual, current };
+            var previous = System.Array.ConvertAll(keys, k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null);
+            try
+            {
+                PlayerPrefs.DeleteKey(current);
+                PlayerPrefs.SetInt(auto, 0);
+                PlayerPrefs.SetInt(manual, (int)GameRenderStyle.ScreenLook.Poster);
+                Assert.AreEqual(GameRenderStyle.ScreenLook.Automatic, GameRenderStyle.Look);
+                foreach (var look in new[] { GameRenderStyle.ScreenLook.Poster, GameRenderStyle.ScreenLook.Automatic,
+                                             GameRenderStyle.ScreenLook.Original })
+                {
+                    GameRenderStyle.Look = look;
+                    Assert.AreEqual((int)look, PlayerPrefs.GetInt(current));
+                    Assert.AreEqual(look, GameRenderStyle.Look);
+                }
+                PlayerPrefs.SetInt(current, 99);
+                Assert.AreEqual(GameRenderStyle.DefaultLook, GameRenderStyle.Look);
+            }
+            finally
+            {
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i].HasValue) PlayerPrefs.SetInt(keys[i], previous[i].Value);
+                    else PlayerPrefs.DeleteKey(keys[i]);
+            }
+        }
+
+        [Test]
         public void ObservationLensFollowsBothSidesWithinFixedRing()
         {
             var type = typeof(GameRenderStyle).Assembly.GetType("CurtainCall.ArtDirection.HouseGaze", true);
@@ -24,6 +57,26 @@ namespace CurtainCall.Cameras.EditorTools
             Assert.Greater(Look(0,5,-30).y, 0);
             Assert.Less(left.y, 0);
             Assert.LessOrEqual(Look(30, 14, 0).magnitude, 2.49f);
+        }
+
+        [Test]
+        public void DormitoryBedMeshesMatchTheirBlockersAndLaundryHasCollision()
+        {
+            var dorm = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Resources/Prefabs/Spaces/WaitingRoom/S02_Dormitory.prefab");
+            var beds = dorm.GetComponentsInChildren<WaitingRoom.NightBed>(true);
+            Assert.AreEqual(4, beds.Length);
+            foreach (var bed in beds)
+            {
+                var shape = bed.GetComponent<BoxCollider>();
+                var model = bed.GetComponentInChildren<MeshFilter>();
+                var center = bed.transform.InverseTransformPoint(model.transform.TransformPoint(model.sharedMesh.bounds.center));
+                Assert.AreEqual(shape.center.x, center.x, .01f, bed.name);
+                Assert.AreEqual(shape.center.z, center.z, .01f, bed.name);
+            }
+            var sack = System.Array.Find(dorm.GetComponentsInChildren<MeshCollider>(true), c => c.name == "LaundrySack");
+            Assert.IsNotNull(sack);
+            Assert.IsTrue(sack.enabled && !sack.isTrigger && sack.sharedMesh != null);
         }
 
         [Test]
@@ -116,6 +169,59 @@ namespace CurtainCall.Cameras.EditorTools
                 Assert.AreEqual(3, ink.Pixels);
             }
             finally { Object.DestroyImmediate(material); Object.DestroyImmediate(target); }
+        }
+
+        [TestCase("HumanCannon")]
+        [TestCase("Tightrope")]
+        public void VenueHasEditableSceneryBeforePlayback(string venue)
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Scenes/InGame/MainStage/Scenery/{venue} Scenery.prefab");
+            Assert.IsNotNull(root);
+            Assert.IsEmpty(root.GetComponentsInChildren<Collider>(true));
+            Assert.IsNotNull(root.transform.Find("Velvet balcony rails"));
+            var components = root.GetComponentsInChildren<MonoBehaviour>(true);
+            var host = components.Single(x => x.GetType().Name == "VenuePresentation");
+            Assert.IsNotNull(new SerializedObject(host).FindProperty("eye").objectReferenceValue);
+            var rig = components.Single(x => x.GetType().Name == "Understage");
+            var drives = new SerializedObject(rig).FindProperty("drives");
+            Assert.Greater(drives.arraySize, 0);
+            for (int i = 0; i < drives.arraySize; ++i)
+                Assert.IsNotNull(drives.GetArrayElementAtIndex(i).FindPropertyRelative("part").objectReferenceValue);
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Assert.IsNotNull(r.GetComponent<MeshFilter>().sharedMesh, r.name);
+                Assert.IsNotNull(r.sharedMaterial, r.name);
+            }
+        }
+
+        [Test]
+        public void PracticeUsesPerformanceTrampolineAndAuthoredPlatforms()
+        {
+            const string kits = "Assets/Resources/Prefabs/Objects/ETCs/";
+            var native = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/LevelObjects/공연·기믹/PerformanceTrampoline5p35x0p65x4p951.prefab");
+            var parts = native.GetComponentsInChildren<MeshFilter>(true).Where(f => f.transform.parent && f.transform.parent.name == "CC_Trampoline").ToArray();
+            Assert.AreEqual(3, parts.Length);
+            foreach (var path in new[] { kits + "HumanCannonArtKit/Prepared/RoundTrampolinePrepared.prefab",
+                         "Assets/Resources/Prefabs/Spaces/WaitingRoom/S11_StageGear.prefab" })
+            {
+                var partsInRoom = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<MeshFilter>(true);
+                foreach (var part in parts)
+                {
+                    var matches = partsInRoom.Where(f => f.transform.parent && f.transform.parent.name == "CC_Trampoline" && f.name == part.name).ToArray();
+                    Assert.IsNotEmpty(matches, path);
+                    foreach (var f in matches)
+                    {
+                        Assert.AreSame(part.sharedMesh, f.sharedMesh, path);
+                        Assert.AreSame(part.GetComponent<MeshRenderer>().sharedMaterial, f.GetComponent<MeshRenderer>().sharedMaterial);
+                    }
+                }
+            }
+            var tightrope = AssetDatabase.LoadAssetAtPath<GameObject>(kits + "TightropeArtKit/Prepared/TightropeCoursePrepared.prefab");
+            foreach (var label in new[] { "Start", "Finish" })
+                Assert.IsNotNull(tightrope.transform.Find($"{label} deck anchor/{label}PlatformSafeGround").GetComponent<ArtDirection.DeckSurface>());
+            var course = AssetDatabase.LoadAssetAtPath<GameObject>(kits + "HumanCannonArtKit/Prepared/RehearsalCourseFromPerformance.prefab")
+                .GetComponent<WaitingRoom.RehearsalCannonCourse>();
+            Assert.IsNotNull(course.FinishDeck.Find("FinishSafeGround").GetComponent<ArtDirection.DeckSurface>());
         }
 
         [Test]

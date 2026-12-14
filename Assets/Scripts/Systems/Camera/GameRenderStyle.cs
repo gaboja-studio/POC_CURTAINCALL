@@ -63,21 +63,21 @@ namespace CurtainCall.Cameras
         {
             if (camera.cameraType != CameraType.Game || camera != Camera.main) return;
             if (camera.TryGetComponent<ScenePaletteDither>(out var existing) && existing.isActiveAndEnabled) return;
-            // Give the title the show's optical finish, without installing a gameplay venue.
-            bool title = ClientSettings.VenueLook && camera.gameObject.scene.name == StartLobbyFlow.StartScene;
-            if (title && venue == null) return;
-            // Read every frame so edits to the shared settings asset show up during Play.
-            var screen = GameSettings.Base.Rendering.ScreenTexture;
-            // The active gameplay space owns the camera even when it persists across additive loads.
-            int finish = title ? 2 : CurrentVenuePass;
-            if (finish >= 0)
+            var look = Look;
+            if (look == ScreenLook.Original) return;
+            if (look == ScreenLook.Automatic)
             {
+                // A client may still be transitioning between gameplay scenes.
+                // Never substitute a saved manual palette for an unavailable venue pass.
+                if (venue == null) return;
+                int finish = AutomaticPass(camera);
+                if (finish < 0) return;
                 venue.Style = finish;
                 venue.SetScreenTexture(camera, 0, 0, 0, 0);
                 venue.Enqueue(camera);
                 return;
             }
-            var look = ManualLook;
+            var screen = GameSettings.Base.Rendering.ScreenTexture;
             var style = StyleOf(look);
             palette.SetScreenTexture(camera, screen.VirtualHeight, screen.Grain, screen.GrainRate, screen.Vignette);
             palette.SetDitherStrength(look == ScreenLook.LowFiSoftDither ? screen.SoftDitherStrength : screen.DitherStrength);
@@ -97,14 +97,12 @@ namespace CurtainCall.Cameras
         {
             get
             {
-                if (!Dither) return false;
-                if (ClientSettings.VenueLook && SceneManager.GetActiveScene().name == StartLobbyFlow.StartScene) return false;
-                return CurrentVenuePass < 0 && StyleOf(ManualLook) == BaseGameSettings.ScreenStyle.Broadcast && GameSettings.Base.Rendering.ScreenTexture.Broadcast.Overlay;
+                return Dither && Look == ScreenLook.Broadcast && GameSettings.Base.Rendering.ScreenTexture.Broadcast.Overlay;
             }
         }
 
         /// <summary>기존 플레이어의 선택을 보존하기 위해 저장된 번호 뒤에 새 스타일을 추가한다.</summary>
-        public enum ScreenLook { LowFi = 0, LowFiSoftDither = 1, Broadcast = 2, Poster = 3, PerformanceFeed = 4, Automatic = 5 }
+        public enum ScreenLook { LowFi = 0, LowFiSoftDither = 1, Broadcast = 2, Poster = 3, PerformanceFeed = 4, Automatic = 5, Original = 6 }
 
         // Do not infer the look from loaded scenes. WaitingRoom can remain loaded during a show.
         internal static int VenuePass(string sceneName)
@@ -118,41 +116,37 @@ namespace CurtainCall.Cameras
             };
         }
 
-        static Scene lastScene;
-        static int sceneStyle = -1;
-        static int CurrentVenuePass
+        static int AutomaticPass(Camera camera)
         {
-            get
+            var active = SceneManager.GetActiveScene().name;
+            // The returning client can still own a camera from the previous room.
+            // A known active scene always wins, including the title and lobby.
+            if (active == StartLobbyFlow.StartScene || active == GameSettings.Base.SpaceTransition.HubScene)
+                return 2;
+            int pass = VenuePass(active);
+            if (pass >= 0) return pass;
+
+            // A UI scene may temporarily be active on a network client. Resolve the
+            // replicated destination only once its scene is actually loaded.
+            var run = Campaign.CampaignRun.Instance;
+            if (run != null)
             {
-                if (venue == null || !ClientSettings.VenueLook) return -1;
-                var active = SceneManager.GetActiveScene();
-                if (active != lastScene)
+                var state = run.State;
+                var space = SpaceRoute.ForPhase(state.Phase);
+                if (space != SpaceId.Hub)
                 {
-                    lastScene = active;
-                    sceneStyle = VenuePass(active.name);
+                    var destination = SpaceRoute.SceneName(space, GameSettings.Base.SpaceTransition, state.TrickId);
+                    if (SceneManager.GetSceneByName(destination).isLoaded) return VenuePass(destination);
                 }
-                return sceneStyle;
             }
+            return VenuePass(camera.gameObject.scene.name);
         }
 
         /// <summary>이 PC에서 고른 화면 스타일. 고른 적이 없으면 게임 설정의 화면 스타일·디더 세기를 따른다.</summary>
         public static ScreenLook Look
         {
-            get => ClientSettings.VenueLook ? ScreenLook.Automatic : ManualLook;
-            set
-            {
-                ClientSettings.VenueLook = value == ScreenLook.Automatic;
-                if (value != ScreenLook.Automatic) ClientSettings.ScreenLook = (int)value;
-            }
-        }
-
-        static ScreenLook ManualLook
-        {
-            get
-            {
-                int saved = ClientSettings.ScreenLook;
-                return saved >= 0 ? (ScreenLook)saved : DefaultManualLook;
-            }
+            get => ClientSettings.ScreenLook;
+            set => ClientSettings.ScreenLook = value;
         }
 
         public static ScreenLook DefaultLook => GameSettings.Base.Rendering.VenueLook ? ScreenLook.Automatic : DefaultManualLook;
@@ -190,8 +184,6 @@ namespace CurtainCall.Cameras
 
         static void Reset()
         {
-            lastScene = default;
-            sceneStyle = -1;
             Shader.SetGlobalFloat(LightingId, 0f);
             SetDither(false);
         }

@@ -12,7 +12,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
 {
     public sealed partial class DevStartLauncherPlayTests
     {
-        static readonly string[] GraphicsKeys = { "Fullscreen", "ScreenMode", "ResolutionWidth", "ResolutionHeight", "FrameRateLimit", "HideNearbyCharacter", "ShowBloodEffect", "ScreenLook", "VenueLook" };
+        static readonly string[] GraphicsKeys = { "Fullscreen", "ScreenMode", "ResolutionWidth", "ResolutionHeight", "FrameRateLimit", "HideNearbyCharacter", "ShowBloodEffect", "ScreenLook", "VenueLook", "ScreenLookV2" };
         static int?[] CaptureGraphics() => GraphicsKeys.Select(k => PlayerPrefs.HasKey("CurtainCall.Settings." + k) ? (int?)PlayerPrefs.GetInt("CurtainCall.Settings." + k) : null).ToArray();
         static void RestoreGraphics(int?[] values)
         {
@@ -250,6 +250,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             int previousTarget = Application.targetFrameRate, previousVSync = QualitySettings.vSyncCount;
             try
             {
+                PlayerPrefs.DeleteKey("CurtainCall.Settings.ScreenLookV2");
                 yield return SceneManager.LoadSceneAsync("Start"); yield return MenuReady();
                 var owner = Find("CurtainCall.UI.SceneIntegration.CommonMenuUI");
                 var settings = Get(owner, "Settings");
@@ -268,6 +269,8 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 Assert.IsFalse(((UnityEngine.UI.Button)Get(view, "ApplyButton")).interactable, "변경 전에는 적용할 수 없습니다.");
                 Call(settings, "OpenGraphics"); yield return null;
                 Assert.AreEqual(1, Get(view, "CurrentPage"));
+                Assert.AreEqual("Automatic", Static(ComparisonType, "Look").ToString());
+                SettingsRow(view, 1, "ScreenLook").Find("30_Next").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                 bool originalHide = (bool)Static("CurtainCall.StartLobby.ClientSettings", "HideNearbyCharacter");
                 SettingsToggle(view, "HideNearbyCharacter").isOn = !originalHide;
                 var fpsNext = SettingsRow(view, 1, "FrameRate").Find("30_Next").GetComponent<UnityEngine.UI.Button>();
@@ -282,12 +285,15 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 Call(start, "Show", Enum.Parse(T("CurtainCall.StartLobby.StartMenu+Page"), "Settings")); yield return null;
                 Call(view, "ShowPage", 1); yield return null;
                 fpsNext = SettingsRow(view, 1, "FrameRate").Find("30_Next").GetComponent<UnityEngine.UI.Button>();
+                Assert.AreEqual("Automatic", Static(ComparisonType, "Look").ToString(), "취소하면 자동 유지");
+                SettingsRow(view, 1, "ScreenLook").Find("30_Next").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                 SettingsToggle(view, "HideNearbyCharacter").isOn = !originalHide;
                 fpsNext.onClick.Invoke();
                 string shown = SettingsRow(view, 1, "FrameRate").Find("20_ValueTMP").GetComponent<TMP_Text>().text;
                 int expected = shown == "제한 없음" ? -1 : int.Parse(shown.Split(' ')[0]);
                 Call(view, "RequestApply"); yield return null;
                 Assert.AreEqual(expected, Static("CurtainCall.StartLobby.ClientSettings", "FrameRateLimit"));
+                Assert.AreEqual("Original", Static(ComparisonType, "Look").ToString(), "적용 후 효과 끔");
                 Assert.AreEqual(!originalHide, Static("CurtainCall.StartLobby.ClientSettings", "HideNearbyCharacter"));
                 Assert.AreEqual(expected, Application.targetFrameRate);
                 Assert.AreEqual(0, QualitySettings.vSyncCount);

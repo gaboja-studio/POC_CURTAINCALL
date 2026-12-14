@@ -19,11 +19,20 @@ namespace CurtainCall.WaitingRoom
         public bool IsOpen => open;
 
         UIInputBlocker blocker;
+        MeshRenderer handset;
         bool open;
         bool ledger;
         Vector2 scroll;
         public Transform VisualRoot => transform;
-        public Vector3 PresentationPoint => transform.position;
+        public Vector3 PresentationPoint
+        {
+            get
+            {
+                // 벽에 고정하는 피벗과 실제 수화기 위치가 다르다. 안내와 거리 판정은 수화기를 따른다.
+                if (handset == null) handset = GetComponentInChildren<MeshRenderer>();
+                return handset != null ? handset.bounds.center : transform.position;
+            }
+        }
         public string ActionLabel => WaitingRoomText.Get("prompt.shop-phone", "수화기 들기 (상점)");
         public bool IsAvailable => !open && WaitingRoomShop.Instance != null;
 
@@ -48,7 +57,7 @@ namespace CurtainCall.WaitingRoom
             var keyboard = Keyboard.current;
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
             // 창을 연 채로 밀려나거나 순간이동(공연 전환)하면 닫는다.
-            bool away = !ShopReach.TryLocalFeet(out var feet) || Flat(feet - transform.position) > CommonReach + .5f;
+            bool away = !ShopReach.TryLocalFeet(out var feet) || Flat(feet - PresentationPoint) > CommonReach + .5f;
             if (escape || away || WaitingRoomShop.Instance == null
                 || CurtainCall.Network.PlayerSync.NetworkPlayer.Local is { } player && !PlayerInteraction.CanInteract(player)) SetOpen(false);
         }

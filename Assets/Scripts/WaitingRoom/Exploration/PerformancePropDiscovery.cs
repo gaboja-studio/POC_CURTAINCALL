@@ -22,6 +22,7 @@ namespace CurtainCall.WaitingRoom
         bool? shownUnlocked;
 
         public GameObject[] MapProps => mapProps ?? System.Array.Empty<GameObject>();
+        public bool Includes(GameObject prop) => prop && System.Array.IndexOf(MapProps, prop) >= 0;
         public string TrickId => trickId;
         public string TrickName => trickName;
         public System.Collections.Generic.IReadOnlyList<GameObject> PracticeProps => practiceProps ?? System.Array.Empty<GameObject>();

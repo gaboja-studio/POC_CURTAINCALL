@@ -141,6 +141,41 @@ namespace CurtainCall.Tightrope.EditorTools.Tests
   }
 
   [Test]
+  public void VisualSupport_WalkingRopeIgnoresHiddenArtAndRestoresOnReentry()
+  {
+   string saved = JsonUtility.ToJson(GameSettings.Tightrope);
+   try
+   {
+    JsonUtility.FromJsonOverwrite("{\"ropeMovement\":{\"matchVisualSupportWidth\":true}}", GameSettings.Tightrope);
+    var ropes = AuthoredRopes();
+    var box = ropes[1];
+    var original = box.size;
+    var visual = MakeObject("Visual").transform;
+    visual.SetParent(box.transform, false);
+    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/Objects/ETCs/TightropeArtKit/WalkingRope.prefab");
+    var hidden = Object.Instantiate(prefab, visual);
+    hidden.name = "WalkBraid";
+    hidden.GetComponentInChildren<MeshRenderer>().enabled = false;
+    var module = Object.Instantiate(prefab, visual).transform;
+    module.localScale = new Vector3(.19924f, .19924f, 3f);
+    Invoke(course, "ApplyCommonRopeWidths");
+    Assert.That(course.RopeWidthAt(1), Is.EqualTo(.2f).Within(.003f));
+    Assert.That(box.size.z, Is.EqualTo(original.z));
+    Assert.That(ropes[0].size.x, Is.EqualTo(.4f));
+    JsonUtility.FromJsonOverwrite("{\"ropeMovement\":{\"matchVisualSupportWidth\":false}}", GameSettings.Tightrope);
+    Invoke(course, "ApplyCommonRopeWidths");
+    Assert.That(course.RopeWidthAt(1), Is.EqualTo(GameSettings.Tightrope.RopeMovement.SupportWidth).Within(.001f));
+    Invoke(course, "OnDisable");
+    Assert.That(box.size, Is.EqualTo(original));
+    module.localScale = new Vector3(.3f, .3f, 3f);
+    JsonUtility.FromJsonOverwrite("{\"ropeMovement\":{\"matchVisualSupportWidth\":true}}", GameSettings.Tightrope);
+    Invoke(course, "ApplyCommonRopeWidths");
+    Assert.That(course.RopeWidthAt(1), Is.EqualTo(.3f).Within(.003f));
+   }
+   finally { JsonUtility.FromJsonOverwrite(saved, GameSettings.Tightrope); }
+  }
+
+  [Test]
   public void VisualSupportUsesGeneratedThicknessAndAuthoredMeshWithoutChangingLength()
   {
    string saved=JsonUtility.ToJson(GameSettings.Tightrope);

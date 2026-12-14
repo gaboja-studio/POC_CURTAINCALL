@@ -32,6 +32,43 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             CursorTestKey(null); yield return new WaitForSecondsRealtime(.25f);
         }
         [UnityTest]
+        public IEnumerator StartArtwork_UsesSavedSceneBeforeAndAfterPlay()
+        {
+            RectTransform logo = null;
+            Transform mask = null;
+            UnityEngine.UI.Button credits = null;
+            Vector2 editedPosition = default;
+            Mesh fold = null;
+            void BeforeStart(Scene scene, LoadSceneMode mode)
+            {
+                if (scene.name != "Start") return;
+                var canvas = GameObject.Find("Start Canvas").transform;
+                logo = canvas.Find("TitleLogo") as RectTransform;
+                editedPosition = logo.anchoredPosition += new Vector2(25, -5);
+                mask = GameObject.Find("Start Stage/SM_Prop_Chair_Folding_01/AtelierCatMask").transform;
+                credits = canvas.Find("Main/Button_DevelopmentAndLicenses").GetComponent<UnityEngine.UI.Button>();
+                fold = GameObject.Find("Start Stage/Back Curtain/Fold").GetComponent<MeshFilter>().sharedMesh;
+            }
+
+            SceneManager.sceneLoaded += BeforeStart;
+            try { yield return SceneManager.LoadSceneAsync("Start"); }
+            finally { SceneManager.sceneLoaded -= BeforeStart; }
+            yield return MenuReady();
+            Assert.IsTrue(logo && mask && credits && fold, "Artwork must be present before Start and remain alive.");
+            var canvas = (RectTransform)logo.parent;
+            if (canvas.rect.width >= canvas.rect.height * 1.45f)
+                Assert.AreEqual(editedPosition.x, logo.anchoredPosition.x, 2f, "Only the rope sway may move the sign.");
+            Assert.AreEqual(editedPosition.y, logo.anchoredPosition.y, .1f);
+            Assert.AreSame(Resources.Load<Sprite>("Venue/Callboard"), logo.Find("10_Logo").GetComponent<UnityEngine.UI.Image>().sprite);
+            Assert.IsNotNull(mask.parent.GetComponent<Rigidbody>());
+            Assert.AreNotSame(fold, GameObject.Find("Start Stage/Back Curtain/Fold").GetComponent<MeshFilter>().sharedMesh);
+            Assert.AreEqual(6, canvas.Find("Main").GetComponentsInChildren<UnityEngine.UI.Button>(true).Length);
+            credits.onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(canvas.Find("DevelopmentAndLicenses").gameObject.activeInHierarchy);
+        }
+
+        [UnityTest]
         public IEnumerator CommonMenu_StartSettings_LobbyEscapeAndHostLeave()
         {
             UnityEditor.EditorWindow.GetWindow(typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView")).Focus();

@@ -13,7 +13,8 @@ namespace CurtainCall.WaitingRoom
         UIInputBlocker blocker;
         // 눕기·일어나기는 지금 시선의 좌우 방향을 그대로 두고 위아래만 움직인다.
         // 침대 방향으로 Slerp하면 시선과 침대 방향이 다를 때 화면이 옆으로 기울며 크게 돈다(Task-082 조사).
-        const float LyingPitch = -75f;
+        const float LyingPitch = 74f;
+        Vector3 focus;
         float standingPitch, yaw;
         float blend;
         int day;
@@ -28,7 +29,7 @@ namespace CurtainCall.WaitingRoom
                 rest.End();
             CurtainCall.Network.PlayerSync.NetworkPlayer.Local?.SetRestingBed(-1);
         }
-        public void Begin(Bounds bed, Quaternion rotation)
+        public void Begin(Vector3 mattressCenter, Quaternion rotation)
         {
             if (view != null || CampaignRun.RehearsalPendingOrActive) return;
             day = CampaignRun.Instance.State.Day;
@@ -39,11 +40,20 @@ namespace CurtainCall.WaitingRoom
             blocker.BlockWhileActive = false; blocker.SetOpen(true);
             var go = new GameObject("BedRestCamera"); go.transform.SetParent(transform, false);
             view = go.AddComponent<CinemachineCamera>(); view.Priority = 220;
-            view.transform.position = bed.center + Vector3.up * .6f;
+            focus = mattressCenter + Vector3.up * .14f;
+            var lens = view.Lens;
+            lens.FieldOfView = 70f;
+            view.Lens = lens;
             var standing = (Camera.main != null ? Camera.main.transform.rotation : rotation).eulerAngles;
-            standingPitch = Mathf.DeltaAngle(0, standing.x);
+            // Keep the orbit above the bed, even if the player approached facing the wall.
+            standingPitch = Mathf.Clamp(Mathf.DeltaAngle(0, standing.x), 55f, LyingPitch);
             yaw = standing.y;
-            view.transform.rotation = Quaternion.Euler(standingPitch, yaw, 0);
+            FrameBed();
+        }
+        void FrameBed()
+        {
+            var rotation = Quaternion.Euler(Mathf.Lerp(standingPitch, LyingPitch, Mathf.SmoothStep(0, 1, blend)), yaw, 0);
+            view.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * 1.85f, rotation);
         }
         void Update()
         {
@@ -73,7 +83,7 @@ namespace CurtainCall.WaitingRoom
             if (s.Day > day && s.Phase == CampaignPhase.RestTime) morning = true;
             if (!asleep && !morning) { End(); return; }
             blend = Mathf.MoveTowards(blend, morning ? 0 : 1, Time.unscaledDeltaTime / .8f);
-            view.transform.rotation = Quaternion.Euler(Mathf.Lerp(standingPitch, LyingPitch, Mathf.SmoothStep(0, 1, blend)), yaw, 0);
+            FrameBed();
             if (morning && blend <= 0) End();
         }
         void End()

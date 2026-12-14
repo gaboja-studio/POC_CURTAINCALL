@@ -155,6 +155,7 @@ namespace CurtainCall.Tightrope
         bool rebuildRequested;
         readonly Dictionary<Collider, int> ropeSurfaces = new();
         readonly Dictionary<BoxCollider, Vector3> originalRopeSizes = new();
+        readonly Dictionary<BoxCollider, float> moduleWidths = new();
         readonly RaycastHit[] supportHits = new RaycastHit[32];
 
         /// <summary>씬에 놓인 코스. 없으면 null.</summary>
@@ -562,6 +563,8 @@ namespace CurtainCall.Tightrope
         {
             current = this;
             GameSettings.Tightrope.Changed += HandleSettingsChanged;
+            // 최초 진입은 Awake의 Rebuild에서, 연습 구역 재개 시에는 첫 이동 판정 전에 적용한다.
+            if (Application.isPlaying && useSceneGeometry && originalRopeSizes.Count == 0) ApplyCommonRopeWidths();
         }
 
         void OnDisable()
@@ -572,6 +575,7 @@ namespace CurtainCall.Tightrope
             foreach (var pair in originalRopeSizes)
                 if (pair.Key != null) pair.Key.size = pair.Value;
             originalRopeSizes.Clear();
+            moduleWidths.Clear();
         }
 
         /// <summary>세팅이 바뀌면 다음 프레임에 다시 읽는다. 잠겨 있으면 풀릴 때 읽는다.</summary>
@@ -685,6 +689,7 @@ namespace CurtainCall.Tightrope
             if (useSceneGeometry)
             {
                 ropeSurfaces.Clear();
+                moduleWidths.Clear();
                 for (int lane = 0; lane < sceneRopes.Length && lane < LaneCount; lane++)
                     if (sceneRopes[lane] != null) ropeSurfaces[sceneRopes[lane]] = lane;
             }
@@ -701,15 +706,17 @@ namespace CurtainCall.Tightrope
 
         void ApplyCommonRopeWidths()
         {
+            var movement = GameSettings.Tightrope.RopeMovement;
             foreach (var surface in sceneRopes)
             {
                 if (surface is not BoxCollider box) continue;
                 float scale = box.transform.TransformVector(Vector3.right).magnitude;
                 if (scale <= .0001f) continue;
-                if (!originalRopeSizes.ContainsKey(box)) originalRopeSizes.Add(box, box.size);
                 var size = box.size;
-                size.x = GameSettings.Tightrope.RopeMovement.MatchVisualSupportWidth
-                    ? VisualRopeWidth(box, originalRopeSizes[box].x) : RopeWalkWidth / scale;
+                if (!originalRopeSizes.TryGetValue(box, out var original))
+                    originalRopeSizes.Add(box, original = size);
+                size.x = movement.MatchVisualSupportWidth
+                    ? VisualRopeWidth(box, original.x) : movement.SupportWidth / scale;
                 if (box.size != size) box.size = size;
             }
         }
@@ -721,12 +728,17 @@ namespace CurtainCall.Tightrope
             return RopeWalkWidth;
         }
 
-        static float VisualRopeWidth(BoxCollider box, float authoredWidth)
+        float VisualRopeWidth(BoxCollider box, float authoredWidth)
         {
-            // Only meshes owned by this rope are eligible; neighbouring props/platforms are not rope art.
-            var mesh = box.GetComponent<MeshFilter>();
-            return mesh != null && mesh.sharedMesh != null && mesh.sharedMesh.bounds.size.x > .001f
-                ? mesh.sharedMesh.bounds.size.x : authoredWidth;
+            if (box.TryGetComponent<MeshFilter>(out var mesh) && mesh.sharedMesh && mesh.sharedMesh.bounds.size.x > .001f)
+                return mesh.sharedMesh.bounds.size.x;
+            if (!HasIndependentRopes || !box.gameObject.activeInHierarchy) return authoredWidth;
+            if (!moduleWidths.TryGetValue(box, out float width))
+            {
+                width = WalkingModuleWidth(box.transform);
+                moduleWidths.Add(box, width);
+            }
+            return width > .001f ? width : authoredWidth;
         }
 
         /// <summary>
@@ -803,7 +815,7 @@ namespace CurtainCall.Tightrope
             var startFloor = PreviewStartPlatformBounds(c);
             var startPlatform = CreateBox("StartPlatform", startFloor.center, startFloor.size, platformColor, true);
             TightropeOutline.AttachToHierarchy(startPlatform);
-            AddSafeGround(startPlatform, startFloor);
+            AddSafeGround(startPlatform, startFloor, startCover);
 
             // 색상 경계와 무관하게 지지면은 연속이다. 불탄 줄은 메시와 지지면을 함께 제거한다.
             laneGeometry.Clear();
@@ -811,7 +823,9 @@ namespace CurtainCall.Tightrope
             BuildSectionSigns();
 
             // 도착 선과 도착 플랫폼: 도착까지 가는 줄들을 덮는다
-            if (TryGetFinishPlatformBounds(out var finishFloor))
+            bool hasFinish = TryGetFinishPlatformBounds(out var finishFloor);
+            if (finishCover) finishCover.gameObject.SetActive(hasFinish && c.FinishPlatformLength > 0f);
+            if (hasFinish)
             {
                 CreateBox("FinishLine", new Vector3(finishFloor.center.x, 0.01f, l.FinishDistance),
                     new Vector3(finishFloor.size.x, 0.02f, 0.1f), finishColor, false);
@@ -819,7 +833,7 @@ namespace CurtainCall.Tightrope
                 {
                     var finishPlatform = CreateBox("FinishPlatform", finishFloor.center, finishFloor.size, platformColor, true);
                     TightropeOutline.AttachToHierarchy(finishPlatform);
-                    AddSafeGround(finishPlatform, finishFloor);
+                    AddSafeGround(finishPlatform, finishFloor, finishCover);
                 }
             }
 
