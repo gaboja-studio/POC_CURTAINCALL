@@ -125,8 +125,8 @@ namespace CurtainCall.WaitingRoom
             externallyTimed = false;
             mode = Mode.Static; modeStarted = Time.time; nextNoise = 0f;
             screen.color = Color.white;
-            audioSource.clip = StaticClip();
-            audioSource.Play();
+            // Static remains a visual effect only until the replacement SFX is approved.
+            audioSource.Stop();
         }
 
         /// <summary>호스트가 공유한 시작 시각 기준. 얼굴은 기획의 3초 후 꺼지고 재진입해도 다시 재생하지 않는다.</summary>
@@ -201,7 +201,8 @@ namespace CurtainCall.WaitingRoom
         void Burst(float seconds, bool withSound)
         {
             burstUntil = Time.unscaledTime + seconds; nextBurst = burstUntil + Random.Range(5f, 13f); nextNoise = 0f;
-            if (withSound && audioSource != null) { audioSource.clip = StaticClip(); audioSource.time = 0f; audioSource.Play(); }
+            // Keep the visual burst, but suppress the temporary static sound.
+            if (audioSource != null) audioSource.Stop();
         }
 
         void HideSlide()
