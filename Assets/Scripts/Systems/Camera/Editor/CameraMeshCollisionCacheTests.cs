@@ -55,6 +55,48 @@ namespace CurtainCall.Cameras.EditorTools
         }
 
         [Test]
+        public void StageBlocksMatchFullMeshAcrossOpeningsAndMovingMirroredTransforms()
+        {
+            var mesh = Quad();
+            try
+            {
+                // Two complete blocks away from the ray and one partial block at the centre.
+                var vertices = new Vector3[12];
+                var quad = mesh.vertices;
+                var indices = new int[33 * 6];
+                for (int i = 0; i < 3; i++)
+                    for (int v = 0; v < quad.Length; v++)
+                        vertices[4 * i + v] = quad[v] + Vector3.right * (i == 0 ? -5 : i == 1 ? 5 : 0);
+                var faces = mesh.triangles;
+                for (int q = 0; q < 33; q++)
+                    for (int j = 0; j < 6; j++) indices[6 * q + j] = q / 16 * 4 + faces[j];
+                mesh.vertices = vertices;
+                mesh.triangles = indices;
+                mesh.RecalculateBounds();
+
+                var full = Activator.CreateInstance(CollisionType, true);
+                var stage = Activator.CreateInstance(CollisionType, Any, null, new object[] { true }, null);
+                foreach (float z in new[] { 6f, 10f }) {
+                    var pose = Matrix4x4.TRS(new Vector3(0, 0, z), Quaternion.Euler(0, 15, 0), new Vector3(-1.3f, .7f, 1));
+                    pose.m01 = .25f;
+                    foreach (float x in new[] { 0f, 1.35f, 3f, 6.5f, -6.5f }) {
+                        var origin = Vector3.right * x;
+                        bool expected = Hit(full, mesh, pose, origin, false, out float reference);
+                        Assert.AreEqual(expected, Hit(stage, mesh, pose, origin, false, out float actual));
+                        Assert.That(actual, Is.EqualTo(reference).Within(.0001f));
+                        if (x == 0) Assert.IsTrue(expected, "부분 묶음의 중앙 면을 놓치면 안 된다");
+                        if (x == 3) Assert.IsFalse(expected, "열린 틈은 가리지 않는다");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(mesh);
+                CollisionType.GetMethod("ClearSharedCache", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+            }
+        }
+
+        [Test]
         public void OcclusionBuildsAreSpreadAcrossFramesButCameraWallsAreNever()
         {
             var big = new Mesh { name = "Large decorative mesh", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };

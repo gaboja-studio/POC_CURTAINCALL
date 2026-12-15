@@ -43,6 +43,19 @@ namespace CurtainCall.UI.SceneIntegration
         [InspectorName("인간대포 · 출발 전 리프트 접근"), Tooltip("탑승할 트램펄린 없이 대기 중인 리프트에 접근했을 때 한 번 표시합니다.")] public Cue liftCarry = new("리프트 이용하기","트램펄린을 들고 혼자 발판에 올라가세요.","");
         [InspectorName("인간대포 · 리프트 출발 준비"), Tooltip("트램펄린을 든 단원이 리프트 출발 조건을 충족했을 때 한 번 표시합니다.")] public Cue liftBoard = new("자동 출발 기다리기","발판 위에서 기다리면 리프트가 자동으로 출발합니다.","");
 
+        // Batch the current act's glyphs before its first interaction. Do not instantiate
+        // guide cards or mark any lesson as seen while preparing the fonts.
+        internal string GuideCharacters(bool cannon)
+        {
+            var cues = cannon
+                ? new[] { cBoard, cFire, cCarry, cGrab, cPole, liftCarry, liftBoard }
+                : new[] { approach, balance, lane, sawGate, sawJump, relayHeld, relayNear, lower, upper, attach, pole };
+            var text = new System.Text.StringBuilder(PerformanceEndingPresentation.NoticeCharacters);
+            foreach (var cue in cues)
+                if (cue != null) text.Append(cue.title).Append(cue.body).Append(cue.badge);
+            return text.ToString();
+        }
+
         public static string Format(string template, PlayerInputReader input)
         {
             string text = FormatKeys(template, input);

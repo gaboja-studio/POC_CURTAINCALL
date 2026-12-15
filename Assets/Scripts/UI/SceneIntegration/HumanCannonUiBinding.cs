@@ -140,6 +140,17 @@ namespace CurtainCall.UI.SceneIntegration
             }
         }
 
+        const string LiftOpen = "발판이 열려 있습니다. 접근에 주의하세요";
+        const string LiftMoving = "이동 중 · 도착할 때까지 대기하세요";
+        const string LiftArrived = "도착 · 걸어서 내리세요";
+        const string LiftReturning = "출발점으로 돌아가는 중";
+        const string LiftNeedsTrampoline = "탑승 조건 · 트램펄린 필요";
+        const string LiftWait = "단원들이 쉼터에 도착할 때까지 대기하세요";
+        const string LiftReady = "자동 출발 준비";
+        const string LiftSolo = "탑승 조건 · 운반자 1명";
+        internal const string LiftCharacters = LiftOpen + LiftMoving + LiftArrived + LiftReturning +
+            LiftNeedsTrampoline + LiftWait + LiftReady + LiftSolo + "리프트 자동 출발까지 0123456789.초";
+
         bool ShowTransportHint(NetworkPlayer player, HumanCannonRouteSystem route, bool carrying)
         {
             if (route == null) return false;
@@ -166,26 +177,26 @@ namespace CurtainCall.UI.SceneIntegration
             var phase = route.TransportState(nearest).Phase;
             bool live = practiceTooltip == null && HumanCannonDestination.Current?.PerformanceOpen == true;
             string text;
-            if (route.TrapOpen(nearest)) text = "발판이 열려 있습니다. 접근에 주의하세요";
-            else if (phase == DeparturePhase.Moving) text = "이동 중 · 도착할 때까지 대기하세요";
-            else if (phase == DeparturePhase.Arrived) text = "도착 · 걸어서 내리세요";
-            else if (phase == DeparturePhase.Returning) text = "출발점으로 돌아가는 중";
+            if (route.TrapOpen(nearest)) text = LiftOpen;
+            else if (phase == DeparturePhase.Moving) text = LiftMoving;
+            else if (phase == DeparturePhase.Arrived) text = LiftArrived;
+            else if (phase == DeparturePhase.Returning) text = LiftReturning;
             else if (!carrying)
             {
-                text = live ? "탑승 조건 · 트램펄린 필요" : "트램펄린 운반자가 이용할 수 있습니다";
+                text = live ? LiftNeedsTrampoline : "트램펄린 운반자가 이용할 수 있습니다";
                 if (live) Teach(PerformanceHudProfile.Current.liftCarry,player.GetComponent<PlayerInputReader>());
             }
-            else if (nearest == 1 && !route.ShelterReady) text = "단원들이 쉼터에 도착할 때까지 대기하세요";
+            else if (nearest == 1 && !route.ShelterReady) text = LiftWait;
             else if (route.CanStart(player, nearest))
             {
                 if (live) Teach(PerformanceHudProfile.Current.liftBoard,player.GetComponent<PlayerInputReader>());
-                text = live ? (route.IsBoarding(nearest) ? $"자동 출발까지 {route.BoardingRemaining(nearest):0.0}초" : "자동 출발 준비") : route.IsBoarding(nearest)
+                text = live ? (route.IsBoarding(nearest) ? $"자동 출발까지 {route.BoardingRemaining(nearest):0.0}초" : LiftReady) : route.IsBoarding(nearest)
                 ? $"자동 출발까지 {route.BoardingRemaining(nearest):0.0}초 · 발판에서 대기하세요"
                 : "자동 출발 준비 · 발판에서 대기하세요";
             }
             else
             {
-                text = live ? "탑승 조건 · 운반자 1명" : "트램펄린을 들고 혼자 발판에 올라가세요";
+                text = live ? LiftSolo : "트램펄린을 들고 혼자 발판에 올라가세요";
                 if (live) Teach(PerformanceHudProfile.Current.liftCarry,player.GetComponent<PlayerInputReader>());
             }
             ShowTooltip("transport:" + nearest + ":" + text, "리프트", text, point);

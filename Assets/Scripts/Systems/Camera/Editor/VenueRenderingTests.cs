@@ -122,11 +122,12 @@ namespace CurtainCall.Cameras.EditorTools
             var mat = new Material(shader);
             try
             {
-                Assert.AreEqual(3, mat.passCount);
+                Assert.AreEqual(4, mat.passCount);
                 Assert.AreEqual(2, mat.FindPass("TitleStage"));
                 Assert.AreEqual(0, mat.FindPass("Backstage"));
                 Assert.AreEqual(1, mat.FindPass("Performance"));
-                Assert.AreEqual(0, Pass(spaces.WaitingRoomScene));
+                Assert.AreEqual(3, mat.FindPass("WaitingRoom"));
+                Assert.AreEqual(3, Pass(spaces.WaitingRoomScene));
                 Assert.AreEqual(0, Pass(spaces.EscapeRouteScene));
                 Assert.AreEqual(1, Pass(spaces.TightropeScene));
                 Assert.AreEqual(1, Pass(spaces.HumanCannonScene));

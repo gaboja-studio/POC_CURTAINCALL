@@ -50,7 +50,7 @@ Shader "Hidden/CurtainCall/VenueFinish"
                 return a*.175+b*.075;
             }
 
-            half4 Backstage(Varyings v):SV_Target
+            half4 BackstageColour(Varyings v, bool nativeResolution)
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(v);
                 float2 uv=v.texcoord;
@@ -68,8 +68,9 @@ Shader "Hidden/CurtainCall/VenueFinish"
                 float surround=smoothstep(.36,1.78,dot(pos,pos));
 
                 float2 stepUV=max(texel,rcp(max(_TargetSize.xy,1))*(_TargetSize.y/389.0));
-                float2 p=(floor(uv/stepUV)+.5)*stepUV;
-                float3 cell=filtered(uv,389);
+                // Keep the same stroke width, but never snap or average waiting-room pixels.
+                float2 p=nativeResolution ? uv : (floor(uv/stepUV)+.5)*stepUV;
+                float3 cell=nativeResolution ? c : filtered(uv,389);
                 float l=Y(cell);
                 float nx=Y(readColour(p+float2(stepUV.x,0)));
                 float px=Y(readColour(p-float2(stepUV.x,0)));
@@ -104,6 +105,16 @@ Shader "Hidden/CurtainCall/VenueFinish"
                 outColor=SRGBToLinear(outColor);
                 #endif
                 return half4(outColor,original.a);
+            }
+
+            half4 Backstage(Varyings v):SV_Target
+            {
+                return BackstageColour(v,false);
+            }
+
+            half4 WaitingRoom(Varyings v):SV_Target
+            {
+                return BackstageColour(v,true);
             }
 
             half4 StageColour(Varyings v, float2 glowRadii)
@@ -184,6 +195,15 @@ Shader "Hidden/CurtainCall/VenueFinish"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment TitleStage
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "WaitingRoom"
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment WaitingRoom
             ENDHLSL
         }
     }

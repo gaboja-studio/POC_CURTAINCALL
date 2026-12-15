@@ -23,6 +23,7 @@ namespace CurtainCall.Cameras
             public int[] Indices;
             public int VertexCount;
             public Bounds Bounds;
+            public Bounds[] LocalBlocks;
             // 코스 재생성처럼 같은 Mesh 객체의 내용을 다시 채운 경우를 할당 없이 알아챈다.
             public bool Matches(Mesh mesh) => mesh.vertexCount == VertexCount && mesh.bounds == Bounds;
         }
@@ -40,6 +41,7 @@ namespace CurtainCall.Cameras
         // 순서와 정밀 판정은 그대로 두고, 선분에서 벗어난 묶음만 건너뛴다.
         const int BlockSize = 32;
         readonly bool groupTriangles;
+        LocalMesh stageMesh;
         Bounds[] blocks;
         Bounds bounds;
         bool built;
@@ -61,12 +63,13 @@ namespace CurtainCall.Cameras
             var ray = new Ray(origin, direction);
             if (!MayHit(bounds, ray, radius, distance)) return false;
             bool found = false;
-            for (int i = 0; i < triangles.Length; i++) {
+            int count = stageMesh != null ? stageMesh.Indices.Length / 3 : triangles.Length;
+            for (int i = 0; i < count; i++) {
                 if (blocks != null && i % BlockSize == 0 && !MayHit(blocks[i / BlockSize], ray, radius, distance)) {
                     i += BlockSize - 1;
                     continue;
                 }
-                var triangle = triangles[i];
+                var triangle = stageMesh != null ? WorldTriangle(stageMesh, i, cachedMatrix) : triangles[i];
                 if (!MayHit(triangle.Bounds, ray, radius, distance)) continue;
                 var a = triangle.A; var b = triangle.B; var c = triangle.C;
                 var normal = triangle.Normal;
@@ -115,24 +118,72 @@ namespace CurtainCall.Cameras
 
         void Build(LocalMesh local, int count, Matrix4x4 matrix)
         {
+            // Only the two stage fade checks opt in. The physical camera wall path
+            // keeps its immediate, fully cached triangles.
+            if (groupTriangles && count >= BlockSize * 2) {
+                stageMesh = local;
+                BuildStageBlocks(local, matrix);
+                return;
+            }
+            stageMesh = null;
+            blocks = null;
             if (triangles == null || triangles.Length != count) {
                 triangles = new Triangle[count];
-                blocks = groupTriangles && count >= BlockSize * 2 ? new Bounds[(count + BlockSize - 1) / BlockSize] : null;
             }
-            var vertices = local.Vertices; var indices = local.Indices;
-            bounds = new Bounds(matrix.MultiplyPoint3x4(count > 0 ? vertices[indices[0]] : Vector3.zero), Vector3.zero);
+            bounds = new Bounds(matrix.MultiplyPoint3x4(count > 0 ? local.Vertices[local.Indices[0]] : Vector3.zero), Vector3.zero);
             for (int i = 0; i < count; i++) {
-                var a = matrix.MultiplyPoint3x4(vertices[indices[i * 3]]);
-                var b = matrix.MultiplyPoint3x4(vertices[indices[i * 3 + 1]]);
-                var c = matrix.MultiplyPoint3x4(vertices[indices[i * 3 + 2]]);
-                var box = new Bounds(a, Vector3.zero); box.Encapsulate(b); box.Encapsulate(c);
-                triangles[i] = new Triangle { A = a, B = b, C = c, Normal = Vector3.Cross(b - a, c - a).normalized, Bounds = box };
-                if (blocks != null) {
-                    int block = i / BlockSize;
-                    if (i % BlockSize == 0) blocks[block] = box;
-                    else blocks[block].Encapsulate(box);
+                triangles[i] = WorldTriangle(local, i, matrix);
+                bounds.Encapsulate(triangles[i].Bounds);
+            }
+        }
+
+        static Triangle WorldTriangle(LocalMesh local, int i, in Matrix4x4 matrix)
+        {
+            var vertices = local.Vertices; var indices = local.Indices;
+            var a = matrix.MultiplyPoint3x4(vertices[indices[i * 3]]);
+            var b = matrix.MultiplyPoint3x4(vertices[indices[i * 3 + 1]]);
+            var c = matrix.MultiplyPoint3x4(vertices[indices[i * 3 + 2]]);
+            var box = new Bounds(a, Vector3.zero); box.Encapsulate(b); box.Encapsulate(c);
+            return new Triangle { A = a, B = b, C = c, Normal = Vector3.Cross(b - a, c - a).normalized, Bounds = box };
+        }
+
+        void BuildStageBlocks(LocalMesh local, Matrix4x4 matrix)
+        {
+            // Scan a mesh once, shared by all its renderers. Avoid expanding a large
+            // venue into hundreds of thousands of world triangles on a camera cut.
+            if (local.LocalBlocks == null) {
+                var indices = local.Indices;
+                var vertices = local.Vertices;
+                const int stride = BlockSize * 3;
+                local.LocalBlocks = new Bounds[(indices.Length + stride - 1) / stride];
+                for (int i = 0; i < local.LocalBlocks.Length; i++) {
+                    int start = i * stride, end = Mathf.Min(start + stride, indices.Length);
+                    var min = vertices[indices[start]];
+                    var max = min;
+                    for (int j = start + 1; j < end; j++) {
+                        var v = vertices[indices[j]];
+                        if (v.x < min.x) min.x = v.x;
+                        if (v.y < min.y) min.y = v.y;
+                        if (v.z < min.z) min.z = v.z;
+                        if (v.x > max.x) max.x = v.x;
+                        if (v.y > max.y) max.y = v.y;
+                        if (v.z > max.z) max.z = v.z;
+                    }
+                    local.LocalBlocks[i].SetMinMax(min, max);
                 }
-                bounds.Encapsulate(box);
+            }
+            if (blocks == null || blocks.Length != local.LocalBlocks.Length)
+                blocks = new Bounds[local.LocalBlocks.Length];
+            // abs(M) * extents remains conservative under rotations, mirroring and shear.
+            var abs = matrix;
+            for (int row = 0; row < 3; row++)
+                for (int col = 0; col < 3; col++) abs[row, col] = Mathf.Abs(matrix[row, col]);
+            for (int i = 0; i < blocks.Length; i++) {
+                var box = local.LocalBlocks[i];
+                blocks[i].center = matrix.MultiplyPoint3x4(box.center);
+                blocks[i].extents = abs.MultiplyVector(box.extents) + Vector3.one * .0001f;
+                if (i == 0) bounds = blocks[i];
+                else bounds.Encapsulate(blocks[i]);
             }
         }
 
