@@ -334,6 +334,60 @@ namespace CurtainCall.Player
             SetAirborne(true);
         }
 
+        bool throwFlight;
+        Vector3 throwVelocity;
+        float throwSteer;
+
+        /// <summary>목마에서 던져져 날아가는 중인지. 착지하면 꺼진다.</summary>
+        public bool IsThrown => throwFlight && CurrentJump != JumpKind.None;
+
+        /// <summary>
+        /// 목마 던지기 비행(Task-20261220-244). 수평 속도는 착지까지 유지하고, 일반 이동의 공중 조작은 <paramref name="steer"/> 비율만큼만 더한다.
+        /// <paramref name="ropeTarget"/>이 있으면 옆줄 점프처럼 그 줄 위 지점에 정확히 내린다(수평 속도를 맞춤, 세로 속도는 그대로).
+        /// 중력은 예상 궤적과 같도록 공통 중력을 쓴다. 이동을 계산 중(<see cref="Simulated"/>)이어야 한다.
+        /// </summary>
+        public void LaunchThrow(Vector3 velocity, float steer, Vector3? ropeTarget = null)
+        {
+            if (controller == null || !float.IsFinite(velocity.sqrMagnitude)) return;
+            ClearPendingInput();
+            ClearJump();
+            float gravity = Mathf.Max(.01f, Character.Gravity);
+            float up = Mathf.Max(0f, velocity.y);
+            jumpGravity = gravity;
+            jumpHeight = up * up / (2f * gravity);
+            verticalSpeed = velocity.y;
+            Vector3 horizontal = Vector3.ProjectOnPlane(velocity, Vector3.up);
+            CurrentJump = JumpKind.InPlace;
+            if (ropeTarget.HasValue)
+            {
+                Vector3 delta = ropeTarget.Value - transform.position;
+                float root = velocity.y * velocity.y - 2f * gravity * delta.y;
+                if (root >= 0f)
+                {
+                    float duration = (velocity.y + Mathf.Sqrt(root)) / gravity;
+                    if (duration > .05f)
+                    {
+                        horizontal = Vector3.ProjectOnPlane(delta, Vector3.up) / duration;
+                        CurrentJump = JumpKind.Lane;
+                        laneFlightRight = CourseRight;
+                        laneFlightForward = CourseForward;
+                        laneTargetSide = Vector3.Dot(ropeTarget.Value, laneFlightRight);
+                        laneTargetAlong = Vector3.Dot(ropeTarget.Value, laneFlightForward);
+                        laneAlongLimited = true;
+                        laneFlightUntil = Time.timeAsDouble + duration + .2f;
+                        LaneJumpDirection = Math.Sign(Vector3.Dot(delta, laneFlightRight));
+                    }
+                }
+            }
+            groundVelocity = horizontal;
+            airVelocity = horizontal;
+            throwVelocity = horizontal;
+            throwSteer = Mathf.Clamp01(steer);
+            throwFlight = true;
+            IsMoving = false;
+            SetAirborne(true);
+        }
+
         public bool TryEquipmentJump(float height)
         {
             if(!Simulated || !ControlEnabled || !IsAirborne || !controller.enabled || height<=0) return false;
@@ -716,7 +770,14 @@ namespace CurtainCall.Player
             {
                 IsMoving = false;
                 IsSprinting = false;
-                if ((FreeMovement && FreeAirControl || EquipmentGlide) && ControlEnabled && CurrentJump != JumpKind.Lane && !directionalLaunchPending)
+                if (throwFlight && CurrentJump != JumpKind.None)
+                {
+                    // 던져진 비행: 던진 속도를 유지하고 공중 조작은 정해진 비율만 더한다(줄 착지 보정 비행은 조작하지 않는다).
+                    airVelocity = throwVelocity;
+                    if (FreeMovement && ControlEnabled && CurrentJump != JumpKind.Lane && throwSteer > 0f)
+                        airVelocity += ReadAirMovement(forward, move, sideInput) * throwSteer;
+                }
+                else if ((FreeMovement && FreeAirControl || EquipmentGlide) && ControlEnabled && CurrentJump != JumpKind.Lane && !directionalLaunchPending)
                 {
                     airVelocity = ReadAirMovement(forward, move, sideInput);
                     // 걸어서 낭떠러지를 벗어난 첫 프레임도 같은 입력으로 이동한다.
@@ -1114,6 +1175,8 @@ namespace CurtainCall.Player
             directionalLaunchPending = false;
             laneAlongLimited = false;
             laneFlightUntil = 0;
+            throwFlight = false;
+            throwVelocity = Vector3.zero;
         }
     }
 }

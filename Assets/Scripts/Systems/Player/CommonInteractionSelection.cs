@@ -189,6 +189,8 @@ namespace CurtainCall.Player
                 var cannon = HumanCannonSystem.Current;
                 if (cannon != null && cannon.IsSeated(player.OwnerClientId)) Active(cannon, ActivePriority, "cannon-seated");
                 var stack = PiggybackSystem.Current;
+                // 목마 아래 사람의 F는 던지기(Task-20261220-244). 이미 사용 중인 장치(운반·봉·대포)보다는 뒤, 다른 모든 분류보다 앞이다.
+                if (stack != null && stack.CanThrow(player)) Active(PiggybackSystem.ThrowToken, MountedButtonPriority, "piggyback-throw");
                 int grabbable = poles != null ? poles.FindGrabbable(player) : -1;
                 int boardable = cannon != null ? cannon.FindBoardableStation(player) : -1;
                 bool mounted = stack != null && stack.GetSupportingPlayer(player) != null;

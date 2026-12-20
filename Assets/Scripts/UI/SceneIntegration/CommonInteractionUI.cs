@@ -499,6 +499,21 @@ namespace CurtainCall.UI.SceneIntegration
             var player = NetworkPlayer.Local;
             var system = PiggybackSystem.Current;
             var course = TightropeCourse.Current;
+            // 목마 던지기(Task-20261220-244)는 대기실·외줄·인간대포 어디서나 같은 F 안내를 쓴다.
+            if (player != null && system != null && system.isActiveAndEnabled && system.CanThrow(player)
+                && CommonInteractionSelection.Allows(player, PiggybackSystem.ThrowToken))
+            {
+                bool rope = course != null && course.UsesRopeRules(player);
+                float charge = system.LocalThrowCharge;
+                // 차징 전에는 길게 누르기 링(차징 시작까지), 차징 중에는 힘(0~1)을 링으로 보여 준다. 궤적 화살표는 PiggybackSystem이 함께 그린다.
+                candidates.Add(new Candidate { Root = player.transform, Point = feet, Key = "F",
+                    Action = charge >= 0f ? $"던지기 힘 {Mathf.RoundToInt(charge * 100f)}%" : "친구 던지기",
+                    Available = true, Focused = true, ScreenGuide = true, LowGuide = true, Hold = true, Progress = charge >= 0f ? charge : null,
+                    Helper = charge >= 0f
+                        ? rope ? "떼면 던짐 · A/D를 누른 채 떼면 그쪽 줄로" : "떼면 화면 가운데로 던짐"
+                        : "짧게: 앞에 내려놓기 · 길게: 힘 차징 후 떼서 던지기" });
+                return;
+            }
             // 대기실은 외줄 코스 없이 바닥에서 목마를 쓴다(통로 기믹 CC-251). 안내 패널도 같은 기존 목마 안내를 띄운다.
             bool waitingRoom = CurtainCall.Settings.WaitingRoomScenes.IsWaitingRoom(SceneManager.GetActiveScene());
             if (player == null || player.State != PlayerState.Normal || system == null || !system.isActiveAndEnabled

@@ -37,6 +37,17 @@ namespace CurtainCall.Network.PlayerSync
         /// <summary>현재 낙하 구간에서 부상 판정 높이에서 빼는 목마 높이(m). 0이면 일반 낙하.</summary>
         public float StackFallCredit => stackFallCredit;
         float DamagePeak(float peak) => peak - stackFallCredit;
+        // 2026-12-20 사용자(Task-244): 던지기는 일반 내리기가 아니라서 목마 높이를 빼 주지 않는다(던진 높이 그대로 낙하 판정).
+        double throwCreditBlockedUntil = double.NegativeInfinity;
+        bool throwCreditBlocked;
+
+        /// <summary>소유자: 목마에서 던져졌다. 호스트가 연결을 끊은 뒤의 낙하에 목마 높이 감면을 적용하지 않는다.</summary>
+        public void MarkThrownFromStack()
+        {
+            throwCreditBlocked = true;
+            throwCreditBlockedUntil = Time.timeAsDouble + 2.0;
+            stackFallCredit = 0f;
+        }
 
         public void ResetFallTracking()
         {
@@ -159,11 +170,14 @@ namespace CurtainCall.Network.PlayerSync
             if (HeldAboveGround())
             {
                 // 목마 위에서는 매 프레임 구간을 새로 시작하되, 해제 직후 낙하에 쓸 목마 높이는 남긴다.
-                float credit = StackDismountCredit();
+                // 던지기 요청 중이면(호스트 해제 전) 감면을 남기지 않는다. 거부되면 잠시 뒤 원래 규칙으로 돌아간다.
+                if (throwCreditBlocked && Time.timeAsDouble > throwCreditBlockedUntil) throwCreditBlocked = false;
+                float credit = throwCreditBlocked ? 0f : StackDismountCredit();
                 ResetFallTracking();
                 stackFallCredit = credit;
                 return;
             }
+            if (throwCreditBlocked) { throwCreditBlocked = false; stackFallCredit = 0f; }
 
             Vector3 feet = transform.position;
             bool flying = HumanCannonSystem.Current != null && HumanCannonSystem.Current.IsFlying(OwnerClientId);

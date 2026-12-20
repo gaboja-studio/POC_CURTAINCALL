@@ -17,7 +17,7 @@ namespace CurtainCall.Tightrope
     /// </summary>
     [DefaultExecutionOrder(1000)]
     [RequireComponent(typeof(PiggybackSystem))]
-    public sealed class PiggybackFollow : MonoBehaviour
+    public sealed partial class PiggybackFollow : MonoBehaviour
     {
         const float RestartGrace = 1f;     // 재시작 직후 이 시간(초) 안에 풀린 연결은 내려놓지 않는다
         internal const float LaunchTimeout = 1.5f;  // 분리 점프 후 이 시간(초)이 지나도 해제되지 않으면(거부 등) 다시 머리 위로
@@ -185,6 +185,7 @@ namespace CurtainCall.Tightrope
 
             if (localMover != null || newBelow != null || system.GetBelow(local) == null) UpdateLocal(local);
             UpdateCarriedAirborne(local);
+            UpdateLandingMount(local);
         }
 
         internal static Vector3 HeadOf(NetworkPlayer below)

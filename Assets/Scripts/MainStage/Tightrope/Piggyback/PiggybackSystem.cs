@@ -25,14 +25,14 @@ namespace CurtainCall.Tightrope
     /// 네트워크 오브젝트가 아니므로 NGO 이름 붙은 메시지로 주고받는다(<see cref="CourseShapeSync"/>와 같은 방식). 씬에 하나 둔다.
     /// </summary>
     [DefaultExecutionOrder(-100)] // PlayerBalance.Update 전에 목마 배율·위층 합계를 넣는다
-    public sealed class PiggybackSystem : MonoBehaviour
+    public sealed partial class PiggybackSystem : MonoBehaviour
     {
         const string RequestMessage = "CurtainCall.Tightrope.PiggybackRequest";
         const string LinksMessage = "CurtainCall.Tightrope.PiggybackLinks";
         const string ResultMessage = "CurtainCall.Tightrope.PiggybackResult";
         const int SceneHeaderBytes = 132;
 
-        enum Request : byte { Interact, Release, Sync, LaneLanding, JumpRelease }
+        enum Request : byte { Interact, Release, Sync, LaneLanding, JumpRelease, Throw, LandingLink, PutDown }
 
         const string LaneLinkedResult = "옆줄 착지: 목마 탑승";
 
@@ -257,13 +257,14 @@ namespace CurtainCall.Tightrope
                 HandleConnectionState(session.ConnectionState);
             }
 
-            if (!IsGameplayActive) { LeaveGameplay(); return; }
+            if (!IsGameplayActive) { throwCharging = false; LeaveGameplay(); return; }
             bool entered = !gameplayActive;
             gameplayActive = true;
             if (local == null) Unbind();
             else if (interaction == null || interaction.gameObject != local.gameObject) Bind(local);
             // 공연 스냅샷보다 먼저 받은 연결 패킷은 버렸을 수 있으므로 실제 입장 때 다시 받는다.
             if (entered && session != null && session.ConnectionState == SessionConnectionState.Client) SendRequest(Request.Sync);
+            UpdateLocalThrowCharge(local);
 
             if (session != null && session.IsHost)
             {
@@ -326,8 +327,9 @@ namespace CurtainCall.Tightrope
             player != null && belowOf.TryGetValue(player.OwnerClientId, out ulong id) ? FindPlayer(id) : null;
 
         // A replicated link can outlive a fall or a handoff for a frame.
+        // 2026-12-20(Task-244): 트램펄린 반동은 대포 비행 상태를 쓰지만 목마는 유지한다(함께 튀기·반동 중 던지기). 좌석·봉·외줄 장치는 기존대로 끊는다.
         internal bool CanFollowStack(NetworkPlayer player) => player != null && player.State == PlayerState.Normal
-            && !IsReleasedForFall(player) && !UsingDevice(player)
+            && !IsReleasedForFall(player) && !UsingDeviceExceptFlight(player)
             && !(TightropeHangSystem.Current?.IsHanging(player) ?? false);
 
         internal NetworkPlayer GetSupportingPlayer(NetworkPlayer rider)
@@ -438,6 +440,7 @@ namespace CurtainCall.Tightrope
         void HandleInteract()
         {
             var local = NetworkPlayer.Local;
+            if (TryHandleThrowInput(local)) return;
             if (GetSupportingPlayer(local) != null) return;
             if (CommonInteractionSelection.Consume(local, this)) SendRequest(Request.Interact);
         }
@@ -481,6 +484,7 @@ namespace CurtainCall.Tightrope
                 Reply(senderId, ServerTryLaneLink(senderId, target, landing));
                 return;
             }
+            if (TryHandlePayloadRequest(senderId, (Request)request, ref reader)) return;
             ServerHandle(senderId, (Request)request);
         }
 
@@ -631,6 +635,7 @@ namespace CurtainCall.Tightrope
             var local = NetworkPlayer.Local;
             if (!IsGameplayActive || InputGate.IsBlocked || local == null || context.Player != local.gameObject
                 || local.State != PlayerState.Normal || UsingDevice(local) || IsReleasedForFall(local)) return false;
+            if (input.InteractTapped && TryHandleThrowInput(local)) return true;
             if (input.InteractLongPressed && GetSupportingPlayer(local) != null
                 && CommonInteractionSelection.Consume(local, this))
             { RequestLocalRelease(); return true; }
@@ -1375,6 +1380,7 @@ namespace CurtainCall.Tightrope
                 case SessionConnectionState.Client:
                     Register(LinksMessage, HandleLinksMessage);
                     Register(ResultMessage, HandleResultMessage);
+                    Register(ThrowMessage, HandleThrowMessage);
                     SendRequest(Request.Sync);
                     break;
                 case SessionConnectionState.Offline:
@@ -1406,6 +1412,7 @@ namespace CurtainCall.Tightrope
             messaging.UnregisterNamedMessageHandler(RequestMessage);
             messaging.UnregisterNamedMessageHandler(LinksMessage);
             messaging.UnregisterNamedMessageHandler(ResultMessage);
+            messaging.UnregisterNamedMessageHandler(ThrowMessage);
             messaging = null;
         }
 

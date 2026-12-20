@@ -529,6 +529,91 @@ namespace CurtainCall.Settings
             [Tooltip("맨 위 S + SB 뒤로 분리 점프의 수평 속도(m/s). 높이는 목마 점프 배율을 적용한다. 기획 미정(임시 0.7).")]
             [SerializeField, Min(0f)] float backwardJumpSpeed = 0.7f;
 
+            [Header("목마 던지기 (Task-20261220-244, 대기실·공연 공통)")]
+            [Tooltip("목마 아래 사람이 F를 길게 누르고 있다가 떼서 바로 위 사람(그 위에 탄 사람 포함)을 던질 수 있는지. F를 짧게 누르면 위 사람들을 목마 그대로 앞에 내려놓는다(2026-12-20 사용자 결정). 차징 범위·주기·궤적(던지는 사람만)도 같은 날 확정.")]
+            [SerializeField] bool throwEnabled = true;
+
+            [Tooltip("중간 층도 자기 위 사람을 던질 수 있는지. 끄면 맨 아래 사람만 던진다(임시 기본값, 기획 미정).")]
+            [SerializeField] bool middleCanThrow;
+
+            [Tooltip("차징 최소(차징이 시작되자마자 뗐을 때) 던지는 속도(m/s). 쌓인 인원 수와 관계없이 같다. 5(45도·평지 약 3.7m).")]
+            [SerializeField, Min(0f)] float throwMinSpeed = 5f;
+
+            [Tooltip("차징 최대 던지는 속도(m/s). 쌓인 인원 수와 관계없이 같다. 10(45도·평지 약 11.7m).")]
+            [SerializeField, Min(0f)] float throwMaxSpeed = 10f;
+
+            [Tooltip("F를 길게 누르고 있는 동안 힘이 최소→최대로 오르는 시간(초). 최대에 닿으면 같은 시간 동안 다시 내려가며 반복한다. 1.2.")]
+            [SerializeField, Min(.1f)] float throwChargeSeconds = 1.2f;
+
+            [Tooltip("던지는 방향의 최소 올려 각도(도). 화면 중앙이 이보다 아래를 봐도 이 각도로 던진다. 임시 15.")]
+            [SerializeField, Range(-30f, 89f)] float throwMinPitch = 15f;
+
+            [Tooltip("던지는 방향의 최대 올려 각도(도). 임시 70.")]
+            [SerializeField, Range(0f, 89f)] float throwMaxPitch = 70f;
+
+            [Tooltip("목마 전체가 공중(점프·트램펄린 반동)에 있을 때도 던질 수 있는지.")]
+            [SerializeField] bool airborneThrow = true;
+
+            [Tooltip("날아가는 사람의 공중 조작 비율(0~1, 공통 공중 조작 속도에 곱해 던진 속도에 더한다). 0이면 궤적 고정. 임시 0.3.")]
+            [SerializeField, Range(0f, 1f)] float throwAirSteer = .3f;
+
+            [Tooltip("던져진 뒤 이 시간(초) 동안은 목마 분리 점프처럼 높은(목마 전용) 그네를 잡을 수 있다.")]
+            [SerializeField, Min(0f)] float throwTrapezeWindow = 3f;
+
+            [Tooltip("외줄 위에서 던지면 예상 착지점에서 이 거리(m) 안의 줄 위로 착지를 맞춘다. 0이면 보정하지 않는다.")]
+            [SerializeField, Min(0f)] float ropeThrowSnap = 1.5f;
+
+            [Tooltip("떨어지다가 다른 단원(또는 목마 맨 위) 머리에 닿으면 바로 맨 위로 탑승하는지. 낙하 피해는 받지 않는다.")]
+            [SerializeField] bool landingMount = true;
+
+            [Tooltip("머리 위 착지 탑승 수평 판정(두 몸 반지름 합 ×). 임시 1.4.")]
+            [SerializeField, Min(.5f)] float landingMountRadius = 1.4f;
+
+            [Tooltip("머리 위 착지 탑승 높이 판정(m). 내 발이 상대 머리보다 이만큼 아래~위 사이에서 떨어지는 중이면 탑승. 임시 0.45.")]
+            [SerializeField, Min(.05f)] float landingMountHeight = .45f;
+
+            public bool ThrowEnabled => throwEnabled;
+            public bool MiddleCanThrow => middleCanThrow;
+            public float ThrowMinSpeed => Mathf.Max(0f, Mathf.Min(throwMinSpeed, throwMaxSpeed));
+            public float ThrowMaxSpeed => Mathf.Max(0f, throwMinSpeed, throwMaxSpeed);
+            public float ThrowChargeSeconds => Mathf.Max(.1f, throwChargeSeconds);
+            public float ThrowMinPitch => Mathf.Min(throwMinPitch, throwMaxPitch);
+            public float ThrowMaxPitch => Mathf.Max(throwMinPitch, throwMaxPitch);
+            public bool AirborneThrow => airborneThrow;
+            public float ThrowAirSteer => Mathf.Clamp01(throwAirSteer);
+            public float ThrowTrapezeWindow => Mathf.Max(0f, throwTrapezeWindow);
+            public float RopeThrowSnap => Mathf.Max(0f, ropeThrowSnap);
+            public bool LandingMount => landingMount;
+            public float LandingMountRadius => Mathf.Max(.5f, landingMountRadius);
+            public float LandingMountHeight => Mathf.Max(.05f, landingMountHeight);
+
+            /// <summary>F를 누르고 있던 시간(초)의 차징 값(0 최소 ~ 1 최대). 최소에서 시작해 오르내림을 반복한다.</summary>
+            public float ThrowCharge(float heldSeconds) =>
+                float.IsFinite(heldSeconds) ? Mathf.PingPong(Mathf.Max(0f, heldSeconds) / ThrowChargeSeconds, 1f) : 0f;
+
+            /// <summary>차징 값(0~1)의 던지는 속도. 인원 수와 무관하다.</summary>
+            public float ThrowSpeedAt(float charge) => Mathf.Lerp(ThrowMinSpeed, ThrowMaxSpeed, Mathf.Clamp01(charge));
+
+            /// <summary>화면 중앙 방향을 던지기 각도 범위로 자른 발사 속도. 인원 수와 무관하다.</summary>
+            public Vector3 ThrowVelocity(Vector3 aim, float charge) => ThrowDirection(aim) * ThrowSpeedAt(charge);
+
+            /// <summary>받은 발사 속도의 방향은 각도 범위로, 크기는 최소~최대 속도로 다시 자른다(호스트 판정).</summary>
+            public Vector3 ClampThrowVelocity(Vector3 velocity)
+            {
+                float speed = float.IsFinite(velocity.magnitude) ? velocity.magnitude : 0f;
+                return ThrowDirection(velocity) * Mathf.Clamp(speed, ThrowMinSpeed, ThrowMaxSpeed);
+            }
+
+            Vector3 ThrowDirection(Vector3 aim)
+            {
+                Vector3 flat = Vector3.ProjectOnPlane(aim, Vector3.up);
+                if (flat.sqrMagnitude < .0001f) flat = Vector3.forward;
+                flat.Normalize();
+                float pitch = aim.sqrMagnitude > .0001f ? Mathf.Asin(Mathf.Clamp(aim.normalized.y, -1f, 1f)) * Mathf.Rad2Deg : ThrowMinPitch;
+                pitch = Mathf.Clamp(pitch, ThrowMinPitch, ThrowMaxPitch) * Mathf.Deg2Rad;
+                return flat * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch);
+            }
+
             public float UpperTransfer => upperTransfer;
             public float LinkDistance => linkDistance;
             public float FallShock => fallShock;
