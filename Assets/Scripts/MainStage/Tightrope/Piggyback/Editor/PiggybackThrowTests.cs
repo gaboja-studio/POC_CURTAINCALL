@@ -24,6 +24,23 @@ namespace CurtainCall.Tightrope.EditorTests
         }
 
         [Test]
+        public void HeadLandingUsesClosestPointNearHeadHeightOnDescent()
+        {
+            var head = new Vector3(0f, 1.5f, 0f);
+            const float window = .45f;
+            // 빠른 대각 하강: 머리 높이를 지날 때는 0.9m 옆이지만 머리 구간 안에서 더 가까운 지점을 쓴다.
+            Assert.IsTrue(PiggybackSystem.TryClosestDescentPoint(new Vector3(-1.4f, 2.6f, 0f), new Vector3(.6f, .6f, 0f), head, window, out var point));
+            Assert.LessOrEqual(Mathf.Abs(point.y - head.y), window + 1e-4f);
+            Assert.Less(Mathf.Abs(point.x), .2f, "머리와 수평으로 가장 가까운 지점");
+            // 올라가는 중, 머리보다 한참 아래, 아직 머리보다 한참 위는 제외한다.
+            Assert.IsFalse(PiggybackSystem.TryClosestDescentPoint(new Vector3(0f, .5f, 0f), new Vector3(0f, 1.6f, 0f), head, window, out _));
+            Assert.IsFalse(PiggybackSystem.TryClosestDescentPoint(new Vector3(0f, 1f, 0f), new Vector3(0f, .8f, 0f), head, window, out _));
+            Assert.IsFalse(PiggybackSystem.TryClosestDescentPoint(new Vector3(0f, 3f, 0f), new Vector3(0f, 2.5f, 0f), head, window, out _));
+            // 수평 판정은 기본 몸 두 개(반지름 0.3)에서 1m 이상 보정한다.
+            Assert.GreaterOrEqual(.6f * Rules.LandingMountRadius, 1f);
+        }
+
+        [Test]
         public void ChargeRisesFromMinimumThenFallsAndRepeats()
         {
             float up = Rules.ThrowChargeSeconds;
@@ -65,6 +82,109 @@ namespace CurtainCall.Tightrope.EditorTests
             Assert.AreEqual(Rules.ThrowMaxSpeed, Rules.ClampThrowVelocity(fast).magnitude, 1e-3f, "최대보다 빠르게 보내도 최대까지만");
             var slow = new Vector3(0, 1, 1).normalized * .01f;
             Assert.AreEqual(Rules.ThrowMinSpeed, Rules.ClampThrowVelocity(slow).magnitude, 1e-3f, "최소보다 느리면 최소");
+        }
+
+        [Test]
+        public void LinksMessageRoundTripsThrowChargesAndPlacementsAfterDroppedAndShocked()
+        {
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var hostGo = new GameObject("HostPiggybackTest");
+            var clientGo = new GameObject("ClientPiggybackTest");
+            try
+            {
+                var host = hostGo.AddComponent<PiggybackSystem>();
+                var client = clientGo.AddComponent<PiggybackSystem>();
+
+                var belowHost = (System.Collections.Generic.Dictionary<ulong, ulong>)typeof(PiggybackSystem).GetField("belowOf", flags).GetValue(host);
+                var aboveHost = (System.Collections.Generic.Dictionary<ulong, ulong>)typeof(PiggybackSystem).GetField("aboveOf", flags).GetValue(host);
+                var chargesHost = (System.Collections.Generic.Dictionary<ulong, (ulong Rider, uint Attempt, ulong[] Passengers)>)
+                    typeof(PiggybackSystem).GetField("throwCharges", flags).GetValue(host);
+                var dismountsHost = (System.Collections.Generic.Dictionary<ulong, ulong>)
+                    typeof(PiggybackSystem).GetField("reboundDismounts", flags).GetValue(host);
+                belowHost[1UL] = 0UL;
+                aboveHost[0UL] = 1UL;
+                belowHost[2UL] = 1UL;
+                aboveHost[1UL] = 2UL;
+                chargesHost[0UL] = (1UL, 14U, new[] { 1UL, 2UL });
+                dismountsHost[3UL] = 4UL;
+
+                var dropped = new System.Collections.Generic.List<ulong> { 9UL };
+                var shocked = new System.Collections.Generic.List<ulong> { 8UL, 7UL };
+                var placements = new System.Collections.Generic.Dictionary<ulong, Vector3> { [2UL] = new Vector3(1f, 2f, 3f) };
+
+                var writeMethod = typeof(PiggybackSystem).GetMethod("WriteLinks", flags);
+                using var writer = (Unity.Netcode.FastBufferWriter)writeMethod.Invoke(host, new object[] { dropped, shocked, 25f, placements });
+                using var reader = new Unity.Netcode.FastBufferReader(writer, Unity.Collections.Allocator.Temp);
+
+                var handleMethod = typeof(PiggybackSystem).GetMethod("HandleLinksMessage", flags);
+                handleMethod.Invoke(client, new object[] { Unity.Netcode.NetworkManager.ServerClientId, reader });
+
+                var belowClient = (System.Collections.Generic.Dictionary<ulong, ulong>)typeof(PiggybackSystem).GetField("belowOf", flags).GetValue(client);
+                var chargesClient = (System.Collections.Generic.Dictionary<ulong, (ulong Rider, uint Attempt, ulong[] Passengers)>)
+                    typeof(PiggybackSystem).GetField("throwCharges", flags).GetValue(client);
+                var dismountsClient = (System.Collections.Generic.Dictionary<ulong, ulong>)
+                    typeof(PiggybackSystem).GetField("reboundDismounts", flags).GetValue(client);
+                var droppedClient = (System.Collections.Generic.HashSet<ulong>)typeof(PiggybackSystem).GetField("lastDropped", flags).GetValue(client);
+
+                Assert.AreEqual(0UL, belowClient[1UL]);
+                Assert.AreEqual(1UL, belowClient[2UL]);
+                Assert.IsTrue(droppedClient.Contains(9UL), "dropped 목록이 복원돼야 한다");
+                Assert.IsTrue(chargesClient.TryGetValue(0UL, out var charge) && charge.Rider == 1UL && charge.Attempt == 14U,
+                    "dropped/shocked/placements 뒤의 throwCharges가 클라이언트에서 손실 없이 복원돼야 한다");
+                Assert.AreEqual(4UL, dismountsClient[3UL]);
+            }
+            finally
+            {
+                Object.DestroyImmediate(hostGo);
+                Object.DestroyImmediate(clientGo);
+            }
+        }
+
+        [Test]
+        public void ChargeRejectsChangedUpperLayersEvenWhenDirectRiderRemains()
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var go = new GameObject("PiggybackChargeMembershipTest");
+            try
+            {
+                var system = go.AddComponent<PiggybackSystem>();
+                var above = (System.Collections.Generic.Dictionary<ulong, ulong>)
+                    typeof(PiggybackSystem).GetField("aboveOf", flags).GetValue(system);
+                var matches = typeof(PiggybackSystem).GetMethod("MatchesPassengerLinks", flags);
+                var expected = new object[] { 0UL, new[] { 1UL, 2UL } };
+                above[0UL] = 1UL;
+                above[1UL] = 2UL;
+                Assert.That(matches.Invoke(system, expected), Is.EqualTo(true));
+                above.Remove(1UL);
+                Assert.That(matches.Invoke(system, expected), Is.EqualTo(false));
+                above[1UL] = 3UL;
+                Assert.That(matches.Invoke(system, expected), Is.EqualTo(false));
+                above[1UL] = 2UL;
+                above[2UL] = 3UL;
+                Assert.That(matches.Invoke(system, expected), Is.EqualTo(false));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void StaleReleaseAndCancelLeaveTheNewerChargeUntouched()
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var go = new GameObject("PiggybackChargeAttemptTest");
+            try
+            {
+                var system = go.AddComponent<PiggybackSystem>();
+                var type = typeof(PiggybackSystem);
+                var charges = (System.Collections.Generic.Dictionary<ulong, (ulong Rider, uint Attempt, ulong[] Passengers)>)
+                    type.GetField("throwCharges", flags).GetValue(system);
+                charges[0UL] = (1UL, 14U, new[] { 1UL, 2UL });
+                type.GetMethod("QueueThrow", flags).Invoke(system, new object[] { 0UL, 13U, Vector3.forward });
+                type.GetMethod("ServerCancelThrowCharge", flags).Invoke(system, new object[] { 0UL, 13U });
+                Assert.That(charges[0UL].Attempt, Is.EqualTo(14U));
+                var pending = (System.Collections.ICollection)type.GetField("pendingThrows", flags).GetValue(system);
+                Assert.That(pending.Count, Is.Zero);
+            }
+            finally { Object.DestroyImmediate(go); }
         }
     }
 }

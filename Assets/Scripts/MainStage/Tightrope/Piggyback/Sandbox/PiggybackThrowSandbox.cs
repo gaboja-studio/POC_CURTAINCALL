@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CurtainCall.Network.PlayerSync;
 using CurtainCall.Network.Session;
 using CurtainCall.Player;
+using CurtainCall.UI.SceneIntegration;
 using UnityEngine;
 
 namespace CurtainCall.Tightrope.Sandbox
@@ -29,6 +30,7 @@ namespace CurtainCall.Tightrope.Sandbox
 
         void Awake()
         {
+            if (!TryGetComponent<InteractionSceneBinding>(out _)) gameObject.AddComponent<InteractionSceneBinding>();
             // 혼자 역할을 골라 시험하는 AI 동료(7/8/9). 기존 씬을 다시 구성하지 않아도 붙는다.
             if (GetComponent<PiggybackThrowSandboxBot>() == null) gameObject.AddComponent<PiggybackThrowSandboxBot>();
         }

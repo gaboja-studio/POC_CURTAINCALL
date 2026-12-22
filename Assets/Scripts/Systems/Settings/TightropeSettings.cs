@@ -563,11 +563,11 @@ namespace CurtainCall.Settings
             [Tooltip("외줄 위에서 던지면 예상 착지점에서 이 거리(m) 안의 줄 위로 착지를 맞춘다. 0이면 보정하지 않는다.")]
             [SerializeField, Min(0f)] float ropeThrowSnap = 1.5f;
 
-            [Tooltip("떨어지다가 다른 단원(또는 목마 맨 위) 머리에 닿으면 바로 맨 위로 탑승하는지. 낙하 피해는 받지 않는다.")]
+            [Tooltip("위에서 떨어지다가 지면에 서 있는 동료(또는 그 목마 맨 위) 머리에 닿으면 바로 맨 위로 탑승하는지. 낙하 피해는 받지 않는다. 공중·외줄 위 동료는 받지 않는다.")]
             [SerializeField] bool landingMount = true;
 
-            [Tooltip("머리 위 착지 탑승 수평 판정(두 몸 반지름 합 ×). 임시 1.4.")]
-            [SerializeField, Min(.5f)] float landingMountRadius = 1.4f;
+            [Tooltip("머리 위 착지 탑승 수평 판정(두 몸 반지름 합 ×). 덜 정교한 착지도 타도록 넉넉하게 둔다(기본 몸이면 약 1.05m). 이전 1.4, 임시 1.75.")]
+            [SerializeField, Min(.5f)] float landingMountRadius = 1.75f;
 
             [Tooltip("머리 위 착지 탑승 높이 판정(m). 내 발이 상대 머리보다 이만큼 아래~위 사이에서 떨어지는 중이면 탑승. 임시 0.45.")]
             [SerializeField, Min(.05f)] float landingMountHeight = .45f;

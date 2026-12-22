@@ -10,7 +10,7 @@ namespace CurtainCall.Tightrope
     {
         const float LandingRequestInterval = .2f;
         float landingRequestedAt = -10f;
-        float lastLocalFeetY = float.NaN;
+        Vector3? lastLocalFeet;
 
         /// <summary>
         /// 호스트가 승인한 던지기를 내 캐릭터에 적용한다. 지금 머리 위 위치에서 이동 계산을 켜고 발사하며,
@@ -28,7 +28,7 @@ namespace CurtainCall.Tightrope
             mover.Simulated = true;
             mover.LaunchThrow(velocity, GameSettings.Tightrope.Piggyback.ThrowAirSteer, RopeThrowTarget(local, mover, velocity));
             launchedAt = Time.time;
-            lastLocalFeetY = local.transform.position.y;
+            lastLocalFeet = local.transform.position;
         }
 
         /// <summary>외줄 이동 중이면 예상 착지점에서 보정 거리 안의 쓸 수 있는 줄 위 지점. 없으면 null(보정 없이 날아감).</summary>
@@ -65,18 +65,18 @@ namespace CurtainCall.Tightrope
         void UpdateLandingMount(NetworkPlayer local)
         {
             if (local == null || !GameSettings.Tightrope.Piggyback.LandingMount || system == null || !system.IsGameplayActive)
-            { lastLocalFeetY = float.NaN; return; }
-            float y = local.transform.position.y;
-            float previous = lastLocalFeetY;
-            lastLocalFeetY = y;
+            { lastLocalFeet = null; return; }
+            Vector3 feet = local.transform.position;
+            var previous = lastLocalFeet;
+            lastLocalFeet = feet;
             if (local.State != PlayerState.Normal || system.IsInStack(local) || local.IsDroppingFromSupport || IsCrossing(local)
                 || !local.TryGetComponent(out PlayerMover mover) || !mover.Simulated || !mover.FreeMovement || !mover.IsAirborne) return;
-            if (float.IsNaN(previous) || y >= previous - .0001f) return; // 내려가는 중에만
+            if (!previous.HasValue || feet.y >= previous.Value.y - .0001f) return;
             if (Time.time - landingRequestedAt < LandingRequestInterval) return;
-            var target = system.FindLandingTarget(local, mover, local.transform.position);
+            var target = system.FindLandingTarget(local, mover, feet, out var contact, previous);
             if (target == null) return;
             landingRequestedAt = Time.time;
-            system.RequestLandingLink(target);
+            system.RequestLandingLink(target, contact);
         }
     }
 }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CurtainCall.Network.PlayerSync;
 using CurtainCall.Player;
 using CurtainCall.Settings;
+using CurtainCall.UI.SceneIntegration;
 using UnityEngine;
 
 namespace CurtainCall.Tightrope
@@ -9,11 +10,20 @@ namespace CurtainCall.Tightrope
     /// <summary>
     /// 목마 아래 사람의 F 짧게 누르기 = 위 사람들을 앞에 내려놓기(Task-20261220-244, 2026-12-20 사용자 결정).
     /// 바로 위 사람만 아래 사람 앞 바닥에 세우고, 그 위에 탄 사람들은 목마를 유지한 채 함께 내려온다.
-    /// 던지기와 같은 조건(손이 비어 있고 위 사람이 있음)에서 땅에 서 있을 때만 된다. 앞쪽에 설 자리가 없으면(외줄 위 등) 거부한다.
+    /// 던지기와 같은 조건(손이 비어 있고 위 사람이 있음)에서 땅에 서 있을 때만 된다. 앞쪽에 설 자리가 없으면(벽 앞·외줄 위 등)
+    /// "앞에 내려놓을 자리가 없어 내려놓을 수 없습니다." 안내를 띄우고 목마를 그대로 유지한다.
     /// </summary>
     public sealed partial class PiggybackSystem
     {
         const string PutDownResult = "내려놓기: 위 사람들을 앞에 내려놓음";
+        const string NoPutDownSpace = "앞에 내려놓을 자리가 없어 내려놓을 수 없습니다.";
+        HudRoleCard putDownFeedback;
+
+        void ShowPutDownFeedback(string result)
+        {
+            if (result == NoPutDownSpace && (!putDownFeedback || putDownFeedback.Closing))
+                putDownFeedback = HudUIManager.Current.ShowFeedback(result, transform);
+        }
 
         void RequestPutDown(NetworkPlayer local)
         {
@@ -34,7 +44,7 @@ namespace CurtainCall.Tightrope
             for (var member = placed; member != null; member = GetAbove(member))
                 height += member.TryGetComponent(out PlayerMover memberMover)
                     ? Mathf.Max(memberMover.BodyHeight, GameSettings.Base.Character.CapsuleHeight) : GameSettings.Base.Character.CapsuleHeight;
-            if (!TryFindFrontFloor(carrier, mover, height, out var feet)) return "거부: 앞에 내려놓을 자리가 없음";
+            if (!TryFindFrontFloor(carrier, mover, height, out var feet)) return NoPutDownSpace;
             belowOf.Remove(placed.OwnerClientId);
             aboveOf.Remove(carrierId);
             if (placed.TryGetComponent(out IThrowLaunchReceiver receiver)) receiver.ReceivePutDown(feet);
@@ -42,7 +52,10 @@ namespace CurtainCall.Tightrope
             return PutDownResult;
         }
 
-        /// <summary>아래 사람 앞쪽(정면 → 좌우 45도 → 좌우 90도, 가까운 고리부터)에서 발 높이가 비슷하고 위가 트인 빈 바닥.</summary>
+        /// <summary>
+        /// 아래 사람 앞쪽(정면 → 좌우 45도, 가까운 고리부터)에서 발 높이가 비슷하고 위가 트인 빈 바닥.
+        /// 옆(90도)이나 뒤로는 돌리지 않는다. 앞에 자리가 없으면 안내만 띄우고 내려놓기를 취소한다(2026-12-23 사용자 결정).
+        /// </summary>
         static bool TryFindFrontFloor(NetworkPlayer carrier, PlayerMover mover, float stackHeight, out Vector3 feet)
         {
             feet = default;
@@ -52,7 +65,7 @@ namespace CurtainCall.Tightrope
             front.y = 0f;
             if (front.sqrMagnitude < .0001f) front = Vector3.forward;
             front.Normalize();
-            float[] angles = { 0f, 45f, -45f, 90f, -90f };
+            float[] angles = { 0f, 45f, -45f };
             for (int ring = 0; ring < 3; ring++)
                 foreach (float angle in angles)
                 {

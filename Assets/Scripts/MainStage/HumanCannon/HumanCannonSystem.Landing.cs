@@ -16,7 +16,7 @@ namespace CurtainCall.HumanCannon
     {
         const string LandingMessage = "CurtainCall.HumanCannon.Landing";
         const int LandingSize = 21; // actor + station + launch + segment + result
-        enum LandingResult : byte { Unsuccessful, Supported, RetryFlight }
+        enum LandingResult : byte { Unsuccessful, Supported, RetryFlight, Piggyback }
         const string SpringReboundMessage = "CurtainCall.HumanCannon.SpringRebound";
         const int SpringReboundSize = 36; // actor + station + launch + segment + contact + speed
         struct PendingLanding
@@ -224,6 +224,24 @@ namespace CurtainCall.HumanCannon
             }
         }
 
+        void HandlePiggybackLanding(NetworkPlayer player, int index, uint revision, uint segment, Vector3 position)
+        {
+            ulong actor = player.OwnerClientId;
+            if (!flying.Matches(actor, index, revision, segment)) return;
+            if (flying.IsTrampolineFlight(actor) && (HumanCannonPoleSystem.Current?.HeldBy(actor) ?? -1) < 0
+                && PiggybackSystem.Current is { } stack
+                && stack.ServerTryLandingLink(actor, null, position, () =>
+                {
+                    pendingLandingReports.Remove(actor);
+                    ApplyLanding(actor, index, revision, segment, false, piggyback: true);
+                    player.ResetFallTracking();
+                    PublishLanding(actor, index, revision, segment, LandingResult.Piggyback);
+                }) == PiggybackSystem.LandingLinkedResult) return;
+
+            ResumeRejectedLanding(actor, index, revision, segment);
+            PublishLanding(actor, index, revision, segment, LandingResult.RetryFlight);
+        }
+
         internal static bool IsSafeLandingSurface(PlayerMover mover, Vector3 feet) => WalkableSupport.IsSafeLanding(mover, feet);
 
         void HandleLandingMessage(ulong sender, FastBufferReader reader)
@@ -234,10 +252,10 @@ namespace CurtainCall.HumanCannon
             reader.ReadValueSafe(out uint revision);
             reader.ReadValueSafe(out uint segment);
             reader.ReadValueSafe(out byte rawResult);
-            if (rawResult > (byte)LandingResult.RetryFlight) return;
+            if (rawResult > (byte)LandingResult.Piggyback) return;
             var result = (LandingResult)rawResult;
             if (result == LandingResult.RetryFlight) ResumeRejectedLanding(actor, index, revision, segment);
-            else ApplyLanding(actor, index, revision, segment, result == LandingResult.Supported);
+            else ApplyLanding(actor, index, revision, segment, result == LandingResult.Supported, result == LandingResult.Piggyback);
         }
 
         void ResumeRejectedLanding(ulong actor, int index, uint revision, uint segment)
@@ -246,11 +264,12 @@ namespace CurtainCall.HumanCannon
                 pilot?.ResumeAfterRejectedLanding(index, revision, segment);
         }
 
-        void ApplyLanding(ulong actor, int index, uint revision, uint segment, bool safe)
+        void ApplyLanding(ulong actor, int index, uint revision, uint segment, bool safe, bool piggyback = false)
         {
             if (!flying.TryComplete(actor, index, revision, segment)) return;
             if (boundPlayer == null || actor != boundPlayer.OwnerClientId) return;
-            CurtainCall.Telemetry.Pipeline.TelemetryRuntime.Mechanism(boundPlayer,this,"LANDING",safe?"SAFE":"UNSAFE",boundPlayer.transform.position);
+            CurtainCall.Telemetry.Pipeline.TelemetryRuntime.Mechanism(boundPlayer, this, "LANDING",
+                piggyback ? "PIGGYBACK" : safe ? "SAFE" : "UNSAFE", boundPlayer.transform.position);
             LocalLastStation = index;
             if (safe) LocalSafeLandingCount++;
             if (pilot != null) pilot.CompleteLanding(index, revision, segment);

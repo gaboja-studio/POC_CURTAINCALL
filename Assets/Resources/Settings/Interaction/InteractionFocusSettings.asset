@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: InteractionFocusSettings
   m_EditorClassIdentifier: Assembly-CSharp::CurtainCall.Settings.InteractionFocusSettings
   crosshair:
-    visible: 1
+    visible: 0
     shape: 0
     size: 6
     thickness: 2

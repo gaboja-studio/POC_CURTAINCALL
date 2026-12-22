@@ -101,6 +101,20 @@ MonoBehaviour:
     jumpHeightMultiplier: 1.5
     forwardJumpSpeed: 2.2
     backwardJumpSpeed: 0.7
+    throwEnabled: 1
+    middleCanThrow: 0
+    throwMinSpeed: 5
+    throwMaxSpeed: 10
+    throwChargeSeconds: 1.2
+    throwMinPitch: 15
+    throwMaxPitch: 70
+    airborneThrow: 1
+    throwAirSteer: 0.3
+    throwTrapezeWindow: 3
+    ropeThrowSnap: 1.5
+    landingMount: 1
+    landingMountRadius: 1.75
+    landingMountHeight: 0.45
   camera:
     height: 3.75
     distance: 4.5

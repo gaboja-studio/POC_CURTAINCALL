@@ -32,7 +32,7 @@ namespace CurtainCall.Tightrope
         const string ResultMessage = "CurtainCall.Tightrope.PiggybackResult";
         const int SceneHeaderBytes = 132;
 
-        enum Request : byte { Interact, Release, Sync, LaneLanding, JumpRelease, Throw, LandingLink, PutDown }
+        enum Request : byte { Interact, Release, Sync, LaneLanding, JumpRelease, Throw, LandingLink, PutDown, CancelCharge, BeginCharge }
 
         const string LaneLinkedResult = "옆줄 착지: 목마 탑승";
 
@@ -55,6 +55,7 @@ namespace CurtainCall.Tightrope
         readonly Dictionary<ulong, ulong> belowOf = new();
         readonly Dictionary<ulong, ulong> aboveOf = new();
         readonly HashSet<ulong> carriersFromRope = new();
+        readonly Dictionary<ulong, ulong> reboundDismounts = new();
         readonly Dictionary<ulong, (ulong Helper, double Until)> trapezeEntries = new();
 
         NetworkSessionManager session;
@@ -242,6 +243,7 @@ namespace CurtainCall.Tightrope
         void OnDestroy()
         {
             if (Current == this) Current = null;
+            if (throwAimView != null) Destroy(throwAimView);
         }
 
         void Update()
@@ -257,7 +259,7 @@ namespace CurtainCall.Tightrope
                 HandleConnectionState(session.ConnectionState);
             }
 
-            if (!IsGameplayActive) { throwCharging = false; LeaveGameplay(); return; }
+            if (!IsGameplayActive) { LeaveGameplay(); return; }
             bool entered = !gameplayActive;
             gameplayActive = true;
             if (local == null) Unbind();
@@ -272,6 +274,9 @@ namespace CurtainCall.Tightrope
                 ServerResolveFalls();
                 ServerPruneMissing();
                 ServerResolvePlatformDismounts();
+                bool landedAfterDismount = PruneReboundDismounts();
+                if (PruneThrowCharges() || landedAfterDismount) ServerBroadcast();
+                ServerResolvePendingThrows();
             }
             UpdateStackBalance();
         }
@@ -467,7 +472,7 @@ namespace CurtainCall.Tightrope
             using var writer = new FastBufferWriter(SceneHeaderBytes + 1, Allocator.Temp);
             writer.WriteValueSafe(ActiveSceneName());
             writer.WriteValueSafe((byte)request);
-            manager.SendNamedMessage(RequestMessage, NetworkManager.ServerClientId, writer);
+            manager.SendNamedMessage(RequestMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
         }
 
         // ── 호스트 판정 ─────────────────────────────────
@@ -504,7 +509,9 @@ namespace CurtainCall.Tightrope
                     Reply(senderId, ServerTryUnlink(senderId));
                     break;
                 case Request.JumpRelease:
-                    if (FindPlayer(senderId) is { State: PlayerState.Normal } rider && !UsingDevice(rider))
+                    if (IsCarriedByChargingPlayer(senderId))
+                        Reply(senderId, "거부: 던지기 준비 중입니다. F를 길게 눌러 취소하고 내려오세요.");
+                    else if (FindPlayer(senderId) is { State: PlayerState.Normal } rider && !UsingDevice(rider))
                         Reply(senderId, UnlinkTop(senderId, null, jumping: true));
                     break;
                 case Request.Sync:
@@ -530,6 +537,7 @@ namespace CurtainCall.Tightrope
             ulong top = TopOf(target.OwnerClientId);
             belowOf[climberId] = top;
             aboveOf[top] = climberId;
+            reboundDismounts.Remove(climberId);
             ServerBroadcast();
             return $"연결: {top}번 위로 올라감";
         }
@@ -689,7 +697,13 @@ namespace CurtainCall.Tightrope
             return true;
         }
 
-        string ServerTryUnlink(ulong riderId) => UnlinkTop(riderId, null);
+        string ServerTryUnlink(ulong riderId)
+        {
+            // 명시적인 F 홀드 하차를 우선한다. 안전하게 내릴 자리가 없다면 연결은 기존 판정을 따른다.
+            if (!aboveOf.ContainsKey(riderId) && FindPlayer(riderId) is { State: PlayerState.Normal }
+                && CancelChargesBelow(riderId)) ServerBroadcast();
+            return UnlinkTop(riderId, null);
+        }
 
         // 로컬 접근 표시에도 쓰는 조회다. 실제 연결 해제 권한은 아래 실행 함수에서만 검사한다.
         internal bool CanReleaseForDevice(NetworkPlayer rider) => rider != null && rider.IsSpawned
@@ -748,18 +762,22 @@ namespace CurtainCall.Tightrope
             {
                 var carrier = FindPlayer(BottomOf(riderId));
                 var course = TightropeCourse.Current;
-                var platform = GroundSupport(carrier);
+                // 트램펄린 비행은 대포 조종기가 움직인다. 위 단원의 일반 이동 공중 상태만으로는 알 수 없다.
+                bool trampolineFlight = carrier != null
+                    && (HumanCannonSystem.Current?.IsTrampolineFlight(carrier.OwnerClientId) ?? false);
+                if (trampolineFlight) reboundDismounts[riderId] = carrier.OwnerClientId;
+                var platform = trampolineFlight ? null : GroundSupport(carrier);
                 if (platform != null && ServerDismountOnPlatform(carrier, platform, rider)) return "해제: 발판에 내려옴";
                 // 대기실 바닥은 여러 조각·가구로 나뉘어 발판 하나 안에서 자리를 못 찾는 일이 많다(2026-11-16 사용자: F 홀드 하차가 잘 안 됨).
                 // 주변 아무 바닥에 내려 주고, 그래도 자리가 없으면 점프 하차처럼 그 자리에서 연결만 끊는다.
                 bool waitingRoomFloor = platform != null && WaitingRoomScenes.IsWaitingRoom(SceneManager.GetActiveScene())
                     && (course == null || !course.PiggybackUsesRopeBalance(carrier, true));
-                if (InWaitingRoom || waitingRoomFloor)
+                if (!trampolineFlight && (InWaitingRoom || waitingRoomFloor))
                 {
                     if (ServerDismountNearby(carrier, rider)) return "해제: 근처 바닥에 내려옴";
                 }
                 else if (platform != null) return "거부: 발판에 내려설 자리가 없음";
-                else if ((course == null || !course.PiggybackUsesRopeBalance(carrier, true)) && !rider.IsAirborne)
+                else if (!trampolineFlight && !rider.IsAirborne && (course == null || !course.PiggybackUsesRopeBalance(carrier, true)))
                     return "거부: 안전한 발판에 착지한 뒤 내려올 수 있음";
             }
             RememberTrapezeEntry(rider);
@@ -774,6 +792,23 @@ namespace CurtainCall.Tightrope
         {
             return player != null && IsInStack(player)
                 && GroundSupport(FindPlayer(BottomOf(player.OwnerClientId))) != null;
+        }
+
+        internal bool IsReboundDismount(NetworkPlayer player) => player != null && reboundDismounts.ContainsKey(player.OwnerClientId);
+
+        bool PruneReboundDismounts()
+        {
+            List<ulong> finished = null;
+            foreach (var dismount in reboundDismounts)
+            {
+                var rider = FindPlayer(dismount.Key);
+                if (rider == null || rider.State != PlayerState.Normal || GroundSupport(rider) != null
+                    || FindPlayer(dismount.Value) == null)
+                    (finished ??= new List<ulong>()).Add(dismount.Key);
+            }
+            if (finished == null) return false;
+            foreach (ulong rider in finished) reboundDismounts.Remove(rider);
+            return true;
         }
 
         void ServerResolvePlatformDismounts()
@@ -1149,8 +1184,10 @@ namespace CurtainCall.Tightrope
         public void ReleaseForSuccess()
         {
             ClearHandhold();
+            ResetThrowCharges();
             trapezeEntries.Clear();
             carriersFromRope.Clear();
+            reboundDismounts.Clear();
             belowOf.Clear();
             aboveOf.Clear();
             lastDropped.Clear();
@@ -1161,6 +1198,7 @@ namespace CurtainCall.Tightrope
         void LeaveGameplay()
         {
             Unbind();
+            ResetThrowCharges();
             bool hadState = gameplayActive || belowOf.Count > 0 || aboveOf.Count > 0;
             gameplayActive = false;
             ClearHandhold();
@@ -1175,6 +1213,8 @@ namespace CurtainCall.Tightrope
         {
             ClearHandhold();
             trapezeEntries.Clear();
+            reboundDismounts.Clear();
+            ResetThrowCharges();
             // 모두 재시작이면 목마도 모두 푼다(호스트가 정해 보낸다)
             if (session == null || !session.IsHost || belowOf.Count == 0) return;
             belowOf.Clear();
@@ -1186,6 +1226,8 @@ namespace CurtainCall.Tightrope
         void ServerBroadcast(List<ulong> dropped = null, List<ulong> shocked = null,
             Dictionary<ulong, Vector3> placements = null)
         {
+            PruneThrowCharges();
+            RefreshLocalChargeFromHost();
             carriersFromRope.RemoveWhere(id => !aboveOf.ContainsKey(id) || belowOf.ContainsKey(id));
             float shock = GameSettings.Tightrope.Piggyback.FallShock;
             var manager = Messaging;
@@ -1206,13 +1248,14 @@ namespace CurtainCall.Tightrope
             manager.SendNamedMessage(LinksMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
         }
 
-        void Reply(ulong clientId, string result)
+        void Reply(ulong clientId, string result, uint rejectedCharge = 0)
         {
             var manager = Messaging;
             if (manager != null && clientId != LocalClientId)
             {
                 using var writer = new FastBufferWriter(256, Allocator.Temp, 4096);
                 writer.WriteValueSafe(result);
+                if (rejectedCharge != 0) writer.WriteValueSafe(rejectedCharge);
                 manager.SendNamedMessage(ResultMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
                 Debug.Log($"[Piggyback] {clientId}번 요청: {result}");
                 return;
@@ -1225,8 +1268,9 @@ namespace CurtainCall.Tightrope
         {
             int dropCount = dropped?.Count ?? 0;
             int shockCount = shocked?.Count ?? 0;
-            int placementBytes = placements == null ? 0 : 4 + placements.Count * 20;
-            var writer = new FastBufferWriter(SceneHeaderBytes + 16 + (belowOf.Count * 2 + dropCount + shockCount) * 8 + placementBytes, Allocator.Temp);
+            int placementBytes = (placements?.Count ?? 0) * 20;
+            var writer = new FastBufferWriter(SceneHeaderBytes + 28 + (belowOf.Count * 2 + dropCount + shockCount + reboundDismounts.Count * 2) * 8
+                + throwCharges.Count * (2 * sizeof(ulong) + sizeof(uint)) + placementBytes, Allocator.Temp);
             writer.WriteValueSafe(ActiveSceneName());
             writer.WriteValueSafe(belowOf.Count);
             foreach (var pair in belowOf)
@@ -1239,14 +1283,27 @@ namespace CurtainCall.Tightrope
             writer.WriteValueSafe(shockCount);
             for (int i = 0; i < shockCount; i++) writer.WriteValueSafe(shocked[i]);
             writer.WriteValueSafe(shock);
+            writer.WriteValueSafe(placements?.Count ?? 0);
             if (placements != null)
             {
-                writer.WriteValueSafe(placements.Count);
                 foreach (var pair in placements)
                 {
                     writer.WriteValueSafe(pair.Key);
                     writer.WriteValueSafe(pair.Value);
                 }
+            }
+            writer.WriteValueSafe(throwCharges.Count);
+            foreach (var charge in throwCharges)
+            {
+                writer.WriteValueSafe(charge.Key);
+                writer.WriteValueSafe(charge.Value.Rider);
+                writer.WriteValueSafe(charge.Value.Attempt);
+            }
+            writer.WriteValueSafe(reboundDismounts.Count);
+            foreach (var dismount in reboundDismounts)
+            {
+                writer.WriteValueSafe(dismount.Key);
+                writer.WriteValueSafe(dismount.Value);
             }
             return writer;
         }
@@ -1269,8 +1326,8 @@ namespace CurtainCall.Tightrope
                 belowOf[upper] = lower;
                 aboveOf[lower] = upper;
             }
-            var dropped = ReadIds(reader);
-            var shocked = ReadIds(reader);
+            var dropped = ReadIds(ref reader);
+            var shocked = ReadIds(ref reader);
             reader.ReadValueSafe(out float shock);
             Dictionary<ulong, Vector3> placements = null;
             if (reader.TryBeginRead(4))
@@ -1287,6 +1344,20 @@ namespace CurtainCall.Tightrope
                     }
                 }
             }
+            ReadThrowCharges(ref reader);
+            reboundDismounts.Clear();
+            if (reader.TryBeginRead(sizeof(int)))
+            {
+                reader.ReadValueSafe(out int dismountCount);
+                if (dismountCount > 0 && dismountCount <= (reader.Length - reader.Position) / (2 * sizeof(ulong)))
+                    for (int i = 0; i < dismountCount; i++)
+                    {
+                        reader.ReadValueSafe(out ulong rider);
+                        reader.ReadValueSafe(out ulong carrier);
+                        reboundDismounts[rider] = carrier;
+                    }
+            }
+            RefreshLocalChargeFromHost();
             ApplyEvents(dropped, shocked, shock, placements);
         }
 
@@ -1304,10 +1375,11 @@ namespace CurtainCall.Tightrope
             return scene.Equals(activeScene);
         }
 
-        static List<ulong> ReadIds(FastBufferReader reader)
+        static List<ulong> ReadIds(ref FastBufferReader reader)
         {
+            if (!reader.TryBeginRead(sizeof(int))) return null;
             reader.ReadValueSafe(out int count);
-            if (count == 0) return null;
+            if (count <= 0 || count > (reader.Length - reader.Position) / sizeof(ulong)) return null;
             var ids = new List<ulong>(count);
             for (int i = 0; i < count; i++)
             {
@@ -1349,13 +1421,20 @@ namespace CurtainCall.Tightrope
 
         void HandleResultMessage(ulong senderId, FastBufferReader reader)
         {
+            if (senderId != NetworkManager.ServerClientId) return;
             reader.ReadValueSafe(out string result);
+            if (reader.TryBeginRead(sizeof(uint)))
+            {
+                reader.ReadValueSafe(out uint rejectedCharge);
+                RejectLocalThrowCharge(rejectedCharge);
+            }
             ShowResult(result);
         }
 
         void ShowResult(string result)
         {
             if (result == LaneLinkedResult) ShowHandholdLanding();
+            ShowPutDownFeedback(result);
             Debug.Log($"[Piggyback] {result}");
             LocalResult?.Invoke(result);
         }
@@ -1371,6 +1450,8 @@ namespace CurtainCall.Tightrope
         void HandleConnectionState(SessionConnectionState state)
         {
             trapezeEntries.Clear();
+            reboundDismounts.Clear();
+            ResetThrowCharges();
             Unregister();
             switch (state)
             {

@@ -12,7 +12,7 @@ namespace CurtainCall.Tightrope
     /// <summary>
     /// 목마 던지기·머리 위 착지 탑승(Task-20261220-244, 대기실·공연 공통 조작).
     /// F 짧게: 위 사람들을 목마 그대로 앞에 내려놓는다(PiggybackSystem.PutDown).
-    /// 던지기: 목마 아래 사람(설정으로 중간 층 허용)이 F를 길게 누르고 있으면 힘이 최소~최대를 오르내리며 예상 궤적을 보여 주고,
+    /// 던지기: 목마 아래 사람(설정으로 중간 층 허용)이 F를 길게 누르면 1인칭에서 예상 궤적과 오르내리는 힘을 보여 주고,
     /// 떼면 화면 중앙 방향으로 바로 위 사람을 던진다. 그 위에 탄 사람은 함께 날아간다.
     /// 힘은 인원 수와 무관하다(차징 값이 같으면 몇 명이든 같은 속도). 호스트가 승인하면 먼저 날아갈 사람의 화면에 발사를 보내고, 그다음 연결을 끊는다(같은 순서 보장 채널).
     /// 던진 낙하는 일반 낙하 규칙을 따른다(목마 해제 감면 없음). 던져진 뒤 잠시는 목마 분리 점프처럼 높은 그네를 잡을 수 있다.
@@ -32,7 +32,7 @@ namespace CurtainCall.Tightrope
     {
         const string ThrowMessage = "CurtainCall.Tightrope.PiggybackThrow";
         const string ThrownResult = "던지기: 위 단원을 던짐";
-        const string LandingLinkedResult = "착지 탑승: 머리 위에 올라탐";
+        internal const string LandingLinkedResult = "착지 탑승: 머리 위에 올라탐";
 
         /// <summary>공통 F 선택에서 던지기를 가리키는 대상.</summary>
         public static readonly object ThrowToken = new();
@@ -82,28 +82,29 @@ namespace CurtainCall.Tightrope
         /// </summary>
         bool TryHandleThrowInput(NetworkPlayer local) => CanThrow(local) && CommonInteractionSelection.Allows(local, ThrowToken);
 
-        void RequestThrow(NetworkPlayer local, float charge)
+        void RequestThrow(NetworkPlayer local, float charge, uint attempt)
         {
             if (session == null || local == null) return;
             Vector3 velocity = LocalThrowVelocity(local, charge);
             CurtainCall.Telemetry.Pipeline.TelemetryRuntime.Mechanism(local, this, "PIGGYBACK_THROW", "ATTEMPT", local.transform.position);
             if (session.IsHost)
             {
-                ShowResult(ServerTryThrow(LocalClientId, velocity));
+                QueueThrow(LocalClientId, attempt, velocity);
                 return;
             }
             var manager = Messaging;
             if (manager == null) return;
-            using var writer = new FastBufferWriter(SceneHeaderBytes + 1 + 12, Allocator.Temp);
+            using var writer = new FastBufferWriter(SceneHeaderBytes + 1 + sizeof(uint) + 12, Allocator.Temp);
             writer.WriteValueSafe(ActiveSceneName());
             writer.WriteValueSafe((byte)Request.Throw);
+            writer.WriteValueSafe(attempt);
             writer.WriteValueSafe(velocity);
             manager.SendNamedMessage(RequestMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
         }
 
         /// <summary>
         /// 던지는 사람 화면의 발사 속도. 화면 중앙(카메라 정면) 방향을 공통 각도 범위로 자른다.
-        /// 외줄 위(코스 이동)는 카메라가 코스 뒤에 고정되어 옆을 겨눌 수 없으므로, A/D를 누른 쪽의 가장 가까운 닿는 줄로 수평 방향을 돌린다.
+        /// 외줄 위에서도 시선으로 조준한다. A/D를 누르고 있으면 해당 방향 외줄로 조준을 돕는다.
         /// </summary>
         internal Vector3 LocalThrowVelocity(NetworkPlayer thrower, float charge)
         {
@@ -115,7 +116,7 @@ namespace CurtainCall.Tightrope
                 && thrower.TryGetComponent(out PlayerInputReader reader) && reader.isActiveAndEnabled)
             {
                 int side = Math.Sign(reader.Current.Posture) * TightropeControlScheme.LocalViewSign(mover);
-                velocity = AimAtRope(course, thrower, mover, velocity, side);
+                if (side != 0) velocity = AimAtRope(course, thrower, mover, velocity, side);
             }
             return velocity;
         }
@@ -213,49 +214,82 @@ namespace CurtainCall.Tightrope
         // ── 머리 위 착지 탑승 ─────────────────────────────
 
         /// <summary>
-        /// 떨어지는 내 발이 다른 목마 맨 위(혼자면 그 사람) 머리 근처인지. 목마는 맨 아래 사람 하나로만 본다.
-        /// 상대가 공중(트램펄린 반동 등)이어도 받는다. 최종 연결은 호스트가 다시 확인한다.
+        /// 머리 위 착지 탑승 판정(2026-12-23 사용자 결정). 위에서 내려오다 <b>지면에 서 있는 동료</b>(이미 목마면 그 맨 위)의
+        /// 머리에 닿을 때만 탄다. 공중·외줄·장치 사용·웅크림·매달림·부상 쓰러짐 상태의 동료는 받지 않는다.
+        /// 덜 정교한 착지도 의도대로 타도록 보정한다: 프레임 사이 경로 중 머리 높이 ±판정 높이 구간에서
+        /// 머리 중심과 수평으로 가장 가까운 지점을 쓰고, 수평 판정은 두 몸 반지름 합보다 넉넉하게 둔다.
         /// </summary>
-        internal NetworkPlayer FindLandingTarget(NetworkPlayer climber, PlayerMover mover, Vector3 feet, float slack = 0f)
+        internal NetworkPlayer FindLandingTarget(NetworkPlayer climber, PlayerMover mover, Vector3 feet,
+            out Vector3 contact, Vector3? previousFeet = null, float slack = 0f)
         {
-            if (!Rules.LandingMount || climber == null || mover == null || IsInStack(climber)) return null;
+            contact = feet;
+            if (!Rules.LandingMount || !IsGameplayActive || climber == null || mover == null || IsInStack(climber)) return null;
+            bool justDismounted = reboundDismounts.TryGetValue(climber.OwnerClientId, out ulong formerCarrier);
+            ulong formerBottom = justDismounted ? BottomOf(formerCarrier) : 0;
             NetworkPlayer target = null;
             float best = float.PositiveInfinity;
             foreach (var other in NetworkPlayer.All)
             {
                 if (other == null || other == climber || !other.IsSpawned || belowOf.ContainsKey(other.OwnerClientId)) continue;
+                if (justDismounted && formerBottom == other.OwnerClientId) continue;
                 if (!CanCarryLanding(other) || !other.TryGetComponent(out PlayerMover otherMover)) continue;
                 Vector3 head = PiggybackFollow.HeadAboveStack(this, other);
-                float dy = feet.y - head.y;
+                Vector3 point = feet;
+                if (previousFeet is { } previous && !TryClosestDescentPoint(previous, feet, head, Rules.LandingMountHeight + slack, out point))
+                    continue;
+                float dy = point.y - head.y;
                 if (dy < -Rules.LandingMountHeight - slack || dy > Rules.LandingMountHeight + slack) continue;
-                Vector3 flat = Vector3.ProjectOnPlane(feet - head, Vector3.up);
+                Vector3 flat = Vector3.ProjectOnPlane(point - head, Vector3.up);
                 float radius = (mover.BodyRadius + otherMover.BodyRadius) * Rules.LandingMountRadius + slack;
                 float distance = flat.sqrMagnitude;
                 if (distance > radius * radius || distance >= best) continue;
                 best = distance;
                 target = other;
+                contact = point;
             }
             return target;
         }
 
-        /// <summary>목마 전원(맨 아래부터)이 사람을 더 받을 수 있는 상태인지. 공중은 허용한다.</summary>
+        /// <summary>
+        /// 이번 프레임 발 경로(previous → feet) 중 머리 높이 ±window 구간에서 머리와 수평으로 가장 가까운 지점.
+        /// 머리 높이 근처 위에서 내려오는 경로만 받는다(아래에서 올라오거나 이미 머리보다 한참 아래면 제외).
+        /// </summary>
+        public static bool TryClosestDescentPoint(Vector3 previous, Vector3 feet, Vector3 head, float window, out Vector3 point)
+        {
+            point = feet;
+            if (feet.y >= previous.y || previous.y < head.y - window * .5f || feet.y > head.y + window) return false;
+            float t0 = Mathf.InverseLerp(previous.y, feet.y, Mathf.Min(previous.y, head.y + window));
+            float t1 = Mathf.InverseLerp(previous.y, feet.y, Mathf.Max(feet.y, head.y - window));
+            Vector2 a = new(previous.x - head.x, previous.z - head.z), d = new(feet.x - previous.x, feet.z - previous.z);
+            float t = d.sqrMagnitude > 1e-8f ? Mathf.Clamp(-Vector2.Dot(a, d) / d.sqrMagnitude, t0, t1) : t1;
+            point = Vector3.Lerp(previous, feet, t);
+            return true;
+        }
+
+        static bool HandsBusyDuringRebound(NetworkPlayer player)
+            => CurtainCall.WaitingRoom.ExpertService.IsTreating(player.OwnerClientId) || HumanCannonCarry.Held(player.OwnerClientId) != null
+                || UsingDeviceExceptFlight(player) || TightropeHangSystem.Current is { } hangs && (hangs.IsHanging(player) || hangs.IsRescuing(player));
+
+        /// <summary>지면에 선 맨 아래 단원과 안정적으로 올라탄 위 단원만 새 승객을 받는다.</summary>
         bool CanCarryLanding(NetworkPlayer bottom)
         {
-            if (BlocksNewPassenger(bottom)) return false;
+            if (UsingDevice(bottom) || GroundSupport(bottom) == null || BlocksNewPassenger(bottom)
+                || !bottom.TryGetComponent(out PlayerMover mover) || mover.IsCrouched
+                || !TryGetComponent(out PiggybackFollow follow)) return false;
             for (var member = bottom; member != null; member = GetAbove(member))
                 if (member.State != PlayerState.Normal || member.IsDroppingFromSupport || UsingDeviceExceptFlight(member) || LeavesStackNow(member)
                     || CurtainCall.WaitingRoom.ExpertService.IsTreating(member.OwnerClientId)
                     || member.TryGetComponent(out PlayerBalance balance) && balance.HasFallen
+                    || member != bottom && !follow.RestsOnCarrier(member)
                     || (TightropeHangSystem.Current?.IsHanging(member) ?? false)) return false;
             return true;
         }
 
         /// <summary>내 캐릭터가 떨어지다 동료 머리에 닿았다. 호스트에 탑승을 요청한다.</summary>
-        internal void RequestLandingLink(NetworkPlayer target)
+        internal void RequestLandingLink(NetworkPlayer target, Vector3 feet)
         {
             var local = NetworkPlayer.Local;
             if (session == null || local == null || target == null) return;
-            Vector3 feet = local.transform.position;
             if (session.IsHost)
             {
                 ShowResult(ServerTryLandingLink(LocalClientId, target.OwnerClientId, feet));
@@ -271,27 +305,29 @@ namespace CurtainCall.Tightrope
             manager.SendNamedMessage(RequestMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
         }
 
-        string ServerTryLandingLink(ulong climberId, ulong targetId, Vector3 feet)
+        internal string ServerTryLandingLink(ulong climberId, ulong? targetId, Vector3 feet, Action finishRebound = null)
         {
-            if (!Rules.LandingMount) return "거부: 착지 탑승 꺼짐";
+            if (!Rules.LandingMount || !IsGameplayActive) return "거부: 착지 탑승 꺼짐";
             var climber = FindPlayer(climberId);
-            var target = FindPlayer(targetId);
-            if (climber == null || target == null || climber == target) return "거부: 착지 탑승 대상을 찾지 못함";
-            if (climber.State != PlayerState.Normal || IsInStack(climberId) || UsingDevice(climber) || LeavesStackNow(climber)
-                || HumanCannonCarry.HasOccupiedHands(climber)) return "거부: 지금은 올라탈 수 없음";
+            if (climber == null) return "거부: 착지 탑승 단원을 찾지 못함";
+            if (climber.State != PlayerState.Normal || IsInStack(climberId) || climber.IsDroppingFromSupport
+                || (finishRebound == null && UsingDevice(climber)) || LeavesStackNow(climber)
+                // 트램펄린 반동 착지는 비행 자체를 장치 사용으로 보지 않는다(손이 비었는지만 본다).
+                || (finishRebound == null ? HumanCannonCarry.HasOccupiedHands(climber) : HandsBusyDuringRebound(climber)))
+                return "거부: 지금은 올라탈 수 없음";
             if (!float.IsFinite(feet.x) || !float.IsFinite(feet.y) || !float.IsFinite(feet.z)
                 || (feet - climber.LatestOwnerPosition).sqrMagnitude > 9f) return "거부: 착지 위치가 올바르지 않음";
             if (!climber.TryGetComponent(out PlayerMover mover)) return "거부: 몸통을 찾지 못함";
-            var bottom = FindPlayer(BottomOf(targetId));
-            if (bottom == null || !CanCarryLanding(bottom)) return "거부: 상대 목마가 받을 수 없는 상태";
-            // 두 화면의 위치 차이를 감안해 소유자 기준 머리 위치와 판정 여유를 함께 본다.
-            var found = FindLandingTarget(climber, mover, feet, .6f);
-            if (found == null || BottomOf(found.OwnerClientId) != bottom.OwnerClientId) return "거부: 머리 위가 아님";
+            // 같은 착지 범위에 원격 위치 차이만 작은 여유로 더한다.
+            var bottom = FindLandingTarget(climber, mover, feet, out _, slack: climber.IsLocal ? 0f : .15f);
+            if (bottom == null || (targetId.HasValue && bottom.OwnerClientId != targetId.Value)) return "거부: 지면에 선 동료의 머리 위가 아님";
             Vector3 head = PiggybackFollow.HeadAboveStack(this, bottom);
-            if (mover.FreeMovement && !PiggybackFollow.HasRoomForPassenger(mover, head)) return "거부: 머리 위 공간이 부족함";
+            if (!PiggybackFollow.HasRoomForPassenger(mover, head)) return "거부: 머리 위 공간이 부족함";
             ulong top = TopOf(bottom.OwnerClientId);
+            finishRebound?.Invoke();
             belowOf[climberId] = top;
             aboveOf[top] = climberId;
+            reboundDismounts.Remove(climberId);
             trapezeEntries.Remove(climberId);
             ServerBroadcast();
             if (LandingMounted != null)
@@ -306,9 +342,22 @@ namespace CurtainCall.Tightrope
             switch (request)
             {
                 case Request.Throw:
-                    if (!reader.TryBeginRead(12)) return true;
+                    if (!reader.TryBeginRead(sizeof(uint) + 12)) return true;
+                    reader.ReadValueSafe(out uint throwAttempt);
                     reader.ReadValueSafe(out Vector3 velocity);
-                    Reply(senderId, IsGameplayActive ? ServerTryThrow(senderId, velocity) : "거부: 목마 기능이 비활성 상태");
+                    if (IsGameplayActive) QueueThrow(senderId, throwAttempt, velocity);
+                    return true;
+                case Request.BeginCharge:
+                    if (!reader.TryBeginRead(sizeof(ulong) + sizeof(uint))) return true;
+                    reader.ReadValueSafe(out ulong rider);
+                    reader.ReadValueSafe(out uint beginAttempt);
+                    if (!ServerBeginThrowCharge(senderId, rider, beginAttempt))
+                        Reply(senderId, "거부: 지금은 던지기 준비를 시작할 수 없습니다.", beginAttempt);
+                    return true;
+                case Request.CancelCharge:
+                    if (!reader.TryBeginRead(sizeof(uint))) return true;
+                    reader.ReadValueSafe(out uint cancelAttempt);
+                    ServerCancelThrowCharge(senderId, cancelAttempt);
                     return true;
                 case Request.LandingLink:
                     if (!reader.TryBeginRead(8 + 12)) return true;
