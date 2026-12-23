@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using CurtainCall.Network.Session;
+using CurtainCall.Reward;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -416,6 +417,17 @@ namespace CurtainCall.Campaign
         void Apply(CampaignSnapshot next)
         {
             var previous = state;
+            if (host != null && next.IsRunning && (next.Generation != previous.Generation || next.Day > previous.Day
+                || next.SurvivalTeamSize == 0 && !offlineRun))
+            {
+                var rewards = PerformanceRewards.Instance?.State;
+                if (rewards?.Generation == next.Generation || next.Generation != previous.Generation)
+                {
+                    long points = rewards?.Generation == next.Generation ? rewards.PerformancePoints : 0;
+                    host.UpdatePerformanceSurvival(points, Players().Count);
+                    next = host.Snapshot;
+                }
+            }
             state = next;
 
             if (host != null && !offlineRun && (!previous.SameStep(next) || Time.unscaledTime >= nextBroadcastAt))

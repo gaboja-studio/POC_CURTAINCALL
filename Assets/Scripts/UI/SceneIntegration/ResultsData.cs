@@ -7,6 +7,27 @@ namespace CurtainCall.UI.SceneIntegration
 {
     public enum ResultsOutcome { Failure, Success, GrandSuccess }
 
+    internal readonly struct ResultsPointBreakdown
+    {
+        public readonly long Earned, Bonus, Deduction, Allowance, Total;
+
+        public ResultsPointBreakdown(long earned, long bonus, long deduction, long allowance, long total)
+        {
+            Earned = earned; Bonus = bonus; Deduction = deduction; Allowance = allowance; Total = total;
+        }
+    }
+
+    internal readonly struct ResultsPointsTimeline
+    {
+        public readonly long PreviousTotal, Income;
+        public readonly float DisplaySeconds;
+
+        public ResultsPointsTimeline(long previousTotal, long income, float displaySeconds)
+        {
+            PreviousTotal = previousTotal; Income = income; DisplaySeconds = displaySeconds;
+        }
+    }
+
     /// <summary>Copied display values. Progress, distance and identity are supplied by the project.</summary>
     public sealed class ResultsMemberPresentation
     {
@@ -17,6 +38,7 @@ namespace CurtainCall.UI.SceneIntegration
         public string DistanceLabel { get; private set; }
         public Color Color { get; private set; }
         public bool IsLocalPlayer { get; private set; }
+        internal ResultsPointBreakdown Points { get; set; }
 
         public ResultsMemberPresentation(int id, string label, float? normalizedProgress,
             string distanceLabel, Color color, bool isLocalPlayer, float? normalizedFall = null)
@@ -32,7 +54,7 @@ namespace CurtainCall.UI.SceneIntegration
         }
 
         internal ResultsMemberPresentation Copy()
-        { return new ResultsMemberPresentation(Id, Label, NormalizedProgress, DistanceLabel, Color, IsLocalPlayer, NormalizedFall); }
+        { return new ResultsMemberPresentation(Id, Label, NormalizedProgress, DistanceLabel, Color, IsLocalPlayer, NormalizedFall) { Points = Points }; }
         private static bool Finite(float value) { return !float.IsNaN(value) && !float.IsInfinity(value); }
     }
 
@@ -58,6 +80,7 @@ namespace CurtainCall.UI.SceneIntegration
         public string Footer { get; private set; }
         public string AcknowledgeLabel { get; private set; }
         public bool AcknowledgeEnabled { get; private set; }
+        internal ResultsPointsTimeline? PointsTimeline { get; set; }
         private readonly ReadOnlyCollection<ResultsMemberPresentation> members;
         public IReadOnlyList<ResultsMemberPresentation> Members { get { return members; } }
 
@@ -97,7 +120,7 @@ namespace CurtainCall.UI.SceneIntegration
             for (int i = 0; i < copied.Length; i++) copied[i] = members[i];
             return new ResultsPresentation(SessionId, Revision, Outcome, Title, Context, Subtitle, ProgressHeading,
                 CourseLabel, NormalizedMaximum, BaseLabel, BaseAmount, BonusLabel, BonusAmount, FundsLabel, ContributionText,
-                FundsAmount, Footer, AcknowledgeLabel, AcknowledgeEnabled, copied);
+                FundsAmount, Footer, AcknowledgeLabel, AcknowledgeEnabled, copied) { PointsTimeline = PointsTimeline };
         }
     }
 }

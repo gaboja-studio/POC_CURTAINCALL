@@ -41,8 +41,12 @@ namespace CurtainCall.Results
         public string Judgement { get; }
         /// <summary>확정 호응도(0~단계 상한). 사망자는 사망 전 값, 이탈자는 0.</summary>
         public long Segment { get; }
-        /// <summary>지급 토큰. 생존 = 호응×2 + 완주 보너스, 사망 = 호응×½×2(= 호응), 이탈 = 0.</summary>
+        /// <summary>이 단원에게 정산된 최종 지급량.</summary>
         public long Settlement { get; }
+        public bool UsesPerformancePoints { get; }
+        public long RestorationDeduction { get; }
+        public long AllowanceTopUp { get; }
+        public long EarnedScore => CheerPayout(Segment, Dead, Connected, UsesPerformancePoints);
         /// <summary>완주 인정자(실제 도착 또는 종료 시 진행률 기준 충족)의 보너스. <see cref="Settlement"/>에 포함되어 있다.</summary>
         public long CompletionBonus { get; }
         public bool Arrived => CompletionBonus > 0;
@@ -51,17 +55,26 @@ namespace CurtainCall.Results
         public double? FinalDistance { get; }
 
         /// <summary>호응 보상 지급액. 완주 보너스를 뺀 값이다.</summary>
-        public static long CheerPayout(long segment, bool dead, bool connected) => !connected ? 0 : dead ? segment : checked(segment * 2);
+        public static long CheerPayout(long segment, bool dead, bool connected, bool points = false)
+        {
+            if (!connected) return 0;
+            if (points) return dead ? segment / 2 : segment;
+            return dead ? segment : checked(segment * 2);
+        }
 
         public PerformanceParticipantResult(string participantId, ulong clientId, int slot, int startingLostCount,
             int endingLostCount, bool dead, bool connected, string judgement, long segment, long settlement,
-            double? maximumDistance = null, long completionBonus = 0, double? finalDistance = null)
+            double? maximumDistance = null, long completionBonus = 0, double? finalDistance = null,
+            bool usesPerformancePoints = false, long restorationDeduction = 0, long allowanceTopUp = 0)
         {
+            long gross = checked(CheerPayout(segment, dead, connected, usesPerformancePoints) + completionBonus);
             if (string.IsNullOrWhiteSpace(participantId) || participantId.Length > 100 || slot < -1 || slot > 63
                 || startingLostCount < 0 || startingLostCount > 4 || endingLostCount < 0 || endingLostCount > 4
                 || string.IsNullOrWhiteSpace(judgement) || judgement.Length > 100 || segment < 0 || settlement < 0 || completionBonus < 0
                 || (!connected && segment != 0) || ((!connected || dead) && completionBonus != 0)
-                || settlement != checked(CheerPayout(segment, dead, connected) + completionBonus))
+                || restorationDeduction < 0 || restorationDeduction > gross || allowanceTopUp < 0
+                || ((!usesPerformancePoints || !connected) && (restorationDeduction != 0 || allowanceTopUp != 0))
+                || settlement != checked(gross - restorationDeduction + allowanceTopUp))
                 throw new ArgumentException("참가자 결과가 올바르지 않습니다.");
             if (maximumDistance.HasValue && (!double.IsFinite(maximumDistance.Value) || maximumDistance.Value < 0))
                 throw new ArgumentException("Invalid maximum distance.");
@@ -80,6 +93,9 @@ namespace CurtainCall.Results
             Segment = segment;
             Settlement = settlement;
             CompletionBonus = completionBonus;
+            UsesPerformancePoints = usesPerformancePoints;
+            RestorationDeduction = restorationDeduction;
+            AllowanceTopUp = allowanceTopUp;
         }
     }
 
@@ -98,6 +114,9 @@ namespace CurtainCall.Results
         public long CheerReward { get; }
         /// <summary>완주 인정자 보너스 합계.</summary>
         public long CompletionReward { get; }
+        public bool UsesPerformancePoints { get; }
+        public long RestorationDeduction { get; }
+        public long AllowanceTopUp { get; }
         public double? ElapsedSeconds { get; }
         public double? CourseLength { get; }
         public IReadOnlyList<PerformanceParticipantResult> Participants { get; }
@@ -118,15 +137,19 @@ namespace CurtainCall.Results
             var copy = new PerformanceParticipantResult[participants.Count];
             var deaths = new List<PerformanceParticipantResult>();
             var keys = new HashSet<string>();
-            long cheer = 0, completion = 0;
+            long cheer = 0, completion = 0, restoration = 0, allowance = 0, income = 0;
+            UsesPerformancePoints = participants.Count > 0 && participants[0]?.UsesPerformancePoints == true;
             for (int i = 0; i < copy.Length; i++)
             {
                 var person = participants[i];
-                if (person == null || !keys.Add(person.ParticipantId))
+                if (person == null || person.UsesPerformancePoints != UsesPerformancePoints || !keys.Add(person.ParticipantId))
                     throw new ArgumentException("공연 정산이 올바르지 않습니다.");
                 copy[i] = person;
                 completion = checked(completion + person.CompletionBonus);
-                cheer = checked(cheer + person.Settlement - person.CompletionBonus);
+                cheer = checked(cheer + person.EarnedScore);
+                restoration = checked(restoration + person.RestorationDeduction);
+                allowance = checked(allowance + person.AllowanceTopUp);
+                income = checked(income + person.Settlement);
                 if (person.Dead) deaths.Add(person);
             }
             Performance = performance;
@@ -134,7 +157,9 @@ namespace CurtainCall.Results
             EndReason = endReason;
             CheerReward = cheer;
             CompletionReward = completion;
-            Income = checked(cheer + completion);
+            RestorationDeduction = restoration;
+            AllowanceTopUp = allowance;
+            Income = income;
             Participants = Array.AsReadOnly(copy);
             Deaths = deaths.AsReadOnly();
         }

@@ -74,6 +74,7 @@ namespace CurtainCall.Campaign
         EscapeSucceeded,
         /// <summary>호스트가 대기실에서 현재 런을 포기함 → 런 실패(실패 엔딩 연출 뒤 다음 세대 1일차 아침, 기한 초과와 같은 경로).</summary>
         Abandoned,
+        PerformanceQuotaMissed,
     }
 
     /// <summary>
@@ -113,6 +114,13 @@ namespace CurtainCall.Campaign
         /// </summary>
         public bool CannonUnlocked;
         public int CompletedScheduleSlots;
+        public int SurvivalDeadlineDay;
+        public int SurvivalTeamSize;
+        public long SurvivalGoal;
+        public long SurvivalPointsAtStart;
+        public long SurvivalCredit;
+
+        public long SurvivalEarned(long teamTotal) => System.Math.Max(0, teamTotal - SurvivalPointsAtStart);
         // The paper schedule has three columns of two performance tickets.
         internal static int ScheduleSlotBit(int day, int slot) =>
             day >= 1 && day <= 3 && slot >= 0 && slot < 2 ? 1 << ((day - 1) * 2 + slot) : 0;
@@ -125,7 +133,7 @@ namespace CurtainCall.Campaign
 
         /// <summary>실패 엔딩 연출을 거쳐 새 런을 시작하는 런 실패 이유(기한 초과·탈출로 전원 리타이어·런 포기).</summary>
         public static bool IsFailureEnd(RunEndReason reason)
-            => reason is RunEndReason.Deadline or RunEndReason.EscapeAllRetired or RunEndReason.Abandoned;
+            => reason is RunEndReason.Deadline or RunEndReason.EscapeAllRetired or RunEndReason.Abandoned or RunEndReason.PerformanceQuotaMissed;
 
         public bool IsFirstMorningAfterEnding => Generation > 1 && Day == 1 && Phase == CampaignPhase.RestTime
             && Rest == RestKind.Morning && (IsFailureEnd(LastEnd) || LastEnd == RunEndReason.EscapeSucceeded);
@@ -141,7 +149,10 @@ namespace CurtainCall.Campaign
             && PerformanceIndex == other.PerformanceIndex && Timer == other.Timer && AlarmRaised == other.AlarmRaised
             && ReadyCount == other.ReadyCount && RequiredCount == other.RequiredCount && LastEnd == other.LastEnd
             && TrickId == other.TrickId && Difficulty == other.Difficulty && CannonUnlocked == other.CannonUnlocked
-            && CompletedScheduleSlots == other.CompletedScheduleSlots && RestExpiryCount == other.RestExpiryCount;
+            && CompletedScheduleSlots == other.CompletedScheduleSlots && RestExpiryCount == other.RestExpiryCount
+            && SurvivalDeadlineDay == other.SurvivalDeadlineDay && SurvivalTeamSize == other.SurvivalTeamSize
+            && SurvivalGoal == other.SurvivalGoal && SurvivalPointsAtStart == other.SurvivalPointsAtStart
+            && SurvivalCredit == other.SurvivalCredit;
 
         internal void Write(FastBufferWriter writer)
         {
@@ -162,6 +173,11 @@ namespace CurtainCall.Campaign
             writer.WriteValueSafe(CannonUnlocked);
             writer.WriteValueSafe(CompletedScheduleSlots);
             writer.WriteValueSafe(RestExpiryCount);
+            writer.WriteValueSafe(SurvivalDeadlineDay);
+            writer.WriteValueSafe(SurvivalTeamSize);
+            writer.WriteValueSafe(SurvivalGoal);
+            writer.WriteValueSafe(SurvivalPointsAtStart);
+            writer.WriteValueSafe(SurvivalCredit);
         }
 
         internal static CampaignSnapshot Read(FastBufferReader reader)
@@ -184,6 +200,14 @@ namespace CurtainCall.Campaign
             reader.ReadValueSafe(out s.CannonUnlocked);
             reader.ReadValueSafe(out s.CompletedScheduleSlots);
             if (reader.TryBeginRead(sizeof(int))) reader.ReadValueSafe(out s.RestExpiryCount);
+            if (reader.TryBeginRead(2 * sizeof(int) + 3 * sizeof(long)))
+            {
+                reader.ReadValueSafe(out s.SurvivalDeadlineDay);
+                reader.ReadValueSafe(out s.SurvivalTeamSize);
+                reader.ReadValueSafe(out s.SurvivalGoal);
+                reader.ReadValueSafe(out s.SurvivalPointsAtStart);
+                reader.ReadValueSafe(out s.SurvivalCredit);
+            }
             s.Phase = (CampaignPhase)phase;
             s.Rest = (RestKind)rest;
             s.Timer = (RestTimerState)timer;

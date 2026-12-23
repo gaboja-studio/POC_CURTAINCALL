@@ -77,6 +77,7 @@ namespace CurtainCall.Reward
         public int Generation { get; }
         public long Revision { get; }
         public long Balance { get; }
+        public long PerformancePoints { get; }
         public PerformanceIdentity Performance { get; }
         public bool IsOpen { get; }
         public RewardRules Rules { get; }
@@ -88,9 +89,9 @@ namespace CurtainCall.Reward
 
         public RewardSnapshot(string sessionId, int generation, long revision, long balance, PerformanceIdentity performance,
             bool isOpen, RewardRules rules, IReadOnlyList<RewardSegment> segments, PerformanceResult latest,
-            int ledgerCount, int ledgerStart, IReadOnlyList<FundEntry> ledger)
+            int ledgerCount, int ledgerStart, IReadOnlyList<FundEntry> ledger, long performancePoints = 0)
         {
-            if (!Guid.TryParseExact(sessionId, "N", out _) || generation < 1 || revision < 1 || balance < 0
+            if (!Guid.TryParseExact(sessionId, "N", out _) || generation < 1 || revision < 1 || balance < 0 || performancePoints < 0
                 || segments == null || segments.Count > 64 || ledger == null || ledger.Count > 20
                 || ledgerCount < 0 || ledgerStart < 0 || ledgerStart > ledgerCount || ledger.Count > ledgerCount - ledgerStart
                 || (isOpen && performance == null) || (performance == null && segments.Count != 0)
@@ -122,6 +123,7 @@ namespace CurtainCall.Reward
             Generation = generation;
             Revision = revision;
             Balance = balance;
+            PerformancePoints = performancePoints;
             Performance = performance;
             IsOpen = isOpen;
             Rules = rules;

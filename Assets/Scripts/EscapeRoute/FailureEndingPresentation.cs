@@ -1,8 +1,10 @@
 using System.Collections;
 using CurtainCall.Campaign;
 using CurtainCall.Player;
+using CurtainCall.Settings;
 using CurtainCall.SpaceLink;
 using UnityEngine;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 
 namespace CurtainCall.EscapeRoute
@@ -20,8 +22,10 @@ namespace CurtainCall.EscapeRoute
         CampaignRun run;
         int generation = -1;
         int restartNoticeGeneration;
+        RunEndReason failureReason;
         bool started, returning, release, finished;
         Coroutine sequence;
+        Scene disposalScene;
         public bool IsPresenting => started && !finished;
         public bool Ready => IsPresenting && results != null && results.View != null && results.View.Visible && !returning;
         public float FadeAlpha => fade != null ? fade.alpha : 0;
@@ -79,8 +83,10 @@ namespace CurtainCall.EscapeRoute
             var director = SpaceLinkDirector.Instance;
             if (director == null || director.Current != SpaceId.WaitingRoom || director.IsTransitioning
                 || CurtainCall.UI.SceneIntegration.SceneCurtainTransition.IsActive) return;
+            bool missedQuota = failureReason == RunEndReason.PerformanceQuotaMissed;
             var card = CurtainCall.UI.SceneIntegration.HudUIManager.Current.ShowSystemEvent(
-                "탈출하지 못했습니다.\n새로운 런 · 1일차 아침이 시작됩니다", transform, "탈출 실패",
+                (missedQuota ? "생존 포인트 목표를 채우지 못했습니다." : "탈출하지 못했습니다.")
+                    + "\n새로운 런 · 1일차 아침이 시작됩니다", transform, missedQuota ? "생존 목표 미달" : "탈출 실패",
                 kind: CurtainCall.UI.SceneIntegration.HudEventKind.Warning);
             if (card != null) restartNoticeGeneration = 0;
         }
@@ -90,6 +96,7 @@ namespace CurtainCall.EscapeRoute
             if (started || run == null) return;
             started = true; finished = returning = release = false;
             generation = run.State.Generation;
+            failureReason = run.State.LastEnd;
             results.Freeze();
             InputGate.SetBlocking(this, true);
             sequence = StartCoroutine(Present());
@@ -100,12 +107,66 @@ namespace CurtainCall.EscapeRoute
             yield return FadeTo(1, fadeOutSeconds);
             while (IsPresenting && !results.HasSnapshot) { results.Freeze(); yield return null; }
             if (!IsPresenting) yield break;
+            string scenePath = failureReason == RunEndReason.PerformanceQuotaMissed
+                ? GameSettings.Base.SpaceTransition.PerformanceQuotaDisposalScene : null;
+            if (!string.IsNullOrWhiteSpace(scenePath)) yield return PlayDisposalScene(scenePath);
+            if (!IsPresenting) yield break;
             stage.Begin(results.People);
             yield return new WaitForSecondsRealtime(blackHoldSeconds);
             yield return FadeTo(0, fadeInSeconds);
             yield return new WaitForSecondsRealtime(sceneHoldSeconds);
             if (IsPresenting) results.Show(run != null && run.HasAuthority);
             sequence = null;
+        }
+
+        IEnumerator PlayDisposalScene(string path)
+        {
+            int sceneIndex = SceneUtility.GetBuildIndexByScenePath(path);
+            if (sceneIndex < 0 || SceneManager.GetSceneByPath(path).isLoaded)
+            {
+                Debug.LogWarning($"[실패 엔딩] 폐기 컷씬 씬을 추가로 열 수 없습니다: {path}", this);
+                yield break;
+            }
+            int cutsceneGeneration = generation;
+            var load = SceneManager.LoadSceneAsync(sceneIndex, LoadSceneMode.Additive);
+            if (load == null) yield break;
+            load.completed += _ =>
+            {
+                var scene = SceneManager.GetSceneByPath(path);
+                if (!scene.isLoaded) return;
+                if (this == null || !IsPresenting || generation != cutsceneGeneration
+                    || run == null || run.State.Generation != cutsceneGeneration || !IsFailureEnding(run.State))
+                    SceneManager.UnloadSceneAsync(scene);
+                else disposalScene = scene;
+            };
+            yield return load;
+            if (!disposalScene.isLoaded) yield break;
+            PlayableDirector director = null;
+            foreach (var root in disposalScene.GetRootGameObjects())
+            {
+                director = root.GetComponentInChildren<PlayableDirector>();
+                if (director != null) break;
+            }
+            if (director != null && director.playableAsset != null && double.IsFinite(director.duration) && director.duration > 0)
+            {
+                director.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
+                director.extrapolationMode = DirectorWrapMode.None;
+                director.time = 0;
+                director.Play();
+                yield return FadeTo(0, Mathf.Min(fadeInSeconds, (float)director.duration / 3));
+                while (director != null && director.state == PlayState.Playing && IsPresenting) yield return null;
+                if (IsPresenting) yield return FadeTo(1, fadeOutSeconds);
+            }
+            else Debug.LogWarning($"[실패 엔딩] 폐기 컷씬 씬에 재생할 Playable Director가 없습니다: {path}", this);
+            var unload = UnloadDisposalScene();
+            if (unload != null) yield return unload;
+        }
+
+        AsyncOperation UnloadDisposalScene()
+        {
+            var scene = disposalScene;
+            disposalScene = default;
+            return scene.isLoaded ? SceneManager.UnloadSceneAsync(scene) : null;
         }
 
         IEnumerator FadeTo(float alpha, float seconds)
@@ -154,6 +215,7 @@ namespace CurtainCall.EscapeRoute
             finished = true;
             if (sequence != null) StopCoroutine(sequence);
             sequence = null;
+            UnloadDisposalScene();
             stage.Stop();
             if (results.View != null) results.View.SetVisible(false);
             fade.alpha = 0; fade.blocksRaycasts = false;
@@ -169,6 +231,7 @@ namespace CurtainCall.EscapeRoute
         void OnDestroy()
         {
             SceneManager.sceneLoaded -= Loaded;
+            UnloadDisposalScene();
             if (stage != null) stage.Stop();
             InputGate.SetBlocking(this, false);
             if (Current == this) Current = null;

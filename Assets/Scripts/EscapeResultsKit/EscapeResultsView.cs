@@ -164,7 +164,7 @@ namespace CurtainCall.UI.EscapeResultsKit
             Summary.text = players.Length == 0 ? "표시할 단원 기록이 없습니다." : $"탈출 {escaped}명 · 미탈출 {players.Length-escaped}명";
         }
 
-        public void SetEnding(bool success, int day)
+        public void SetEnding(bool success, int day, string failureTitle = null)
         {
             restartAfterFailure = !success;
             // Older scene instances retain their existing serialized canvas unchanged.
@@ -173,7 +173,8 @@ namespace CurtainCall.UI.EscapeResultsKit
                     if (text.name == "01_TitleTMP") { EndingTitle = text; break; }
             if (EndingTitle != null)
             {
-                EndingTitle.text = $"{Mathf.Max(1, day)}일차 · 탈출 {(success ? "성공" : "실패")}";
+                string outcome = success ? "탈출 성공" : failureTitle ?? "탈출 실패";
+                EndingTitle.text = $"{Mathf.Max(1, day)}일차 · {outcome}";
                 EndingTitle.enableAutoSizing = true;
                 EndingTitle.fontSizeMin = 30; EndingTitle.fontSizeMax = 44;
                 EndingTitle.color = success ? new Color32(240,238,220,255) : negative;

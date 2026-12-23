@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CurtainCall.Settings.PerformanceEndingSettings
   deathNoticeSeconds: 2
   resultDelaySeconds: 1.5
-  resultDisplaySeconds: 4
+  resultDisplaySeconds: 6
   blackLeadSeconds: 0.3
   loadedHoldSeconds: 0.5
   timeoutSeconds: 45

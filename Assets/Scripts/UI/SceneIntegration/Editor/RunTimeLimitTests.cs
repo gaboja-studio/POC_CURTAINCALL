@@ -86,6 +86,78 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
             return run;
         }
 
+        [TestCase(2, 3)]
+        [TestCase(3, 4)]
+        public void SurvivalQuota_UsesConfiguredCompletedDays(int interval, int checkDay)
+        {
+            Set(rules, "dayCount", 6);
+            Set(rules, "performanceSurvivalIntervalDays", interval);
+            var run = Start(1, RunStartPhase.Night);
+            run.UpdatePerformanceSurvival(0, 2);
+            AdvanceQuotaDay(run, checkDay - 1, 0, 2);
+            Assert.AreNotEqual(CampaignPhase.Ending, run.Snapshot.Phase);
+            AdvanceQuotaDay(run, checkDay, run.Snapshot.SurvivalGoal - 1, 2);
+            Assert.That(run.Snapshot.LastEnd, Is.EqualTo(RunEndReason.PerformanceQuotaMissed));
+        }
+
+        [TestCase(2, 90, 130, 32)]
+        [TestCase(3, 130, 190, 47)]
+        [TestCase(4, 170, 250, 62)]
+        public void SurvivalQuota_LocksCurrentRosterAndCapsCarryForOneWindow(int players, long first, long second, long cap)
+        {
+            Set(rules, "dayCount", 8);
+            Set(rules, "performancesPerDay", 2);
+            Set(rules, "performanceSurvivalIntervalDays", 2);
+            Set(rules, "performanceMinimumAllowance", 10);
+            Set(rules, "survivalFirstGoalBonus", 10);
+            Set(rules, "survivalIncreasePerMemberPerShow", 5);
+            Set(rules, "survivalCarryPercent", 25);
+            var run = Start(1, RunStartPhase.Night);
+            run.UpdatePerformanceSurvival(0, players);
+            Assert.AreEqual(first, run.Snapshot.SurvivalGoal);
+            AdvanceQuotaDay(run, 2, first, players == 4 ? 2 : 4);
+            Assert.AreEqual(players, run.Snapshot.SurvivalTeamSize);
+            Assert.AreEqual(first, run.Snapshot.SurvivalGoal);
+
+            AdvanceQuotaDay(run, 3, 600, players);
+            Assert.AreEqual(second, run.Snapshot.SurvivalGoal);
+            Assert.AreEqual(600, run.Snapshot.SurvivalPointsAtStart);
+            Assert.AreEqual(cap, run.Snapshot.SurvivalCredit);
+            AdvanceQuotaDay(run, 5, 600 + second - cap, players);
+            Assert.AreNotEqual(CampaignPhase.Ending, run.Snapshot.Phase);
+            Assert.Zero(run.Snapshot.SurvivalCredit, "이전 보너스를 초과 점수로 다시 넘기지 않는다.");
+            AdvanceQuotaDay(run, 7, run.Snapshot.SurvivalPointsAtStart, players);
+            Assert.AreEqual(RunEndReason.PerformanceQuotaMissed, run.Snapshot.LastEnd);
+        }
+
+        [Test]
+        public void SurvivalQuota_SmallSurplusAndEditedValues()
+        {
+            Set(rules, "dayCount", 6);
+            Set(rules, "performancesPerDay", 2);
+            Set(rules, "performanceSurvivalIntervalDays", 2);
+            Set(rules, "performanceMinimumAllowance", 10);
+            Set(rules, "survivalFirstGoalBonus", 20);
+            Set(rules, "survivalIncreasePerMemberPerShow", 10);
+            Set(rules, "survivalCarryPercent", 50);
+            var run = Start(1, RunStartPhase.Night);
+            run.UpdatePerformanceSurvival(0, 2);
+            Assert.AreEqual(100, run.Snapshot.SurvivalGoal);
+            AdvanceQuotaDay(run, 3, 121, 3);
+            Assert.AreEqual(260, run.Snapshot.SurvivalGoal);
+            Assert.AreEqual(21, run.Snapshot.SurvivalCredit);
+        }
+
+        static void AdvanceQuotaDay(RunState run, int day, long total, int players)
+        {
+            var state = run.Snapshot;
+            state.Day = day;
+            state.Phase = CampaignPhase.RestTime;
+            state.Rest = RestKind.Morning;
+            Set(run, "s", state);
+            run.UpdatePerformanceSurvival(total, players);
+        }
+
         [Test]
         public void LegacyDurationsMigrateWithoutLosingTuning()
         {
@@ -276,6 +348,8 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
             {
                 Generation = 7, Day = 2, Phase = CampaignPhase.Night, Timer = RestTimerState.Unlimited,
                 TimeRemaining = 0f, ReadyCount = 1, RequiredCount = 2, TrickId = "", Difficulty = 3,
+                SurvivalDeadlineDay = 4, SurvivalTeamSize = 3, SurvivalGoal = 190,
+                SurvivalPointsAtStart = 600, SurvivalCredit = 47,
             };
             using var writer = new FastBufferWriter(1024, Allocator.Temp);
             typeof(CampaignSnapshot).GetMethod("Write", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -285,7 +359,7 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
                 .Invoke(null, new object[] { reader });
             Assert.IsTrue(snapshot.SameStep(restored));
             Assert.AreEqual(0f, restored.TimeRemaining);
-            Assert.AreEqual(writer.Length, reader.Position, "새 필드를 추가하지 않고 기존 포맷 전체를 읽는다");
+            Assert.AreEqual(writer.Length, reader.Position, "기존 필드 뒤에 붙인 생존 점검 정보까지 모두 읽는다");
         }
 
         [Test]

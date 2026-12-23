@@ -165,7 +165,9 @@ namespace CurtainCall.EscapeRoute
                     SlotColor = GameSettings.Base.Character.GetPlayerColor(p.outfit >= 0 ? p.outfit : p.slot),
                     Escaped = p.escaped, Items = p.items.Select(id => ItemVisualAssets.Icon(id)).ToArray()
                 }).ToArray());
-                view.SetEnding(snapshot.success, snapshot.day);
+                bool missedQuota = CampaignRun.Instance?.State.LastEnd == RunEndReason.PerformanceQuotaMissed;
+                view.SetEnding(snapshot.success, missedQuota ? snapshot.day - 1 : snapshot.day,
+                    missedQuota ? "생존 목표 미달" : null);
                 view.SetReturnAllowed(authority); view.ShowPlayers(); view.SetVisible(true);
                 Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
                 EventSystem.current?.SetSelectedGameObject(view.PlayersTab.gameObject);

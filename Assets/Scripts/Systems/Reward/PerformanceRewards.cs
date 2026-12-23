@@ -70,6 +70,7 @@ namespace CurtainCall.Reward
         public bool FinishGraceActive => gracePerformance != null && state?.Performance?.Id == gracePerformance && state.IsOpen;
         public RewardSnapshot LedgerPage => ledgerPage;
         public long Balance => state?.Balance ?? 0;
+        public long PerformancePoints => state?.PerformancePoints ?? 0;
         public PerformanceResult Latest => state?.Latest;
         public bool HasAuthority => campaign != null && campaign.HasAuthority && session != null
             && (session.IsHost || (campaign.IsOfflineRun && session.ConnectionState == SessionConnectionState.Offline));
@@ -590,7 +591,8 @@ namespace CurtainCall.Reward
             try
             {
                 ObserveNetwork();
-                if (!model.Confirm(trickSucceeded, endReason, judgements, OfficialMinSurvivors, ReadRules(), out result)) return false;
+                if (!model.Confirm(trickSucceeded, endReason, judgements, OfficialMinSurvivors, ReadRules(), out result,
+                    GameSettings.WaitingRoom.BodyRestoreBasePrice, GameSettings.Base.Run.PerformanceMinimumAllowance)) return false;
                 ClearGrace();
                 RunStatistics.Record(result, difficulty, client =>
                 {
@@ -822,7 +824,8 @@ namespace CurtainCall.Reward
                 if (page)
                 {
                     if (state == null || next.SessionId != state.SessionId || next.Generation != state.Generation
-                        || next.Revision != state.Revision || next.Balance != state.Balance || next.LedgerCount != state.LedgerCount) return;
+                        || next.Revision != state.Revision || next.Balance != state.Balance
+                        || next.PerformancePoints != state.PerformancePoints || next.LedgerCount != state.LedgerCount) return;
                     ledgerPage = next;
                     NotifyChanged();
                     return;

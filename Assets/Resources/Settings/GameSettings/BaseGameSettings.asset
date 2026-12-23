@@ -65,6 +65,11 @@ MonoBehaviour:
     minPlayers: 2
   run:
     dayCount: 3
+    performanceSurvivalIntervalDays: 2
+    survivalFirstGoalBonus: 10
+    survivalIncreasePerMemberPerShow: 5
+    survivalCarryPercent: 25
+    performanceMinimumAllowance: 10
     performancesPerDay: 2
     firstDayTricks:
     - Tightrope
@@ -235,6 +240,7 @@ MonoBehaviour:
     keepWaitingRoomOnExit: 1
     explorationScene: WaitingRoom
     escapeRouteScene: escape_route
+    performanceQuotaDisposalScene: 
   voiceChat:
     enabled: 1
     useOnLan: 1

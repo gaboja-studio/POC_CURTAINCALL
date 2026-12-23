@@ -546,6 +546,38 @@ namespace CurtainCall.Campaign
             EnterPerformance(0);
         }
 
+        public void UpdatePerformanceSurvival(long teamPoints, int connectedPlayers)
+        {
+            if (!s.IsRunning || s.Phase == CampaignPhase.Ending) return;
+            if (s.SurvivalTeamSize == 0 && connectedPlayers < 2) return;
+            if (s.SurvivalDeadlineDay > 0 && s.Day <= s.SurvivalDeadlineDay) return;
+
+            long surplus = 0;
+            if (s.SurvivalDeadlineDay > 0)
+            {
+                long earned = s.SurvivalEarned(teamPoints);
+                if (earned < s.SurvivalGoal - s.SurvivalCredit)
+                {
+                    FailRun(RunEndReason.PerformanceQuotaMissed);
+                    return;
+                }
+                // An allowance from an earlier period cannot create a new surplus.
+                surplus = System.Math.Max(0, earned - s.SurvivalGoal);
+            }
+
+            int completedDays = s.Day - 1;
+            int interval = Rules.PerformanceSurvivalIntervalDays;
+            int checkpoint = completedDays / interval + 1;
+            long deadline = (long)checkpoint * interval;
+            int teamSize = System.Math.Clamp(connectedPlayers, 2, 4);
+            bool hasFullWindow = deadline <= Rules.DayCount;
+            s.SurvivalDeadlineDay = hasFullWindow ? (int)deadline : 0;
+            s.SurvivalTeamSize = teamSize;
+            s.SurvivalGoal = hasFullWindow ? Rules.PerformanceSurvivalGoal(checkpoint, teamSize) : 0;
+            s.SurvivalPointsAtStart = teamPoints;
+            s.SurvivalCredit = Rules.PerformanceSurvivalCredit(surplus, s.SurvivalGoal);
+        }
+
         public bool DebugFailureEnding(RunEndReason reason)
         {
             if (!CurtainCall.Dev.DevMode.Enabled || !s.IsRunning || s.Phase == CampaignPhase.Ending

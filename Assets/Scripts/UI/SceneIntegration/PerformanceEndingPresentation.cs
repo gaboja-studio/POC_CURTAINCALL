@@ -101,22 +101,20 @@ namespace CurtainCall.UI.SceneIntegration
             if (pending == null) return;
             if (snapshot.Performance.Id != pending.Performance.Id) { ResetPresentation(); return; }
             double elapsed = Time.unscaledTimeAsDouble - started;
+            int seconds = Mathf.CeilToInt(Mathf.Max(0, BlackAt - (float)elapsed));
+            bool countdownChanged = seconds != lastCountdown;
+            lastCountdown = seconds;
             if (elapsed >= ResultAt && !ResultVisible && !BlackVisible)
             {
                 if (UsesResults)
                 {
                     var result = BuildResults(pending);
                     HudUIManager.ShowOutcome(result, resultsView, false);
-                    if (pending.Income > 0) resultsView.PlayRewardTransfer(result.SessionId);
+                    if (!pending.UsesPerformancePoints && pending.Income > 0) resultsView.PlayRewardTransfer(result.SessionId);
                 }
             }
-            int seconds = Mathf.CeilToInt(Mathf.Max(0, BlackAt - (float)elapsed));
-            if (seconds != lastCountdown)
-            {
-                lastCountdown = seconds;
-                if (UsesResults && resultsView.IsVisible)
-                    resultsView.RefreshPresentation(BuildResults(pending), keepRewardTransfer: true);
-            }
+            else if (countdownChanged && UsesResults && resultsView.IsVisible)
+                resultsView.RefreshPresentation(BuildResults(pending), keepRewardTransfer: true);
             if (elapsed >= BlackAt && loadedAt < 0) Cover();
             float hold = PerformanceEndingSettings.Current != null ? PerformanceEndingSettings.Current.loadedHoldSeconds : .5f;
             if (loadedAt >= 0 && Time.unscaledTimeAsDouble - loadedAt >= Mathf.Max(.1f, hold)
@@ -287,16 +285,38 @@ namespace CurtainCall.UI.SceneIntegration
                     "단원 {COMMON_VALUE_FIRST-ARGUMENT}{COMMON_VALUE_TITLE} · {COMMON_VALUE_CONDITION}",
                     new (string, object)[] { ("COMMON_VALUE_FIRST-ARGUMENT", person.Slot + 1),
                         ("COMMON_VALUE_TITLE", local ? " (나)" : ""), ("COMMON_VALUE_CONDITION", status) });
+                string distanceLabel = distance.HasValue ? $"{distance:0.#} m" : "—";
+                if (!result.UsesPerformancePoints) distanceLabel += $" · +{person.Settlement}";
                 members.Add(new ResultsMemberPresentation(id, memberLabel,
-                    progress, (distance.HasValue ? $"{distance:0}m" : "-") + $" · +{person.Settlement}",
-                    Color.HSVToRGB((id - 1) * .23f, .5f, 1), local));
+                    progress, distanceLabel,
+                    Color.HSVToRGB((id - 1) * .23f, .5f, 1), local)
+                {
+                    Points = new ResultsPointBreakdown(person.EarnedScore, person.CompletionBonus,
+                        person.RestorationDeduction, person.AllowanceTopUp, person.Settlement)
+                });
             }
-            long score = result.Participants.Sum(p => p.Segment);
+            long score = result.UsesPerformancePoints ? result.CheerReward : result.Participants.Sum(p => p.Segment);
             int cap = rewards?.State != null ? rewards.State.Rules.Cap : 100;
             string heading = ResultTitle(result.Succeeded, score, result.Participants.Count, cap);
             var outcome = !result.Succeeded ? ResultsOutcome.Failure : heading == "공연 대성공" ? ResultsOutcome.GrandSuccess : ResultsOutcome.Success;
             var entry = rewards?.State?.Ledger.LastOrDefault(e => e.PerformanceId == result.Performance.Id && e.Kind == FundEntryKind.PerformanceIncome);
             string time = result.ElapsedSeconds.HasValue ? $"완료 시간 {result.ElapsedSeconds:0.0}초" : "불 타이머 시작 전 종료";
+            if (result.UsesPerformancePoints)
+            {
+                var snapshot = (rewards ?? PerformanceRewards.Instance)?.State;
+                long total = snapshot != null && snapshot.SessionId == result.Performance.SessionId
+                    && snapshot.Generation == result.Performance.Generation
+                    ? System.Math.Max(snapshot.PerformancePoints, result.Income) : result.Income;
+                return new ResultsPresentation(result.Performance.Id, result.Performance.Id, outcome, heading,
+                    $"{result.Performance.Day}일차 · {(result.Performance.TrickId == "Tightrope" ? "외줄타기" : "인간대포")}", time,
+                    "개인 최종 위치", result.CourseLength.HasValue ? $"도착 지점 {result.CourseLength:0.0}m" : "코스 기록 없음",
+                    maximum, "획득 포인트", $"+{result.CheerReward}", "완주 보너스", $"+{result.CompletionReward}", "팀 공연 포인트",
+                    $"이번 공연 +{result.Income}", total.ToString(), $"다음 공간으로 이동 {Mathf.Max(0, lastCountdown)}초",
+                    "", false, members.ToArray())
+                {
+                    PointsTimeline = new ResultsPointsTimeline(total - result.Income, result.Income, BlackAt - ResultAt)
+                };
+            }
             return new ResultsPresentation(result.Performance.Id, result.Performance.Id, outcome, heading,
                 $"{result.Performance.Day}일차 · {(result.Performance.TrickId == "Tightrope" ? "외줄타기" : "인간대포")}", time,
                 "개인 최종 위치", result.CourseLength.HasValue ? $"도착 지점 {result.CourseLength:0.0}m" : "코스 기록 없음",

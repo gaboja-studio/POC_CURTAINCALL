@@ -1,6 +1,7 @@
 using System.Linq;
 using CurtainCall.Network.PlayerSync;
 using CurtainCall.Player;
+using CurtainCall.Reward;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,6 +17,11 @@ namespace CurtainCall.WaitingRoom
         [SerializeField] ExplorationGateKind kind;
         [Tooltip("모두 열린 뒤 상호작용 가능. 열쇠 획득, UV 발견, 패드 해제 등의 고유 TargetId.")]
         [SerializeField] string[] requiredTargets;
+        [Tooltip("문을 여는 데 필요한 팀 누적 공연 포인트. 0이면 포인트 조건 없음. 문을 열어도 포인트는 유지합니다.")]
+        [SerializeField, Min(0)] int requiredPerformancePoints;
+        long TeamPerformancePoints => PerformanceRewards.Instance?.PerformancePoints ?? 0;
+        internal bool MeetsPerformancePoints => TeamPerformancePoints >= requiredPerformancePoints;
+        internal string PerformancePointsHint => $"팀 공연 포인트 {TeamPerformancePoints:N0} / {requiredPerformancePoints:N0} 필요";
         [Tooltip("비우면 처음부터 표시. 숨겨진 문은 UV/모니터 등의 TargetId 지정.")]
         [SerializeField] string revealTarget;
         [SerializeField] bool revealPending;
@@ -142,7 +148,7 @@ namespace CurtainCall.WaitingRoom
         {
             get
             {
-                if (!Visible || interactionPending || (NeedsPassword && passwordPending)) return false;
+                if (!Visible || interactionPending || !MeetsPerformancePoints || (NeedsPassword && passwordPending)) return false;
                 if (requiredTargets != null) foreach (var id in requiredTargets)
                 {
                     if (IsKeyTarget(id)) continue; // Possession is checked for the interacting player, not the team's history.
@@ -203,6 +209,7 @@ namespace CurtainCall.WaitingRoom
         public string ActionLabel => IsSocket && ConditionsMet ? (Opened ? (socketView != null ? SocketText("view", "gate.socket-view", "{label} — 화면 보기") : SocketText("remove", "gate.socket-remove", "{label} — {tool} 빼기"))
                 : ExplorationTargets.LocalHolds(toolId) ? SocketText("insert", "gate.socket-insert", "{label} — {tool} 꽂기")
                 : Label + " — " + ExplorationTargets.Hint(this))
+            : !MeetsPerformancePoints ? Label + " — " + PerformancePointsHint
             : !ConditionsMet ? WaitingRoomText.Format("gate.conditions-unmet", "{label} — 조건 미충족", ("label", Label))
             : AllowsBareHands ? StrikeLabel()
             // 도구로만 여는 대상(동력 소켓 등): 손에 없으면 무엇이 필요한지 알려 준다(문구 파일 target.<ID>.hint).

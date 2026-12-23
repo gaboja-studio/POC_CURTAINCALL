@@ -43,6 +43,7 @@ namespace CurtainCall.UI.SceneIntegration
         private long epoch;
         private Vector2 lastViewport;
         private Coroutine rewardAudio;
+        private ResultsPointsView points;
 
         public void Configure(CanvasGroup visualGroup, RectTransform stage, Image titleRibbon, Image crest,
             Image maximum, Sprite failure, Sprite success, Sprite grand, Sprite self, Sprite teammate,
@@ -50,6 +51,7 @@ namespace CurtainCall.UI.SceneIntegration
         {
             long configurationEpoch = ++epoch; StopAllCoroutines(); Unbind(); ForceHidden();
             if (this == null || epoch != configurationEpoch) return;
+            if (points != null) { Destroy(points.Root.gameObject); points = null; }
             visuals = visualGroup; layoutStage = stage; ribbon = titleRibbon; grandCrest = crest;
             maximumMarker = maximum; failureRibbon = failure; successRibbon = success; grandRibbon = grand;
             selfMarker = self; teammateMarker = teammate; textLayers = texts; memberLayers = members;
@@ -69,7 +71,11 @@ namespace CurtainCall.UI.SceneIntegration
             Unbind(); StopAllCoroutines(); ForceHidden();
             if (Application.isPlaying && wasVisible && this != null && epoch == disablingEpoch) Hidden?.Invoke();
         }
-        private void LateUpdate() { UpdateStageGeometry(); }
+        private void LateUpdate()
+        {
+            UpdateStageGeometry();
+            if (visible && model.PointsTimeline.HasValue) points?.Tick();
+        }
         private void OnRectTransformDimensionsChange() { UpdateStageGeometry(); }
 
         public void Open(ResultsPresentation presentation, bool takeFocus = true)
@@ -82,7 +88,7 @@ namespace CurtainCall.UI.SceneIntegration
             if (this == null || epoch != openingEpoch) return;
             model = copy; visible = true;
             visuals.gameObject.SetActive(true); visuals.interactable = true; visuals.blocksRaycasts = true;
-            Render();
+            Render(restartPoints: true);
             if (this == null || epoch != openingEpoch || !visible || model != copy) return;
             UpdateStageGeometry();
             if (Application.isPlaying)
@@ -159,8 +165,18 @@ namespace CurtainCall.UI.SceneIntegration
         public void SetRewardTransferDestination(RectTransform destination)
         { if (rewardTransfer != null) rewardTransfer.SetDestination(destination); }
 
-        private void Render()
+        private void Render(bool restartPoints = false)
         {
+            if (model.PointsTimeline.HasValue)
+            {
+                layoutStage.gameObject.SetActive(false);
+                points ??= new ResultsPointsView(visuals.transform, textLayers.title.font);
+                points.Root.localScale = layoutStage.localScale;
+                points.Show(model, restartPoints);
+                return;
+            }
+            if (points != null) points.Root.gameObject.SetActive(false);
+            layoutStage.gameObject.SetActive(true);
             ribbon.sprite = model.Outcome == ResultsOutcome.Failure ? failureRibbon :
                 model.Outcome == ResultsOutcome.Success ? successRibbon : grandRibbon;
             grandCrest.enabled = model.Outcome == ResultsOutcome.GrandSuccess;
@@ -279,6 +295,7 @@ namespace CurtainCall.UI.SceneIntegration
             if (size == lastViewport || size.x <= 0 || size.y <= 0) return;
             lastViewport = size; float scale = Mathf.Min(1, size.x / 1920, size.y / 1080);
             layoutStage.localScale = new Vector3(scale, scale, 1);
+            if (points != null) points.Root.localScale = layoutStage.localScale;
         }
     }
 }

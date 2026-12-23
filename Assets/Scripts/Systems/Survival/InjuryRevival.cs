@@ -16,6 +16,7 @@ namespace CurtainCall.Survival
     public sealed class InjuryRevival : MonoBehaviour
     {
         CampaignRun hooked;
+        CampaignSnapshot previousStep;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Create()
@@ -28,12 +29,15 @@ namespace CurtainCall.Survival
         /// <summary>
         /// 호스트: 시간대 시작 규칙을 적용한다. 런 진행이 알릴 때 자동으로 부르며, 테스트 씬에서 시간대 시작을 흉내 낼 때도 쓴다.
         /// </summary>
-        public static void ServerApplyStep(CampaignSnapshot step)
+        public static void ServerApplyStep(CampaignSnapshot step) => ApplyStep(step, false, false);
+
+        static void ApplyStep(CampaignSnapshot step, bool recoveredAfterSettlement, bool preparePerformance)
         {
             switch (step.Phase)
             {
                 case CampaignPhase.Performance:
                     SurvivalRules.ServerPlace = SurvivalPlace.Performance;
+                    if (preparePerformance) { NetworkPlayer.ServerRestoreEveryone(); break; }
                     // 런 포기도 실패 엔딩 → 새 세대 1일차 아침(IsFirstMorningAfterEnding)에서 몸을 복구한다.
                     // 공연 사망자는 이미 쉬는 시간·밤 정비에 부활했으므로 여기 남은 사망자는 쉬는 시간에 잡혀 죽은 사람이다.
                     int caught = NetworkPlayer.ServerReviveAllDead();
@@ -42,6 +46,7 @@ namespace CurtainCall.Survival
                 case CampaignPhase.RestTime:
                 case CampaignPhase.Night:
                     SurvivalRules.ServerPlace = SurvivalPlace.Exploration;
+                    if (recoveredAfterSettlement) { NetworkPlayer.ServerRestoreEveryone(); break; }
                     if (step.IsFirstMorningAfterEnding)
                         NetworkPlayer.ServerRestoreEveryone();
                     // 밤 추격으로 리타이어한 사람은 수면 연출이 끝난 다음 날 아침 대기실에서 복귀한다.
@@ -72,6 +77,7 @@ namespace CurtainCall.Survival
             Unhook();
             hooked = run;
             if (hooked == null) return;
+            previousStep = hooked.State;
             hooked.StepChanged += HandleStep;
             hooked.RestExpired += HandleRestExpired;
         }
@@ -90,7 +96,10 @@ namespace CurtainCall.Survival
 
         void HandleStep(CampaignSnapshot step)
         {
-            if (hooked != null && hooked.HasAuthority) ServerApplyStep(step);
+            bool performanceFinished = previousStep.Phase == CampaignPhase.Performance && previousStep.Generation == step.Generation;
+            previousStep = step;
+            if (hooked != null && hooked.HasAuthority)
+                ApplyStep(step, recoveredAfterSettlement: performanceFinished, preparePerformance: step.Phase == CampaignPhase.Performance);
         }
 
         // 공연으로 넘어가기 전(아직 탐색 장소)에 잡힘을 정한다.

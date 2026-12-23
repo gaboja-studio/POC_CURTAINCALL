@@ -480,6 +480,17 @@ namespace CurtainCall.Settings
             [Tooltip("공연하는 날 수(일). 이 다음 날 아침 쉬는 시간이 마지막 탈출 기회이고, 그것이 끝나면 런 실패. 기획 3.")]
             [SerializeField, Min(1)] int dayCount = 3;
 
+            [Tooltip("에디터에서 설정하는 공연 포인트 생존 점검 간격(일). 완료한 일수 기준으로 다음 아침에 검사합니다.")]
+            [SerializeField, Min(1)] int performanceSurvivalIntervalDays = 2;
+            [InspectorName("첫 목표에 더할 점수"), Tooltip("첫 구간에서 모든 단원이 매 공연 기본 수당만 받은 합계에 더할 점수입니다. 팀에 한 번만 더합니다.")]
+            [SerializeField, Min(0)] int survivalFirstGoalBonus = 10;
+            [InspectorName("다음 구간 목표 증가"), Tooltip("구간이 한 번 지날 때마다 단원 한 명, 공연 한 번에 추가로 요구하는 점수입니다.")]
+            [SerializeField, Min(0)] int survivalIncreasePerMemberPerShow = 5;
+            [InspectorName("초과 점수 인정 한도 (%)"), Tooltip("직전 구간에서 목표를 넘긴 점수를 다음 목표의 몇 %까지 인정할지 정합니다. 팀 누적은 전부 유지됩니다.")]
+            [SerializeField, Range(0, 100)] int survivalCarryPercent = 25;
+            [Tooltip("신체복구비 선차감 뒤 참가자에게 보장하는 최소 공연 포인트.")]
+            [SerializeField, Min(0)] int performanceMinimumAllowance = 10;
+
             [Tooltip("하루 공연 횟수(회). 공연 사이마다 쉬는 시간, 마지막 공연 뒤 밤 정비. 기획 2.")]
             [SerializeField, Min(1)] int performancesPerDay = 2;
 
@@ -560,6 +571,22 @@ namespace CurtainCall.Settings
             [SerializeField, Min(1f)] float forfeitPromptSeconds = 5f;
 
             public int DayCount => dayCount;
+            public int PerformanceSurvivalIntervalDays => Mathf.Max(1, performanceSurvivalIntervalDays);
+            public int PerformanceMinimumAllowance => Mathf.Max(0, performanceMinimumAllowance);
+
+            public long PerformanceSurvivalGoal(int checkpoint, int teamSize)
+            {
+                if (checkpoint < 1 || teamSize is < 2 or > 4) return 0;
+                decimal perMemberPerShow = PerformanceMinimumAllowance
+                    + (decimal)(checkpoint - 1) * Mathf.Max(0, survivalIncreasePerMemberPerShow);
+                decimal goal = perMemberPerShow * teamSize * PerformancesPerDay * PerformanceSurvivalIntervalDays
+                    + Mathf.Max(0, survivalFirstGoalBonus);
+                return (long)System.Math.Min(goal, long.MaxValue);
+            }
+
+            public long PerformanceSurvivalCredit(long surplus, long nextGoal)
+                => System.Math.Min(System.Math.Max(0, surplus),
+                    (long)((decimal)nextGoal * Mathf.Clamp(survivalCarryPercent, 0, 100) / 100));
             public int PerformancesPerDay => performancesPerDay;
             public RestTimeLimitSettings MorningRest { get { EnsureTimeLimits(); return morningRest; } }
             public RestTimeLimitSettings NoonRest { get { EnsureTimeLimits(); return noonRest; } }
@@ -1012,6 +1039,9 @@ namespace CurtainCall.Settings
             [Tooltip("탈출 개시 뒤의 공간 씬(탈출로).")]
             [SerializeField] string escapeRouteScene = "DummyEscapeRoute";
 
+            [Tooltip("생존 목표 미달 때 실패 엔딩 전에 재생하는 선택 컷씬. 빌드 목록의 씬 경로와 Playable Director를 사용하며, 비워 두면 실패 엔딩을 바로 표시합니다.")]
+            [SerializeField] string performanceQuotaDisposalScene;
+
             public SpaceTransitionMode Mode => mode;
             public string HubScene => hubScene;
             public string PerformanceScene => performanceScene;
@@ -1022,6 +1052,7 @@ namespace CurtainCall.Settings
             public bool KeepWaitingRoomOnExit => keepWaitingRoomOnExit;
             public string ExplorationScene => explorationScene;
             public string EscapeRouteScene => escapeRouteScene;
+            public string PerformanceQuotaDisposalScene => performanceQuotaDisposalScene;
         }
 
         /// <summary>

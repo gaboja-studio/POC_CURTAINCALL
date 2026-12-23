@@ -251,10 +251,15 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         }
 
         [UnityTest]
-        public IEnumerator C12_BothActualPerformances_RecordAndDisplay()
+        public IEnumerator C12_Tightrope_RecordAndDisplay() => RecordAndDisplay("Tightrope");
+
+        [UnityTest]
+        public IEnumerator C12_HumanCannon_RecordAndDisplay() => RecordAndDisplay("HumanCannon");
+
+        IEnumerator RecordAndDisplay(params string[] tricks)
         {
             UnityEditor.EditorWindow.GetWindow(typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView")).Focus();
-            foreach (string trick in new[] { "Tightrope", "HumanCannon" })
+            foreach (string trick in tricks)
             {
                 yield return Launch(2, "Performance", 0, trick, trick);
                 Assert.IsTrue(UnityEngine.SceneManagement.SceneManager.GetSceneByName("performance_background").isLoaded,
@@ -303,18 +308,26 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                     Call(wall, "Arm", (double)Get(route, "Clock"));
                 }
                 yield return new WaitForSecondsRealtime(.3f);
+                var player = Static("CurtainCall.Network.PlayerSync.NetworkPlayer", "Local");
+                Call(player, "ServerRestoreCondition", Enum.Parse(T("CurtainCall.Player.BodyPart"), "LeftArm"));
+                const long previousPoints = 125;
+                var rewardModel = Private(rewards, "model");
+                rewardModel.GetType().GetProperty("PerformancePoints").SetValue(rewardModel, previousPoints);
                 Assert.IsTrue((bool)Call(rewards, "FinishPerformance", false, "C12Verification", null));
                 var result = Get(rewards, "Latest");
-                // 기본 자금 없이 호응 보상만. 환호 +a 후 야유 −5가 남긴 호응도를 실패여도 생존 ×2로 지급한다.
+                // 공연 포인트는 기존 탐색 자금과 독립적으로 확정된다.
                 long cheer = (long)Get(result, "CheerReward");
                 Assert.AreEqual(0L, Get(result, "CompletionReward"));
-                Assert.AreEqual(cheer, Get(result, "Income"));
-                Assert.AreEqual(cheer, Get(rewards, "Balance"));
-                Assert.AreEqual(0L, cheer % 2, "생존자 호응 × 2");
+                long income = (long)Get(result, "Income");
+                Assert.AreEqual(cheer - (long)Get(result, "RestorationDeduction") + (long)Get(result, "AllowanceTopUp"), income);
+                Assert.AreEqual(previousPoints + income, Get(rewards, "PerformancePoints"));
+                Assert.AreEqual(0L, Get(rewards, "Balance"));
                 Assert.Greater(Convert.ToDouble(Get(result, "ElapsedSeconds")), 0);
                 Assert.Greater(Convert.ToDouble(Get(result, "CourseLength")), 0);
                 var people = ((IEnumerable)Get(result, "Participants")).Cast<object>().ToArray();
                 Assert.IsNotNull(Get(people[0], "MaximumDistance"));
+                Assert.AreEqual(1, Get(people[0], "EndingLostCount"));
+                Assert.Greater((long)Get(result, "RestorationDeduction"), 0);
                 var dto = T("CurtainCall.Reward.RewardResultData");
                 var wire = dto.GetMethod("From").Invoke(null, new[] { result });
                 var copy = Call(JsonUtility.FromJson(JsonUtility.ToJson(wire), dto), "Read");
@@ -329,13 +342,17 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 var resultData = Call(ending, "BuildResults", result);
                 Assert.AreEqual($"+{cheer}", Get(resultData, "BaseAmount"));
                 Assert.AreEqual("+0", Get(resultData, "BonusAmount"));
-                StringAssert.StartsWith("호응 보상", (string)Get(resultData, "BaseLabel"));
+                StringAssert.StartsWith("획득 포인트", (string)Get(resultData, "BaseLabel"));
+                Assert.AreEqual("팀 공연 포인트", Get(resultData, "FundsLabel"));
+                Assert.AreEqual((previousPoints + income).ToString(), Get(resultData, "FundsAmount"));
+                Assert.AreEqual($"이번 공연 +{income}", Get(resultData, "ContributionText"));
                 Assert.IsFalse((bool)Get(feedbackView, "HasRuntimePresentation"));
                 var voice = Find("CurtainCall.Voice.VoiceChatDevOverlay");
                 if (voice != null) Assert.IsTrue((bool)Get(voice, "PresentationSuppressed"));
                 Assert.IsTrue((bool)Get(view, "IsVisible"));
-                var layers = (Array)Private(view, "memberLayers");
-                Assert.AreEqual(1, layers.Cast<object>().Count(l => ((Component)Field(l, "root")).gameObject.activeSelf));
+                var pointLabels = ((Component)view).GetComponentsInChildren<TMPro.TMP_Text>();
+                Assert.AreEqual(1, pointLabels.Count(label => label.name == "Score"));
+                Assert.AreEqual("팀 공연 포인트", pointLabels.Single(label => label.name == "Team Total Label").text);
                 ScreenCapture.CaptureScreenshot(System.IO.Path.GetFullPath($".harness/local/c12-solo-{trick}.png"));
                 bool covered = false;
                 until = Time.realtimeSinceStartup + 20;
@@ -348,6 +365,8 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 }
                 Assert.IsTrue(covered, "Curtain must render a fully closed frame before loading.");
                 Assert.AreEqual("WaitingRoom", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                Assert.AreEqual("None", Get(Static("CurtainCall.Network.PlayerSync.NetworkPlayer", "Local"), "LostParts").ToString());
+                Assert.AreEqual(previousPoints + income, Get(rewards, "PerformancePoints"));
                 Assert.IsFalse(UnityEngine.SceneManagement.SceneManager.GetSceneByName("performance_background").isLoaded);
                 Assert.IsFalse((bool)Get(Get(ending, "Curtain"), "IsBusy"));
             }

@@ -213,6 +213,8 @@ namespace CurtainCall.WaitingRoom
             if (WaitingRoomRehearsal.IsPreTutorialRestricted)
                 return (false, WaitingRoomText.Get("explore.locked-before-tutorial", "첫 공연을 마친 뒤 대기실 안내에서 이용할 수 있습니다."), "PRE_TUTORIAL_LOCK");
             if (target == null) return (false, WaitingRoomText.Get("explore.no-target", "대상을 찾지 못했습니다."), "UNKNOWN_TARGET");
+            if (target is ExplorationGate pointsGate && !pointsGate.MeetsPerformancePoints)
+                return (false, pointsGate.PerformancePointsHint, "PERFORMANCE_POINTS_REQUIRED");
             if (target is ExplorationGate powerSocket && powerSocket.IsSocket) return UseSocket(player, targetId, powerSocket);
             if (book.IsOpen(targetId)) return (false, WaitingRoomText.Get("explore.already-open", "이미 열렸습니다."), "ALREADY_OPEN");
             var body = FindBody(player);

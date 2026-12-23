@@ -45,6 +45,54 @@ namespace CurtainCall.UI.SceneIntegration.Tests {
   }
 
   [UnityTest]
+  public IEnumerator SurvivalQuotaMiss_ShowsFailureAndRestartsWithExistingRunReset()
+  {
+   FreshTutorial();
+   T(TutorialType).GetProperty("Enabled").SetValue(null, false);
+   var settings = (ScriptableObject)Static("CurtainCall.Settings.GameSettings", "Base");
+   var rules = Get(settings, "Run");
+   string original = JsonUtility.ToJson(rules);
+   try
+   {
+    JsonUtility.FromJsonOverwrite("{\"performanceSurvivalIntervalDays\":2,\"survivalFirstGoalBonus\":10}", rules);
+    yield return Launch(2, "Night", 0, "", "WaitingRoom");
+    var campaign = Static("CurtainCall.Campaign.CampaignRun", "Instance");
+    // The test uses a solo host. Initialize the same goal a two-member roster would receive.
+    Call(Private(campaign, "host"), "UpdatePerformanceSurvival", 0L, 2);
+    var rewards = Find("CurtainCall.Reward.PerformanceRewards");
+    int generation = (int)Field(State, "Generation");
+    Assert.IsTrue((bool)Call(rewards, "TryDebugGrant", 321L));
+    var model = Private(rewards, "model");
+    model.GetType().GetProperty("PerformancePoints").SetValue(model, 75L);
+    Assert.IsTrue((bool)rewards.GetType().GetMethod("Publish", System.Reflection.BindingFlags.NonPublic |
+        System.Reflection.BindingFlags.Instance).Invoke(rewards, null));
+    yield return null;
+    var hud = Get(Find("CurtainCall.UI.SceneIntegration.CommonWaitingRoomUI"), "Hud");
+    var badge = (Component)Get(hud, "Funds");
+    Assert.AreEqual("75", badge.transform.Find("60_AmountTMP").GetComponent<TMPro.TMP_Text>().text);
+    Assert.IsTrue((bool)Call(campaign, "SetReady", true));
+    yield return CannonWait(() => Field(State, "Phase").ToString() == "Ending", 30, "Quota checks at the next morning boundary.");
+    Assert.AreEqual("PerformanceQuotaMissed", Field(State, "LastEnd").ToString());
+    Assert.AreEqual(generation, Field(State, "Generation"));
+    Assert.AreEqual(75L, Get(rewards, "PerformancePoints"));
+    object ending = null;
+    yield return CannonWait(() => (ending = Static("CurtainCall.EscapeRoute.FailureEndingPresentation", "Current")) != null
+        && (bool)Get(ending, "Ready"), 15, "The failure results must open without a disposal cutscene.");
+    var results = ((Component)ending).GetComponent(T("CurtainCall.EscapeRoute.EscapeEndingResults"));
+    Assert.AreEqual("2일차 · 생존 목표 미달",
+        ((TMPro.TMP_Text)Field(Get(results, "View"), "EndingTitle")).text);
+    Assert.IsTrue((bool)Call(ending, "StartNextRun"));
+    yield return CannonWait(() => (int)Field(State, "Generation") == generation + 1
+        && !(bool)Get(ending, "IsPresenting"), 45, "Next-run confirmation must complete the existing scene transition.");
+    Assert.AreEqual(1, Field(State, "Day"));
+    Assert.AreEqual("Morning", Field(State, "Rest").ToString());
+    Assert.AreEqual(0L, Get(rewards, "PerformancePoints"));
+    Assert.AreEqual(0L, Get(rewards, "Balance"));
+   }
+   finally { JsonUtility.FromJsonOverwrite(original, rules); EndTutorial(); }
+  }
+
+  [UnityTest]
   public IEnumerator PursuitClosingFailurePlacesTheNextGenerationAtItsLobbySlot()
   {
    yield return Launch(4, "Morning", 0, "", "WaitingRoom");

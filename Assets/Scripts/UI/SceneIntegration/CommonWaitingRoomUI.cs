@@ -34,6 +34,7 @@ namespace CurtainCall.UI.SceneIntegration
         [SerializeField] RestTimerView restTimer;
         bool oldLegacyHud, fundsReceived, wasActive;
         long lastFunds;
+        HudRoleCard survivalGoalCard;
         float fundsUntil;
         CampaignPhase lastPhase, clockPhase;
         RestKind clockRest;
@@ -72,6 +73,7 @@ namespace CurtainCall.UI.SceneIntegration
                 if (dayClock != null) dayClock.Hide();
                 if (restTimer != null) restTimer.Hide();
                 if (wasActive) { DismissMessages(); captions.HideImmediate(); notifications.HideAllImmediate(); }
+                ClearSurvivalGoal();
                 wasActive = false; fundsReceived = false; clockInitialized = false;
                 return;
             }
@@ -92,19 +94,41 @@ namespace CurtainCall.UI.SceneIntegration
                 clockInitialized = true;
             }
             if (EnsureRestTimer()) { ArrangeTimerLayout(); restTimer.Show(state, clockTotal); }
-            var rewards = PerformanceRewards.Instance;
-            if (rewards == null || rewards.State == null) { hud.Funds.SetUnavailable(); fundsReceived = false; }
+            if (PerformanceRewards.Instance?.State is { } rewardState && rewardState.Generation == state.Generation)
+            {
+                if (state.SurvivalDeadlineDay > 0)
+                {
+                    long earned = state.SurvivalEarned(rewardState.PerformancePoints);
+                    string target = state.SurvivalCredit > 0
+                        ? $"이번 {earned:N0} + 보너스 {state.SurvivalCredit:N0} / {state.SurvivalGoal:N0}점"
+                        : $"이번 {earned:N0} / {state.SurvivalGoal:N0}점";
+                    target += $" · {state.SurvivalDeadlineDay}일차까지";
+                    if (!survivalGoalCard || survivalGoalCard.Closing)
+                        survivalGoalCard = HudUIManager.Current.ShowStatus(target, transform, "생존 점검");
+                    else if (survivalGoalCard.Content != target) survivalGoalCard.SetText(target, "생존 점검");
+                }
+                else ClearSurvivalGoal();
+                long amount = rewardState.PerformancePoints;
+                if (fundsReceived && amount > lastFunds) fundsUntil = Time.unscaledTime + fundsAccentSeconds;
+                hud.Funds.SetAmount(amount);
+                hud.Funds.SetChangeAccent(Time.unscaledTime < fundsUntil ? FundsChangeAccent.Increase : FundsChangeAccent.None);
+                lastFunds = amount; fundsReceived = true;
+            }
             else
             {
-                long amount = rewards.Balance;
-                if (fundsReceived && amount < lastFunds) fundsUntil = Time.unscaledTime + fundsAccentSeconds;
-                hud.Funds.SetAmount(amount);
-                hud.Funds.SetChangeAccent(Time.unscaledTime < fundsUntil ? FundsChangeAccent.Decrease : FundsChangeAccent.None);
-                lastFunds = amount; fundsReceived = true;
+                ClearSurvivalGoal();
+                hud.Funds.SetUnavailable();
+                fundsReceived = false;
             }
             if (space.Gather != null) hud.Gather.SetCounts(space.Gather.InsideCount, space.Gather.AliveCount);
             else hud.Gather.SetUnavailable();
             hud.Inventory.HideInventory(); // CommonInventoryUI owns C5 across gameplay spaces.
+        }
+
+        void ClearSurvivalGoal()
+        {
+            if (survivalGoalCard) survivalGoalCard.Close();
+            survivalGoalCard = null;
         }
 
         void ObserveTimer(CampaignRun run)
@@ -241,6 +265,7 @@ namespace CurtainCall.UI.SceneIntegration
             if (restTimer != null) restTimer.Hide();
             if (captions != null) captions.HideImmediate();
             if (notifications != null) notifications.HideAllImmediate();
+            ClearSurvivalGoal();
             wasActive = false; fundsReceived = false; clockInitialized = false;
         }
         void DismissMessages()

@@ -36,12 +36,16 @@ namespace CurtainCall.Reward
         public int reactionDelta, reactionAmount;
         public long settlement;
         public long completionBonus;
+        public bool usesPerformancePoints;
+        public long restorationDeduction, allowanceTopUp;
         public bool hasDistance;
         public double maximumDistance;
         public bool hasFinalDistance;
         public double finalDistance;
         public RewardSegment ReadSegment() => new(id, client, slot, start, end, dead, connected, segment, reactionSequence, reactionDelta, reactionAmount);
-        public PerformanceParticipantResult ReadResult() => new(id, client, slot, start, end, dead, connected, judgement, segment, settlement, hasDistance ? maximumDistance : null, completionBonus, hasFinalDistance ? finalDistance : null);
+        public PerformanceParticipantResult ReadResult() => new(id, client, slot, start, end, dead, connected, judgement,
+            segment, settlement, hasDistance ? maximumDistance : null, completionBonus, hasFinalDistance ? finalDistance : null,
+            usesPerformancePoints, restorationDeduction, allowanceTopUp);
         public static RewardPersonData From(RewardSegment value) => new()
         {
             id = value.ParticipantId, client = value.ClientId, slot = value.Slot, start = value.StartingLostCount,
@@ -53,6 +57,8 @@ namespace CurtainCall.Reward
             id = value.ParticipantId, client = value.ClientId, slot = value.Slot, start = value.StartingLostCount,
             end = value.EndingLostCount, dead = value.Dead, connected = value.Connected, segment = value.Segment,
             judgement = value.Judgement, settlement = value.Settlement, completionBonus = value.CompletionBonus,
+            usesPerformancePoints = value.UsesPerformancePoints, restorationDeduction = value.RestorationDeduction,
+            allowanceTopUp = value.AllowanceTopUp,
             hasDistance = value.MaximumDistance.HasValue, maximumDistance = value.MaximumDistance ?? 0,
             hasFinalDistance = value.FinalDistance.HasValue, finalDistance = value.FinalDistance ?? 0
         };
@@ -124,6 +130,7 @@ namespace CurtainCall.Reward
         public long revision;
         public long balance;
         // JsonUtility는 null 중첩 클래스를 빈 객체로 복원하므로 존재 여부를 별도로 전송한다.
+        public long performancePoints;
         public bool hasPerformance;
         public RewardIdentityData performance;
         public bool open;
@@ -159,7 +166,7 @@ namespace CurtainCall.Reward
             for (int i = 0; i < entries.Length; i++) entries[i] = ledger[i].Read();
             return new RewardSnapshot(session, generation, revision, balance, hasPerformance ? performance.Read() : null, open,
                 new RewardRules(cheer, jeer, cap, completionBonus, cutBonus), people, hasLatest ? latest.Read() : null,
-                ledgerCount, ledgerStart, entries);
+                ledgerCount, ledgerStart, entries, performancePoints);
         }
 
         public static RewardStateData From(RewardSnapshot value)
@@ -171,6 +178,7 @@ namespace CurtainCall.Reward
             return new RewardStateData
             {
                 session = value.SessionId, generation = value.Generation, revision = value.Revision, balance = value.Balance,
+                performancePoints = value.PerformancePoints,
                 hasPerformance = value.Performance != null, performance = RewardIdentityData.From(value.Performance), open = value.IsOpen,
                 cheer = value.Rules.Cheer, jeer = value.Rules.Jeer, cap = value.Rules.Cap,
                 completionBonus = value.Rules.CompletionBonus, cutBonus = value.Rules.CutBonus,

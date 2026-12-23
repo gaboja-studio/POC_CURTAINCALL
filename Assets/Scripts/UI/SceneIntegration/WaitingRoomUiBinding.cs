@@ -17,6 +17,11 @@ namespace CurtainCall.UI.SceneIntegration
         public void Configure(StageEntranceGather area, ExplorationTimerAnnouncer broadcasts) { gather = area; announcer = broadcasts; }
         void OnEnable() => CommonUiSceneLoader.Register(this);
         void OnDisable() => CommonUiSceneLoader.Unregister(this);
+        void Start()
+        {
+            if (gameObject.scene.name == CurtainCall.Settings.WaitingRoomScenes.Name)
+                WaitingRoomSurvivalScreen.Install(gameObject.scene);
+        }
 
         public bool LocalInGatherArea
         {

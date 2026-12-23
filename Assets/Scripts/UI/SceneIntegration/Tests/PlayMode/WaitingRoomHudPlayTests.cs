@@ -105,7 +105,10 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.AreSame(clock.transform.parent, ((Component)dayClock).transform.parent, "같은 HUD 자리에 붙인다");
             Assert.AreEqual(true, Get(View(hud, "Funds"), "HasValidData"));
             var rewards = Find("CurtainCall.Reward.PerformanceRewards");
-            StringAssert.Contains(((long)Get(rewards, "Balance")).ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Text(View(hud, "Funds")));
+            var funds = View(hud, "Funds");
+            StringAssert.Contains("팀 공연 포인트", Text(funds));
+            Assert.AreEqual(((long)Get(rewards, "PerformancePoints")).ToString("N0", System.Globalization.CultureInfo.InvariantCulture),
+                funds.transform.Find("60_AmountTMP").GetComponent<TMP_Text>().text);
             Assert.AreEqual("Running", Get(Get(campaign, "State"), "Timer").ToString(), "M2: 쉬는 시간 시작부터 흐른다");
             Assert.IsNull(GameObject.Find("ExplorationTimerCanvas"));
             Assert.IsNull(Find("CurtainCall.WaitingRoom.SharedFundsView"));

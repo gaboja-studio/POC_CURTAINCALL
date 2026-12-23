@@ -47,6 +47,40 @@ namespace CurtainCall.Reward.Tests
         }
 
         [Test]
+        public void PerformancePoints_DeductsPerPersonAndOnlyTopsUpTheShortfall()
+        {
+            var rules = new RewardRules(15, 0, 100, 100, 0);
+            var model = BeginPair(rules);
+            model.Cheer("p1", true, rules);
+            model.Cheer("p2", true, rules);
+            model.Observe("p1", 1, false, true, rules);
+            model.Observe("p2", 15, true, true, rules);
+            Assert.IsTrue(model.GrantIncome(80, 1, "탐색 자금"));
+            Assert.IsTrue(model.Confirm(true, "End", null, 1, rules, out var result, 50, 10));
+            Assert.That(result.Participants[0].Settlement, Is.EqualTo(65));
+            Assert.That(result.Participants[1].EarnedScore, Is.EqualTo(7));
+            Assert.That(result.Participants[1].RestorationDeduction, Is.EqualTo(7));
+            Assert.That(result.Participants[1].Settlement, Is.EqualTo(10));
+            Assert.That(result.Income, Is.EqualTo(75));
+            Assert.IsFalse(model.Confirm(true, "End", null, 1, rules, out _, 50, 10));
+            Assert.IsTrue(model.Spend(30, "기물 구매", 1));
+            Assert.That(model.Snapshot().Balance, Is.EqualTo(50));
+            Assert.That(model.Snapshot().PerformancePoints, Is.EqualTo(75));
+        }
+
+        [Test]
+        public void PerformancePoints_DisconnectedPlayersReceiveNoAllowanceAndGenerationResetsPoints()
+        {
+            var model = BeginPair();
+            model.Observe("p2", 0, false, false, DefaultRules);
+            Assert.IsTrue(model.Confirm(false, "End", null, 1, DefaultRules, out var result, 50, 10));
+            Assert.That(result.Income, Is.EqualTo(10));
+            Assert.That(result.Participants[1].AllowanceTopUp, Is.Zero);
+            Assert.IsTrue(model.AdvanceGeneration(2, 1));
+            Assert.That(model.Snapshot().PerformancePoints, Is.Zero);
+        }
+
+        [Test]
         public void DebugGrant_AddsOneLedgerLineThatKeepsSnapshotValid()
         {
             var model = FundedPair();

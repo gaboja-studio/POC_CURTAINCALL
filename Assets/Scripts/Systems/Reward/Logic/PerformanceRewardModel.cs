@@ -43,6 +43,7 @@ namespace CurtainCall.Reward
         public int Generation { get; private set; }
         public long Revision { get; private set; } = 1;
         public long Balance { get; private set; }
+        public long PerformancePoints { get; private set; }
         public bool IsOpen { get; private set; }
         public int SurvivorCount
         {
@@ -243,10 +244,11 @@ namespace CurtainCall.Reward
         }
 
         public bool Confirm(bool trickSucceeded, string endReason, IReadOnlyDictionary<string, string> judgements,
-            int minimumSurvivors, RewardRules currentRules, out PerformanceResult result)
+            int minimumSurvivors, RewardRules currentRules, out PerformanceResult result,
+            int? repairCostPerLimb = null, int minimumAllowance = 0)
         {
             result = null;
-            if (!IsOpen || minimumSurvivors < 1 || minimumSurvivors > 64
+            if (!IsOpen || minimumSurvivors < 1 || minimumSurvivors > 64 || repairCostPerLimb < 0 || minimumAllowance < 0
                 || string.IsNullOrWhiteSpace(endReason) || endReason.Length > 100) return false;
             if (judgements != null)
                 foreach (var judgement in judgements)
@@ -256,6 +258,7 @@ namespace CurtainCall.Reward
             var failure = survivors < minimumSurvivors ? PerformanceFailure.InsufficientSurvivors
                 : trickSucceeded ? PerformanceFailure.None : PerformanceFailure.TrickFailed;
             var people = new PerformanceParticipantResult[roster.Count];
+            bool usesPoints = repairCostPerLimb.HasValue;
             for (int i = 0; i < people.Length; i++)
             {
                 var person = roster[i];
@@ -266,23 +269,31 @@ namespace CurtainCall.Reward
                 bool arrived = alive && (failure == PerformanceFailure.None || person.Arrived || supplied == "Arrived");
                 long segment = person.Connected ? Math.Min(person.Amount, currentRules.Cap) : 0;
                 long bonus = arrived ? currentRules.CompletionBonus : 0;
-                long settlement = checked(PerformanceParticipantResult.CheerPayout(segment, person.Dead, person.Connected) + bonus);
+                int lostCount = RewardParticipantSeed.CountLimbs(person.Parts);
+                long gross = checked(PerformanceParticipantResult.CheerPayout(segment, person.Dead, person.Connected, usesPoints) + bonus);
+                long deduction = Math.Min(gross, (long)lostCount * repairCostPerLimb.GetValueOrDefault());
+                long net = gross - deduction;
+                long allowance = usesPoints && person.Connected ? Math.Max(0L, minimumAllowance - net) : 0;
                 string judgement = arrived ? "Arrived" : hasJudgement ? supplied
                     : person.Dead ? "Dead" : !person.Connected ? "Disconnected" : arrived ? "Arrived" : "Survived";
                 people[i] = new PerformanceParticipantResult(person.Seed.Id, person.Seed.ClientId, person.Seed.Slot,
-                    RewardParticipantSeed.CountLimbs(person.Seed.LostParts), RewardParticipantSeed.CountLimbs(person.Parts),
-                    person.Dead, person.Connected, judgement, segment, settlement, person.MaximumDistance, bonus, person.FinalDistance);
+                    RewardParticipantSeed.CountLimbs(person.Seed.LostParts), lostCount,
+                    person.Dead, person.Connected, judgement, segment, net + allowance, person.MaximumDistance, bonus,
+                    person.FinalDistance, usesPoints, deduction, allowance);
             }
             var next = new PerformanceResult(performance, failure, endReason, people, elapsedSeconds, courseLength);
-            if (next.Income > long.MaxValue - Balance) return false;
-            long balance = Balance + next.Income;
-            var entry = new FundEntry(ledger.Count + 1, Generation, performance.Day, FundEntryKind.PerformanceIncome,
-                next.Income, balance, next.Succeeded ? CurtainCall.WaitingRoom.WaitingRoomText.Get("ledger.performance-success", "공연 성공 정산") : CurtainCall.WaitingRoom.WaitingRoomText.Get("ledger.performance-failure", "공연 실패 정산"), performance.Id);
+            if (next.Income > long.MaxValue - (usesPoints ? PerformancePoints : Balance)) return false;
+            if (usesPoints) PerformancePoints += next.Income;
+            else
+            {
+                Balance += next.Income;
+                ledger.Add(new FundEntry(ledger.Count + 1, Generation, performance.Day, FundEntryKind.PerformanceIncome,
+                    next.Income, Balance, next.Succeeded ? CurtainCall.WaitingRoom.WaitingRoomText.Get("ledger.performance-success", "공연 성공 정산")
+                        : CurtainCall.WaitingRoom.WaitingRoomText.Get("ledger.performance-failure", "공연 실패 정산"), performance.Id));
+            }
             for (int i = 0; i < roster.Count; i++) roster[i].Amount = people[i].Segment;
             rules = currentRules;
             IsOpen = false;
-            Balance = balance;
-            ledger.Add(entry);
             history.Add(next);
             if (history.Count > 10) history.RemoveAt(0);
             Revision++;
@@ -320,6 +331,7 @@ namespace CurtainCall.Reward
             var entry = new FundEntry(ledger.Count + 1, generation, day, FundEntryKind.GenerationReset, -Balance, 0, CurtainCall.WaitingRoom.WaitingRoomText.Get("ledger.generation-reset", "세대 교체 초기화"));
             Generation = generation;
             Balance = 0;
+            PerformancePoints = 0;
             IsOpen = false;
             performance = null;
             roster.Clear();
@@ -341,7 +353,7 @@ namespace CurtainCall.Reward
                     person.Dead, person.Connected, person.Amount, person.ReactionSequence, person.ReactionDelta, person.ReactionAmount);
             }
             return new RewardSnapshot(SessionId, Generation, Revision, Balance, performance, IsOpen, rules, segments,
-                Latest, ledger.Count, start, entries);
+                Latest, ledger.Count, start, entries, PerformancePoints);
         }
 
         Participant Find(string participantId) => roster.Find(person => person.Seed.Id == participantId);
