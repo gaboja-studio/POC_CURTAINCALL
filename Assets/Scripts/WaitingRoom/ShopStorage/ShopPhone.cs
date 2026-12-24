@@ -17,6 +17,7 @@ namespace CurtainCall.WaitingRoom
         [SerializeField] bool showLegacyUi = true;
         [InspectorName("대상 안내 UI")] public RoomPromptAppearance hud=new();
         public bool IsOpen => open;
+        public System.Func<bool> CancelDialog { get; set; }
 
         UIInputBlocker blocker;
         MeshRenderer handset;
@@ -58,6 +59,7 @@ namespace CurtainCall.WaitingRoom
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
             // 창을 연 채로 밀려나거나 순간이동(공연 전환)하면 닫는다.
             bool away = !ShopReach.TryLocalFeet(out var feet) || Flat(feet - PresentationPoint) > CommonReach + .5f;
+            if (escape && CancelDialog?.Invoke() == true) escape = false;
             if (escape || away || WaitingRoomShop.Instance == null
                 || CurtainCall.Network.PlayerSync.NetworkPlayer.Local is { } player && !PlayerInteraction.CanInteract(player)) SetOpen(false);
         }

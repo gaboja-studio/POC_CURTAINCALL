@@ -20,6 +20,7 @@ namespace CurtainCall.UI.SceneIntegration
     public sealed class CommonInteractionUI : MonoBehaviour
     {
         public const string ScenePath = "Assets/Scenes/InGame/UI/CommonInteractionUI.unity";
+        readonly TicketPrompt ticketPrompt = new();
         [SerializeField] InteractionPromptView prompt;
         [SerializeField] RectTransform promptAnchor;
         [Tooltip("안내 후보를 모으는 시야 거리(m). 외곽선은 플레이어 상호작용 거리와 화면 기준점 범위 안의 대상에만 그린다.")]
@@ -216,7 +217,7 @@ namespace CurtainCall.UI.SceneIntegration
                     existing.Present(style, cue);
                 }
             UpdateCrosshair(focused != null && !focused.ScreenGuide && focused.Available);
-            if (focused == null || prompt == null) { if (prompt != null) prompt.HideImmediate(); return; }
+            if (focused == null || prompt == null) { ticketPrompt.Hide(); if (prompt != null) prompt.HideImmediate(); return; }
             // Selection, line of sight, and input still use the original gameplay target.
             Vector3 displayPoint=focused.Point;
             RoomPromptAppearance display=null;
@@ -231,7 +232,10 @@ namespace CurtainCall.UI.SceneIntegration
                 if(focused.Available && focused.Focused && !string.IsNullOrWhiteSpace(display.availableAction))
                     focused.Action=display.availableAction;
             }
+            bool ticket = CommonUiSceneLoader.CurrentWaitingRoom && !focused.ScreenGuide && !focused.Legacy;
+            if (!ticket) ticketPrompt.Hide();
             ShowPrompt(reader, focused);
+            if (ticket) return;
             if (focused.ScreenGuide && promptAnchor != null && promptAnchor.parent is RectTransform parent)
                 promptAnchor.anchoredPosition = new Vector2(parent.rect.xMin + promptAnchor.rect.width * .5f + 24,
                     parent.rect.yMin + promptAnchor.rect.height + 144);
@@ -267,6 +271,14 @@ namespace CurtainCall.UI.SceneIntegration
             actionLabel = CurtainCall.Localization.GameLanguage.Display(actionLabel);
             key = CurtainCall.Localization.GameLanguage.Display(key);
             helper = CurtainCall.Localization.GameLanguage.Display(helper);
+            if (CommonUiSceneLoader.CurrentWaitingRoom && !focused.ScreenGuide && !focused.Legacy)
+            {
+                if (prompt.HasRuntimePresentation) prompt.HideImmediate();
+                ticketPrompt.Show(transform,key,actionLabel ?? "",helper ?? "",focused.Available && focused.Focused,
+                    focused.Hold,progress,focused.NoKey,focused.Root);
+                shownDevice=default;
+                return;
+            }
             bool presented = HudUIManager.ShowInteraction(actionLabel, prompt, key, availability, focused.Hold, progress, helper);
             SetKeyBadgeVisible(!focused.NoKey);
             var layout = EnsurePromptLayout();
@@ -761,6 +773,7 @@ namespace CurtainCall.UI.SceneIntegration
         }
         void Hide()
         {
+            ticketPrompt.Hide();
             if (crosshair != null) crosshair.SetVisible(false);
             foreach (var ring in rescueRings) if (ring != null) ring.gameObject.SetActive(false);
             foreach (var outline in outlines) outline.Dispose(); outlines.Clear();
@@ -776,6 +789,6 @@ namespace CurtainCall.UI.SceneIntegration
             if (lobbyRoom != null) lobbyRoom.ExternalInteractionPresentation = false;
             Hide();
         }
-        void OnDestroy() { foreach (var ring in rescueRings) if (ring != null) Destroy(ring.gameObject); if (selectedMaterial != null) Destroy(selectedMaterial); if (inRangeMaterial != null) Destroy(inRangeMaterial); }
+        void OnDestroy() { ticketPrompt.Dispose(); foreach (var ring in rescueRings) if (ring != null) Destroy(ring.gameObject); if (selectedMaterial != null) Destroy(selectedMaterial); if (inRangeMaterial != null) Destroy(inRangeMaterial); }
     }
 }

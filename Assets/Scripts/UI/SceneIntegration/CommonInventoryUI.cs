@@ -75,12 +75,15 @@ namespace CurtainCall.UI.SceneIntegration
             group.alpha = active ? 1 : 0;
             group.blocksRaycasts = group.interactable = false;
             var carry = PropCarry.Instance;
-            if (!active) { slots.SetContext(false); signature = null; SkipUseMarks(); slotTooltip.Hide(); return; }
+            if (!active) { slots.SetContext(false); signature = null; SkipUseMarks(); slotTooltip.Reset(); return; }
             var local = NetworkPlayer.Local;
             bool waitingRoom = (waiting != null && waiting.gameObject.scene == scene) || CurtainCall.Settings.WaitingRoomScenes.IsWaitingRoom(scene);
             ulong id = carry != null ? carry.LocalClientId : 0;
             var held = carry != null ? carry.Held(id) : null;
             Vector3? feet = local != null ? local.transform.position : null;
+            if (waitingRoom && local && carry != null)
+                slotTooltip.Observe(held, !InputGate.IsBlocked && local.State == PlayerState.Normal, transform, feet);
+            else slotTooltip.Reset();
             if (carry != null && !InputGate.IsBlocked && local != null && local.State == PlayerState.Normal && Keyboard.current != null)
                 for (int i = 0; i < Keys.Length; i++)
                 {
@@ -90,14 +93,10 @@ namespace CurtainCall.UI.SceneIntegration
                     // 대기실의 공연 기물은 손에 꺼내 들지 않는 대신 그 칸 위 설명을 켜고 끈다. 칸 선택은 그대로 해서
                     // 버리기·선반 보관이 된다(2026-11-18 사용자). 설명은 선택과 함께 켜지고, 선택이 풀리면 꺼진다.
                     bool willSelect = item.Uid != 0 && carry.Selected(id).Uid != item.Uid;
-                    if (waitingRoom && item.Uid != 0 && ItemCatalog.Get(item.ItemId)?.use == ItemUse.Performance)
+                    if (waitingRoom && item.Uid != 0)
                     {
                         if (!willSelect) slotTooltip.Hide();
-                        else if (slotTooltip.Slot != i)
-                        {
-                            var view = slots.GetSlot(i);
-                            slotTooltip.Toggle(i, item, view != null ? (RectTransform)view.transform : null, SlotCanvas, transform, feet);
-                        }
+                        else slotTooltip.Show(i, item, transform, feet, false);
                     }
                     else slotTooltip.Hide();
                     carry.RequestSelectSlot(i);
@@ -113,7 +112,9 @@ namespace CurtainCall.UI.SceneIntegration
             if (held != null) foreach (var item in held) if (item.ItemId == ItemUses.UvLamp) ownsUv = true;
             bool uvHeld = reader != null && reader.Current.UvLightHeld && !InputGate.IsBlocked && ownsUv;
             var useMark = carry != null ? carry.LastUse(id) : default;
-            string next = $"{id}:{capacity}:{selected.Uid}:{uvHeld}:{useMark.Serial}";
+            var focus = waitingRoom ? WaitingRoomTicket.FocusedTool : null;
+            string tool = focus ? focus.ToolId : "";
+            string next = $"{waitingRoom}:{tool}:{id}:{capacity}:{selected.Uid}:{uvHeld}:{useMark.Serial}";
             string firstUse=reader ? reader.BindingLabel("UseSlotOne","Q") : "Q";
             string secondUse=reader ? reader.BindingLabel("UseSlotTwo","E") : "E";
             bool firstReady=local && local.CanUseEquipmentSlot(0), secondReady=local && local.CanUseEquipmentSlot(1);
@@ -150,7 +151,10 @@ namespace CurtainCall.UI.SceneIntegration
                     opacity.alpha = disabled ? .35f : equipment && !(i==0 ? firstReady : secondReady) ? .65f : 1f;
                     // 칸 선택 테두리는 슬롯 템플릿(씬)에 배치했다. 슬롯은 템플릿의 복제본이라 같은 테두리를 가진다.
                     var border = view.GetComponentInChildren<InventorySlotSelectionBorder>(true);
-                    if (border != null) border.Show(data[i].IsHeld);
+                    if (border != null) border.Show(!waitingRoom && data[i].IsHeld);
+                    bool suggest = !string.IsNullOrEmpty(tool) && held != null && i < held.Count
+                        && ItemUses.ToolMatches(tool, held[i].ItemId);
+                    WaitingRoomTicket.StyleSlot((RectTransform)view.transform, waitingRoom, data[i].IsHeld, suggest);
                     // 칸 키 글자: 공연 기물을 쓸 수 있는 공간에서 그 칸이 공연 기물이면(벌룬 접기 포함) 1·2 → Q·E(노랑)로 부드럽게 바꾸고 유지한다.
                     // 쓸 수 없는 공간으로 가면 다시 1·2(흰색). 발동 가능 여부는 칸 불투명도로만 보인다.
                     InventorySlotKeyLabel.For(view)?.Show(data[i].KeyLabel, i==0 ? firstUse : secondUse, i==0 ? firstUseKey : secondUseKey);
@@ -250,7 +254,7 @@ namespace CurtainCall.UI.SceneIntegration
         void OnDisable()
         {
             if (Current == this) Current = null;
-            slotTooltip.Hide(true);
+            slotTooltip.Reset();
             if (group != null) group.alpha = 0;
             if (slots != null) slots.SetContext(false);
         }

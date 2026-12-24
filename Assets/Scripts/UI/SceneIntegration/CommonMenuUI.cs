@@ -66,6 +66,7 @@ namespace CurtainCall.UI.SceneIntegration
         {
             Current = this; contextHandle = CurrentScene.handle;
             panels = menu.GetComponentsInChildren<CurtainCallPanelView>(true);
+            TicketWindows.Menu(menu.transform);
             UiButtonSound.Bind(menu.transform);
             InputGate.AddReleaseKeys(Key.Escape);
             menu.OnSettingsRequested.AddListener(OpenMenuSettings);

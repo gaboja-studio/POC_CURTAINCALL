@@ -43,6 +43,9 @@ namespace CurtainCall.WaitingRoom
                 if (item.View != null) labels.Add(new ShopWorldLabel(item.View.transform, item.Delivery.ItemName, Vector3.up * (itemSize + .12f)));
         }
 
+        public static string FocusedItem(Transform target) =>
+            ShopReach.Focused is Item i && i.VisualRoot == target ? i.Delivery.ItemId : null;
+
         readonly Dictionary<int, Item> shown = new();
         readonly List<int> stale = new();
         WaitingRoomShop shop;

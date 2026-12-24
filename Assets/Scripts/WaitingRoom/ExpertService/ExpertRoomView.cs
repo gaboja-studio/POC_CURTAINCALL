@@ -14,7 +14,7 @@ namespace CurtainCall.WaitingRoom
     /// - 쇠붙이 소리: 커튼이 닫혀 이용이 시작될 때와 복구가 끝날 때.
     /// - 커튼 위 표지: 오늘 담당·이용 상태("담당자 부재중" 포함).
     /// </summary>
-    public sealed class ExpertRoomView : MonoBehaviour, IShopTarget, IShopPresentation
+    public sealed class ExpertRoomView : MonoBehaviour, IShopTarget, IShopPresentation, IShopPresentationDetails
     {
         /// <summary>내 캐릭터를 실제로 옮긴 뒤 알린다. bool은 복귀 여부.</summary>
         public static event System.Action<ExpertRoomView, PlayerMover, bool> LocalMoved;
@@ -60,6 +60,9 @@ namespace CurtainCall.WaitingRoom
         public bool IsAvailable => ExpertService.Instance != null && ExpertService.Instance.Phase == ExpertRoomPhase.Booked && ExpertService.Instance.LocalIsBuyer
             && (NetworkPlayer.Local == null || PlayerInteraction.CanInteract(NetworkPlayer.Local));
         public string ActionLabel => IsAvailable ? WaitingRoomText.Get("expert-room.ride-lift", "신체 복구 승강기 타기") : ExpertService.Instance != null ? RefusalText(ExpertService.Instance) : WaitingRoomText.Get("expert-room.absent", "담당자 부재중");
+
+        public string HelperLabel => IsAvailable
+            ? WaitingRoomText.Format("expert-room.ride-lift-helper", "예약한 {n}개 부위 복구", ("n", ExpertService.Instance.BookedLimbs)) : "";
 
         /// <summary>그 위치(발)가 커튼 앞 F 거리 안인지.</summary>
         public bool InReach(Vector3 feet) => FlatDistance(feet) <= CommonReach;

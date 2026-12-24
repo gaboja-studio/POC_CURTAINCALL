@@ -40,6 +40,29 @@ namespace CurtainCall.UI.SceneIntegration
         int clockDay, clockPerformance;
         float clockTotal;
         bool clockInitialized;
+        WaitingRoomTicket ticket;
+        bool replacingLegacy;
+        Vector3 timerScale, fundsScale, gatherScale;
+
+        // Keep the legacy presenters bound for sound cues and consumers of their public state.
+        void SetTicketVisible(bool visible)
+        {
+            if (!visible) ticket?.Hide();
+            if (replacingLegacy == visible) return;
+            if (visible)
+            {
+                ticket ??= new WaitingRoomTicket(transform);
+                timerScale = restTimer.transform.localScale;
+                fundsScale = hud.Funds.transform.localScale;
+                gatherScale = hud.Gather.transform.localScale;
+            }
+            if (restTimer) restTimer.transform.localScale = visible ? Vector3.zero : timerScale;
+            if (hud && hud.Funds) hud.Funds.transform.localScale = visible ? Vector3.zero : fundsScale;
+            if (hud && hud.Gather) hud.Gather.transform.localScale = visible ? Vector3.zero : gatherScale;
+            replacingLegacy = visible;
+        }
+
+        void OnDestroy() => ticket?.Dispose();
         WaitingRoomUiBinding observedDeathSpace;
         readonly Dictionary<NetworkPlayer,bool> observedDeaths = new();
         readonly List<string> newDeaths = new();
@@ -47,7 +70,7 @@ namespace CurtainCall.UI.SceneIntegration
         /// <summary>이전 하루 시계의 직렬화 참조. 호환용으로 보존하며 실제 표시에서는 비활성화한다.</summary>
         public DayClockView DayClockDisplay => dayClock;
         public RestTimerView RestTimerDisplay => restTimer;
-        public float TimerBannerTop => restTimer != null && ((RectTransform)restTimer.transform).anchorMin.x == .5f
+        public float TimerBannerTop => replacingLegacy ? 123f : restTimer != null && ((RectTransform)restTimer.transform).anchorMin.x == .5f
             ? -((RectTransform)restTimer.transform).anchoredPosition.y + ((RectTransform)restTimer.transform).rect.height + 16f : 0f;
 
         public void Configure(BackstageHUDView view, CaptionView caption, SystemNotificationsView messages, CommonIconCatalog catalog)
@@ -64,10 +87,11 @@ namespace CurtainCall.UI.SceneIntegration
             AttachAnnouncer(active ? space.Announcer : null);
             AttachCarry(active ? PropCarry.Instance : null);
             AttachOthers(active ? WaitingRoomShop.Instance : null, active ? ExplorationState.Instance : null);
-            if (hud == null) return;
+            if (hud == null) { SetTicketVisible(false); return; }
             if (dayClock != null) dayClock.gameObject.SetActive(false);
             if (!active)
             {
+                SetTicketVisible(false);
                 hud.SetContext(false, false, false, false);
                 if (dayClock != null) dayClock.Hide();
                 if (restTimer != null) restTimer.Hide();
@@ -81,7 +105,7 @@ namespace CurtainCall.UI.SceneIntegration
                 WaitingRoomHudProfile.Emit(WaitingRoomHudProfile.Current.nightBegins,transform,WaitingRoomText.Get("banner.night-title","밤 정비"),
                     state.Timer==RestTimerState.Unlimited ? WaitingRoomText.Get("banner.night-unlimited","대기실 문이 잠겼습니다 · 제한 시간 없음") : WaitingRoomText.Get("banner.night-timed","대기실 문이 잠겼습니다 · 정비 시간 시작"),announcementSeconds);
             wasActive = true; lastPhase = state.Phase;
-            // 기존 두 W1은 숨기고 v2.8 남은 시간/무한대 타이머만 표시한다.
+            // 기존 타이머는 경보와 시간 상태를 유지하고, 화면 표시는 입장권으로 대체한다.
             hud.SetContext(true, false, rest && space.LocalInGatherArea, true);
             var rules = GameSettings.Base.Run;
             if (!clockInitialized || clockPhase != state.Phase || clockRest != state.Rest
@@ -91,7 +115,9 @@ namespace CurtainCall.UI.SceneIntegration
                 clockPhase = state.Phase; clockRest = state.Rest; clockDay = state.Day; clockPerformance = state.PerformanceIndex;
                 clockInitialized = true;
             }
-            if (EnsureRestTimer()) { ArrangeTimerLayout(); restTimer.Show(state, clockTotal); }
+            bool hasTimer = EnsureRestTimer();
+            SetTicketVisible(hasTimer && !SceneCurtainTransition.IsActive);
+            if (hasTimer) { ArrangeTimerLayout(); restTimer.Show(state, clockTotal); }
             var rewards = PerformanceRewards.Instance;
             if (rewards == null || rewards.State == null) { hud.Funds.SetUnavailable(); fundsReceived = false; }
             else
@@ -104,6 +130,10 @@ namespace CurtainCall.UI.SceneIntegration
             }
             if (space.Gather != null) hud.Gather.SetCounts(space.Gather.InsideCount, space.Gather.AliveCount);
             else hud.Gather.SetUnavailable();
+            if (replacingLegacy)
+                ticket.Show(state, clockTotal, space.Gather ? space.Gather.InsideCount : 0,
+                    space.Gather ? space.Gather.AliveCount : 0, fundsReceived ? lastFunds : null,
+                    Time.unscaledTime < fundsUntil);
             hud.Inventory.HideInventory(); // CommonInventoryUI owns C5 across gameplay spaces.
         }
 
@@ -231,6 +261,7 @@ namespace CurtainCall.UI.SceneIntegration
 
         void OnDisable()
         {
+            SetTicketVisible(false);
             ObserveTimer(null);
             DismissMessages();
             observedDeathSpace = null;

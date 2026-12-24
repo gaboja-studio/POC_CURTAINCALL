@@ -270,6 +270,11 @@ namespace CurtainCall.UI.SceneIntegration
                     continue;
                 }
                 float offset=0;
+                if (c.role == HudRole.Feedback || c.UpperRightEvent)
+                {
+                    float reserved = WaitingRoomTicket.FundsClearance((RectTransform)transform);
+                    if (reserved > 0) offset = Mathf.Min(0, -reserved - c.BasePosition.y - r.rect.yMax);
+                }
                 if(c.avoidPreviousLane && phase>0)
                 {
                     var predecessor=c.role switch {
@@ -290,6 +295,8 @@ namespace CurtainCall.UI.SceneIntegration
                 int lane=c.UpperRightEvent ? UpperRightEventLane : (int)c.role;
                 if(step!=0)offset+=displacement[lane];
                 var placed=c.BasePosition+Vector2.up*offset;
+                if (c.role == HudRole.SystemEvent && !c.UpperRightEvent)
+                    placed = WaitingRoomTicket.FitAnnouncement(r, placed);
                 if (c.role == HudRole.Status && CommonInventoryUI.Current is CommonInventoryUI inventory)
                     placed = inventory.PlaceStatusAboveSlots(r, placed, c.stackGap);
                 if(r.anchoredPosition!=placed) r.anchoredPosition=placed;

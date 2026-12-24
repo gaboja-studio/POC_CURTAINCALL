@@ -23,6 +23,8 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         static Component Find(string type) => Object.FindFirstObjectByType(T(type)) as Component;
         static object Call(object target, string name, params object[] args) => target.GetType().GetMethods().Single(m => m.Name == name && m.GetParameters().Length == args.Length).Invoke(target, args);
         Transform[] Highlighted => ((IEnumerable)Get(ui, "Highlighted")).Cast<Transform>().ToArray();
+        static string[] TicketTexts => GameObject.Find("InteractionTicket") is { } ticket
+            ? ticket.GetComponentsInChildren<TMP_Text>().Select(t => t.text).ToArray() : Array.Empty<string>();
         GameObject New(string name) { var go = new GameObject(name); created.Add(go); return go; }
         void Place(Vector3 position) => Call(actor, "SetStartPose", position, Quaternion.identity);
         IEnumerator Settle() { Physics.SyncTransforms(); yield return null; yield return null; }
@@ -122,20 +124,13 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 $"available={Get(phone, "IsAvailable")}, actor={actor.transform.position}, camera={camera.transform.position}, " +
                 $"blocked={T("CurtainCall.Player.InputGate").GetProperty("IsBlocked").GetValue(null)}, " +
                 $"occluders={string.Join(",", Physics.RaycastAll(camera.transform.position, (handset.center - camera.transform.position).normalized, Vector3.Distance(camera.transform.position, handset.center) - .08f, ~0, QueryTriggerInteraction.Ignore).Select(h => h.transform.name))}");
-            var prompt = (Component)Get(ui, "Prompt");
-            Assert.AreEqual(Get(phone,"ActionLabel"),prompt.transform.Find("Motion/70_ActionTMP").GetComponent<TMP_Text>().text);
-            Assert.AreEqual("F",prompt.transform.Find("Motion/60_KeyTMP").GetComponent<TMP_Text>().text);
-            var original=Resources.Load<GameObject>("Prefabs/UIs/Roles/Guide");
-            Assert.AreSame(original.transform.Find("Surface/Artwork/41_KeyFrame").GetComponent<UnityEngine.UI.Image>().sprite,
-                prompt.transform.Find("Motion/41_KeyFrame").GetComponent<UnityEngine.UI.Image>().sprite);
+            // Task-244: the waiting room shows the ticket prompt at the bottom center instead of the common prompt.
+            CollectionAssert.IsSubsetOf(new[] { "F", (string)Get(phone, "ActionLabel") }, TicketTexts);
+            Assert.AreEqual("", ((Component)Get(ui, "Prompt")).transform.Find("Motion/70_ActionTMP").GetComponent<TMP_Text>().text, "The common prompt must not overlap the ticket.");
             var appearance=phone.GetType().GetField("hud").GetValue(phone);
-            var anchor=(RectTransform)ui.GetType().GetField("promptAnchor",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
-            var before=anchor.anchoredPosition;
             appearance.GetType().GetField("availableAction").SetValue(appearance,"전화 걸기");
-            appearance.GetType().GetField("localOffset").SetValue(appearance,Vector3.up*.5f);
             yield return Settle();
-            Assert.AreEqual("전화 걸기",prompt.transform.Find("Motion/70_ActionTMP").GetComponent<TMP_Text>().text);
-            Assert.Greater((anchor.anchoredPosition-before).magnitude,1f);
+            CollectionAssert.Contains(TicketTexts, "전화 걸기");
             Assert.AreSame(phone, T("CurtainCall.WaitingRoom.ShopReach").GetProperty("Focused").GetValue(null));
             // Use event time for a short F tap, even while the scene is still loading frames.
             double release = Time.realtimeSinceStartupAsDouble;
@@ -193,9 +188,8 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             camera.transform.position = label.position + new Vector3(2, 1, 0); camera.transform.LookAt(label);
             yield return Settle();
             Assert.AreEqual(true, Get(view, "IsVisible"));
-            var promptText = ((Component)Get(ui, "Prompt")).GetComponentsInChildren<TMP_Text>(true);
-            Assert.IsTrue(promptText.Any(t => t.text.Contains("#") && t.text.Contains("주문")),
-                "Order details belong in C6's helper line. Actual: " + string.Join(" | ", promptText.Select(t => t.text)));
+            Assert.IsTrue(TicketTexts.Any(t => t.Contains("#") && t.Contains("주문")),
+                "Order details belong in the ticket's helper line. Actual: " + string.Join(" | ", TicketTexts));
             camera.transform.rotation = Quaternion.Euler(0, 180, 0); yield return Settle();
             Assert.AreEqual(false, Get(view, "IsVisible"));
             camera.transform.LookAt(label);

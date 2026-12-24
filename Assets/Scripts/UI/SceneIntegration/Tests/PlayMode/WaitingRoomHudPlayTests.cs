@@ -51,9 +51,25 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             yield return null;
             Assert.IsTrue((bool)Call(campaign, "StartOfflineRun"));
             Assert.IsTrue((bool)Call(campaign, "EndIntro"));
+            if (Get(Get(campaign, "State"), "Phase").ToString() == "Rehearsal")
+                Assert.IsTrue((bool)Call(campaign, "EndRehearsal"));
             Assert.IsTrue((bool)Call(campaign, "EndPerformance"));
             yield return WaitFor(() => Find("CurtainCall.UI.SceneIntegration.CommonWaitingRoomUI") != null);
             ui = Find("CurtainCall.UI.SceneIntegration.CommonWaitingRoomUI");
+            if (Get(Get(campaign, "State"), "Timer").ToString() == "WaitingForExit")
+                Call(campaign, "NotifyTutorialDone");
+            yield return WaitFor(() => ui.transform.Find("WaitingRoomTicket") is Transform root && root.gameObject.activeInHierarchy);
+            var spawn = Find("CurtainCall.Network.PlayerSync.PlayerSpawnPoints");
+            object[] pose = { 0, Vector3.zero, Quaternion.identity };
+            Assert.IsTrue((bool)Call(spawn, "TryGetSlotPose", pose));
+            var position = (Vector3)pose[1];
+            var rotation = (Quaternion)pose[2];
+            Call(actor, "SetStartPose", position, rotation);
+            // The offline test actors have no network camera rig. Use the scene camera at eye level.
+            foreach (var driver in Camera.main.GetComponents<Behaviour>())
+                if (driver.GetType().Name == "CinemachineBrain") driver.enabled = false;
+            Camera.main.transform.SetPositionAndRotation(position + Vector3.up * 1.55f, rotation);
+            yield return new WaitForSecondsRealtime(.5f);
             yield return null;
         }
 
@@ -87,8 +103,11 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                     var icon = (UnityEngine.UI.Image)Private(slot, "itemIcon");
                     Assert.AreEqual(i < heldCount, icon.enabled);
                     if (i < heldCount) Assert.IsNotNull(icon.sprite);
-                    Assert.AreEqual(i < heldCount ? "1" : "", ((TMP_Text)Private(slot, "quantityText")).text);
-                    Assert.AreEqual(i < heldCount && i == selectedIndex, ((UnityEngine.UI.Image)Private(slot, "selectedAccent")).enabled);
+                    Assert.AreEqual(string.Empty, ((TMP_Text)Private(slot, "quantityText")).text);
+                    var frame = ((Component)slot).transform.Find("TicketFrame").GetComponent<UnityEngine.UI.RawImage>();
+                    Assert.IsTrue(frame.isActiveAndEnabled);
+                    Assert.IsNotNull(frame.texture);
+                    Assert.AreEqual(i < heldCount && i == selectedIndex, frame.texture.name == "held");
                 }
                 Assert.AreEqual(label, ((TMP_Text)Get(inventoryUi, "selectedLabel")).text);
             }
@@ -97,7 +116,9 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             var dayClock = Get(ui, "RestTimerDisplay");
             Assert.IsNotNull(dayClock);
             Assert.AreEqual(true, Get(dayClock, "IsShown"));
-            Assert.AreEqual("D-3", (string)Get(dayClock, "DayText"));
+            string dayText = (string)T("CurtainCall.UI.SceneIntegration.RestTimerView").GetMethod("FormatDay")
+                .Invoke(null, new[] { Get(Get(campaign, "State"), "Day") });
+            Assert.AreEqual(dayText, Get(dayClock, "DayText"));
             StringAssert.Contains(":", (string)Get(dayClock, "RemainingText"));
             Assert.AreEqual("Limited", Get(Get(dayClock, "Snapshot"), "mode").ToString());
             Assert.IsNotNull(((Component)dayClock).GetComponent(T("CurtainCall.UI.RestTimerV28.RestTimerView")), "제공 패키지 프리팹을 사용한다");
@@ -106,11 +127,28 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.AreEqual(true, Get(View(hud, "Funds"), "HasValidData"));
             var rewards = Find("CurtainCall.Reward.PerformanceRewards");
             StringAssert.Contains(((long)Get(rewards, "Balance")).ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Text(View(hud, "Funds")));
+            var ticket = ((Component)ui).transform.Find("WaitingRoomTicket");
+            Assert.IsTrue(ticket.gameObject.activeInHierarchy);
+            Assert.AreEqual(dayText, Text(ticket.Find("stub/ClosingDay")));
+            Assert.AreEqual(Get(dayClock, "RemainingText"), Text(ticket.Find("stub/Time")));
+            Assert.AreEqual(((long)Get(rewards, "Balance")).ToString("N0", System.Globalization.CultureInfo.InvariantCulture),
+                Text(ticket.Find("funds/Balance")));
             Assert.AreEqual("Running", Get(Get(campaign, "State"), "Timer").ToString(), "M2: 쉬는 시간 시작부터 흐른다");
             Assert.IsNull(GameObject.Find("ExplorationTimerCanvas"));
             Assert.IsNull(Find("CurtainCall.WaitingRoom.SharedFundsView"));
             yield return new WaitForSecondsRealtime(.2f);
+            System.IO.Directory.CreateDirectory(".harness/local");
             ScreenCapture.CaptureScreenshot(System.IO.Path.GetFullPath(".harness/local/resttimer-day.png"));
+            yield return null;
+            var manager = T("CurtainCall.UI.SceneIntegration.HudUIManager").GetProperty("Current").GetValue(null);
+            var feedback = (Component)Call(manager, "ShowFeedback", "공동 자금이 감소했습니다", ui.transform, "구매 완료", (float?)2f);
+            yield return new WaitForSecondsRealtime(.35f);
+            var fundsBounds = new Vector3[4];
+            var feedbackBounds = new Vector3[4];
+            ((RectTransform)ticket.Find("funds")).GetWorldCorners(fundsBounds);
+            ((RectTransform)feedback.transform).GetWorldCorners(feedbackBounds);
+            ScreenCapture.CaptureScreenshot(System.IO.Path.GetFullPath(".harness/local/ticket-feedback.png"));
+            Assert.Less(feedbackBounds[1].y, fundsBounds[0].y, "구매 알림은 공동 자금 아래에 표시한다");
             yield return null;
             var carry = Find("CurtainCall.WaitingRoom.PropCarry");
             Assert.AreEqual(false, Get(carry, "ShowLegacyHud"));
@@ -127,6 +165,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             yield return null;
             AssertInventory(2, 0, "마술사의 머리핀");
             // 실제 소지 UI는 구형 HUD의 4초 자동 숨김 대신 계속 표시된다.
+            ScreenCapture.CaptureScreenshot(System.IO.Path.GetFullPath(".harness/local/ticket-items.png"));
             yield return new WaitForSecondsRealtime(4.1f);
             AssertInventory(2, 0, "마술사의 머리핀");
             Call(carry, "RequestSelectSlot", 1); yield return null;
@@ -151,16 +190,25 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.IsTrue((bool)Call(campaign, "NotifyAllAtStageEntrance"));
             Assert.IsTrue((bool)Call(campaign, "EndPerformance"));
             yield return null;
-            Assert.IsFalse(clock.gameObject.activeSelf, "Night must not show a countdown.");
+            Assert.IsFalse(clock.gameObject.activeSelf, "기존 W1 시계는 밤에도 숨겨야 한다.");
             var nightClock = Get(ui, "RestTimerDisplay");
             Assert.AreEqual(true, Get(nightClock, "IsShown"), "밤 정비에도 타이머를 보인다");
-            Assert.AreEqual("", Get(nightClock, "RemainingText"), "무제한은 문자열 대신 중앙 무한대 아이콘이다");
-            Assert.AreEqual(true, Get(Get(nightClock, "View"), "InfinityVisible"));
-            Assert.AreEqual("Unlimited", Get(Get(nightClock, "Snapshot"), "mode").ToString());
+            yield return WaitFor(() => Get(Get(nightClock, "Snapshot"), "timeOfDay").ToString() == "Night");
+            if (Get(Get(campaign, "State"), "Timer").ToString() == "WaitingForExit")
+            {
+                Assert.AreEqual("밤 정비", Text(ui.transform.Find("WaitingRoomTicket/stub/Time")));
+                Assert.AreEqual("안내 진행 중", Text(ui.transform.Find("WaitingRoomTicket/stub/Phase")));
+                Call(campaign, "NotifyTutorialDone");
+            }
+            bool unlimited = Get(Get(campaign, "State"), "Timer").ToString() == "Unlimited";
+            yield return WaitFor(() => Get(Get(nightClock, "Snapshot"), "mode").ToString() == (unlimited ? "Unlimited" : "Limited"));
             Assert.AreEqual("Night", Get(Get(nightClock, "Snapshot"), "timeOfDay").ToString());
             var nightBanner = (RectTransform)View(Private(ui, "notifications"), "Banner").transform;
             var timerBounds = new Vector3[4]; var bannerBounds = new Vector3[4];
-            ((RectTransform)((Component)nightClock).transform).GetWorldCorners(timerBounds);
+            var stub = (RectTransform)((Component)ui).transform.Find("WaitingRoomTicket/stub");
+            Assert.AreEqual(unlimited ? "밤 정비" : (string)Get(nightClock, "RemainingText"), Text(stub.Find("Time")));
+            Assert.AreEqual("취침 준비", Text(stub.Find("Phase")));
+            stub.GetWorldCorners(timerBounds);
             nightBanner.GetWorldCorners(bannerBounds);
             Assert.IsTrue(bannerBounds[0].x > timerBounds[2].x || bannerBounds[2].x < timerBounds[0].x
                 || bannerBounds[1].y < timerBounds[0].y || bannerBounds[0].y > timerBounds[2].y,
@@ -178,16 +226,23 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             var announcer = Find("CurtainCall.WaitingRoom.ExplorationTimerAnnouncer");
             announcer.GetType().GetMethod("Raise", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(announcer, new object[] {30, false});
             yield return new WaitForSecondsRealtime(.3f);
-            // 탐색 방송/소집 경보는 현재 캡션(C7)이 아니라 공통 알림 배너(C8)로 전달된다.
-            var banner = View(Private(ui, "notifications"), "Banner");
-            Assert.AreEqual(true, Get(banner, "IsVisible"));
-            StringAssert.Contains("방송", Text(banner));
-            StringAssert.Contains("공연 30초 전입니다", Text(banner));
+            yield return WaitFor(() => View(ui, "CurrentBroadcast").gameObject.activeInHierarchy);
+            yield return new WaitForSecondsRealtime(.3f);
+            var banner = View(ui, "CurrentBroadcast");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.GetFullPath(".harness/local/ticket-announcement.png"));
+            Assert.AreEqual(true, banner.gameObject.activeInHierarchy);
+            var ticketBounds = new Vector3[4];
+            var noticeBounds = new Vector3[4];
+            ((RectTransform)ui.transform.Find("WaitingRoomTicket/stub")).GetWorldCorners(ticketBounds);
+            ((RectTransform)banner.transform).GetWorldCorners(noticeBounds);
+            Assert.IsTrue(noticeBounds[0].x > ticketBounds[2].x || noticeBounds[1].y < ticketBounds[0].y,
+                "공연 안내와 입장권이 겹치면 안 된다.");
+            StringAssert.Contains("30초", Text(banner));
             announcer.GetType().GetMethod("Raise", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(announcer, new object[] {60, true});
             yield return new WaitForSecondsRealtime(.3f);
-            Assert.AreEqual(true, Get(banner, "IsVisible"));
-            StringAssert.Contains("소집 경보", Text(banner));
-            StringAssert.Contains("무대 입구로 모이세요", Text(banner));
+            yield return WaitFor(() => View(ui, "CurrentBroadcast").gameObject.activeInHierarchy);
+            banner = View(ui, "CurrentBroadcast");
+            StringAssert.Contains("1분", Text(banner));
             // 소집 종소리는 사운드 카탈로그의 UI-104 큐로 재생한다(임시 합성음 대체).
             var catalog = Resources.Load<ScriptableObject>("Settings/Sound/SoundCatalog");
             Assert.IsNotNull(catalog, "Recall bell cue catalog is missing.");
@@ -204,9 +259,9 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.AreEqual(1, Object.FindObjectsByType(T("CurtainCall.UI.SceneIntegration.CommonInventoryUI"), FindObjectsSortMode.None).Length);
             announcer.GetType().GetMethod("Raise", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(announcer, new object[] {30, false});
             yield return new WaitForSecondsRealtime(.3f);
-            var registeredBanner = View(Private(registeredUi, "notifications"), "Banner");
-            Assert.AreEqual(true, Get(registeredBanner, "IsVisible"));
-            StringAssert.Contains("공연 30초 전입니다", Text(registeredBanner));
+            var registeredBanner = View(registeredUi, "CurrentBroadcast");
+            Assert.AreEqual(true, registeredBanner.gameObject.activeInHierarchy);
+            StringAssert.Contains("30초", Text(registeredBanner));
         }
 
         [UnityTearDown]
@@ -222,7 +277,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             if (actor != null) Object.Destroy(actor.gameObject);
             if (other != null) Object.Destroy(other.gameObject);
             yield return null;
-            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Start_Lobby/Start.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/InGame/Start.unity", new LoadSceneParameters(LoadSceneMode.Single));
         }
     }
 }

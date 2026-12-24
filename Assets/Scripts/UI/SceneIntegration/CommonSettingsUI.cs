@@ -75,6 +75,7 @@ namespace CurtainCall.UI.SceneIntegration
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f; scaler.referencePixelsPerUnit = 100;
             var instance = Instantiate(prefab, root.transform, false); instance.name = "C14_SettingsV2";
+            TicketWindows.Settings((RectTransform)instance.transform);
             view = instance.GetComponent<V2View>(); view.IsExternallyRoutedCancel = true;
             view.ApplyRequested += Apply;
             view.ActionRequested += HandleAction;

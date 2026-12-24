@@ -19,7 +19,7 @@ namespace CurtainCall.UI.SceneIntegration
     /// - 창 제목은 프리팹의 제목 TMP에 적힌 글을 그대로 쓴다(인스펙터·프리팹에서 고침).
     /// - 바뀌는 문구·아이콘 키는 <see cref="ShopUiTexts"/> 에셋, 기물 이름·설명·가격은 기물 목록(ItemCatalog)에서 온다.
     /// </summary>
-    public sealed class WaitingRoomShopUI : MonoBehaviour
+    public sealed partial class WaitingRoomShopUI : MonoBehaviour
     {
         // 2026-11-26 M3 피드백: 장부 탭을 없애고 기물을 '탐색'·'공연'으로 나눠 판다. 상점 키트는 탭이 3칸(Items/Services/Ledger) 고정이라
         // 칸 이름은 그대로 두고 용도만 바꾼다. 탭 글자는 상점 프리팹(00~02_Tab)에서 탐색/공연/서비스로 적는다.
@@ -68,7 +68,7 @@ namespace CurtainCall.UI.SceneIntegration
             var room = CommonUiSceneLoader.CurrentWaitingRoom;
             if (phone != null && (room == null || phone.gameObject.scene != room.gameObject.scene))
             {
-                phone.SetOpen(false);
+                CloseTicket(); phone.SetOpen(false);
                 view.Hide();
                 phone = null;
             }
@@ -81,7 +81,7 @@ namespace CurtainCall.UI.SceneIntegration
                 EnsureEvents();
                 session = Guid.NewGuid().ToString("N"); revision = 0; fingerprint = null;
                 medicalDefaultPending = true;
-                view.Open(Build());
+                ticketModel=Build(); view.Open(ticketModel, false);
                 ObserveSelection(false);
                 ApplyFonts();
             }
@@ -95,7 +95,7 @@ namespace CurtainCall.UI.SceneIntegration
             string key = model.GetContext(ExplorationTab) + model.GetContext(PerformanceTab) + model.GetContext(ServiceTab) + string.Join("|", model.Entries.Select(e =>
                 e.Id + e.IconKey + e.Title + e.Subtitle + e.PriceText + e.Description + e.UnavailableReason + e.StatusText + e.Available));
             if (fingerprint == key) return;
-            fingerprint = key; view.SetPresentation(model); ObserveSelection(false); ApplyFonts();
+            fingerprint = key; ticketModel=model; view.SetPresentation(model); ObserveSelection(false); ApplyFonts();
         }
         void ObserveSelection(bool playSound)
         {
@@ -254,6 +254,7 @@ namespace CurtainCall.UI.SceneIntegration
             bool displayed = ok ? view.AcceptAction(request, text, Build()) : view.RejectAction(request, text);
             if (displayed)
             {
+                NotifyTicket(text);
                 SoundManager.Play(ok ? SoundSituations.ShopAccepted : SoundSituations.ShopRejected);
                 ObserveSelection(false);
             }
@@ -261,6 +262,7 @@ namespace CurtainCall.UI.SceneIntegration
         }
         void Closed()
         {
+            CloseTicket();
             pending = null; requestId = null;
             if (phone != null) phone.SetOpen(false);
         }
