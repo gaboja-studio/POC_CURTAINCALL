@@ -14,6 +14,7 @@ namespace CurtainCall.BackStage
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         const string TourPath = "Assets/Scenes/Tests/BackstageRework/FoundryTour/FoundryTour.unity";
+        const string StuntPath = "Assets/Scenes/Tests/BackstageRework/IndustrialStunts/IndustrialStunts.unity";
         CinemachineBrain brain;
         Pose previous;
         bool flying;
@@ -23,7 +24,7 @@ namespace CurtainCall.BackStage
         void Update()
         {
             var current = gameObject.scene;
-            if (!Application.isFocused || current.path != TourPath || current != SceneManager.GetActiveScene())
+            if (!Application.isFocused || current.path != TourPath && current.path != StuntPath || current != SceneManager.GetActiveScene())
             {
                 Restore();
                 return;
