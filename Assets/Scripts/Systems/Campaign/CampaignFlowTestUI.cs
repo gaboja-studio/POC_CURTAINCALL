@@ -60,7 +60,7 @@ namespace CurtainCall.Campaign
             var rules = GameSettings.Base.Run;
             GUILayout.Label("런 진행 테스트 — 쉬는 시간 타이머는 시작부터 흐름(M2)");
             GUILayout.Label($"판정: {(_run.IsOfflineRun ? "오프라인" : _run.HasAuthority ? "호스트" : "받는 쪽")}");
-            GUILayout.Label($"세대 {s.Generation} · {s.Day}일차 / {rules.DayCount}일 · {CampaignRun.Describe(s)}");
+            GUILayout.Label($"세대 {s.Generation} · {s.Day}일차 / 생존 {s.SurvivalDeadlineDay}일차까지 · {CampaignRun.Describe(s)}");
 
             if (s.Phase == CampaignPhase.RestTime || s.Phase == CampaignPhase.Escape)
                 GUILayout.Label($"타이머: {TimerText(s)}{(s.AlarmRaised ? "  ⚠ 소집 경보" : "")}");

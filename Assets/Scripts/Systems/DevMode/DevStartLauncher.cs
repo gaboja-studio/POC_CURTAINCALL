@@ -215,15 +215,14 @@ namespace CurtainCall.Dev
             GUILayout.Space(10);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("◀", button, GUILayout.Width(48))) day = Mathf.Max(1, day - 1);
-            GUILayout.Label($"{day}일차" + (day > GameSettings.Base.Run.DayCount ? " (마지막 아침)" : ""), heading);
-            if (GUILayout.Button("▶", button, GUILayout.Width(48))) day = Mathf.Min(GameSettings.Base.Run.DayCount + 1, day + 1);
+            GUILayout.Label($"{day}일차", heading);
+            if (GUILayout.Button("▶", button, GUILayout.Width(48))) day = Mathf.Min(RunStartPoint.MaxDebugDay, day + 1);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             for (int i = 0; i < Phases.Length; i++)
             {
                 var candidate = (RunStartPhase)i;
-                GUI.enabled = enabled && !IsBusy && (day <= GameSettings.Base.Run.DayCount || candidate == RunStartPhase.Morning || candidate == RunStartPhase.Escape)
-                    && (day > 1 || candidate != RunStartPhase.Morning) && (day == 1 || candidate != RunStartPhase.Rehearsal);
+                GUI.enabled = enabled && !IsBusy && (day > 1 || candidate != RunStartPhase.Morning) && (day == 1 || candidate != RunStartPhase.Rehearsal);
                 if (GUILayout.Toggle(phase == candidate, Phases[i], button)) phase = candidate;
             }
             GUILayout.EndHorizontal();
@@ -234,13 +233,12 @@ namespace CurtainCall.Dev
             PreservePerformanceClears = GUILayout.Toggle(PreservePerformanceClears, " 공연 클리어 이력 유지");
             GUILayout.Label($"대기실 대상: {GameSettings.Base.SpaceTransition.WaitingRoomScene}", label);
             PreserveWaitingRoomUnlocks = GUILayout.Toggle(PreserveWaitingRoomUnlocks, " 대기실 해금 유지");
-            if (day > GameSettings.Base.Run.DayCount && phase != RunStartPhase.Escape) phase = RunStartPhase.Morning;
-            else if (day == 1 && phase == RunStartPhase.Morning) phase = RunStartPhase.Performance;
+            if (day == 1 && phase == RunStartPhase.Morning) phase = RunStartPhase.Performance;
             else if (day != 1 && phase == RunStartPhase.Rehearsal) phase = RunStartPhase.Performance;
             if (phase == RunStartPhase.Morning || phase == RunStartPhase.Rehearsal) slot = 0;
             if (phase == RunStartPhase.Escape) GUILayout.Label("탈출로 출발점에서 바로 시작합니다(대기실 합류·로딩 생략). 사망하면 1초 뒤 출발점에서 다시 시작합니다.", label);
             if (phase == RunStartPhase.Rehearsal) GUILayout.Label("대기실 연습실의 최초 리허설부터 시작합니다. 끝나면 무대 입구 통로에 모여 1일차 첫 공연으로 갑니다.", label);
-            bool chooseContent = phase != RunStartPhase.Night && phase != RunStartPhase.Escape && phase != RunStartPhase.Rehearsal && day <= GameSettings.Base.Run.DayCount;
+            bool chooseContent = phase != RunStartPhase.Night && phase != RunStartPhase.Escape && phase != RunStartPhase.Rehearsal;
             if (chooseContent)
             {
                 int minSlot = phase == RunStartPhase.Between ? 1 : 0;

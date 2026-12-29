@@ -1,5 +1,6 @@
 using System.Reflection;
 using CurtainCall.Campaign;
+using CurtainCall.Dev;
 using CurtainCall.Settings;
 using NUnit.Framework;
 using Unity.Collections;
@@ -158,6 +159,64 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
             run.UpdatePerformanceSurvival(total, players);
         }
 
+        [TestCase(2, 90, 130, 170, 210)]
+        [TestCase(3, 130, 190, 250, 310)]
+        [TestCase(4, 170, 250, 330, 410)]
+        public void SurvivalQuota_PassesFourWindowsAtIncreasingTargets(
+            int players, long first, long second, long third, long fourth)
+        {
+            ConfigureQuotaSchedule(8);
+            var run = Start(1, RunStartPhase.Night);
+            run.UpdatePerformanceSurvival(0, players);
+            long total = 0;
+            int deadline = 2;
+            foreach (long goal in new[] { first, second, third, fourth })
+            {
+                Assert.AreEqual(deadline, run.Snapshot.SurvivalDeadlineDay);
+                Assert.AreEqual(goal, run.Snapshot.SurvivalGoal);
+                Assert.Zero(run.Snapshot.SurvivalCredit);
+                total += goal;
+                AdvanceQuotaDay(run, deadline + 1, total, players);
+                Assert.AreNotEqual(CampaignPhase.Ending, run.Snapshot.Phase);
+                Assert.AreEqual(total, run.Snapshot.SurvivalPointsAtStart);
+                deadline += 2;
+            }
+            Assert.AreEqual(10, run.Snapshot.SurvivalDeadlineDay);
+            Assert.AreEqual(players * 4 * 30 + 10, run.Snapshot.SurvivalGoal);
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void SurvivalQuota_DefaultLengthNeedsTenExtraAndExtendsBeyondConfiguredDayCount(int players)
+        {
+            ConfigureQuotaSchedule(3);
+            long basePay = players * 4 * 10;
+            var run = Start(1, RunStartPhase.Night);
+            run.UpdatePerformanceSurvival(0, players);
+            AdvanceQuotaDay(run, 3, basePay, players);
+            Assert.AreEqual(RunEndReason.PerformanceQuotaMissed, run.Snapshot.LastEnd);
+
+            run = Start(1, RunStartPhase.Night);
+            run.UpdatePerformanceSurvival(0, players);
+            AdvanceQuotaDay(run, 3, basePay + 10, players);
+            Assert.AreNotEqual(CampaignPhase.Ending, run.Snapshot.Phase);
+            Assert.AreEqual(4, run.Snapshot.SurvivalDeadlineDay);
+            Assert.AreEqual(players * 4 * 15 + 10, run.Snapshot.SurvivalGoal);
+            Assert.Zero(run.Snapshot.SurvivalCredit);
+        }
+
+        void ConfigureQuotaSchedule(int days)
+        {
+            Set(rules, "dayCount", days);
+            Set(rules, "performancesPerDay", 2);
+            Set(rules, "performanceSurvivalIntervalDays", 2);
+            Set(rules, "performanceMinimumAllowance", 10);
+            Set(rules, "survivalFirstGoalBonus", 10);
+            Set(rules, "survivalIncreasePerMemberPerShow", 5);
+            Set(rules, "survivalCarryPercent", 25);
+        }
+
         [Test]
         public void LegacyDurationsMigrateWithoutLosingTuning()
         {
@@ -211,32 +270,34 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
         }
 
         [Test]
-        public void FinalMorningUnlimitedStillAllowsEscapeButNotStageGathering()
+        public void FourthMorningUnlimitedStillAllowsStageGatheringAndEscape()
         {
             Configure(rules.MorningRest, true, 1f);
             var run = Start(rules.DayCount + 1, RunStartPhase.Morning);
-            Assert.IsTrue(run.Snapshot.IsFinalMorning);
+            Assert.IsFalse(run.Snapshot.IsFinalMorning);
             Assert.IsFalse(run.Tick(float.MaxValue));
-            Assert.IsFalse(run.NotifyAllAtStageEntrance());
+            Assert.IsTrue(run.NotifyAllAtStageEntrance());
+            Assert.AreEqual(CampaignPhase.Performance, run.Snapshot.Phase);
+            run = Start(rules.DayCount + 1, RunStartPhase.Morning);
             Assert.AreEqual(RestTimerState.Unlimited, run.Snapshot.Timer);
             Assert.IsTrue(run.StartEscape());
         }
 
         [Test]
-        public void FinalMorningSupportsConfiguredSafetyAndResumesItsDeadline()
+        public void FourthMorningSupportsConfiguredSafetyAndContinuesToPerformance()
         {
-            // 2026-10-31 버그: 생활 구역에 머물면 마지막 아침 타이머가 멈춰 4일차 아침에서 런이 끝나지 않았다.
             Configure(rules.MorningRest, false, 300f);
             var run = Start(rules.DayCount + 1, RunStartPhase.Morning);
-            Assert.IsTrue(run.Snapshot.IsFinalMorning);
+            Assert.IsFalse(run.Snapshot.IsFinalMorning);
             int generation = run.Snapshot.Generation;
             run.SetRestTimerPaused(true);
             Assert.AreEqual(RestTimerState.Stopped, run.Snapshot.Timer);
             Assert.IsFalse(run.Tick(301f));
             Assert.IsTrue(run.SetRestTimerPaused(false));
             Assert.IsTrue(run.Tick(301f));
-            Assert.AreEqual(generation + 1, run.Snapshot.Generation, "기한이 끝나면 런 실패 → 세대 교체");
-            Assert.AreEqual(RunEndReason.Deadline, run.Snapshot.LastEnd);
+            Assert.AreEqual(CampaignPhase.Performance, run.Snapshot.Phase);
+            Assert.AreEqual(generation, run.Snapshot.Generation);
+            Assert.AreEqual(RunEndReason.None, run.Snapshot.LastEnd);
         }
 
         [Test]
@@ -402,10 +463,71 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
             Assert.AreEqual(RestKind.Morning, run.Snapshot.Rest);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DebugNightAdvance_UsesRealSurvivalQuotaOnNextMorning(bool passes)
+        {
+            var run = new RunState(false, true);
+            Assert.IsTrue(run.DebugStartAt(new RunStartPoint(2, RunStartPhase.Night, 0, "Tightrope")));
+            run.UpdatePerformanceSurvival(0, 1);
+            long points = run.Snapshot.SurvivalGoal - (passes ? 0 : 1);
+            Assert.IsTrue(run.DebugAdvanceNightToMorning());
+            Assert.IsFalse(run.DebugAdvanceNightToMorning());
+            Assert.AreEqual(3, run.Snapshot.Day);
+            run.UpdatePerformanceSurvival(points, 1);
+            Assert.AreEqual(passes ? CampaignPhase.RestTime : CampaignPhase.Ending, run.Snapshot.Phase);
+            if (passes) Assert.AreEqual(4, run.Snapshot.SurvivalDeadlineDay);
+            else Assert.AreEqual(RunEndReason.PerformanceQuotaMissed, run.Snapshot.LastEnd);
+        }
+
+        [Test]
+        public void DevScenarioRestAndEscape_AdvanceOnlyFromExpectedPhase()
+        {
+            var run = new RunState(false, true);
+            Assert.IsTrue(run.DebugStartAt(new RunStartPoint(1, RunStartPhase.Performance, 0, "Tightrope")));
+            Assert.IsFalse(run.DebugAdvanceRestToPerformance());
+            Assert.IsTrue(run.EndPerformance());
+            Assert.AreEqual(RestKind.Guide, run.Snapshot.Rest);
+            Assert.IsTrue(run.DebugAdvanceRestToPerformance());
+            Assert.AreEqual(1, run.Snapshot.PerformanceIndex);
+            Assert.IsTrue(run.EndPerformance());
+            Assert.IsTrue(run.StartEscape());
+            Assert.AreEqual(CampaignPhase.Escape, run.Snapshot.Phase);
+            Assert.IsFalse(run.StartEscape());
+        }
+
+        [Test]
+        public void DevScenarioRejectsImpossibleActionMoment()
+        {
+            var scenario = ScriptableObject.CreateInstance<DevScenario>();
+            try
+            {
+                Assert.IsTrue(scenario.Validate(out _));
+                scenario.steps.Add(new DevScenarioStep { day = 2, moment = DevScenarioMoment.Night,
+                    action = DevScenarioAction.SetPerformanceOutcomes });
+                Assert.IsFalse(scenario.Validate(out _));
+                scenario.steps[0].moment = DevScenarioMoment.SecondPerformance;
+                Assert.IsTrue(scenario.Validate(out _));
+                Assert.IsTrue(DevScenario.Matches(new CampaignSnapshot
+                    { Phase = CampaignPhase.Performance, PerformanceIndex = 1 }, DevScenarioMoment.SecondPerformance));
+                Assert.IsFalse(DevScenario.Matches(new CampaignSnapshot
+                    { Phase = CampaignPhase.RestTime, Rest = RestKind.Morning }, DevScenarioMoment.Between));
+                scenario.startDay = 2;
+                scenario.endDay = 2;
+                scenario.startMoment = DevScenarioMoment.Night;
+                scenario.endMoment = DevScenarioMoment.Morning;
+                Assert.IsFalse(scenario.Validate(out _));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(scenario); }
+        }
+
         [Test]
         public void ExplorationLockCanBeChangedIndependentlyForEachRestKind()
         {
             var s = new CampaignSnapshot { Phase = CampaignPhase.Night };
+            Set(rules.NightMaintenance, "explorationLocked", false);
+            Set(rules.MorningRest, "explorationLocked", false);
+            Set(rules.NoonRest, "explorationLocked", false);
             Assert.IsFalse(rules.IsExplorationLocked(s));
             Set(rules.NightMaintenance, "explorationLocked", true);
             Assert.IsTrue(rules.IsExplorationLocked(s));

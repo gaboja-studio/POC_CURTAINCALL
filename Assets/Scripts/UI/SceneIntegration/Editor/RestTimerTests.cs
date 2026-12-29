@@ -12,12 +12,12 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
 {
     public sealed class RestTimerTests
     {
-        [TestCase(1, "폐막까지 3일")]
-        [TestCase(2, "폐막까지 2일")]
-        [TestCase(3, "폐막까지 1일")]
-        [TestCase(4, "폐막 당일")]
-        [TestCase(0, "폐막일 미정")]
-        [TestCase(5, "폐막 당일")]
+        [TestCase(1, "1일차")]
+        [TestCase(2, "2일차")]
+        [TestCase(3, "3일차")]
+        [TestCase(4, "4일차")]
+        [TestCase(0, "일차 미정")]
+        [TestCase(5, "5일차")]
         public void ActualDayMapsToApprovedCountdownLabel(int day, string label)
             => Assert.AreEqual(label, RestTimerView.FormatDay(day));
 
@@ -105,7 +105,7 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
                     Timer = RestTimerState.Running, TimeRemaining = 135 };
                 instance.Show(state, 180);
                 Assert.AreEqual("2:15", instance.RemainingText);
-                Assert.AreEqual("폐막까지 3일", instance.DayText);
+                Assert.AreEqual("1일차", instance.DayText);
                 Assert.AreEqual(.75f, instance.View.FillAmount);
                 Assert.AreEqual(RestTimeOfDay.Day, instance.Snapshot.timeOfDay);
                 state.Timer = RestTimerState.Unlimited;
@@ -117,7 +117,7 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
                 instance.Show(state, 60);
                 Assert.IsFalse(instance.View.InfinityVisible);
                 Assert.AreEqual("1:00", instance.RemainingText);
-                Assert.AreEqual("폐막까지 2일", instance.DayText);
+                Assert.AreEqual("2일차", instance.DayText);
                 Assert.AreEqual(1, instance.View.FillAmount);
                 var fill = instance.GetComponentsInChildren<Image>(true).Single(x => x.name == "30_Fill");
                 Assert.AreEqual(Image.FillMethod.Radial360, fill.fillMethod);

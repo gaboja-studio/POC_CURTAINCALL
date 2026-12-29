@@ -10,6 +10,20 @@ namespace CurtainCall.Dev
     {
         public bool ShowsPursuitControls => CampaignRun.Instance != null
             && PursuitDirector.IsPursuitPhase(CampaignRun.Instance.State.Phase) && CommonUiSceneLoader.CurrentWaitingRoom != null;
+
+        public bool TogglePursuitInvulnerability()
+        {
+            var director = PursuitDirector.Current;
+            if (!DevMode.Enabled || !ShowsPursuitControls || director == null || !director.CanDebug)
+            {
+                Status = "추격 무적은 대기실의 호스트/오프라인 런에서 사용할 수 있습니다.";
+                return false;
+            }
+            bool next = !director.DebugInvulnerable;
+            bool done = director.DebugSetInvulnerable(next);
+            PursuitResult(done, next ? "전원 추격 포획 방지 ON" : "전원 추격 포획 방지 OFF");
+            return done;
+        }
         void DrawPursuitCheats()
         {
             var run = CampaignRun.Instance;

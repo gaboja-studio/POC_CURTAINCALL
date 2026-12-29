@@ -292,6 +292,10 @@ namespace CurtainCall.Campaign
 
         public bool DebugResetRestTimer() => CurtainCall.Dev.DevMode.Enabled && HostDo(r => r.DebugResetRestTimer(), nameof(DebugResetRestTimer));
         public bool DebugBeginPursuit() => CurtainCall.Dev.DevMode.Enabled && HostDo(r => r.DebugBeginPursuit(), nameof(DebugBeginPursuit));
+        public bool DebugAdvanceNightToMorning() => CurtainCall.Dev.DevMode.Enabled
+            && HostDo(r => r.DebugAdvanceNightToMorning(), nameof(DebugAdvanceNightToMorning));
+        public bool DebugAdvanceRestToPerformance() => CurtainCall.Dev.DevMode.Enabled
+            && HostDo(r => r.DebugAdvanceRestToPerformance(), nameof(DebugAdvanceRestToPerformance));
 
         /// <summary>에디터/개발 빌드의 코스 전체 재시험. 방은 유지하고 새 세대 도입부터 시작한다(호스트 전용).</summary>
         public bool DebugRestartRun()
@@ -421,12 +425,9 @@ namespace CurtainCall.Campaign
                 || next.SurvivalTeamSize == 0 && !offlineRun))
             {
                 var rewards = PerformanceRewards.Instance?.State;
-                if (rewards?.Generation == next.Generation || next.Generation != previous.Generation)
-                {
-                    long points = rewards?.Generation == next.Generation ? rewards.PerformancePoints : 0;
-                    host.UpdatePerformanceSurvival(points, Players().Count);
-                    next = host.Snapshot;
-                }
+                long points = rewards?.Generation == next.Generation ? rewards.PerformancePoints : 0;
+                host.UpdatePerformanceSurvival(points, Players().Count);
+                next = host.Snapshot;
             }
             state = next;
 

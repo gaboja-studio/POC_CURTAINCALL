@@ -35,7 +35,7 @@ namespace CurtainCall.Settings.EditorTools
         static readonly string[] MainRunFields =
         {
             "performanceSurvivalIntervalDays", "performanceMinimumAllowance", "survivalFirstGoalBonus",
-            "survivalIncreasePerMemberPerShow", "survivalCarryPercent", "performancesPerDay", "dayCount"
+            "survivalIncreasePerMemberPerShow", "survivalCarryPercent", "performancesPerDay"
         };
 
         sealed class Section
@@ -157,7 +157,7 @@ namespace CurtainCall.Settings.EditorTools
                         EditorGUILayout.LabelField($"{rules.PerformanceSurvivalCredit(long.MaxValue, next):N0}점");
                     }
                 }
-                EditorGUILayout.LabelField($"현재 일정에서 점검 {rules.DayCount / rules.PerformanceSurvivalIntervalDays}회",
+                EditorGUILayout.LabelField($"생존 점검을 통과할 때마다 {rules.PerformanceSurvivalIntervalDays}일 연장 (횟수 제한 없음)",
                     EditorStyles.miniLabel);
             }
         }

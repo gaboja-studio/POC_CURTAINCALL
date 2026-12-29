@@ -80,6 +80,13 @@ namespace CurtainCall.Cameras
         void UpdateSpectating()
         {
             var local = NetworkPlayer.Local;
+#if UNITY_EDITOR
+            if (CurtainCall.Dev.DevMultiplayerAutoplay.Observing && local != null)
+            {
+                FollowAutoplayCrew(local);
+                return;
+            }
+#endif
             bool escapeCaptured = local != null && local.State == PlayerState.EscapeCaptured;
             var pursuer = CurtainCall.EscapeRoute.EscapeUnderstageChase.Current;
             var captureAnchor = escapeCaptured && pursuer != null && !pursuer.HasReleasedCaptured(local) ? pursuer.transform : null;
@@ -132,6 +139,31 @@ namespace CurtainCall.Cameras
                 SetTarget(index >= 0 ? alive[(index + direction + alive.Count) % alive.Count] : alive[direction > 0 ? 0 : alive.Count - 1]);
             lastDirection = direction;
         }
+
+#if UNITY_EDITOR
+        int lastAutoplaySwitchFrame = -1;
+
+        void FollowAutoplayCrew(NetworkPlayer local)
+        {
+            EscapeCaptureAnchor = null;
+            CollectAlive(local);
+            if (local.State == PlayerState.Normal && !CurtainCall.Reward.PerformanceRewards.IsFinishedSpectator(local))
+                alive.Insert(0, local);
+            if (alive.Count == 0) { Stop(local); return; }
+            if (!IsSpectating) spectateStartedAt = Time.time;
+            IsSpectating = true;
+            director?.ResumeFromDeathView();
+            if (!alive.Contains(Target)) SetTarget(alive.Count > 1 && alive[0] == local ? alive[1] : alive[0]);
+            var keys = UnityEngine.InputSystem.Keyboard.current;
+            if (keys == null || InputGate.IsBlocked || lastAutoplaySwitchFrame == Time.frameCount) return;
+            int direction = keys.dKey.wasPressedThisFrame ? 1 : keys.aKey.wasPressedThisFrame ? -1 : 0;
+            if (direction != 0 && alive.Count > 1)
+            {
+                lastAutoplaySwitchFrame = Time.frameCount;
+                SetTarget(alive[(alive.IndexOf(Target) + direction + alive.Count) % alive.Count]);
+            }
+        }
+#endif
 
         void CollectAlive(NetworkPlayer local)
         {

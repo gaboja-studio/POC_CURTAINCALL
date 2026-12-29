@@ -103,17 +103,15 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
         }
 
         [Test]
-        public void FinalMorning_HasNoPerformanceAndUsesNormalDeadlineFailure()
+        public void FourthMorning_ContinuesToPerformance()
         {
             var run = new RunState();
             run.DebugStartAt(new RunStartPoint(GameSettings.Base.Run.DayCount + 1, RunStartPhase.Morning, 0, ""));
-            Assert.IsTrue(run.Snapshot.IsFinalMorning);
-            Assert.IsEmpty(run.Snapshot.TrickId);
-            Assert.IsFalse(run.NotifyAllAtStageEntrance());
-            run.DebugSetRemaining(0);
-            run.Tick(.1f);
+            Assert.IsFalse(run.Snapshot.IsFinalMorning);
+            Assert.IsNotEmpty(run.Snapshot.TrickId);
+            Assert.IsTrue(run.NotifyAllAtStageEntrance());
             Assert.AreEqual(CampaignPhase.Performance, run.Snapshot.Phase);
-            Assert.AreEqual(RunEndReason.Deadline, run.Snapshot.LastEnd);
+            Assert.AreEqual(RunEndReason.None, run.Snapshot.LastEnd);
         }
 
         [TestCase(1)]

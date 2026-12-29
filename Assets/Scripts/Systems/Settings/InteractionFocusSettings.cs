@@ -40,7 +40,7 @@ namespace CurtainCall.Settings
         public sealed class CrosshairSettings
         {
             [InspectorName("표시"), Tooltip("일반 조작 중 화면 정중앙에 기준점을 표시한다. 꺼도 우선순위 판정은 그대로 화면 중앙 기준이다.")]
-            public bool visible = true;
+            public bool visible;
             [InspectorName("모양"), Tooltip("점 · 십자 · 원.")]
             public CrosshairShape shape = CrosshairShape.Dot;
             [InspectorName("크기(px)"), Tooltip("1080p 기준 지름(px). 화면 높이에 비례해 커지고 작아진다.")]

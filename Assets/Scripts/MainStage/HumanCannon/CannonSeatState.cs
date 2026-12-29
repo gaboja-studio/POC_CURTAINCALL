@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace CurtainCall.HumanCannon
 {
-    public enum CannonAction : byte { Sync, Board, Launch, Cancel, Release, Land, Reset, CancelGroundBounce }
+    public enum CannonAction : byte { Sync, Board, Launch, Cancel, Release, Land, Reset, CancelGroundBounce, LandOnPiggyback }
 
     /// <summary>대포 한 자리의 호스트 판정. 입력 시점의 revision이 달라지면 오래된 요청을 버린다.</summary>
     public sealed class CannonSeatState

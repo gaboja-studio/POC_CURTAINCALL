@@ -45,13 +45,35 @@ namespace CurtainCall.EscapeRoute
         public bool IsActive => content != null && content.activeSelf;
         public bool HasArrived(ulong actor) => arrived.Contains(actor);
         public bool ExitOpen => exitSaw != null && exitSaw.DoorOpen;
-        public bool DevOpenExit(out string reason)
+        public bool DevOpenExit(out string reason, bool resolveFinale = false)
         {
             reason = "";
             if (!CurtainCall.Dev.DevMode.Enabled) reason = "Dev 모드를 켜 주세요.";
             else if (Current != this || !IsTraversalActive) reason = "탈출로 플레이 중에만 사용할 수 있습니다.";
-            else if (exitSaw == null || !exitSaw.DevOpenExit()) reason = "탈출로 준비가 끝난 뒤 호스트가 실행해 주세요.";
+            else if (exitSaw == null || !exitSaw.DevOpenExit(resolveFinale)) reason = "탈출로 준비가 끝난 뒤 호스트가 실행해 주세요.";
             return reason.Length == 0;
+        }
+
+        internal bool TryDevPlaceCrewAtArrival() => ExitOpen && TryDevPlaceCrew(arrivalArea);
+
+        internal bool TryDevPlaceCrewAtRouteStart() => TryDevPlaceCrew(EscapeRouteTimer.Current?.StartArea);
+
+        bool TryDevPlaceCrew(BoxCollider area)
+        {
+            if (!DevMode.Enabled || run == null || !run.HasAuthority || !IsTraversalActive || area == null)
+                return false;
+            var frame = area.transform;
+            var floor = area.center - Vector3.up * (area.size.y * .5f);
+            bool moved = false;
+            foreach (var player in NetworkPlayer.All)
+            {
+                if (player == null || !player.IsSpawned || player.State != PlayerState.Normal || HasArrived(player.OwnerClientId)) continue;
+                var side = Mathf.Clamp((player.Slot - 1.5f) / 4f, -.4f, .4f) * area.size.x;
+                var feet = frame.TransformPoint(floor + Vector3.right * side) + Vector3.up * .15f;
+                if (!EscapeEntrance.Contains(area, feet) || !player.ServerDevTeleport(feet, frame.rotation)) return false;
+                moved = true;
+            }
+            return moved;
         }
         public bool IsCampaign { get; private set; }
         /// <summary>추가 로드된 탈출로가 실제 진행 공간일 때만 콘텐츠 규칙을 적용한다.</summary>

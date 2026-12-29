@@ -43,6 +43,7 @@ namespace CurtainCall.Player
 
         /// <summary>이번 프레임의 입력(공통 역할 값).</summary>
         public PlayerInputFrame Current { get; private set; }
+        internal System.Func<PlayerInputFrame> DevScenarioInput { get; set; }
         /// <summary>상호작용 패널을 닫을 때도 사용자가 바꾼 공통 키 매핑을 따른다.</summary>
         public bool WasPressedThisFrame(string actionName) => commonMap?.FindAction(actionName, false)?.WasPressedThisFrame() == true;
         /// <summary>그 행동의 키를 지금 누르고 있는가(창을 띄운 동안 길게 누르기 판정용).</summary>
@@ -180,6 +181,12 @@ namespace CurtainCall.Player
             if (InputGate.IsBlocked)
             {
                 ClearPendingInput();
+                return;
+            }
+            if (DevScenarioInput != null && CurtainCall.Dev.DevMode.Enabled)
+            {
+                Current = DevScenarioInput();
+                CommonInteractionSelection.Selected(this);
                 return;
             }
             ReadInteract(Time.realtimeSinceStartupAsDouble, out bool tapped, out bool longPressed, out float holdProgress);

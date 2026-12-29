@@ -24,6 +24,7 @@ namespace CurtainCall.Cameras
             public Vector3 Forward;
             public bool FollowHeading;
             public bool FollowHeadingMotion;
+            public float AimReturnDuration;
         }
 
         [SerializeField] CameraViewSettings settings;
@@ -64,6 +65,8 @@ namespace CurtainCall.Cameras
         Vector3 transitionPosition;
         Quaternion transitionRotation;
         float transitionFov;
+        float aimReturnDuration;
+        bool easeAimTransition;
         CameraState lastOutput;
         bool hasOutput;
         float collisionDistance = -1f;
@@ -100,7 +103,8 @@ namespace CurtainCall.Cameras
         public bool IsFreeThirdPerson => freeThirdPerson && CanUseLocalView;
         /// <summary>마우스 시선 시점(1인칭·3인칭 비고정). 기본 이동 규칙이 <see cref="ViewForward"/> 기준으로 움직인다.</summary>
         public bool UsesMouseLook => (MouseLook && CanUseLocalView) || spectatorOrbit;
-        public bool HideLocalModel => IsFirstPerson && selected != null && selected.HideLocalModel;
+        public bool HideLocalModel => IsFirstPerson && selected != null && selected.HideLocalModel
+            && (!easeAimTransition || !IsBlending || IsNearLocalModel);
         public Vector3 ViewForward => CanUseLocalView ? Horizontal(MouseLook
             ? Quaternion.Euler(0f, yaw, 0f) * Vector3.forward
             : (Camera.main != null ? Camera.main.transform.forward : transform.forward)) : Vector3.zero;
@@ -111,6 +115,11 @@ namespace CurtainCall.Cameras
         public bool IsSpectatorOrbit => spectatorOrbit;
         internal void SpectatorTargetChanged() { collisionDistance = -1; transitionDuration = 0; }
         bool CanUseLocalView => local != null && local.isActiveAndEnabled && !IsDead(local);
+        bool IsBlending => transitionDuration > 0f && Time.unscaledTime - transitionStarted < transitionDuration;
+        bool IsNearLocalModel => Camera.main != null && (Camera.main.transform.position - (local.transform.position
+            + Vector3.up * (mover != null ? mover.BodyHeight * .9f : 1.6f))).sqrMagnitude < 1.44f;
+        internal bool HideModelDuringAimReturn => easeAimTransition && !IsFirstPerson && IsBlending
+            && CanUseLocalView && IsNearLocalModel;
         internal bool CanHideNearbyModel => CanUseLocalView && !IsFirstPerson && !CameraSpectator.IsSpectating && !deathView;
 
         void Awake()
@@ -173,6 +182,13 @@ namespace CurtainCall.Cameras
         }
 
         public void ReleaseView(Object source) => requests.Remove(source);
+
+        /// <summary>짧은 조준에는 화면 방향을 이어받고, 요청 해제 시 기존 시점으로 부드럽게 복귀한다.</summary>
+        internal void RequestTemporaryAimView(Object source, CameraViewPreset preset, int priority, float returnDuration)
+        {
+            if (source == null || preset == null) return;
+            requests.Set(source, new Request { Preset = preset, AimReturnDuration = returnDuration }, priority);
+        }
 
         /// <summary>037 등 조작 통합에서 사용할 차단 진입점. 현재 공간 규칙에는 의존하지 않는다.</summary>
         public void SetInputBlocked(bool blocked) => inputBlocked = blocked;
@@ -260,7 +276,7 @@ namespace CurtainCall.Cameras
             // 1인칭·3인칭 비고정은 로컬 캐릭터 기준이라 관전·소멸 중에는 후보에서 뺀다
             bool allowLocal = CanUseLocalView;
             bool found = requests.TryResolve(out var source, out var request,
-                value => IsViewAllowed(SceneManager.GetActiveScene(), value.Preset.Kind, allowLocal));
+                value => value.AimReturnDuration > 0f ? allowLocal : IsViewAllowed(SceneManager.GetActiveScene(), value.Preset.Kind, allowLocal));
             bool useSpectator = CameraSpectator.IsSpectating && !IsShowingDeathFall && SpectatorAnchor != null;
             // Corpse-local room/course requests must not frame a living spectator target.
             if (useSpectator) { found = false; source = null; request = default; }
@@ -272,6 +288,10 @@ namespace CurtainCall.Cameras
             {
                 // 마우스 시선 시점에 새로 들어올 때만 시선을 현재 화면 방향으로 맞춘다(1인칭↔비고정은 시선 이어짐)
                 bool enterFirst = (useFirst || useFree || useSpectator) && !MouseLook;
+                bool enterAim = useFirst && request.AimReturnDuration > 0f;
+                float returningFromAim = allowLocal && !useSpectator ? aimReturnDuration : 0f;
+                aimReturnDuration = enterAim ? request.AimReturnDuration : 0f;
+                easeAimTransition = enterAim || returningFromAim > 0f;
                 winner = source;
                 followedHeading = Vector3.zero;
                 headingTurnDelta = headingTurnApplied = 0f;
@@ -281,7 +301,7 @@ namespace CurtainCall.Cameras
                 freeThirdPerson = useFree;
                 spectatorOrbit = useSpectator;
                 transitionStarted = Time.unscaledTime;
-                transitionDuration = hasOutput ? Mathf.Max(0f, preset.TransitionDuration) : 0f;
+                transitionDuration = hasOutput ? Mathf.Max(returningFromAim, preset.TransitionDuration) : 0f;
                 if (useSpectator && CameraSpectator.Target == null) transitionDuration = 0;
                 if (hasOutput)
                 {
@@ -300,6 +320,12 @@ namespace CurtainCall.Cameras
                     pitch = useSpectator && CameraSpectator.Target == null && hasDeathOutput
                         ? Mathf.DeltaAngle(0, deathOutput.GetFinalOrientation().eulerAngles.x) : 0f;
                     AcquireCursor();
+                }
+                if (enterAim && hasOutput)
+                {
+                    Vector3 angles = transitionRotation.eulerAngles;
+                    yaw = angles.y;
+                    pitch = Mathf.DeltaAngle(0f, angles.x);
                 }
                 if (!MouseLook && !preserveCursorInFixedView) ReleaseCursor();
             }
@@ -396,6 +422,7 @@ namespace CurtainCall.Cameras
                 float t = Mathf.Clamp01((Time.unscaledTime - transitionStarted) / transitionDuration);
                 if (t < 1f)
                 {
+                    if (easeAimTransition) t = Mathf.SmoothStep(0f, 1f, t);
                     SetPose(ref state, Vector3.Lerp(transitionPosition, state.GetFinalPosition(), t),
                         Quaternion.Slerp(transitionRotation, state.GetFinalOrientation(), t));
                     state.Lens.FieldOfView = Mathf.Lerp(transitionFov, state.Lens.FieldOfView, t);
@@ -416,7 +443,9 @@ namespace CurtainCall.Cameras
                     deathOutput.GetFinalOrientation());
                 state.ReferenceLookAt = CameraState.kNoPoint;
             }
-            else if ((spectatorOrbit || UsesWallCollision(SceneManager.GetActiveScene())) && (CanUseLocalView || (spectatorOrbit && CameraSpectator.Target != null)) && !IsFirstPerson)
+            else if ((spectatorOrbit || UsesWallCollision(SceneManager.GetActiveScene()))
+                && (CanUseLocalView || (spectatorOrbit && CameraSpectator.Target != null))
+                && (!IsFirstPerson || easeAimTransition && IsBlending))
                 ApplyWallCollision(ref state);
             else
                 collisionDistance = -1f;

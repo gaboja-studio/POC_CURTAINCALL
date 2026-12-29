@@ -1,11 +1,16 @@
 ---
 summary: W3 티켓형 v2 실게임 프리팹·공연/난이도 입력·포커스 overlay와 보존된 v1 계약
 status: active
-updated: 2026-11-14
-source: Task-20261019-061, Task-20261114-132 사용자 승인·실제 포인터 PlayMode 2건·EditMode 5건
+updated: 2026-12-28
+source: Task-20261019-061, Task-20261114-132, Task-20261228-246 사용자 생존 기간 연장 요청
 ---
 
 # W3 공연 스케줄표 UI
+
+## 생존 주기 일정 (2026-12-28)
+- 첫 1~2일차가 열리고, 생존 목표를 통과할 때마다 다음 2일차가 해금된다. 4일차 강제 종료와 고정 3일 일정은 적용하지 않는다.
+- 화면은 현재 날짜 전날부터 3일을 표시한다. 열리지 않은 날짜는 생존 점검 후 해금 문구를 보여 주고 입력을 막는다. 호스트가 열린 날짜만 편성하고 상태를 참가자에게 전송한다.
+- 아래의 3일 고정 설명은 제작 당시 v2 계약의 이력이다. 현행 런 규칙에는 이 절을 우선한다.
 
 ## 현행 실게임 v2 (2026-11-14)
 - `CommonWaitingRoomUI.unity`는 `Assets/Resources/Prefabs/UIs/Roles/Retained/ScheduleUi/SchedulePanelV2.prefab`을 사용한다. 기존 v1 프리팹/원본은 보존한다.

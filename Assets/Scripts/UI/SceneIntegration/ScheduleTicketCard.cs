@@ -20,7 +20,7 @@ namespace CurtainCall.UI.SceneIntegration
         static readonly Color Ink = new Color32(62, 24, 23, 255);
         static readonly Color[] TierColors = { new Color32(25, 76, 70, 255), new Color32(128, 88, 24, 255), new Color32(126, 37, 43, 255) };
 
-        public void Present(int slot, string name, int tier, int maximum, bool canChangeShow, bool canChangeTier, bool host, bool focused, bool completed = false)
+        public void Present(int slot, string name, int tier, int maximum, bool canChangeShow, bool canChangeTier, bool host, bool focused, bool completed = false, bool dayLocked = false)
         {
             var rect = (RectTransform)transform;
             rect.sizeDelta = new Vector2(524, 280);
@@ -30,17 +30,17 @@ namespace CurtainCall.UI.SceneIntegration
             performanceName.text = name;
             performanceName.color = Ink;
             slotLabel.text = $"공연 {slot + 1}";
-            hint.text = canChangeShow ? "슬롯 클릭으로 공연 변경" : host ? "변경 불가" : "호스트가 공연을 변경합니다";
-            tierLabel.text = $"{tier}단계";
+            hint.text = dayLocked ? "생존 목표를 달성하면 열립니다" : canChangeShow ? "슬롯 클릭으로 공연 변경" : host ? "변경 불가" : "호스트가 공연을 변경합니다";
+            tierLabel.text = dayLocked ? "" : $"{tier}단계";
             tierLabel.color = TierColors[Mathf.Clamp(tier - 1, 0, 2)];
             var rules = RewardRules.Temporary(tier);
-            rewards.text = $"호응 상한 {rules.Cap}   |   완주 보너스 {rules.CompletionBonus}";
+            rewards.text = dayLocked ? "" : $"호응 상한 {rules.Cap}   |   완주 보너스 {rules.CompletionBonus}";
             slotButton.interactable = focused && canChangeShow;
             previousButton.interactable = focused && canChangeTier && tier > 1;
             nextButton.interactable = focused && canChangeTier && tier < maximum;
             tierLocked = !canChangeTier;
             lockIcon.gameObject.SetActive(tierLocked && Time.unscaledTime >= feedbackUntil);
-            idleFeedback = !host ? "호스트 전용" : !canChangeTier ? "난이도 고정" : tier >= maximum && maximum < 3 ? $"{maximum + 1}단계 미해금" : "";
+            idleFeedback = dayLocked ? "일정 미해금" : !host ? "호스트 전용" : !canChangeTier ? "난이도 고정" : tier >= maximum && maximum < 3 ? $"{maximum + 1}단계 미해금" : "";
             if (Time.unscaledTime >= feedbackUntil) feedback.text = idleFeedback;
             UpdateVisuals();
         }

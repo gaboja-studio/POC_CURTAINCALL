@@ -10,7 +10,7 @@ namespace CurtainCall.WaitingRoom
     /// - 판정은 런 진행 권한이 있는 호스트(오프라인 런 포함)만 한다. 편집·확정도 호스트만 한다(2026-10-17 담당자 결정).
     /// - 참가자는 호스트가 보내는 상태를 그대로 받아 같은 규칙(<see cref="ScheduleBook"/>)으로 난도를 계산해 보여 준다.
     /// - 호스트는 런 상태를 지켜 밤 시작·끝을 장부에 알리고, 세대 교체·런 종료·런 재시작 때 장부를 비운다.
-    /// - 확정하면 실행할 일차(2·3일차) 공연 순서를 <see cref="CampaignRun.SetSetlist"/>로 넘긴다(4일차는 넘기지 않음).
+    /// - 해금된 미래 날짜의 공연 순서를 <see cref="CampaignRun.SetSetlist"/>로 넘긴다.
     /// - 쉬는 시간에는 바로 다음 공연의 단계만 호스트가 다시 고를 수 있다(<see cref="AdjustTier"/>, Task-082).
     /// </summary>
     public sealed class ScheduleBoard : MonoBehaviour
@@ -54,7 +54,7 @@ namespace CurtainCall.WaitingRoom
             {
                 if (string.IsNullOrEmpty(trick) || trick == GameSettings.Base.Run.DefaultTrick || !run.IsTrickUnlocked(trick)) continue;
                 bool scheduled = false;
-                for (int day = 1; day <= ScheduleBook.PerformanceDays && !scheduled; day++)
+                for (int day = 1; day <= book.UnlockedThrough && !scheduled; day++)
                     for (int slot = 0; slot < ScheduleBook.SlotsPerDay && !scheduled; slot++)
                         scheduled = book.Get(day, slot) == trick;
                 if (scheduled) continue;
@@ -116,7 +116,8 @@ namespace CurtainCall.WaitingRoom
         public bool CanEdit(int day, int slot)
         {
             var run = CampaignRun.Instance;
-            if (run == null || !run.State.IsRunning || day < 1 || day > ScheduleBook.PerformanceDays
+            if (run == null || !run.State.IsRunning || day < 1 || day > book.UnlockedThrough
+                || day > run.State.SurvivalDeadlineDay
                 || slot < 0 || slot >= ScheduleBook.SlotsPerDay) return false;
             var s = run.State;
             if (s.Phase != CampaignPhase.Night && s.Phase != CampaignPhase.RestTime) return false;
@@ -129,7 +130,7 @@ namespace CurtainCall.WaitingRoom
             var run = CampaignRun.Instance;
             if (run == null || !run.HasAuthority) return;
             if (CanEdit(1, 1)) run.SetFirstDaySecondTrick(book.Get(1, 1));
-            for (int day = 2; day <= ScheduleBook.PerformanceDays; day++)
+            for (int day = 2; day <= book.UnlockedThrough; day++)
                 if (day >= run.State.Day) run.SetSetlist(day, book.Setlist(day), book.Tiers(day));
         }
 
@@ -168,7 +169,7 @@ namespace CurtainCall.WaitingRoom
         public bool IsNextPerformance(int day, int slot)
         {
             var run = CampaignRun.Instance;
-            if (run == null || day <= 1 || day > ScheduleBook.PerformanceDays) return false;
+            if (run == null || day <= 1 || day > book.UnlockedThrough) return false;
             var s = run.State;
             return s.Phase == CampaignPhase.RestTime && !s.IsFinalMorning && s.Day == day && s.PerformanceIndex == slot
                 && !string.IsNullOrEmpty(book.Get(day, slot)) && book.Get(day, slot) == s.TrickId;
@@ -248,6 +249,9 @@ namespace CurtainCall.WaitingRoom
             seenGeneration = s.Generation;
             seenRunning = s.IsRunning;
 
+            if (s.SurvivalDeadlineDay > 0)
+                changed |= book.UnlockThrough(s.SurvivalDeadlineDay);
+
             if (s.Phase == CampaignPhase.Night && book.Night != s.Day)
             {
                 book.BeginNight(s.Day);
@@ -287,7 +291,8 @@ namespace CurtainCall.WaitingRoom
             if (HasAuthority) return;
             var state = JsonUtility.FromJson<StateData>(json);
             if (state == null || !book.Load(state.night, state.confirmed, state.slots, state.locked,
-                state.tiers != null && state.tiers.Length > 0 ? state.tiers : null, state.firstDayOpen, state.firstDayConfirmed)) return;
+                state.tiers != null && state.tiers.Length > 0 ? state.tiers : null, state.firstDayOpen, state.firstDayConfirmed,
+                state.unlockedThrough)) return;
             Changed?.Invoke();
         }
 
@@ -309,6 +314,7 @@ namespace CurtainCall.WaitingRoom
             public string[] slots;
             public bool[] locked;
             public int[] tiers;
+            public int unlockedThrough;
             public bool firstDayOpen, firstDayConfirmed;
 
             public static StateData From(ScheduleBook book) => new()
@@ -318,6 +324,7 @@ namespace CurtainCall.WaitingRoom
                 slots = book.ExportSlots(),
                 locked = book.ExportLocked(),
                 tiers = book.ExportTiers(),
+                unlockedThrough = book.UnlockedThrough,
                 firstDayOpen = book.FirstDayChoiceOpen,
                 firstDayConfirmed = book.FirstDayConfirmed,
             };

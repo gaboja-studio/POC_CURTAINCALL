@@ -8,7 +8,7 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
     public sealed class DemoRunEndingTests
     {
         [Test]
-        public void ThirdNightReady_DemoEndsWithoutStartingOrExpiringRestTimer()
+        public void ThirdNightReady_ContinuesIntoFourthMorning()
         {
             var run = new RunState(true);
             run.DebugStartAt(new RunStartPoint(3, RunStartPhase.Night, 0, ""));
@@ -16,25 +16,14 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
             run.SetReady(0, true);
             Assert.IsTrue(run.RefreshNight(new ulong[] { 0 }));
             Assert.AreEqual(4, run.Snapshot.Day);
-            Assert.AreEqual(CampaignPhase.DemoEnding, run.Snapshot.Phase);
+            Assert.AreEqual(CampaignPhase.RestTime, run.Snapshot.Phase);
             Assert.AreEqual(SpaceId.WaitingRoom, SpaceRoute.ForPhase(run.Snapshot.Phase));
-            Assert.AreEqual(RestTimerState.None, run.Snapshot.Timer);
-            Assert.AreEqual(0, run.Snapshot.TimeRemaining);
-            Assert.IsFalse(run.Snapshot.AlarmRaised);
-            Assert.IsFalse(run.DebugSetRemaining(0));
-            Assert.IsFalse(run.NotifyAllAtStageEntrance());
-            Assert.IsFalse(run.StartEscape());
-            bool expired = false;
-            Assert.IsFalse(run.Tick(1000, _ => expired = true));
-            Assert.IsFalse(expired);
+            Assert.IsFalse(run.Snapshot.IsFinalMorning);
+            Assert.AreEqual(RestTimerState.Running, run.Snapshot.Timer);
+            Assert.IsTrue(run.NotifyAllAtStageEntrance());
+            Assert.AreEqual(CampaignPhase.Performance, run.Snapshot.Phase);
             Assert.AreEqual(generation, run.Snapshot.Generation);
-            Assert.AreEqual(0, run.Snapshot.ReadyCount, "Night readiness must not confirm the ending.");
-            Assert.IsTrue(run.SetReady(0, true));
-            Assert.IsTrue(run.RefreshNight(new ulong[] { 0 }));
-            Assert.AreEqual(generation + 1, run.Snapshot.Generation);
-            Assert.AreEqual(RunEndReason.Deadline, run.Snapshot.LastEnd);
-            AssertFirstPerformance(run);
-            Assert.IsFalse(run.SetReady(0, true), "Completion must not reset the next run twice.");
+            Assert.AreEqual(RunEndReason.None, run.Snapshot.LastEnd);
         }
 
         [Test]
@@ -67,27 +56,22 @@ namespace CurtainCall.UI.SceneIntegration.EditorTools.Tests
             Assert.AreEqual(CampaignPhase.Dawn, run.Snapshot.Phase);
             run.SetReady(1, true); run.RefreshNight(players);
             Assert.AreEqual(night + 1, run.Snapshot.Day);
-            Assert.AreEqual(night == 3 ? CampaignPhase.DemoEnding : CampaignPhase.RestTime, run.Snapshot.Phase);
+            Assert.AreEqual(CampaignPhase.RestTime, run.Snapshot.Phase);
             if (night != 3) return;
             int generation = run.Snapshot.Generation;
             run.RefreshNight(players);
-            Assert.AreEqual(CampaignPhase.DemoEnding, run.Snapshot.Phase, "Cover acknowledgments must not confirm the demo.");
-            run.SetReady(0, true); run.RefreshNight(players);
-            Assert.AreEqual(CampaignPhase.DemoEnding, run.Snapshot.Phase);
-            run.SetReady(1, true); run.RefreshNight(players);
-            Assert.AreEqual(generation + 1, run.Snapshot.Generation);
-            AssertFirstPerformance(run);
+            Assert.AreEqual(CampaignPhase.RestTime, run.Snapshot.Phase);
+            Assert.AreEqual(generation, run.Snapshot.Generation);
         }
 
         [Test]
-        public void DisconnectedPlayer_DoesNotLeaveEndingPermanentlyBlocked()
+        public void FourthMorning_DoesNotRequireEndingAcknowledgement()
         {
             var run = new RunState(true, true);
-            run.DebugStartAt(new RunStartPoint(4, RunStartPhase.Morning, 0, ""));
-            run.SetReady(0, true); run.RefreshNight(new ulong[] { 0, 1 });
-            Assert.AreEqual(CampaignPhase.DemoEnding, run.Snapshot.Phase);
-            run.RefreshNight(new ulong[] { 0 });
-            AssertFirstPerformance(run);
+            Assert.IsTrue(run.DebugStartAt(new RunStartPoint(4, RunStartPhase.Morning, 0, "")));
+            Assert.AreEqual(CampaignPhase.RestTime, run.Snapshot.Phase);
+            Assert.IsFalse(run.SetReady(0, true));
+            Assert.IsTrue(run.StartEscape());
         }
 
         [Test]

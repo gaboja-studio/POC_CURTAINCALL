@@ -26,16 +26,18 @@ namespace CurtainCall.UI.SceneIntegration
         int revision;
         public SchedulePanelView View => view;
         public bool IsEditing => boardView != null && boardView.IsOpen;
+        int VisibleStartDay => Math.Max(1, (CampaignRun.Instance?.State.Day ?? 1) - 1);
+        int DayForIndex(int index) => VisibleStartDay + index / 2;
         public string HoverDescription(UnityEngine.UI.Button button)
         {
             var schedule = ScheduleBoard.Instance;
             if (schedule == null) return WaitingRoomText.Get("schedule.ui-waiting", "일정 정보를 기다리는 중입니다.");
 
             int tierIndex = TierIndex(button, out int tier);
-            if (tierIndex >= 0) return TierDescription(schedule, tierIndex / 2 + 1, tierIndex % 2, tier);
+            if (tierIndex >= 0) return TierDescription(schedule, DayForIndex(tierIndex), tierIndex % 2, tier);
             int index = Array.IndexOf(editButtons, button);
             if (index < 0) return null;
-            int day = index / 2 + 1;
+            int day = DayForIndex(index);
             return schedule.HasAuthority && schedule.CanEdit(day, index % 2)
                 ? "슬롯 클릭으로 공연을 변경합니다. 좌우 화살표는 난이도만 변경합니다."
                 : "공연이 시작되기 전 쉬는 시간에 호스트가 변경할 수 있습니다.";
@@ -65,7 +67,7 @@ namespace CurtainCall.UI.SceneIntegration
                 for (int t = 0; t < tierButtons.GetLength(1); t++)
                     if (tierButtons[i, t] == button)
                     {
-                        tier = ticketCards != null ? (ScheduleBoard.Instance?.Book.Difficulty(i / 2 + 1, i % 2) ?? 1) + (t == 0 ? -1 : 1) : t + 1;
+                        tier = ticketCards != null ? (ScheduleBoard.Instance?.Book.Difficulty(DayForIndex(i), i % 2) ?? 1) + (t == 0 ? -1 : 1) : t + 1;
                         tier = Mathf.Clamp(tier, 1, ScheduleBook.MaxDifficulty);
                         return i;
                     }
@@ -85,7 +87,7 @@ namespace CurtainCall.UI.SceneIntegration
             for (int i = 0; i < editButtons.Length; i++)
             {
                 int index = i;
-                editButtons[i].onClick.AddListener(() => Cycle(index / 2 + 1, index % 2));
+                editButtons[i].onClick.AddListener(() => Cycle(DayForIndex(index), index % 2));
             }
             confirmButton.gameObject.SetActive(false);
             EnsureTierButtons();
@@ -98,7 +100,7 @@ namespace CurtainCall.UI.SceneIntegration
                     tierButtons[i, t].onClick.AddListener(() =>
                     {
                         if (ticketCards != null) StepTier(index, direction);
-                        else ChooseTier(index / 2 + 1, index % 2, tier);
+                        else ChooseTier(DayForIndex(index), index % 2, tier);
                     });
                 }
         }
@@ -175,26 +177,28 @@ namespace CurtainCall.UI.SceneIntegration
             var book = schedule.Book;
             var run = CampaignRun.Instance;
             var days = new ScheduleDayPresentation[3];
-            for (int day = 1; day <= 3; day++)
+            for (int column = 0; column < 3; column++)
             {
+                int day = VisibleStartDay + column;
+                bool unlocked = day <= book.UnlockedThrough;
                 var entries = new ScheduleEntryPresentation[2];
                 for (int slot = 0; slot < 2; slot++)
                 {
                     string trick = book.Get(day, slot);
-                    string title = schedule.TrickName(trick);
+                    string title = unlocked ? schedule.TrickName(trick) : "생존 점검 후 해금";
                     entries[slot] = new ScheduleEntryPresentation($"{day}:{slot}", WaitingRoomText.Format("schedule.card-title", "공연 {n} · {title}", ("n", slot + 1), ("title", title)),
-                        WaitingRoomText.Format("schedule.tier-reward-line", "{tier}단계 · {reward}", ("tier", book.Difficulty(day, slot)), ("reward", ScheduleBoard.TierRewardText(book.Difficulty(day, slot)))),
+                        unlocked ? WaitingRoomText.Format("schedule.tier-reward-line", "{tier}단계 · {reward}", ("tier", book.Difficulty(day, slot)), ("reward", ScheduleBoard.TierRewardText(book.Difficulty(day, slot)))) : "",
                         day == 1 && schedule.CanEdit(day, slot) ? (schedule.HasAuthority ? WaitingRoomText.Get("schedule.card-click", "클릭하여 변경") : "입장 전 변경 가능") : "",
                         false, run != null && run.State.CompletedSlot(day, slot));
                 }
-                days[day - 1] = new ScheduleDayPresentation(day.ToString(), WaitingRoomText.Format("schedule.day-label", "{day}일차", ("day", day)), run != null && run.State.Day == day, "", entries);
+                days[column] = new ScheduleDayPresentation(day.ToString(), WaitingRoomText.Format("schedule.day-label", "{day}일차", ("day", day)), run != null && run.State.Day == day, "", entries);
             }
             bool night = run != null && run.State.Phase == CampaignPhase.Night;
             string context = night ? WaitingRoomText.Format("schedule.context-night", "{day}일차 밤 · 준비 {ready}/{total}", ("day", run.State.Day), ("ready", run.State.ReadyCount), ("total", run.State.RequiredCount))
                 : run != null && run.State.Phase == CampaignPhase.Dawn ? WaitingRoomText.Format("schedule.context-dawn", "{day}일차 밤 · 스케줄표를 닫으면 다음 날 아침으로 넘어갑니다", ("day", run.State.Day))
                 : run != null && run.State.Phase == CampaignPhase.DemoEnding ? WaitingRoomText.Get("schedule.context-demo-ending", "4일차 아침 · 스케줄표를 닫으면 데모 종료 연출이 시작됩니다")
                 : schedule.IsFirstDayChoiceOpen ? WaitingRoomText.Get("schedule.context-first-day", "1일차 · 두 번째 공연 선택")
-                : WaitingRoomText.Get("schedule.context-default", "공연 일정 1~3일 · 입장 전 변경 가능");
+                : $"공연 일정 {VisibleStartDay}~{VisibleStartDay + 2}일 · {book.UnlockedThrough}일차까지 해금";
             // 기물 해금으로 새로 열린 공연은 편성할 때까지 스케줄표 위에 알린다(사용자 2026-11-04).
             if (schedule.TryGetNewTrick(out string newTrick))
                 context += " · " + WaitingRoomText.Format("schedule.context-new-trick", "새 공연 {trick} 편성 가능", ("trick", schedule.TrickName(newTrick)));
@@ -212,7 +216,7 @@ namespace CurtainCall.UI.SceneIntegration
             bool night = run != null && run.State.Phase == CampaignPhase.Night;
             for (int i = 0; i < editButtons.Length; i++)
             {
-                int day = i / 2 + 1;
+                int day = DayForIndex(i);
                 editButtons[i].interactable = boardView != null && boardView.IsOpen && schedule.HasAuthority && schedule.CanEdit(day, i % 2);
             }
             RefreshTierButtons(schedule);
@@ -228,18 +232,19 @@ namespace CurtainCall.UI.SceneIntegration
             {
                 for (int i = 0; i < ticketCards.Length; i++)
                 {
-                    int day = i / 2 + 1, slot = i % 2;
+                    int day = DayForIndex(i), slot = i % 2;
                     var trick = schedule.Book.Get(day, slot);
-                    ticketCards[i].Present(slot, schedule.TrickName(trick), schedule.Book.Difficulty(day, slot), schedule.MaxTier(trick),
+                    bool lockedDay = day > schedule.Book.UnlockedThrough;
+                    ticketCards[i].Present(slot, lockedDay ? "생존 점검 후 해금" : schedule.TrickName(trick), Math.Max(1, schedule.Book.Difficulty(day, slot)), lockedDay ? 1 : schedule.MaxTier(trick),
                         schedule.HasAuthority && schedule.CanEdit(day, slot), CanEditTier(schedule, day, slot), schedule.HasAuthority, boardView != null && boardView.IsOpen,
-                        CampaignRun.Instance != null && CampaignRun.Instance.State.CompletedSlot(day, slot));
+                        CampaignRun.Instance != null && CampaignRun.Instance.State.CompletedSlot(day, slot), lockedDay);
                 }
                 return;
             }
             if (tierButtons == null) return;
             for (int i = 0; i < tierButtons.GetLength(0); i++)
             {
-                int day = i / 2 + 1, slot = i % 2;
+                int day = DayForIndex(i), slot = i % 2;
                 string trick = schedule.Book.Get(day, slot);
                 bool show = day > 1 && !string.IsNullOrEmpty(trick);
                 bool edit = show && boardView != null && boardView.IsOpen && CanEditTier(schedule, day, slot);
@@ -270,7 +275,7 @@ namespace CurtainCall.UI.SceneIntegration
             var result = schedule.Set(day, slot, nextTrick, tier);
             if (result == ScheduleRefusal.None && nextTrick != trick)
             {
-                if (ticketCards != null) ticketCards[(day - 1) * 2 + slot].Applied("공연 변경됨");
+                if (ticketCards != null) ticketCards[(day - VisibleStartDay) * 2 + slot].Applied("공연 변경됨");
                 Sound.SoundManager.Play(Sound.SoundSituations.ScheduleTrick);
             }
             message = ScheduleBoard.Explain(result); lastKey = null; nextRefresh = 0;
@@ -292,7 +297,7 @@ namespace CurtainCall.UI.SceneIntegration
                 Sound.SoundManager.Play(Sound.SoundSituations.InteractionRejected);
             else if (previousTier != tier)
             {
-                if (ticketCards != null) ticketCards[(day - 1) * 2 + slot].Applied($"{tier}단계 적용됨");
+                if (ticketCards != null) ticketCards[(day - VisibleStartDay) * 2 + slot].Applied($"{tier}단계 적용됨");
                 Sound.SoundManager.Play(Sound.SoundSituations.ScheduleDifficulty);
             }
             message = result == ScheduleRefusal.None && !night ? WaitingRoomText.Format("schedule.tier-changed", "다음 공연을 {tier}단계로 바꿨습니다", ("tier", tier)) : ScheduleBoard.Explain(result);
@@ -306,7 +311,7 @@ namespace CurtainCall.UI.SceneIntegration
         {
             var schedule = ScheduleBoard.Instance;
             if (schedule == null) return;
-            int day = index / 2 + 1, slot = index % 2;
+            int day = DayForIndex(index), slot = index % 2;
             int next = schedule.Book.Difficulty(day, slot) + direction;
             if (next < 1 || next > schedule.MaxTier(schedule.Book.Get(day, slot)))
             {

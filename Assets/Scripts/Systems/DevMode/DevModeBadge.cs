@@ -17,8 +17,10 @@ namespace CurtainCall.Dev
             var go = new GameObject(nameof(DevModeBadge));
             DontDestroyOnLoad(go);
             go.AddComponent<DevModeBadge>();
+            go.AddComponent<DevTimeScale>();
             DevStartLauncher.EnsureExists();
             DevCheatPanel.EnsureExists();
+            DevScenarioRunner.EnsureExists();
         }
 
         void OnGUI()
@@ -38,11 +40,22 @@ namespace CurtainCall.Dev
                 DevStartLauncher.EnsureExists()?.Toggle();
             if (GUI.Button(new Rect(x, 30, width, 24), GameLanguage.Display($"치트 [{DevCheatPanel.ShortcutLabel}]"), _style))
                 DevCheatPanel.EnsureExists()?.Toggle();
+            bool chase = DevCheatPanel.Instance != null && DevCheatPanel.Instance.ShowsPursuitControls;
+            if (chase)
+            {
+                var director = CurtainCall.WaitingRoom.Pursuit.PursuitDirector.Current;
+                bool enabled = GUI.enabled;
+                GUI.enabled = enabled && director != null && director.CanDebug;
+                if (GUI.Button(new Rect(x, 56, width, 30),
+                    GameLanguage.Display($"무적 {(director != null && director.DebugInvulnerable ? "ON" : "OFF")} [Shift+F9]"), _style))
+                    DevCheatPanel.Instance.TogglePursuitInvulnerability();
+                GUI.enabled = enabled;
+            }
             // A held wipe looks like a freeze ("no spectate target"), so say why and how to continue.
             if (Event.current.type == EventType.Repaint || Event.current.type == EventType.MouseDown)
             {
                 if (Time.unscaledTime >= nextHoldCheck) { nextHoldCheck = Time.unscaledTime + .25f; holding = DevCheats.IsHoldingWipe(); }
-                if (holding && GUI.Button(new Rect(x, 56, width, 44), GameLanguage.Display("전원 사망 · 정산 보류 중\nF9: 부활 또는 보류 해제"), _style))
+                if (holding && GUI.Button(new Rect(x, chase ? 88 : 56, width, 44), GameLanguage.Display("전원 사망 · 정산 보류 중\nF9: 부활 또는 보류 해제"), _style))
                     DevCheatPanel.EnsureExists()?.Toggle();
             }
         }

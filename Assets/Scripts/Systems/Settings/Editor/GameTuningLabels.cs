@@ -24,7 +24,7 @@ namespace CurtainCall.Settings.EditorTools
         static readonly Dictionary<string, string> Fields = Pairs(
             "performanceSurvivalIntervalDays=생존 점검 간격 (일);performanceMinimumAllowance=공연 기본 수당 (점);" +
             "survivalFirstGoalBonus=첫 목표에 더할 점수;survivalIncreasePerMemberPerShow=다음 구간 목표 증가;" +
-            "survivalCarryPercent=초과 점수 인정 한도 (%);performancesPerDay=하루 공연 횟수;dayCount=공연하는 날 수;" +
+            "survivalCarryPercent=초과 점수 인정 한도 (%);performancesPerDay=하루 공연 횟수;dayCount=기존 고정 일정 호환값;" +
             "firstDayTricks=첫날 공연 순서;defaultTrick=기본 공연;performanceQuotaDisposalScene=생존 실패 컷씬 씬 경로;" +
             "restDuration=쉬는 시간 (초);guideRestDuration=첫 안내 뒤 쉬는 시간 (초);nightMaintenance=밤 정비;" +
             "morningRest=아침 쉬는 시간;noonRest=공연 사이 쉬는 시간;guideRest=첫 안내 뒤 쉬는 시간;" +

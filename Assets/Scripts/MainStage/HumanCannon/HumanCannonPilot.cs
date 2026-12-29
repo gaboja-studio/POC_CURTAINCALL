@@ -1,6 +1,7 @@
 using CurtainCall.Network.PlayerSync;
 using CurtainCall.Player;
 using CurtainCall.Settings;
+using CurtainCall.Tightrope;
 using Unity.Netcode.Components;
 using UnityEngine;
 
@@ -312,8 +313,18 @@ namespace CurtainCall.HumanCannon
                 trampoline.RequestBounce(flightStationIndex, launchRevision, flightSegment, contact);
                 return;
             }
+            Vector3 previousFeet = transform.position;
             var collision = mover.Body.Move(displacement);
             if ((collision & CollisionFlags.Above) != 0 && velocity.y > 0f) velocity.y = 0f;
+            // 동료 몸에 부딪혀 옆으로 밀려도 머리 위 착지로 보도록 충돌 전 의도한 경로로 판정한다.
+            if (trampolineFlight && velocity.y < 0f && PiggybackSystem.Current is { } stack
+                && stack.FindLandingTarget(player, mover, previousFeet + displacement, out var contactOnHead, previousFeet) != null)
+            {
+                awaitingLanding = true;
+                flightReplyDeadline = Time.unscaledTimeAsDouble + FlightReplyGraceSeconds;
+                system.RequestLanding(flightStationIndex, launchRevision, flightSegment, contactOnHead, piggyback: true);
+                return;
+            }
             // 운반자의 정상 몸 점프는 여기로 들어오지 않는다. 코스 밖으로 떨어진 비행도 종료한다.
             if (ShouldReportLanding(mover, collision, velocity.y, transform.position))
             {

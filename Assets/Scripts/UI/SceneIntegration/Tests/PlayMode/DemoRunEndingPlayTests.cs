@@ -25,7 +25,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
         static object Call(object value, string name, params object[] args) => value.GetType().GetMethods()
             .Single(m => m.Name == name && m.GetParameters().Length == args.Length).Invoke(value, args);
 
-        [UnityTest]
+        [UnityTest, Ignore("4일차 강제 데모 종료 제거로 이전 연출 검사는 폐기됨")]
         public IEnumerator ScheduleClose_DawnTitleThenTenSecondFadeAndExplicitConfirmation()
         {
             previousTimeScale = Time.timeScale;

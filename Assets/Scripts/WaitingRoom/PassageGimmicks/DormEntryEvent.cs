@@ -64,6 +64,11 @@ namespace CurtainCall.WaitingRoom
         internal static bool IsInsideDormitory(Vector3 feet) => active != null && active.isActiveAndEnabled
             && active.inside.Contains(feet + Vector3.up * .5f);
 
+#if UNITY_EDITOR
+        internal static EscapeExitSaw DevDoorCutter => active != null ? active.saw : null;
+        internal static string DevDoorCableId => active != null ? active.cableId : null;
+#endif
+
         internal static Vector3? EntranceGuideDestination()
         {
             if (active == null || !active.isActiveAndEnabled) return null;

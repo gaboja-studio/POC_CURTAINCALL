@@ -241,7 +241,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
             Assert.AreEqual("Night", Field(State, "Phase").ToString());
             Assert.AreEqual(0, Field(State, "ReadyCount"));
             yield return Launch(4, "Morning", 0, "", "WaitingRoom");
-            Assert.IsTrue((bool)Field(State, "IsFinalMorning"));
+            Assert.IsFalse((bool)Field(State, "IsFinalMorning"));
             Assert.AreEqual("Morning", Field(State, "Rest").ToString());
             Assert.AreEqual(1, Object.FindObjectsByType(T("CurtainCall.Dev.DevStartLauncher"), FindObjectsSortMode.None).Length);
         }

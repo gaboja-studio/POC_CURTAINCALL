@@ -93,6 +93,22 @@ namespace CurtainCall.Reward.Tests
             Assert.AreEqual(1010, model.Balance);
         }
 
+        [Test]
+        public void DebugPerformancePoints_ChangeOnlyTeamPointsAndResetWithGeneration()
+        {
+            var model = FundedPair();
+            var before = model.Snapshot();
+            Assert.IsTrue(model.DebugGrantPerformancePoints(90));
+            var after = model.Snapshot();
+            Assert.AreEqual(90, after.PerformancePoints);
+            Assert.AreEqual(before.Balance, after.Balance);
+            Assert.AreEqual(before.LedgerCount, after.LedgerCount);
+            Assert.IsFalse(model.DebugGrantPerformancePoints(0));
+            Assert.IsFalse(model.DebugGrantPerformancePoints(long.MaxValue));
+            Assert.IsTrue(model.AdvanceGeneration(2, 1));
+            Assert.Zero(model.Snapshot().PerformancePoints);
+        }
+
         [TestCase(1, false)]
         [TestCase(2, false)]
         [TestCase(4, false)]

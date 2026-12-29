@@ -84,7 +84,7 @@ namespace CurtainCall.WaitingRoom
         static void DrawTodaySetlist(in CampaignSnapshot s)
         {
             var schedule = ScheduleBoard.Instance;
-            if (schedule == null || s.Day < 1 || s.Day > ScheduleBook.Days) return;
+            if (schedule == null || s.Day < 1 || s.Day > schedule.Book.UnlockedThrough) return;
             var list = schedule.Book.Setlist(s.Day);
             GUILayout.Label($"오늘 스케줄: {Name(schedule, list[0])} → {Name(schedule, list[1])}");
         }

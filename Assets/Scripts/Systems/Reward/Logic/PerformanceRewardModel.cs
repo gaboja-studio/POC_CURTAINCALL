@@ -315,6 +315,15 @@ namespace CurtainCall.Reward
         /// <summary>디버그 전용 입금. 참가자 화면의 장부 검사를 통과하도록 수입 줄 하나("디버그 지급")를 남긴다.</summary>
         public bool DebugGrant(long amount, int day)
             => GrantIncome(amount, day, "디버그 지급");
+
+        /// <summary>개발용 팀 공연 포인트. 공동 자금 장부에는 영향을 주지 않는다.</summary>
+        public bool DebugGrantPerformancePoints(long amount)
+        {
+            if (amount <= 0 || Generation < 1 || amount > long.MaxValue - PerformancePoints) return false;
+            PerformancePoints += amount;
+            Revision++;
+            return true;
+        }
         public bool GrantIncome(long amount, int day, string description)
         {
             if (amount <= 0 || day < 1 || Generation < 1 || amount > long.MaxValue - Balance || string.IsNullOrWhiteSpace(description) || description.Length > 100) return false;

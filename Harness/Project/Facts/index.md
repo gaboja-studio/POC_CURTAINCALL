@@ -1,5 +1,7 @@
 # Project Facts
 
+- [dev-mode-solo-test.md](dev-mode-solo-test.md) — F9 공간별 접기, 추격 무적, 1인 생존 시나리오와 일정표 해금 확인.
+
 - [게임 문구 현지화](text-localization.md) — 한국어·영어 번역 수정, Google 시트 변경분 가져오기, 문구 위치 재수집.
 
 - [Sound/](Sound/index.md) — 탈출로 사운드 클립·3D 재생·시트 보류 상태를 수정하거나 확인할 때.

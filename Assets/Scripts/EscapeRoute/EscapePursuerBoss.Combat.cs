@@ -74,6 +74,33 @@ namespace CurtainCall.EscapeRoute
             Enter(state.Mask == byte.MaxValue ? Phase.Dying : Phase.Hit, EscapeRouteTimer.Current.Clock);
         }
 
+        internal bool TryDevResolveEncounter()
+        {
+            var timer = EscapeRouteTimer.Current;
+            if (!CurtainCall.Dev.DevMode.Enabled || !NetworkManager.Singleton || !NetworkManager.Singleton.IsServer
+                || !timer || !timer.HasStarted || IsReinforcement || !arena || !landing) return false;
+            if (state.Round != timer.StartedAt) { Restart(null); state.Round = timer.StartedAt; }
+            if (EncounterDefeated) return true;
+
+            double now = timer.Clock;
+            if (!CombatStarted) BeginReinforcements(now);
+            EnsureReinforcements(state.Reinforcements);
+            if (reinforcements.Count != state.Reinforcements) return false;
+            // Replicate the regular terminal combat state so the exit sees the same encounter result in every view.
+            DefeatForScenario(now);
+            foreach (var boss in reinforcements) boss.DefeatForScenario(now);
+            return EncounterDefeated;
+        }
+
+        void DefeatForScenario(double now)
+        {
+            if (Defeated) return;
+            state.Mask = byte.MaxValue;
+            state.HitPoint = transform.position;
+            if (chase) chase.CancelBossAttack();
+            Enter(Phase.Dying, now);
+        }
+
         internal static bool IntersectPart(BoxCollider box, Vector3 from, Vector3 to, Vector3 normal,
             float radius, float thickness, out float enter)
         {

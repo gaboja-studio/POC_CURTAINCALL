@@ -17,7 +17,7 @@ namespace CurtainCall.Tightrope
     /// </summary>
     [DefaultExecutionOrder(1000)]
     [RequireComponent(typeof(PiggybackSystem))]
-    public sealed class PiggybackFollow : MonoBehaviour
+    public sealed partial class PiggybackFollow : MonoBehaviour
     {
         const float RestartGrace = 1f;     // 재시작 직후 이 시간(초) 안에 풀린 연결은 내려놓지 않는다
         internal const float LaunchTimeout = 1.5f;  // 분리 점프 후 이 시간(초)이 지나도 해제되지 않으면(거부 등) 다시 머리 위로
@@ -185,6 +185,7 @@ namespace CurtainCall.Tightrope
 
             if (localMover != null || newBelow != null || system.GetBelow(local) == null) UpdateLocal(local);
             UpdateCarriedAirborne(local);
+            UpdateLandingMount(local);
         }
 
         internal static Vector3 HeadOf(NetworkPlayer below)
@@ -310,6 +311,7 @@ namespace CurtainCall.Tightrope
             if (TightropeInputGate.IsBlocked || local == null || localMover == null || launchedAt >= 0f) return;
             if (IsCrossing(local) || CurtainCall.HumanCannon.HumanCannonTrampoline.WaitingForRopeDrop(localMover)) return;
             if (system.GetBelow(local) == null) return;
+            if (system.IsCarriedByChargingPlayer(local)) return;
             if (local.State != PlayerState.Normal || !local.TryGetComponent(out PlayerInputReader reader) || !reader.enabled) return;
 
             var input = reader.Current;
@@ -517,7 +519,8 @@ namespace CurtainCall.Tightrope
             // 연쇄 추락·내 균형 추락으로 풀렸으면 내려놓지 않는다(그 자리에서 래그돌로 떨어진다)
             bool fell = local == null || local.State != PlayerState.Normal || system.WasDropped(local)
                         || (local.TryGetComponent(out PlayerBalance balance) && balance.HasFallen);
-            bool putDown = !fell && Time.time - restartedAt > RestartGrace
+            // A deliberate rebound dismount resumes gravity where the rider is, at passenger height.
+            bool putDown = !fell && !system.IsReboundDismount(local) && Time.time - restartedAt > RestartGrace
                 && !IsCrossing(local) && localBottom != null && localBottom.State == PlayerState.Normal;
             // Capture/fall presentation can move the old carrier before this late unlink.
             // A surviving passenger then keeps their own position and resumes normal gravity.

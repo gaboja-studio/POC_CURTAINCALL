@@ -121,10 +121,13 @@ namespace CurtainCall.Campaign
         public long SurvivalCredit;
 
         public long SurvivalEarned(long teamTotal) => System.Math.Max(0, teamTotal - SurvivalPointsAtStart);
-        // The paper schedule has three columns of two performance tickets.
+        // The paper schedule shows three days at a time; older slots keep their serialized bits.
         internal static int ScheduleSlotBit(int day, int slot) =>
             day >= 1 && day <= 3 && slot >= 0 && slot < 2 ? 1 << ((day - 1) * 2 + slot) : 0;
-        public bool CompletedSlot(int day, int slot) => (CompletedScheduleSlots & ScheduleSlotBit(day, slot)) != 0;
+        public bool CompletedSlot(int day, int slot) => day >= 1 && slot is >= 0 and < 2
+            && (day < Day || day == Day && (Phase == CampaignPhase.Night || Phase == CampaignPhase.Dawn
+                || PerformanceIndex > slot && (Phase is CampaignPhase.Performance or CampaignPhase.RestTime)
+                || (CompletedScheduleSlots & ScheduleSlotBit(day, slot)) != 0));
 
         public const string TightropeId = "Tightrope", HumanCannonId = "HumanCannon";
 

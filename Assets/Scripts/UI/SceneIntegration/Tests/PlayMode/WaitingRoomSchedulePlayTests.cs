@@ -59,7 +59,7 @@ namespace CurtainCall.UI.SceneIntegration.Tests
                 && Time.realtimeSinceStartup < until) yield return null;
             Assert.AreEqual(day, Field(State, "Day"));
             bool pursuit = (bool)T("CurtainCall.Settings.WaitingRoomScenes").GetProperty("PursuitEnabled").GetValue(null);
-            Assert.AreEqual(day == 4 && Application.version == "0.1.0" && !pursuit ? "DemoEnding" : "RestTime", Field(State, "Phase").ToString());
+            Assert.AreEqual("RestTime", Field(State, "Phase").ToString());
             yield return new WaitForSecondsRealtime(2.2f);
         }
         static IEnumerator ClickScheduleButtonWithMouse(Mouse mouse, UnityEngine.UI.Button button)

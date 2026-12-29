@@ -160,6 +160,25 @@ namespace CurtainCall.EscapeRoute
             return float.IsFinite(local.x) && float.IsFinite(local.y) && float.IsFinite(local.z)
                 && Mathf.Abs(local.x) <= half.x && Mathf.Abs(local.y) <= half.y && Mathf.Abs(local.z) <= half.z;
         }
+
+        internal bool TryDevGatherCrew()
+        {
+            if (!CurtainCall.Dev.DevMode.Enabled || run == null || !run.HasAuthority
+                || !IsPassageOpen || assemblyArea == null || !RunState.CanStartEscape(run.State)) return false;
+            var area = assemblyArea.transform;
+            var floor = assemblyArea.center - Vector3.up * (assemblyArea.size.y * .5f);
+            bool moved = false;
+            foreach (var player in NetworkPlayer.All)
+            {
+                if (!EscapeSceneTransfer.HasStableAvatar(player) || player.State != PlayerState.Normal
+                    || CurtainCall.WaitingRoom.Pursuit.PursuitDirector.IsCaptured(player)) continue;
+                var side = Mathf.Clamp((player.Slot - 1.5f) / 4f, -.4f, .4f) * assemblyArea.size.x;
+                var feet = area.TransformPoint(floor + Vector3.right * side) + Vector3.up * .15f;
+                if (!Contains(assemblyArea, feet) || !player.ServerDevTeleport(feet, area.rotation)) return false;
+                moved = true;
+            }
+            return moved;
+        }
         void OnDestroy()
         {
             if (readyCard != null) readyCard.Close(true);

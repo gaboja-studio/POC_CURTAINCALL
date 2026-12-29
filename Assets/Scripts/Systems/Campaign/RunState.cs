@@ -8,8 +8,7 @@ namespace CurtainCall.Campaign
     /// 흐름(기획 게임 흐름 2-2, 9-1):
     ///   1일차: 도입 → 최초 리허설 → 공연 → 가이드 쉬는 시간 → 공연 → 밤 정비
     ///   2일차~: 아침 쉬는 시간 → 공연 → 쉬는 시간 → 공연 → 밤 정비
-    ///   공연하는 날 수 다음 날: 아침 쉬는 시간만. 끝나면 런 실패 → 세대 교체 → 1일차 첫 공연.
-    ///   0.1.0: 4일차 아침은 탐색 없이 데모 종료 연출로 전환한다.
+    ///   생존 목표를 충족할 때마다 다음 공연 기간이 열리며, 미달 시 실패 엔딩으로 간다.
     ///   쉬는 시간 중 탈출 개시 → 탈출로 → 성공이면 엔딩, 전원 리타이어면 런 실패.
     /// 유한 제한시간은 단계 진입부터 흐른다(M2). 제한시간은 진입할 때, 나머지 수치는 필요할 때 공통 세팅에서 읽는다.
     /// 각 메서드는 지금 시간대에 맞지 않는 신호면 아무것도 하지 않고 false를 돌려준다.
@@ -132,7 +131,7 @@ namespace CurtainCall.Campaign
             return true;
         }
 
-        /// <summary>전원이 무대 입구 통로에 들어갔다 → 쉬는 시간 조기 종료. 마지막 아침에는 공연이 없으므로 무시한다.</summary>
+        /// <summary>전원이 무대 입구 통로에 들어갔다 → 쉬는 시간 조기 종료.</summary>
         public bool NotifyAllAtStageEntrance()
         {
             if (s.Phase == CampaignPhase.Rehearsal) return EndRehearsal();
@@ -141,7 +140,6 @@ namespace CurtainCall.Campaign
             if (IsGuideRestWaiting) return false;
             if (s.Phase == CampaignPhase.Night)
             {
-                if (s.Day >= Rules.DayCount) return false;
                 s.Day++;
                 EnterPerformance(0);
                 return true;
@@ -462,7 +460,7 @@ namespace CurtainCall.Campaign
             s.CannonUnlocked = cannonUnlocked;
             s.Day = point.Day;
             // 후속 공연도 미정으로 떨어지지 않도록 테스트 런에만 기본 편성을 둔다.
-            for (int day = 1; day <= Rules.DayCount; day++)
+            for (int day = 1; day <= System.Math.Max(point.Day, Rules.PerformanceSurvivalIntervalDays); day++)
             {
                 var list = new string[Rules.PerformancesPerDay];
                 for (int index = 0; index < list.Length; index++) list[index] = Rules.FirstDayTrick(index);
@@ -471,7 +469,7 @@ namespace CurtainCall.Campaign
             // 개발 시작 지점이 고른 공연은 발견 없이 바로 할 수 있게 연다(다른 팀 공연 테스트용).
             if (point.TrickId == CampaignSnapshot.HumanCannonId) s.CannonUnlocked = true;
             int next = point.Phase == RunStartPhase.Morning || point.Phase == RunStartPhase.Escape ? 0 : point.PerformanceIndex;
-            if (point.Day <= Rules.DayCount && point.Phase != RunStartPhase.Night && point.Phase != RunStartPhase.Escape)
+            if (point.Phase != RunStartPhase.Night && point.Phase != RunStartPhase.Escape && !string.IsNullOrEmpty(point.TrickId))
                 setlists[point.Day][next] = point.TrickId;
             switch (point.Phase)
             {
@@ -483,8 +481,7 @@ namespace CurtainCall.Campaign
                 case RunStartPhase.Night: s.PerformanceIndex = Rules.PerformancesPerDay - 1; EnterNight(); break;
                 case RunStartPhase.Escape:
                     // 정상 흐름과 같이 쉬는 시간에서 탈출을 개시한다(타이머 정지). 대기실 합류·로딩 이동은 건너뛴다.
-                    // 데모 4일차 아침은 데모 종료로 바뀌므로 공연 사이 쉬는 시간을 거친다.
-                    var rest = point.Day == 1 ? RestKind.Guide : demoVersion && point.Day == 4 ? RestKind.Between : RestKind.Morning;
+                    var rest = point.Day == 1 ? RestKind.Guide : RestKind.Morning;
                     EnterRest(rest, rest == RestKind.Morning ? 0 : 1);
                     // A direct development start has no waiting-room guide to complete.
                     EnterEscape();
@@ -549,7 +546,6 @@ namespace CurtainCall.Campaign
         public void UpdatePerformanceSurvival(long teamPoints, int connectedPlayers)
         {
             if (!s.IsRunning || s.Phase == CampaignPhase.Ending) return;
-            if (s.SurvivalTeamSize == 0 && connectedPlayers < 2) return;
             if (s.SurvivalDeadlineDay > 0 && s.Day <= s.SurvivalDeadlineDay) return;
 
             long surplus = 0;
@@ -565,17 +561,20 @@ namespace CurtainCall.Campaign
                 surplus = System.Math.Max(0, earned - s.SurvivalGoal);
             }
 
-            int completedDays = s.Day - 1;
             int interval = Rules.PerformanceSurvivalIntervalDays;
-            int checkpoint = completedDays / interval + 1;
+            int checkpoint = (s.Day - 1) / interval + 1;
             long deadline = (long)checkpoint * interval;
             int teamSize = System.Math.Clamp(connectedPlayers, 2, 4);
-            bool hasFullWindow = deadline <= Rules.DayCount;
-            s.SurvivalDeadlineDay = hasFullWindow ? (int)deadline : 0;
+            s.SurvivalDeadlineDay = (int)System.Math.Min(deadline, int.MaxValue);
             s.SurvivalTeamSize = teamSize;
-            s.SurvivalGoal = hasFullWindow ? Rules.PerformanceSurvivalGoal(checkpoint, teamSize) : 0;
+            s.SurvivalGoal = Rules.PerformanceSurvivalGoal(checkpoint, teamSize);
             s.SurvivalPointsAtStart = teamPoints;
             s.SurvivalCredit = Rules.PerformanceSurvivalCredit(surplus, s.SurvivalGoal);
+            if (s.IsFinalMorning)
+            {
+                s.IsFinalMorning = false;
+                RefreshCurrent(s.Day, s.PerformanceIndex);
+            }
         }
 
         public bool DebugFailureEnding(RunEndReason reason)
@@ -608,23 +607,12 @@ namespace CurtainCall.Campaign
 
         void EnterRest(RestKind kind, int nextPerformance)
         {
-            if (demoVersion && !pursuitEnabled && kind == RestKind.Morning && s.Day == 4)
-            {
-                ClearTimer();
-                s.Phase = CampaignPhase.DemoEnding;
-                s.Rest = RestKind.Morning;
-                s.PerformanceIndex = 0;
-                s.TrickId = ""; s.Difficulty = 0;
-                ready.Clear();
-                s.ReadyCount = 0;
-                return;
-            }
             var rules = Rules;
             s.Phase = CampaignPhase.RestTime;
             s.Rest = kind;
             s.PerformanceIndex = nextPerformance;
-            s.IsFinalMorning = kind == RestKind.Morning && s.Day > rules.DayCount;
-            if (s.IsFinalMorning) { s.TrickId = ""; s.Difficulty = 0; } else RefreshCurrent(s.Day, nextPerformance);
+            s.IsFinalMorning = false;
+            RefreshCurrent(s.Day, nextPerformance);
             // 제한시간은 진입할 때만 적용한다. 도중 설정 변경으로 남은 시간을 재시작하지 않는다.
             StartTimer(rules.TimeLimit(kind));
             // 가이드 쉬는 시간은 전원이 대기실 tutorial을 마친 뒤부터 흐른다(Task-097, 기획서 2장).
@@ -672,6 +660,29 @@ namespace CurtainCall.Campaign
                 EnterRest(RestKind.Morning, 0);
             }
         }
+
+        /// <summary>개발용: 침대 준비와 새벽 연출을 건너뛰고 실제 다음 날 생존 점검으로 진입한다.</summary>
+        public bool DebugAdvanceNightToMorning()
+        {
+            if (s.Phase != CampaignPhase.Night) return false;
+            ClearTimer();
+            ready.Clear();
+            s.ReadyCount = 0;
+            s.RequiredCount = 0;
+            s.Day++;
+            EnterRest(RestKind.Morning, 0);
+            return true;
+        }
+
+        /// <summary>개발 시나리오: 쉬는 시간의 입력·대기 장벽을 건너 다음 공연으로 진행한다.</summary>
+        public bool DebugAdvanceRestToPerformance()
+        {
+            if (s.Phase != CampaignPhase.RestTime) return false;
+            ClearTimer();
+            EnterPerformance(s.PerformanceIndex);
+            return true;
+        }
+
 
         void StartTimer(BaseGameSettings.RunSettings.RestTimeLimitSettings limit)
         {

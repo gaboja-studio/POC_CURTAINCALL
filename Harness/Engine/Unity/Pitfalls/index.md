@@ -17,6 +17,7 @@ Unity 프로젝트 공통 함정. 상황에 맞는 파일 1개만 연다.
 - [playmode-frame-freeze.md](playmode-frame-freeze.md) — AI가 Play Mode에서 코루틴·애니메이션을 검증하려 할 때
 - [linerenderer-local-space.md](linerenderer-local-space.md) — LineRenderer 위치 값을 다른 좌표와 비교할 때
 - [pipeline-command-drift.md](pipeline-command-drift.md) — Pipeline/CLI 업그레이드 후 또는 verify-unity가 명령 없음으로 실패할 때
+- [mppm-unfocused-input-event.md](mppm-unfocused-input-event.md) — MPPM 다인 재현에서 한 에디터만 주입한 키가 InputAction에 안 들어올 때
 - [mppm-virtual-player-status.md](mppm-virtual-player-status.md) — MPPM 복제본 CLI 표시·정확한 경로 구분. 에디터 모호/목록 누락 또는 직접 실행 후 Unknown Player 오류가 날 때
 - [editor-not-visible.md](editor-not-visible.md) — unity status가 에디터 0개를 반환할 때
 - [multiple-editor-versions.md](multiple-editor-versions.md) — 프로젝트·worktree를 열거나 batch 실행할 때
@@ -34,3 +35,4 @@ Unity 프로젝트 공통 함정. 상황에 맞는 파일 1개만 연다.
 - [additive-scene-swap-order.md](additive-scene-swap-order.md) — 추가 로드로 씬을 바꿀 때 새 씬을 먼저 붙이면 EventSystem 등이 겹침, 이전 씬을 닫고 붙임. Additive 씬 전환을 만들거나 EventSystem 2개 경고가 뜰 때
 - [overlay-ui-capture.md](overlay-ui-capture.md) — 카메라 캡처에 Overlay UI가 빠짐, capture_game_view source=screen 사용. AI가 UI를 캡처해 확인할 때
 - [eval-argument-too-long.md](eval-argument-too-long.md) — Windows에서 32KB 넘는 C#을 eval에 넘기면 "Argument list too long", eval_file로 실행. 긴 에디터 스크립트를 eval로 돌릴 때
+- [settings-asset-partial-field-save.md](settings-asset-partial-field-save.md) — 설정 에셋을 SerializedObject로 저장하자 무관한 누락 필드 수백 줄이 같이 기록됨, 해당 필드 줄만 직접 추가. 공유 설정 기본값을 바꿀 때

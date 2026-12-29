@@ -386,6 +386,7 @@ namespace CurtainCall.SpaceLink.Tests
             var days = (int[])GameType("CurtainCall.WaitingRoom.ScheduleBook").GetMethod("EditableDays").Invoke(null, new object[] { night });
             foreach (int day in days)
             {
+                if (!(bool)Call(board, "CanEdit", day, 0)) continue;
                 Assert.AreEqual("None", Call(board, "Set", day, 0, "Tightrope").ToString());
                 Assert.AreEqual("None", Call(board, "Set", day, 1, "HumanCannon").ToString());
             }

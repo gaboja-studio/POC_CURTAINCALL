@@ -477,8 +477,8 @@ namespace CurtainCall.Settings
         [Serializable]
         public sealed class RunSettings : ISerializationCallbackReceiver
         {
-            [Tooltip("공연하는 날 수(일). 이 다음 날 아침 쉬는 시간이 마지막 탈출 기회이고, 그것이 끝나면 런 실패. 기획 3.")]
-            [SerializeField, Min(1)] int dayCount = 3;
+            [Tooltip("이전 고정 일정 호환 설정입니다. 실제 생존 기간은 생존 점검 간격과 통과 결과로 연장됩니다.")]
+            [SerializeField, HideInInspector, Min(1)] int dayCount = 3;
 
             [Tooltip("에디터에서 설정하는 공연 포인트 생존 점검 간격(일). 완료한 일수 기준으로 다음 아침에 검사합니다.")]
             [SerializeField, Min(1)] int performanceSurvivalIntervalDays = 2;

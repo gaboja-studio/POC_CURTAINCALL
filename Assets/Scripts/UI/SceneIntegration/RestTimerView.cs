@@ -14,9 +14,8 @@ namespace CurtainCall.UI.SceneIntegration
         public void BindClosingDay(TMPro.TMP_Text label) => closingDay = label;
         public static string FormatDay(int day)
         {
-            if (day < 1) return "폐막일 미정";
-            int remaining = CurtainCall.Settings.GameSettings.Base.Run.DayCount + 1 - day;
-            return remaining > 0 ? $"폐막까지 {remaining}일" : "폐막 당일";
+            if (day < 1) return "일차 미정";
+            return $"{day}일차";
         }
         PackageView view;
         readonly RestTimerSoundCues soundCues = new();
@@ -29,7 +28,8 @@ namespace CurtainCall.UI.SceneIntegration
         {
             var snapshot = RestTimer.Read(state, durationSeconds);
             View.SetSnapshot(snapshot);
-            if (closingDay != null) closingDay.text = FormatDay(state.Day);
+            if (closingDay != null) closingDay.text = state.SurvivalDeadlineDay >= state.Day
+                ? $"생존 점검까지 {state.SurvivalDeadlineDay - state.Day + 1}일" : FormatDay(state.Day);
             // 30초 경고·마지막 10초 틱(UI-905·906). 소리는 사운드 설정 창의 큐에서 고친다.
             string cue = soundCues.Step(snapshot);
             if (cue != null) SoundManager.Play(cue);

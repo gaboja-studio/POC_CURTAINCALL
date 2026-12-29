@@ -266,11 +266,11 @@ namespace CurtainCall.HumanCannon
             SendRequest(index, action, seats[index].State.Revision);
         }
 
-        internal void RequestLanding(int index, uint launchRevision, uint segment, Vector3 position)
+        internal void RequestLanding(int index, uint launchRevision, uint segment, Vector3 position, bool piggyback = false)
         {
             if (boundPlayer == null || boundPlayer.State != PlayerState.Normal) return;
             // 물리 착지는 입력 잠금 중에도 처리하되, 발사 때 받은 식별자를 그대로 보낸다.
-            SendRequest(index, CannonAction.Land, launchRevision, segment, position);
+            SendRequest(index, piggyback ? CannonAction.LandOnPiggyback : CannonAction.Land, launchRevision, segment, position);
         }
 
         internal void RequestGroundBounceCancellation(uint sequence)
@@ -320,6 +320,11 @@ namespace CurtainCall.HumanCannon
             if (action == CannonAction.Land)
             {
                 HandleLanding(player, index, revision, segment, landingPosition);
+                return;
+            }
+            if (action == CannonAction.LandOnPiggyback)
+            {
+                HandlePiggybackLanding(player, index, revision, segment, landingPosition);
                 return;
             }
             if (action == CannonAction.CancelGroundBounce)

@@ -80,7 +80,7 @@ namespace CurtainCall.EscapeRoute
             }
         }
         public bool IsCutting => cutting && !DoorOpen;
-        internal bool DevOpenExit()
+        internal bool DevOpenExit(bool resolveFinale = false)
         {
             if (!CurtainCall.Dev.DevMode.Enabled || !SessionReady || !session.IsHost) return false;
             if (DoorOpen) return true;
@@ -88,6 +88,7 @@ namespace CurtainCall.EscapeRoute
             {
                 uint required = RequiredMask;
                 if (required == 0) return false;
+                if (finaleBoss && !finaleBoss.EncounterDefeated && resolveFinale && !finaleBoss.TryDevResolveEncounter()) return false;
                 for (int i = 0; i < cables.Length && i < 32; i++)
                 {
                     uint bit = 1u << i;

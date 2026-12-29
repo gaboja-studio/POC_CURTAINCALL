@@ -49,6 +49,7 @@ namespace CurtainCall.Reward
         bool dummyRoster;
         bool ending;
         bool pendingTransition;
+        bool applyingScenarioOutcomes;
         string retiredSession;
         float nextRequest;
         float nextTransitionRetry;
@@ -78,6 +79,7 @@ namespace CurtainCall.Reward
         /// <summary>공연 시작 시 호스트가 확정한 현재 공연 난이도.</summary>
         public int Difficulty => difficulty;
         public bool TransitionPending => pendingTransition;
+        public bool IsResultWorldFrozen => frozenPerformance != null;
         public IReadOnlyList<PerformanceResult> History => model != null ? model.History : receivedHistory.AsReadOnly();
         public EscapeRunStatistics RunStatistics { get; private set; } = new();
         public event Action Changed;
@@ -381,7 +383,7 @@ namespace CurtainCall.Reward
 
         void EndIfInsufficientSurvivors()
         {
-            if (CanMutate() && model.SurvivorCount < OfficialMinSurvivors && !CurtainCall.Dev.DevCheats.ShouldHoldCheckpointWipe())
+            if (!applyingScenarioOutcomes && CanMutate() && model.SurvivorCount < OfficialMinSurvivors && !CurtainCall.Dev.DevCheats.ShouldHoldCheckpointWipe())
                 FinishPerformance(false, "NoSurvivors");
         }
 
@@ -667,6 +669,86 @@ namespace CurtainCall.Reward
             return true;
         }
 #endif
+
+        /// <summary>Dev 모드 호스트 전용. 현재 생존 목표에 반영되는 팀 공연 포인트를 지급한다.</summary>
+        public bool TryDebugGrantPerformancePoints(long amount)
+        {
+            if (!CurtainCall.Dev.DevMode.Enabled || !HasAuthority || model == null || campaign == null
+                || ending || pendingTransition || model.Generation != campaign.State.Generation
+                || !model.DebugGrantPerformancePoints(amount)) return false;
+            return Publish();
+        }
+
+        /// <summary>개발 시나리오의 단원별 부상·탈락·완주를 실제 호스트 캐릭터와 보상 정산에 반영한다.</summary>
+        public bool TryDebugSettleScenario(IReadOnlyList<CurtainCall.Dev.DevScenarioActor> actors, out string reason)
+        {
+            reason = "공연 중인 호스트와 실제 참가자가 필요합니다.";
+            if (!CurtainCall.Dev.DevMode.Enabled || !HasAuthority || campaign.State.Phase != CampaignPhase.Performance
+                || actors == null || actors.Count == 0 || pendingTransition) return false;
+            if (!BeginPerformance(Mathf.Max(1, campaign.State.Difficulty))) return false;
+            var segment = state.Segments;
+            var selected = new List<(CurtainCall.Dev.DevScenarioActor outcome, NetworkPlayer player, string id)>();
+            var used = new HashSet<int>();
+            foreach (var outcome in actors)
+            {
+                if (outcome == null || outcome.outcome == CurtainCall.Dev.DevActorOutcome.Unchanged) continue;
+                reason = $"단원 {outcome.slot + 1}은 연결된 실제 캐릭터가 없습니다.";
+                if (!used.Add(outcome.slot)) return false;
+                NetworkPlayer player = null;
+                string id = null;
+                foreach (var person in segment)
+                {
+                    if (person.Slot != outcome.slot) continue;
+                    player = FindPlayer(person.ClientId);
+                    id = person.ParticipantId;
+                    break;
+                }
+                if (player == null || !player.IsServer || id == null) return false;
+                reason = $"단원 {outcome.slot + 1}은 현재 공연에서 조작할 수 있는 상태가 아닙니다.";
+                if (player.State != PlayerState.Normal) return false;
+                if (outcome.outcome is CurtainCall.Dev.DevActorOutcome.Injured or CurtainCall.Dev.DevActorOutcome.InjuredFinished)
+                {
+                    reason = $"단원 {outcome.slot + 1}의 부상 수가 이미 잃은 부위와 합쳐 네 곳 이상입니다. 부상 수를 줄이거나 탈락을 선택하세요.";
+                    if (PlayerCondition.CountLimbs(player.LostParts) + outcome.injuryCount >= 4) return false;
+                }
+                selected.Add((outcome, player, id));
+            }
+            reason = "공연 결과에 적용할 실제 단원이 없습니다.";
+            if (selected.Count == 0) return false;
+            bool success = false;
+            var judgements = new Dictionary<string, string>();
+            // 이 행동의 결과를 모두 적용한 뒤 한 번에 정산한다.
+            applyingScenarioOutcomes = true;
+            try
+            {
+                foreach (var (outcome, player, id) in selected)
+                {
+                    if (outcome.outcome == CurtainCall.Dev.DevActorOutcome.Fallen)
+                    {
+                        if (!player.ServerKill(NetworkPlayer.DeathOrigin.Debug))
+                        { reason = $"단원 {outcome.slot + 1}의 탈락 판정이 거절됐습니다."; return false; }
+                        judgements[id] = "Fallen";
+                        continue;
+                    }
+                    if (outcome.outcome is CurtainCall.Dev.DevActorOutcome.Injured or CurtainCall.Dev.DevActorOutcome.InjuredFinished)
+                    {
+                        if (player.ServerCut(outcome.injuryCount, "DevScenario") == BodyPart.None)
+                        { reason = $"단원 {outcome.slot + 1}의 부상 판정이 거절됐습니다."; return false; }
+                    }
+                    bool finish = outcome.outcome is CurtainCall.Dev.DevActorOutcome.Finished or CurtainCall.Dev.DevActorOutcome.InjuredFinished;
+                    if (finish) ObserveNetwork(); // Record same-frame injuries before completion freezes the score.
+                    if (finish && !MarkArrived(id))
+                    { reason = $"단원 {outcome.slot + 1}의 완주 판정이 거절됐습니다."; return false; }
+                    success |= finish;
+                    judgements[id] = finish ? "Arrived" : "Injured";
+                }
+            }
+            finally { applyingScenarioOutcomes = false; }
+            reason = "공연 정산을 시작하지 못했습니다.";
+            bool done = FinishPerformance(success, "DevScenario", judgements);
+            if (done) reason = "공연 정산 완료";
+            return done;
+        }
 
         public bool RestoreDevBalance(long amount)
         {

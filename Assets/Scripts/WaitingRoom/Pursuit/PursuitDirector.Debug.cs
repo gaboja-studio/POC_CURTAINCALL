@@ -88,6 +88,19 @@ namespace CurtainCall.WaitingRoom.Pursuit
             Broadcast();
             return true;
         }
+        /// <summary>개발 시나리오: 호스트 소유 단원을 실제 포획 연출 경로에 넣는다.</summary>
+        public bool DebugCapturePlayer(NetworkPlayer player)
+        {
+            if (!CanDebug || player == null || !player.IsSpawned || !player.IsServer || RequiresOwnerContact(player.gameObject)) return false;
+            if (!active && !DebugExpireTimer()) return false;
+            foreach (var actor in actors)
+            {
+                if (actor == null || !actor.IsActivated || actor.Victim != null || actor.IsRecoveringFromHit) continue;
+                BeginCapture(actor, player.gameObject);
+                if (actor.Victim == player.gameObject) { Broadcast(); return true; }
+            }
+            return false;
+        }
         void CancelDebugPursuit()
         {
             foreach (var victim in victims.Values) {

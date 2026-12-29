@@ -8,6 +8,7 @@ namespace CurtainCall.Campaign
     /// <summary>개발용 새 런의 시작 지점. 진행 중 스냅샷을 임의 수정하지 않고 정상 진입 상태를 만든다.</summary>
     public readonly struct RunStartPoint
     {
+        public const int MaxDebugDay = 32;
         public readonly int Day, PerformanceIndex, Difficulty;
         public readonly RunStartPhase Phase;
         public readonly string TrickId;
@@ -21,15 +22,15 @@ namespace CurtainCall.Campaign
             var rules = GameSettings.Base.Run;
             reason = "";
             if (Difficulty < 1 || Difficulty > RunState.MaxDifficulty) reason = "난이도는 1~3단계에서 선택하세요.";
-            else if (Day < 1 || Day > rules.DayCount + 1) reason = "선택할 수 없는 일차입니다.";
+            else if (Day < 1 || Day > MaxDebugDay) reason = "선택할 수 없는 일차입니다.";
             else if (Phase < RunStartPhase.Performance || Phase > RunStartPhase.Rehearsal) reason = "선택할 수 없는 시점입니다.";
             else if (Phase == RunStartPhase.Escape) { } // 탈출은 어느 날 쉬는 시간에서든 시작할 수 있다. 공연 선택은 쓰지 않는다.
             else if (Phase == RunStartPhase.Rehearsal) { if (Day != 1) reason = "최초 리허설은 1일차에만 있습니다."; }
-            else if (Day > rules.DayCount && Phase != RunStartPhase.Morning) reason = "마지막 날에는 아침 쉬는 시간만 있습니다.";
             else if (Phase == RunStartPhase.Morning && Day == 1) reason = "1일차는 아침 쉬는 시간 없이 공연으로 시작합니다.";
             else if (Phase == RunStartPhase.Performance && (PerformanceIndex < 0 || PerformanceIndex >= rules.PerformancesPerDay)) reason = "공연 순번을 확인해 주세요.";
             else if (Phase == RunStartPhase.Between && (PerformanceIndex < 1 || PerformanceIndex >= rules.PerformancesPerDay)) reason = "공연 사이 쉬는 시간의 다음 공연을 선택해 주세요.";
-            else if (Phase != RunStartPhase.Night && Day <= rules.DayCount && TrickId != "Tightrope" && TrickId != "HumanCannon") reason = "구현된 공연을 선택해 주세요.";
+            else if (Phase != RunStartPhase.Night && !(Phase == RunStartPhase.Morning && string.IsNullOrEmpty(TrickId))
+                && TrickId != "Tightrope" && TrickId != "HumanCannon") reason = "구현된 공연을 선택해 주세요.";
             return reason.Length == 0;
         }
 
