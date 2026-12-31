@@ -7,3 +7,4 @@
 - 씬을 다시 열어 13·14·15번 충돌체 44·7·6개가 활성 상태이며 메시와 재질 누락이 없음을 확인했다. 기존 로컬 시험 파일 495개 해시가 유지됐다. 2인 플레이는 미실시했다. Y=-15 이하 즉사 규칙은 유지하므로 지하는 편집 모드 또는 F6으로 확인한다.
 
 - 2026-12-31 검사: 안전성=PASS; 문서/규칙=PASS; 컴파일=PASS; 테스트=SKIPPED(자동 테스트 선택 안 함)
+- 2026-12-31 PR: https://github.com/gaboja-studio/POC_CURTAINCALL/pull/528 (feat/foundry-structure → dev)
