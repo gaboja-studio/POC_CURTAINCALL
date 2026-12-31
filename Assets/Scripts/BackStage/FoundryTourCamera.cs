@@ -12,6 +12,8 @@ namespace CurtainCall.BackStage
     [DisallowMultipleComponent, RequireComponent(typeof(Camera))]
     public sealed class FoundryTourCamera : MonoBehaviour
     {
+        public const string SplitTourPath = "Assets/Scenes/Tests/BackstageRework/FoundryTourSpaces/FoundryTour.unity";
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         const string TourPath = "Assets/Scenes/Tests/BackstageRework/FoundryTour/FoundryTour.unity";
         CinemachineBrain brain;
@@ -23,7 +25,8 @@ namespace CurtainCall.BackStage
         void Update()
         {
             var current = gameObject.scene;
-            if (!Application.isFocused || current.path != TourPath || current != SceneManager.GetActiveScene())
+            if (!Application.isFocused || (current.path != TourPath && current.path != SplitTourPath)
+                || current != SceneManager.GetActiveScene())
             {
                 Restore();
                 return;
